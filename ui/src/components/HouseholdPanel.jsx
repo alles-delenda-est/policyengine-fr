@@ -98,13 +98,14 @@ function MoneySliderInput({
   annualValue,
   onChangeAnnual,
   periodMode,
+  unit,
   maxAnnual = 120000,
   stepAnnual = 600,
 }) {
   const displayVal = Math.round(scalePeriod(annualValue, periodMode))
   const maxDisplay = Math.round(scalePeriod(maxAnnual, periodMode))
   const stepDisplay = Math.max(10, Math.round(scalePeriod(stepAnnual, periodMode)))
-  const unitSuffix = periodMode === 'month' ? '€/mois' : '€/an'
+  const unitSuffix = unit ?? (periodMode === 'month' ? '€/mois' : '€/an')
 
   return (
     <div className="pe-field">
@@ -476,6 +477,7 @@ export default function HouseholdPanel({
                   annualValue={household.patrimoine.patrimoine_immobilier_residence_principale}
                   onChangeAnnual={(v) => setPat('patrimoine_immobilier_residence_principale', v)}
                   periodMode="year"
+                  unit="€"
                   maxAnnual={4000000}
                   stepAnnual={50000}
                 />
@@ -485,6 +487,7 @@ export default function HouseholdPanel({
                   annualValue={household.patrimoine.patrimoine_immobilier_autre}
                   onChangeAnnual={(v) => setPat('patrimoine_immobilier_autre', v)}
                   periodMode="year"
+                  unit="€"
                   maxAnnual={4000000}
                   stepAnnual={50000}
                 />
@@ -512,6 +515,7 @@ export default function HouseholdPanel({
                   annualValue={household.patrimoine.valeur_terrain_imposable}
                   onChangeAnnual={(v) => setPat('valeur_terrain_imposable', v)}
                   periodMode="year"
+                  unit="€"
                   maxAnnual={1500000}
                   stepAnnual={10000}
                 />
