@@ -2,6 +2,7 @@ description: Plafond mensuel cumulé de l'ASPA pour un couple (marié, pacsé ou
 values:
   2024-01-01: 1571.16
   2025-01-01: 1605.73
+  2026-01-01: 1620.18
 metadata:
   unit: currency-EUR
   label: Plafond mensuel ASPA — couple

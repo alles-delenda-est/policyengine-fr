@@ -29,6 +29,9 @@ from policyengine_core.periods import period as make_period
 from policyengine_core.reforms import Reform
 
 from policyengine_fr.model_api import *
+from policyengine_fr.variables.gov.cnav.aspa.aspa_base_ressources import (
+    compute_aspa_base_ressources,
+)
 from policyengine_fr.variables.gov.dgfip.ir.revenu_fiscal_de_reference import (
     compute_revenu_fiscal_de_reference,
 )
@@ -402,6 +405,25 @@ def _install_effective_pension_chain(
     ):
         reform.replace_variable(v)
 
+    class aspa_base_ressources_r(Variable):
+        value_type = float
+        entity = Famille
+        label = "Base ressources mensuelle de l'ASPA (après réforme pension)"
+        unit = EUR
+        definition_period = MONTH
+
+        def formula(famille, period, parameters):
+            return compute_aspa_base_ressources(
+                famille,
+                period,
+                parameters,
+                pension_var="pension_retraite_effective",
+                chomage_var=chomage_var_name,
+            )
+
+    aspa_base_ressources_r.__name__ = "aspa_base_ressources"
+    reform.replace_variable(aspa_base_ressources_r)
+
     if exempts_foncier_csg:
         setattr(
             reform.variables["revenu_fiscal_de_reference"],
@@ -631,12 +653,31 @@ def make_are_delta_reform(delta_pct: float) -> type[Reform]:
 
             allocation_chomage_nette_r.__name__ = "allocation_chomage_nette"
 
+            class aspa_base_ressources_are(Variable):
+                value_type = float
+                entity = Famille
+                label = "Base ressources mensuelle de l'ASPA (après réforme ARE)"
+                unit = EUR
+                definition_period = MONTH
+
+                def formula(famille, period, parameters):
+                    return compute_aspa_base_ressources(
+                        famille,
+                        period,
+                        parameters,
+                        pension_var=pension_var_name,
+                        chomage_var="allocation_chomage_brute_effective",
+                    )
+
+            aspa_base_ressources_are.__name__ = "aspa_base_ressources"
+
             for v in (
                 csg_chomage_r,
                 csg_chomage_deductible_r,
                 crds_chomage_r,
                 allocation_chomage_declaree_r,
                 allocation_chomage_nette_r,
+                aspa_base_ressources_are,
             ):
                 self.replace_variable(v)
 

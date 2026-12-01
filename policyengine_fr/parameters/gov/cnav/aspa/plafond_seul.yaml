@@ -2,6 +2,7 @@ description: Plafond mensuel de l'ASPA pour une personne seule (ou un couple don
 values:
   2024-01-01: 1012.02
   2025-01-01: 1034.28
+  2026-01-01: 1043.59
 metadata:
   unit: currency-EUR
   label: Plafond mensuel ASPA — personne seule

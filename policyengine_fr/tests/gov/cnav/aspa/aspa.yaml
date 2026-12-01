@@ -1,13 +1,14 @@
-# ASPA (Allocation de solidarité aux personnes âgées — CSS art. L815-1 et s.)
+# ASPA (Allocation de solidarité aux personnes âgées — CSS art. L815-1, R815-22, R815-29)
 # Plafonds 2024 : 1 012,02 €/mois (seul), 1 571,16 €/mois (couple)
 # Plafonds 2025 : 1 034,28 €/mois (seul), 1 605,73 €/mois (couple)
+# Plafonds 2026 : 1 043,59 €/mois (seul), 1 620,18 €/mois (couple)
 
-- name: Personne seule de 68 ans sans revenu — ASPA plein taux 2024 (1 012,02 €/mois)
+- name: Personne seule d'exactement 65 ans (borne >= 65 incluse) sans revenu — ASPA plein taux 2024 (1 012,02 €/mois)
   absolute_error_margin: 0.02
   period: 2024-01
   input:
     individus:
-      a1: {age: 68}
+      a1: {age: 65}
     foyers_fiscaux:
       ff1: {declarants: [a1]}
     familles:
@@ -16,7 +17,7 @@
     aspa: 1012.02
     rsa: 0
 
-- name: Personne seule de 68 ans avec 6 000 €/an de pension nette (500 €/mois) — ASPA différentielle 2025
+- name: Personne seule de 68 ans avec 6 000 €/an de pension brute (500 €/mois) — ASPA différentielle 2025
   absolute_error_margin: 0.05
   period: 2025-01
   input:
@@ -27,8 +28,56 @@
     familles:
       fam1: {parents: [a1], enfants: []}
   output:
-    # 1034.28 - 500.00 = 534.28 €/mois (RFR sous seuil exonération CSG)
+    # 1034.28 - 500.00 = 534.28 €/mois
     aspa: 534.28
+
+- name: Personne seule 68 ans 11 400 € pension brute + 6 000 € RCM (soumis CSG) — ASPA évaluée sur la pension BRUTE (CSS art. R815-22)
+  absolute_error_margin: 0.1
+  period: 2024-01
+  input:
+    individus:
+      a1: {age: 68, pension_retraite: 11_400, revenus_capital: 6_000}
+    foyers_fiscaux:
+      ff1: {declarants: [a1]}
+    familles:
+      fam1: {parents: [a1], enfants: []}
+  output:
+    # Base brute = (11 400 + 6 000) / 12 = 1 450 €/mois > plafond 1 012,02 € -> ASPA = 0
+    # RFR = 11 400 * 0.9 + 6 000 = 16 260 > seuil normal (15 988) -> pension assujettie CSG 8,3%
+    aspa: 0
+
+- name: Couple âgé avec pension de 18 000 € + petit emploi + RCM — base brute et abattement couple 0,5 SMIC (CSS art. R815-29)
+  absolute_error_margin: 0.2
+  period: 2024-01
+  input:
+    individus:
+      a1: {age: 68, pension_retraite: 14_400, salaire_brut: 12_000}
+      a2: {age: 67, pension_retraite: 3_600}
+    foyers_fiscaux:
+      ff1: {declarants: [a1, a2]}
+    familles:
+      fam1: {parents: [a1, a2], enfants: []}
+  output:
+    # Salaires bruts mensuels = 1 000 € ; abattement 0,5 * 1766.9555 = 883.4778 -> retenu = 116.5222
+    # Pensions brutes = (14 400 + 3 600) / 12 = 1 500 € -> total ressources = 1 616.52 > 1 571.16 -> ASPA = 0
+    aspa: 0
+
+- name: Couple âgé avec petit emploi seul (13 200 € brut/an) et 9 600 € pensions — abattement couple 0,5 SMIC positif
+  absolute_error_margin: 0.2
+  period: 2024-01
+  input:
+    individus:
+      a1: {age: 68, pension_retraite: 6_000, salaire_brut: 13_200}
+      a2: {age: 67, pension_retraite: 3_600}
+    foyers_fiscaux:
+      ff1: {declarants: [a1, a2]}
+    familles:
+      fam1: {parents: [a1, a2], enfants: []}
+  output:
+    # salaire brut/mo = 1 100 ; abattement 0,5 * 1 766.9555 = 883.4778 -> retenu = 216.5222
+    # pensions brutes/mo = 800 -> total ressources = 1 016.5222
+    # ASPA = 1 571.16 - 1 016.5222 = 554.6378
+    aspa: 554.64
 
 - name: Personne de 63 ans (< 65 ans) — ASPA nulle hors dérogation d'âge
   absolute_error_margin: 0.01
@@ -42,20 +91,6 @@
       fam1: {parents: [a1], enfants: []}
   output:
     aspa: 0
-
-- name: Couple âgé (67 & 66 ans) sans ressources — ASPA couple 2024 (1 571,16 €/mois)
-  absolute_error_margin: 0.02
-  period: 2024-01
-  input:
-    individus:
-      a1: {age: 67}
-      a2: {age: 66}
-    foyers_fiscaux:
-      ff1: {declarants: [a1, a2]}
-    familles:
-      fam1: {parents: [a1, a2], enfants: []}
-  output:
-    aspa: 1571.16
 
 - name: Couple mixte (67 & 61 ans) sans ressources — plafonnement individuel au plafond seul (CSS art. L815-9)
   absolute_error_margin: 0.02
@@ -84,17 +119,31 @@
   output:
     aspa: 0
 
-- name: Personne seule 68 ans avec petit emploi (6 000 € brut/an) — abattement D815-2 de 0,3 SMIC/mois
+- name: Personne seule 68 ans avec petit emploi (6 000 € brut/an) et enfant salarié — salaire brut abattu et revenu enfant exclu
   absolute_error_margin: 0.5
   period: 2024-01
   input:
     individus:
       a1: {age: 68, salaire_brut: 6_000}
+      e1: {age: 22, salaire_brut: 24_000}
+    foyers_fiscaux:
+      ff1: {declarants: [a1]}
+    familles:
+      fam1: {parents: [a1], enfants: [e1]}
+  output:
+    # salaire brut a1 = 500 €/mo < abattement 0.3 * 1 766.96 = 530.09 € -> salaire retenu = 0
+    # revenu de e1 (Famille.ENFANT) exclu de aspa_base_ressources -> ASPA plein 1 012,02 €
+    aspa: 1012.02
+
+- name: Personne seule 70 ans en 2026 — plafond revalorisé à 1 043,59 €/mois
+  absolute_error_margin: 0.02
+  period: 2026-01
+  input:
+    individus:
+      a1: {age: 70}
     foyers_fiscaux:
       ff1: {declarants: [a1]}
     familles:
       fam1: {parents: [a1], enfants: []}
   output:
-    # salaire_net 2024 = 6000 * (1 - 0.1131 - 0.9825 * 0.097) = 4749.585 -> 395.80/mo
-    # abattement 0.3 * (11.65 * 151.67) = 530.09 > 395.80 -> ressources = 0 -> ASPA plein
-    aspa: 1012.02
+    aspa: 1043.59

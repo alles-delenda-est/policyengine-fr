@@ -5,5 +5,5 @@ metadata:
   unit: /1
   label: Plafond d'abattement CSG chômage (en PASS)
   reference:
-    - title: Article L136-2, II, 1° du Code de la sécurité sociale
-      href: https://www.legifrance.gouv.fr/codes/article_lc/LEGIARTI000048768781
+    - title: Article L136-1-2 du Code de la sécurité sociale (plafond de 4 PASS sur l'abattement de 1,75 %)
+      href: https://www.legifrance.gouv.fr/codes/section_lc/LEGITEXT000006073189/LEGISCTA000006172604/

@@ -169,22 +169,26 @@ core:
       montants spécifiques outre-mer (RSA, AF, LODEOM) et le régime
       local d'Alsace-Moselle ne sont pas modélisés.
     - >-
-      ASPA (`aspa`, `aspa_base_ressources`) — lissage annuel (`/ 12`), revenu
-      d'activité net et hors récupération successorale : les ressources sont
-      lissées sur 12 mois (en lieu et place de l'examen trimestriel/annuel CSS
-      art. R815-22) sur la base de `salaire_net / 12` au SMIC du 1er janvier ;
+      ASPA (`aspa`, `aspa_base_ressources`) — lissage annuel (`/ 12`), ressources
+      brutes des seuls conjoints (`Famille.PARENT`) et hors récupération
+      successorale : les pensions, salaires (après abattement CSS art. R815-29
+      de 0,3 / 0,5 SMIC mensuel au SMIC du 1er janvier) et ARE sont comptés pour
+      leur montant brut (art. R815-22) sur les seuls conjoints (hors revenus des
+      enfants) et nets des pensions alimentaires versées, lissés sur 12 mois ;
       la dérogation d'âge pour inaptitude au travail (62 ans, art. L161-17-2),
       la taxation forfaitaire à 3 % de l'épargne non productrice (art. R815-25)
       et le recouvrement sur succession (art. L815-13) ne sont pas modélisés
       (interrupteur manuel `recours_aspa`).
     - >-
       Allocation chômage (`allocation_chomage_brute` → `csg_chomage`,
-      `allocation_chomage_nette`) — montant brut saisi en entrée, RFR N avant
-      CSG déductible et plancher d'abattement standard : le calcul du salaire
-      journalier de référence (SJR) et de la durée d'indemnisation Unédic n'est
-      pas modélisé ; les seuils de CSG (0 % / 3,8 % / 6,2 %) sont évalués sur
-      le RFR de l'année N avec `allocation_chomage_brute` (sans lissage
-      bisannuel ni circularité avec `csg_chomage_deductible`), l'écrêtement
-      SMIC garantit le SMIC annuel plein temps au 1er janvier, et l'abattement
-      de 10 % applique le plancher général des salaires sans majoration pour
-      demandeurs d'emploi de longue durée (CGI art. 83, 3°).
+      `allocation_chomage_nette`) — montant brut et mois d'indemnisation saisis
+      en entrée (`mois_chomage = 12` par défaut), RFR N avant CSG déductible et
+      priorité d'écrêtement paie URSSAF/Unédic : le SJR et la durée d'ouverture
+      Unédic ne sont pas modélisés ; les seuils de CSG (0 % / 3,8 % / 6,2 %)
+      sont évalués sur le RFR de l'année N incluant `allocation_chomage_brute`
+      (ce qui évite la circularité avec `csg_chomage_deductible` mais majore
+      marginellement le RFR utilisé aussi par la CEHR et `taux_csg_pension`) ;
+      l'écrêtement SMIC compare `alloc + salaire_net` au SMIC proratisé
+      (`mois_chomage / 12` hors activité) en réduisant CRDS puis CSG imposable
+      puis CSG déductible ; l'abattement IR de 10 % applique le plancher général
+      sans majoration demandeur d'emploi longue durée (CGI art. 83, 3°).
