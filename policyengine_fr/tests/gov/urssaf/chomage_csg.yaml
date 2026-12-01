@@ -1,0 +1,107 @@
+# CSG, CRDS, écrêtement SMIC et imposition IR sur l'ARE (`allocation_chomage_brute`)
+# CSS art. L136-2, L136-8 III, L136-1-2 ; CGI art. 79 & 83 ; CASF R262-6
+
+- name: Chômeur seul 12 000 € ARE brute (< seuil RFR exonération) — 0 % CSG/CRDS
+  absolute_error_margin: 0.05
+  period: 2024
+  input:
+    individus:
+      a1: {age: 35, allocation_chomage_brute: 12_000}
+    foyers_fiscaux:
+      ff1: {declarants: [a1]}
+    familles:
+      fam1: {parents: [a1], enfants: []}
+    menages:
+      m1: {personnes_de_reference: [a1]}
+  output:
+    csg_chomage: 0
+    csg_chomage_deductible: 0
+    crds_chomage: 0
+    allocation_chomage_nette: 12_000
+
+- name: Chômeur seul 22 000 € ARE brute — écrêtement SMIC (garantie 21 203,47 €/an, réduction CRDS d'abord)
+  absolute_error_margin: 0.1
+  period: 2024
+  input:
+    individus:
+      a1: {age: 35, allocation_chomage_brute: 22_000}
+    foyers_fiscaux:
+      ff1: {declarants: [a1]}
+    familles:
+      fam1: {parents: [a1], enfants: []}
+    menages:
+      m1: {personnes_de_reference: [a1]}
+  output:
+    # RFR = 22000 * 0.9 = 19800 > seuil_reduit (15988) -> taux normal 6.2% + CRDS 0.5%
+    # marge au-dessus du SMIC (12 * 11.65 * 151.67 = 21203.466) = 796.534
+    # brut CSG+CRDS = 22000 * 0.9825 * 0.067 = 1448.205 -> écrêté à 796.534
+    # Priorité : CRDS (108.075) réduite à 0, puis non-ded (518.76) -> 0, puis ded (821.37) -> 796.534
+    crds_chomage: 0
+    csg_chomage: 796.534
+    csg_chomage_deductible: 796.534
+    allocation_chomage_nette: 21_203.466
+
+- name: Chômeur seul 40 000 € ARE brute — taux normal 6,2 % CSG (3,8 % déductible) + 0,5 % CRDS
+  absolute_error_margin: 0.1
+  period: 2024
+  input:
+    individus:
+      a1: {age: 40, allocation_chomage_brute: 40_000}
+    foyers_fiscaux:
+      ff1: {declarants: [a1]}
+    familles:
+      fam1: {parents: [a1], enfants: []}
+    menages:
+      m1: {personnes_de_reference: [a1]}
+  output:
+    # assiette = 40000 * 0.9825 = 39300
+    # csg = 39300 * 0.062 = 2436.60 ; csg_ded = 39300 * 0.038 = 1493.40 ; crds = 196.50
+    csg_chomage: 2_436.60
+    csg_chomage_deductible: 1_493.40
+    crds_chomage: 196.50
+    allocation_chomage_declaree: 38_506.60
+    allocation_chomage_nette: 37_366.90
+    salaire_imposable: 34_655.94
+
+- name: Taux réduit ARE (RFR entre 12 230 € et 15 988 € — salaire partiel + ARE)
+  absolute_error_margin: 0.1
+  period: 2024
+  input:
+    individus:
+      a1: {age: 35, allocation_chomage_brute: 16_000}
+    foyers_fiscaux:
+      ff1: {declarants: [a1]}
+    familles:
+      fam1: {parents: [a1], enfants: []}
+    menages:
+      m1: {personnes_de_reference: [a1]}
+  output:
+    # RFR = 16000 * 0.9 = 14400 ∈ (12230, 15988] -> CSG réduit 3.8%, CRDS 0.5%
+    # assiette = 15720 ; brut = 15720 * 0.043 = 675.96 ; 16000 < SMIC (21203.47) -> écrêté à 0!
+    csg_chomage: 0
+    crds_chomage: 0
+    allocation_chomage_nette: 16_000
+
+- name: Couple sans salaire dont un conjoint est au chômage (15 000 € ARE + 30 000 € pension) -> taux réduit ou normal selon RFR
+  absolute_error_margin: 0.1
+  period: 2024
+  input:
+    individus:
+      a1: {age: 58, allocation_chomage_brute: 25_000}
+      a2: {age: 59, salaire_brut: 0}
+    foyers_fiscaux:
+      ff1: {declarants: [a1, a2]}
+    familles:
+      fam1: {parents: [a1, a2], enfants: []}
+    menages:
+      m1: {personnes_de_reference: [a1], conjoints: [a2]}
+  output:
+    # 2 parts -> seuil_exo = 12230 + 2*3265 = 18760 ; seuil_red = 15988 + 2*4269 = 24526
+    # RFR = 25000 * 0.9 = 22500 ∈ (18760, 24526] -> taux réduit 3.8% + CRDS 0.5%!
+    # assiette = 25000 * 0.9825 = 24562.5 ; brut = 1056.19 ; marge SMIC = 25000 - 21203.466 = 3796.53 > 1056.19
+    csg_chomage: [933.375, 0]
+    csg_chomage_deductible: [933.375, 0]
+    crds_chomage: [122.8125, 0]
+    allocation_chomage_nette: [23_943.8125, 0]
+    # ARE n'ouvre pas la bonification / pente d'activité Prime d'activité
+    prime_activite: 0

@@ -45,6 +45,10 @@ class rsa_base_ressources(Variable):
         retraite = (
             famille.sum(individus("pension_retraite_nette", period.this_year)) / 12
         )
+        chomage = (
+            famille.sum(individus("allocation_chomage_nette", period.this_year)) / 12
+        )
+        aspa = famille("aspa", period)
         pensions = (
             famille.sum(individus("pensions_alimentaires_percues", period.this_year))
             / 12
@@ -74,4 +78,14 @@ class rsa_base_ressources(Variable):
         asf_plafond = bmaf * rsa.forfait_asf * nb_enfants
         asf_retenue = min_(asf, asf_plafond)
 
-        return salaire + retraite + pensions + capital + foncier + af_base + asf_retenue
+        return (
+            salaire
+            + retraite
+            + chomage
+            + aspa
+            + pensions
+            + capital
+            + foncier
+            + af_base
+            + asf_retenue
+        )

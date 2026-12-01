@@ -153,11 +153,12 @@ export function decodeStudioState(hash) {
 
 function safeCsvCell(text) {
   const s = String(text ?? '')
-  if (/^[=+\-@\t\r]/.test(s)) return `'${s}`
-  if (s.includes(';') || s.includes('"') || s.includes('\n')) {
-    return `"${s.replace(/"/g, '""')}"`
+  // Defend against CWE-1236 formula injection even when preceded by whitespace/CR/LF.
+  const out = /^[ \t\r\n]*[=+\-@]|^[\t\r\n]/.test(s) ? `'${s}` : s
+  if (out.includes(';') || out.includes('"') || out.includes('\n') || out.includes('\r')) {
+    return `"${out.replace(/"/g, '""')}"`
   }
-  return s
+  return out
 }
 
 function frCsvNum(val) {

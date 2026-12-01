@@ -221,6 +221,19 @@ enumerated below and mirrored 1-for-1 under `simplifications:` in
 16. **Metropolitan France only.** DOM income-tax reductions (30 % / 40 %, CGI
     art. 197, I, 3), overseas benefit schedules (RSA, AF, LODEOM), and
     Alsace-Moselle local rules are not modelled.
+17. **ASPA smooths annual incomes (`/ 12`), reads `salaire_net`, and omits
+    age-62 disability, 3 % dormant savings, and estate recovery.**
+    `aspa_base_ressources` divides annual resources by 12 instead of quarterly
+    assessment (CSS art. R815-22) and uses `salaire_net` at 1-January SMIC ;
+    age-62 incapacity retirement, 3 % imputed return on dormant savings (art.
+    R815-25), and estate recovery (art. L815-13) are omitted (take-up can be
+    toggled via `recours_aspa`).
+18. **ARE takes gross unemployment benefit as input, uses same-year pre-CSG RFR,
+    and applies the general 10 % allowance floor.** Unédic entitlement/SJR and
+    duration are not modelled ; CSG tiers (0 % / 3,8 % / 6,2 %) read
+    current-year RFR with `allocation_chomage_brute` (to avoid a cycle with
+    `csg_chomage_deductible`), SMIC *écrêtement* uses 1-January full-time SMIC,
+    and the long-term-unemployed higher 10 % floor (CGI art. 83, 3°) is omitted.
 
 ---
 
@@ -232,10 +245,11 @@ enumerated below and mirrored 1-for-1 under `simplifications:` in
 - **Income tax reductions & credits** — childcare (*frais de garde*), domestic
   employment (*emploi à domicile*), charitable donations, Pinel/Denormandie.
 - **Housing benefits** — APL, ALS, ALF (Stage B4 of the benefit roadmap).
-- **Other family, disability & minimum-old-age benefits** — PAJE, *complément
-  familial*, ARS, AAH, AEEH, ASPA, Bourses scolaires.
-- **Non-pension replacement income** — unemployment insurance (ARE) and daily
-  sickness/maternity allowances (*indemnités journalières*).
+- **Other family, disability & solidarity benefits** — PAJE, *complément
+  familial*, ARS, AAH, AEEH, Bourses scolaires.
+- **Daily sickness/maternity allowances and Unédic SJR rules** (*indemnités
+  journalières*, SJR/duration entitlement ; ARE tax-levy chain is modelled from
+  input `allocation_chomage_brute`).
 - **Self-employed & unincorporated business income** — BIC, BNC, BA,
   *micro-entrepreneurs*.
 - **Overseas departments (DOM)** and special / civil-service pension & contribution

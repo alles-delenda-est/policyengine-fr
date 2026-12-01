@@ -22,7 +22,7 @@ from policyengine_fr.studio import (
 def test_studio_metadata_exposes_policies_variables_and_lvt():
     meta = get_metadata()
     assert meta["years"] == ["2024", "2025"]
-    assert len(meta["policies"]["simplifications"]) == 16
+    assert len(meta["policies"]["simplifications"]) == 18
     assert "revenu_disponible" in meta["variables"]
     assert "prime_activite" in meta["variables"]
     assert len(meta["lvt"]["variants"]) == 5

@@ -131,6 +131,11 @@ def make_lvt_shift_reform(
                     if "pension_retraite_effective" in self.variables
                     else "pension_retraite"
                 )
+                chomage_var_name = (
+                    "allocation_chomage_brute_effective"
+                    if "allocation_chomage_brute_effective" in self.variables
+                    else "allocation_chomage_brute"
+                )
 
                 class revenu_fiscal_de_reference_lvt(Variable):
                     value_type = float
@@ -147,6 +152,7 @@ def make_lvt_shift_reform(
                             period,
                             parameters,
                             pension_var=pension_var_name,
+                            chomage_var=chomage_var_name,
                             deduct_foncier_csg=False,
                         )
 

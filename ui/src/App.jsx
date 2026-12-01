@@ -119,8 +119,17 @@ export default function App() {
     setActivePresetId('custom')
   }, [])
 
+  const handleSkipToMain = useCallback((e) => {
+    e.preventDefault()
+    const mainEl = document.getElementById('main-content')
+    if (mainEl) mainEl.focus({ preventScroll: false })
+  }, [])
+
   return (
     <div className="pe-shell">
+      <a className="pe-skip-link" href="#main-content" onClick={handleSkipToMain}>
+        Aller au contenu principal
+      </a>
       <header className="pe-hero">
         <div className="pe-hero-inner">
           <div>
@@ -195,7 +204,7 @@ export default function App() {
         </div>
       </section>
 
-      <main className="pe-main-grid">
+      <main id="main-content" tabIndex={-1} className="pe-main-grid">
         <HouseholdPanel
           household={household}
           onHouseholdChange={handleHouseholdChange}

@@ -35,6 +35,9 @@ class revenu_disponible(Variable):
         pension_retraite_nette = menage.sum(
             menage.members("pension_retraite_nette", period)
         )
+        allocation_chomage_nette = menage.sum(
+            menage.members("allocation_chomage_nette", period)
+        )
         pensions_percues = menage.sum(
             menage.members("pensions_alimentaires_percues", period)
         )
@@ -87,10 +90,12 @@ class revenu_disponible(Variable):
         allocation_soutien_familial = sum_famille_add("allocation_soutien_familial")
         rsa = sum_famille_add("rsa")
         prime_activite = sum_famille_add("prime_activite")
+        aspa = sum_famille_add("aspa")
 
         return (
             salaire_brut
             + pension_retraite_nette
+            + allocation_chomage_nette
             + pensions_percues
             + revenus_capital
             + loyers_economiques
@@ -112,4 +117,5 @@ class revenu_disponible(Variable):
             + allocation_soutien_familial
             + rsa
             + prime_activite
+            + aspa
         )

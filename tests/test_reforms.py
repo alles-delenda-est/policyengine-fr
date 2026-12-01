@@ -443,3 +443,15 @@ def test_dp6_and_lvt_s3_composition_is_order_independent():
         assert float(sim_ab.calculate(var, "2024")[0]) == pytest.approx(
             float(sim_ba.calculate(var, "2024")[0]), abs=1e-4
         )
+
+
+def test_studio_pristine_base_system_prevents_parameter_cache_bleed():
+    """Regression test: querying baseline parameters before cloning a Reform must not leak stale rates."""
+    from policyengine_fr.studio import BASE_SYSTEM, _PRISTINE_BASE_SYSTEM
+
+    # Force parameter cache population on BASE_SYSTEM just as live /api/simulate does.
+    _ = float(BASE_SYSTEM.parameters("2024").gov.dgfip.ir.bareme.rates[1])
+    _ = float(BASE_SYSTEM.parameters("2024").gov.urssaf.csg.activite.deductible.taux)
+    reformed = make_ir_proportional_reform(1.10)(_PRISTINE_BASE_SYSTEM)
+    reformed_rate = float(reformed.parameters("2024").gov.dgfip.ir.bareme.rates[1])
+    assert reformed_rate == pytest.approx(0.121, rel=1e-6)
