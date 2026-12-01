@@ -11,7 +11,7 @@ class assiette_csg_crds_salaire(Variable):
         "L136-2, I) : salaire brut diminué de l'abattement d'assiette pour "
         "frais professionnels de 1,75 %, dans la limite annuelle de 4 PASS "
         "appréciée en année pleine temps plein sans proratisation infra-annuelle "
-        "ni temps partiel (CSS art. L241-3) ; la fraction excédant 4 PASS est "
+        "ni temps partiel (CSS art. R242-2 et L242-8) ; la fraction excédant 4 PASS est "
         "assujettie à 100 %."
     )
     definition_period = YEAR

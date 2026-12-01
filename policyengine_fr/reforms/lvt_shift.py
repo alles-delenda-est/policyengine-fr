@@ -29,6 +29,9 @@ from policyengine_fr.model_api import *
 from policyengine_fr.variables.gov.dgfip.ir.revenu_fiscal_de_reference import (
     compute_revenu_fiscal_de_reference,
 )
+from policyengine_fr.variables.gov.dgfip.ir.revenu_net_imposable import (
+    compute_revenu_net_imposable,
+)
 
 DATA_DIR = Path(__file__).resolve().parent.parent / "data"
 YIELDS_PATH = DATA_DIR / "lvt_yields.json"
@@ -116,14 +119,9 @@ def make_lvt_shift_reform(
                     definition_period = YEAR
 
                     def formula(foyer_fiscal, period, parameters):
-                        salaires = foyer_fiscal.sum(
-                            foyer_fiscal.members("salaire_imposable", period)
+                        return compute_revenu_net_imposable(
+                            foyer_fiscal, period, parameters, include_foncier=False
                         )
-                        pensions = foyer_fiscal("pensions_imposables", period)
-                        pensions_versees = foyer_fiscal(
-                            "pensions_alimentaires_versees", period
-                        )
-                        return max_(salaires + pensions - pensions_versees, 0)
 
                 revenu_net_imposable_lvt.__name__ = "revenu_net_imposable"
                 self.replace_variable(revenu_net_imposable_lvt)
@@ -154,6 +152,11 @@ def make_lvt_shift_reform(
 
                 revenu_fiscal_de_reference_lvt.__name__ = "revenu_fiscal_de_reference"
                 self.replace_variable(revenu_fiscal_de_reference_lvt)
+                setattr(
+                    self.variables["revenu_fiscal_de_reference"],
+                    "_lvt_exempts_foncier_csg",
+                    True,
+                )
 
             if replace_gains or replace_rents:
 

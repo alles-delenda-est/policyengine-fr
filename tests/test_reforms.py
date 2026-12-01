@@ -383,3 +383,63 @@ def test_reforms_match_baseline_when_neutral():
     ) == pytest.approx(
         float(base.calculate("revenu_net_imposable", "2024")[0]), abs=1e-4
     )
+
+
+def test_dp6_and_lvt_s3_composition_is_order_independent():
+    """Composing D-P6 and LVT S3 in either order must produce identical RFR, IR, and disposable income."""
+    from policyengine_core.reforms import Reform
+
+    sit = {
+        "individus": {
+            "a1": {"age": {"2024": 68}, "pension_retraite": {"2024": 36_000}}
+        },
+        "foyers_fiscaux": {
+            "ff1": {
+                "declarants": ["a1"],
+                "revenus_fonciers_bruts": {"2024": 20_000},
+                "regime_micro_foncier": {"2024": False},
+            }
+        },
+        "familles": {"fam1": {"parents": ["a1"], "enfants": []}},
+        "menages": {
+            "m1": {
+                "personnes_de_reference": ["a1"],
+                "taxe_fonciere_locale": {"2024": 1_500},
+                "valeur_terrain_imposable": {"2024": 100_000},
+            }
+        },
+    }
+    dp6 = make_d_p6_targeted_pension_underindexation_reform(0.04)
+    lvt_s3 = make_lvt_shift_reform("S3")
+
+    class DP6ThenS3(Reform):
+        name = "DP6 then S3"
+
+        def apply(self):
+            dp6.apply(self)
+            lvt_s3.apply(self)
+
+    class S3ThenDP6(Reform):
+        name = "S3 then DP6"
+
+        def apply(self):
+            lvt_s3.apply(self)
+            dp6.apply(self)
+
+    sim_ab = Simulation(situation=sit, reform=DP6ThenS3)
+    sim_ba = Simulation(situation=sit, reform=S3ThenDP6)
+
+    # Effective pension = 36_000 * 0.96 = 34_560 -> 10% = 3_456 -> abated = 31_104; plus 20_000 rent (no 6.8% CSG) = 51_104
+    assert float(
+        sim_ab.calculate("revenu_fiscal_de_reference", "2024")[0]
+    ) == pytest.approx(51_104.0, abs=0.1)
+    for var in (
+        "revenu_fiscal_de_reference",
+        "revenu_net_imposable",
+        "impot_revenu",
+        "prelevements_sociaux_patrimoine",
+        "revenu_disponible",
+    ):
+        assert float(sim_ab.calculate(var, "2024")[0]) == pytest.approx(
+            float(sim_ba.calculate(var, "2024")[0]), abs=1e-4
+        )

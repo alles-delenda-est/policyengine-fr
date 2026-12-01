@@ -145,6 +145,14 @@ def make_d_p6_targeted_pension_underindexation_reform(
 
             self.replace_variable(pension_retraite_effective)
 
+            exempts_foncier_csg = bool(
+                getattr(
+                    self.variables.get("revenu_fiscal_de_reference"),
+                    "_lvt_exempts_foncier_csg",
+                    False,
+                )
+            )
+
             class revenu_fiscal_de_reference_r(Variable):
                 value_type = float
                 entity = FoyerFiscal
@@ -158,6 +166,7 @@ def make_d_p6_targeted_pension_underindexation_reform(
                         period,
                         parameters,
                         pension_var="pension_retraite_effective",
+                        deduct_foncier_csg=not exempts_foncier_csg,
                     )
 
             revenu_fiscal_de_reference_r.__name__ = "revenu_fiscal_de_reference"
@@ -265,5 +274,11 @@ def make_d_p6_targeted_pension_underindexation_reform(
                 pension_retraite_nette_r,
             ):
                 self.replace_variable(v)
+            if exempts_foncier_csg:
+                setattr(
+                    self.variables["revenu_fiscal_de_reference"],
+                    "_lvt_exempts_foncier_csg",
+                    True,
+                )
 
     return DP6TargetedPensionReform
