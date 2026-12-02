@@ -38,6 +38,7 @@ Homepage = "https://github.com/alles-delenda-est/policyengine-fr"
 
 [project.scripts]
 policyengine-fr-studio = "policyengine_fr.studio:main"
+policyengine-fr-pop = "policyengine_fr.population.cli:main"
 
 [build-system]
 requires = ["hatchling"]
