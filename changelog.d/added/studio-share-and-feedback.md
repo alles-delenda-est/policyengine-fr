@@ -1,0 +1,1 @@
+Added upgraded `ShareMenu` (native mobile share + desktop Copy link / Email / LinkedIn / X dropdown + hero shortcut) and floating Supabase `FeedbackWidget` in `ui/` (reusing the `CapiModel` `feedback` table with app-prefixed page tag and opt-in scenario URL toggle).
