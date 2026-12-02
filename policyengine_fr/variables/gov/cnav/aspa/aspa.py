@@ -12,7 +12,14 @@ class aspa(Variable):
         "et R815-22). Pour une personne seule, plafond `plafond_seul` ; pour un "
         "couple dont les deux conjoints sont éligibles, plafond `plafond_couple` ; "
         "pour un couple dont un seul conjoint remplit la condition d'âge, "
-        "l'allocation est calculée sous `plafond_couple` puis bornée à `plafond_seul`."
+        "l'allocation est calculée sous `plafond_couple` puis bornée à `plafond_seul`.\n\n"
+        "Simplifications (documentées dans `modelled_policies.yaml`) : lissage annuel "
+        "(`/ 12`) au lieu de la fenêtre trimestrielle/annuelle de l'art. R815-22 ; "
+        "absence de dérogation à 62 ans pour inaptitude (art. L161-17-2) et de "
+        "taxation forfaitaire à 3 % de l'épargne non productrice (art. R815-25) ; "
+        "l'ARE est retenue nette (alignée sur `openfisca-france` "
+        "`base_ressources_minimum_vieillesse`) alors que salaires et pensions sont bruts ; "
+        "et récupération sur succession pilotée par `recours_aspa`."
     )
     definition_period = MONTH
     reference = "https://www.legifrance.gouv.fr/codes/article_lc/LEGIARTI000047451581"

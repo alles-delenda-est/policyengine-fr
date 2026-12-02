@@ -11,8 +11,9 @@ class csg_chomage_deductible(Variable):
     unit = EUR
     documentation = (
         "Part de la CSG chômage déductible de l'impôt sur le revenu (3,8 % aux "
-        "taux réduit et normal, CGI art. 154 quinquies II), après application "
-        "éventuelle de l'écrêtement SMIC (CSS art. L136-1-2)."
+        "taux réduit et normal, CGI art. 154 quinquies II), déterminée selon le "
+        "RFR de l'année N (simplification du RFR N-2) après application de "
+        "l'écrêtement SMIC au 1er janvier sur l'ARE seule (CSS art. L136-1-2)."
     )
     definition_period = YEAR
     reference = "https://www.legifrance.gouv.fr/codes/article_lc/LEGIARTI000042683600"

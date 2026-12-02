@@ -10,7 +10,7 @@ class mois_chomage(Variable):
     documentation = (
         "Nombre de mois équivalent temps plein au cours desquels l'allocataire "
         "perçoit l'ARE durant l'année simulée (vaut 12 par défaut). Permet de "
-        "proratiser le plancher d'écrêtement au SMIC (CSS art. L136-1-2, II, 4°) "
+        "proratiser le plancher d'écrêtement au SMIC (CSS art. L136-1-2) "
         "pour les chômeurs indemnisés sur une fraction de l'année.\n\n"
         "Avertissement (défaut = 12) : si une population ou un scénario saisit une "
         "allocation perçue sur moins de 12 mois sans renseigner `mois_chomage`, "

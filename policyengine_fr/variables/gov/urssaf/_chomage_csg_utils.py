@@ -5,16 +5,24 @@ def compute_are_prelevements(individu, period, parameters):
     """Compute statutory CSG (total & deductible) and CRDS on ARE unemployment benefit.
 
     Applies CSS art. L136-1-2 (98.25% base up to 4 PASS), art. L136-8 III (RFR tiers:
-    0% / 3.8% / 6.2%), and art. L136-1-2, II, 4° SMIC écrêtement comparing the
-    allocation itself against ``(mois_chomage / 12.0) * smic_annuel`` (omitting
-    *activité partielle* cumulative wage+allowance floors and the 3% AGIRC-ARRCO
-    complementary-pension levy on SJR).
+    0% / 3.8% / 6.2%), and the SMIC écrêtement comparing ``alloc`` alone against
+    ``(mois_chomage / 12.0) * smic_annuel``.
 
-    Follows ``openfisca_france``'s exact sequential retention order across the
-    margin ``marge = max(alloc - smic_floor, 0)`` (`remplacement.py`):
-    1. Non-deductible CSG (`csg_imposable`) is retained first;
-    2. Deductible CSG (`csg_deductible`) is retained second;
-    3. CRDS (`crds`) is retained third (i.e. reduced first under écrêtement).
+    Model simplifications (disclosed in ``modelled_policies.yaml``):
+    - RFR tiers are evaluated on **year-N** taxable income (``revenu_fiscal_de_reference``
+      including the gross ARE being taxed), rather than the statutory N-2 / N-3
+      reference (CSS art. L136-8 III).
+    - Unlike ``openfisca-france``, which includes ``remuneration_activite_nette`` in the
+      combined SMIC floor comparison, this implementation compares ``alloc`` alone to
+      the prorated SMIC floor and omits the 3% AGIRC-ARRCO complementary-pension levy on SJR.
+    - Reads the 1 January SMIC parameter for the whole ``YEAR`` period (omitting intra-year
+      steps such as 1 November 2024, ~0.3% floor understatement in 2024).
+
+    Sequential retention order under SMIC écrêtement matches ``openfisca-france``
+    (``remplacement.py``) across ``marge = max(alloc - smic_floor, 0)``:
+    1. Non-deductible CSG (``csg_imposable``) is retained first;
+    2. Deductible CSG (``csg_deductible``) is retained second;
+    3. CRDS (``crds``) is retained third (i.e. reduced first under écrêtement).
     """
     alloc = individu("allocation_chomage_brute", period)
     mois = min_(max_(individu("mois_chomage", period), 0), 12)

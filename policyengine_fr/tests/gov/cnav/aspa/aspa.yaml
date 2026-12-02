@@ -263,3 +263,32 @@
       fam2: {parents: [age65], enfants: []}
   output:
     aspa: [0, 1012.02]
+
+- name: Couple âgé dépassant plafond_couple sans salaire (20 400 €/an = 1 700 €/mois > 1 571,16 €) — ASPA nulle
+  absolute_error_margin: 0.01
+  period: 2024-01
+  input:
+    individus:
+      a1: {age: 70, pension_retraite: 12_000}
+      a2: {age: 68, pension_retraite: 8_400}
+    foyers_fiscaux:
+      ff1: {declarants: [a1, a2]}
+    familles:
+      fam1: {parents: [a1, a2], enfants: []}
+  output:
+    aspa_base_ressources: 1700.00
+    aspa: 0
+
+- name: Couple mixte (67 & 61 ans) avec 9 000 €/an de pension — complément sous plafond_couple (821,16 €/mois)
+  absolute_error_margin: 0.02
+  period: 2024-01
+  input:
+    individus:
+      a1: {age: 67, pension_retraite: 9_000}
+      a2: {age: 61}
+    foyers_fiscaux:
+      ff1: {declarants: [a1, a2]}
+    familles:
+      fam1: {parents: [a1, a2], enfants: []}
+  output:
+    aspa: 821.16

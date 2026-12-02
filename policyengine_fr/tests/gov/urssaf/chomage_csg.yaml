@@ -1,4 +1,4 @@
-# CSG, CRDS, écrêtement SMIC (proratisé `mois_chomage` + cumul activité `CSS L136-1-2`) et IR sur l'ARE
+# CSG, CRDS, écrêtement SMIC sur ARE seule (proratisé `mois_chomage`, CSS art. L136-1-2) et IR sur l'ARE
 # CSS art. L136-1-2, L136-8 III ; CGI art. 79 & 83 ; CASF R262-6
 
 - name: Chômeur seul 12 000 € ARE brute (< seuil RFR exonération) — 0 % CSG/CRDS
@@ -315,3 +315,46 @@
   output:
     # ARE déclarée = 95000 - 95000*0.9825*0.038 = 91 453,18 -> salaire_imposable = 82 307,86 ∈ (74 966, 99 922] -> AF tranche 2 (0,5 × 1771,44 = 885,72 €)
     allocations_familiales: 885.72
+
+- name: "Bornes RFR exactes (<= seuil) 12 230 € et 15 988 € — passage 0 % -> 3,8 % -> 6,2 %"
+  absolute_error_margin: 0.05
+  period: 2024
+  input:
+    individus:
+      b_exo: {age: 40, allocation_chomage_brute: 10_000, mois_chomage: 0, revenus_capital: 3_230}
+      b_red_lo: {age: 40, allocation_chomage_brute: 10_000, mois_chomage: 0, revenus_capital: 3_231}
+      b_red_hi: {age: 40, allocation_chomage_brute: 10_000, mois_chomage: 0, revenus_capital: 6_988}
+      b_norm: {age: 40, allocation_chomage_brute: 10_000, mois_chomage: 0, revenus_capital: 6_989}
+    foyers_fiscaux:
+      ff1: {declarants: [b_exo]}
+      ff2: {declarants: [b_red_lo]}
+      ff3: {declarants: [b_red_hi]}
+      ff4: {declarants: [b_norm]}
+    familles:
+      fam1: {parents: [b_exo], enfants: []}
+      fam2: {parents: [b_red_lo], enfants: []}
+      fam3: {parents: [b_red_hi], enfants: []}
+      fam4: {parents: [b_norm], enfants: []}
+    menages:
+      m1: {personnes_de_reference: [b_exo]}
+      m2: {personnes_de_reference: [b_red_lo]}
+      m3: {personnes_de_reference: [b_red_hi]}
+      m4: {personnes_de_reference: [b_norm]}
+  output:
+    csg_chomage: [0, 373.35, 373.35, 609.15]
+
+- name: "ARE exactement égale à 4 PASS (185 472 € en 2024) — abattement 1,75 % plein sur 4 PASS"
+  absolute_error_margin: 0.1
+  period: 2024
+  input:
+    individus:
+      a1: {age: 45, allocation_chomage_brute: 185_472}
+    foyers_fiscaux:
+      ff1: {declarants: [a1]}
+    familles:
+      fam1: {parents: [a1], enfants: []}
+    menages:
+      m1: {personnes_de_reference: [a1]}
+  output:
+    # assiette = 185472 * 0.9825 = 182 226,24 -> CSG 6.2% = 11 298,0269
+    csg_chomage: 11_298.03

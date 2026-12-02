@@ -96,12 +96,16 @@ class aspa_base_ressources(Variable):
     documentation = (
         "Ressources mensuelles prises en compte pour le calcul de l'ASPA "
         "(CSS art. R815-22 et R815-29) sur les seuls conjoints/parents du foyer "
-        "(hors revenus des enfants) : pensions brutes (`pension_retraite / 12`), "
-        "salaires bruts (`/ 12`) après abattement forfaitaire de 0,3 SMIC mensuel "
-        "(personne seule) ou 0,5 SMIC mensuel (couple), allocations chômage nettes "
-        "(`allocation_chomage_nette / 12`), pensions alimentaires perçues, revenus "
+        "(hors revenus des enfants, lissage annuel `/ 12` en simplification de la "
+        "fenêtre trimestrielle/annuelle de l'art. R815-22) : pensions brutes "
+        "(`pension_retraite / 12`), salaires bruts (`/ 12`) après abattement "
+        "forfaitaire de 0,3 SMIC mensuel (personne seule) ou 0,5 SMIC mensuel "
+        "(couple, SMIC du 1er janvier), allocations chômage nettes "
+        "(`allocation_chomage_nette / 12`, aligné sur `openfisca-france` "
+        "`base_ressources_minimum_vieillesse`), pensions alimentaires perçues, revenus "
         "du capital et revenus fonciers nets, sous déduction des pensions "
-        "alimentaires versées."
+        "alimentaires versées et sans taxation forfaitaire à 3 % de l'épargne non "
+        "productrice (art. R815-25)."
     )
     definition_period = MONTH
     reference = "https://www.legifrance.gouv.fr/codes/article_lc/LEGIARTI000038710018"

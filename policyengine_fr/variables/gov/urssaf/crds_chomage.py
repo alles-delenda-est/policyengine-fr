@@ -12,8 +12,9 @@ class crds_chomage(Variable):
     documentation = (
         "CRDS de 0,5 % sur l'assiette CSG/CRDS des allocations chômage (ord. "
         "n° 96-50 du 24 janvier 1996, art. 14), exonérée lorsque la CSG chômage "
-        "est à taux nul et réduite en priorité sous l'écrêtement SMIC (CSS art. "
-        "L136-1-2)."
+        "(évaluée sur le RFR de l'année N, simplification du RFR N-2) est à taux "
+        "nul et réduite en priorité sous l'écrêtement SMIC au 1er janvier sur "
+        "l'ARE seule (CSS art. L136-1-2)."
     )
     definition_period = YEAR
     reference = "https://www.legifrance.gouv.fr/loda/article_lc/LEGIARTI000037947694"

@@ -93,10 +93,11 @@ core:
     - >-
       Allocations familiales (`allocations_familiales`) — ressources de l'année N
       au lieu de N-2 : la modulation et le complément dégressif (CSS art. D521-1)
-      utilisent la somme de `salaire_imposable` et de `pensions_imposables` de
-      l'année courante de la famille en lieu et place du revenu net catégoriel
-      N-2 complet (CSS art. R532-3, hors revenus fonciers). Garde alternée,
-      forfait des 20 ans et plancher de versement non modélisés.
+      utilisent la somme de `salaire_imposable` (qui inclut l'ARE déclarée nette
+      de CSG déductible) et de `pensions_imposables` de l'année courante de la
+      famille en lieu et place du revenu net catégoriel N-2 complet (CSS art.
+      R532-3, hors revenus fonciers). Garde alternée, forfait des 20 ans et
+      plancher de versement non modélisés.
     - >-
       Allocation de soutien familial (`allocation_soutien_familial`) — calcul
       familial et proxy monoparental : le droit est inféré du seul critère
@@ -190,9 +191,12 @@ core:
       6,2 %) sont évalués sur le RFR N incluant `allocation_chomage_brute` (sans
       condition de franchissement N-2 et N-3, évitant la circularité mais
       majorant marginalement le RFR lu par la CEHR et `taux_csg_pension`) ;
-      l'écrêtement SMIC compare l'ARE seule au SMIC proratisé (`mois_chomage /
-      12`, sans activité partielle) selon l'ordre `openfisca-france` (CSG
-      imposable conservée en premier, puis CSG déductible, puis CRDS écrêtée en
-      premier) — attention : avec `mois_chomage = 12` par défaut, toute ARE
-      annuelle < 12 SMIC (~21 203 €) est exonérée même pour une période courte ;
-      et l'abattement IR de 10 % applique le plancher général (CGI art. 83, 3°).
+      l'écrêtement SMIC retient le SMIC au 1er janvier (sous-estimant d'environ
+      0,3 % le plancher 2024 après la hausse du 1er novembre 2024) et compare
+      l'ARE seule au SMIC proratisé (`mois_chomage / 12`) — à la différence
+      d'`openfisca-france`, qui ajoute `remuneration_activite_nette` au
+      plancher — selon l'ordre `openfisca-france` (CSG imposable conservée en
+      premier, puis CSG déductible, puis CRDS écrêtée en premier) — attention :
+      avec `mois_chomage = 12` par défaut, toute ARE annuelle < 12 SMIC
+      (~21 203 €) est exonérée même pour une période courte ; et l'abattement
+      IR de 10 % applique le plancher général (CGI art. 83, 3°).
