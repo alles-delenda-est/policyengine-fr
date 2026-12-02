@@ -47,6 +47,9 @@ UI_DIST_DIR = REPO_ROOT / "ui" / "dist"
 POLICIES_YAML_PATH = PACKAGE_DIR / "modelled_policies.yaml"
 
 BASE_SYSTEM = CountryTaxBenefitSystem()
+# Keep an untouched base system exclusively for Reform cloning (guards against
+# `policyengine_core` cached ParameterNodeAtInstant bleed on queried systems).
+_PRISTINE_BASE_SYSTEM = CountryTaxBenefitSystem()
 
 INDIVIDU_VARS = (
     "salaire_brut",
@@ -192,7 +195,7 @@ def get_reformed_system(norm: tuple[Any, ...]) -> CountryTaxBenefitSystem:
             for cls in sub_reforms:
                 cls.apply(self)
 
-    return StudioCombinedReform(BASE_SYSTEM)
+    return StudioCombinedReform(_PRISTINE_BASE_SYSTEM)
 
 
 def build_situation(household: dict[str, Any], year: str) -> dict[str, Any]:
@@ -899,11 +902,23 @@ class StudioRequestHandler(BaseHTTPRequestHandler):
             lambda n: self.rfile.read(n) if n is not None else self.rfile.read(),
         )
         self.send_response(status)
+        if status == HTTPStatus.REQUEST_ENTITY_TOO_LARGE:
+            self.close_connection = True
+            self.send_header("Connection", "close")
         for name, val in resp_headers:
             self.send_header(name, val)
         self.end_headers()
         if body:
             self.wfile.write(body)
+        self.wfile.flush()
+        if status == HTTPStatus.REQUEST_ENTITY_TOO_LARGE:
+            # Drain small remainder (< 256 KiB) so Windows TCP does not send RST before client reads 413.
+            try:
+                rem = int(headers.get("content-length") or 0)
+                if 0 < rem <= 262_144:
+                    self.rfile.read(rem)
+            except Exception:
+                pass
 
     def do_OPTIONS(self) -> None:
         self._handle()

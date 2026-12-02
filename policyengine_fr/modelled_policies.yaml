@@ -11,17 +11,20 @@ core:
     - Pensions alimentaires — déduction du revenu global (versées) et imposition après abattement commun de 10 % (perçues)
     - Allocations familiales — base par nombre d'enfants, modulation sur salaires et pensions imposables avec complément dégressif (CSS art. D521-1), majoration pour âge
     - Allocation de soutien familial (ASF) — taux simple, en complément différentiel de la pension alimentaire perçue (famille monoparentale)
-    - Revenu de solidarité active (RSA) — montant forfaitaire (socle + majoration parent isolé), forfait logement, base ressources nette (salaires, retraites, pensions alimentaires, revenus du capital et fonciers nets, AF hors majoration d'âge et forfait ASF), condition d'âge/parentalité et seuil de versement de 6 €/mois
+    - Revenu de solidarité active (RSA) — montant forfaitaire (socle + majoration parent isolé), forfait logement, base ressources nette (salaires, retraites, allocations chômage nettes, ASPA, pensions alimentaires, revenus du capital et fonciers nets, AF hors majoration d'âge et forfait ASF), condition d'âge/parentalité et seuil de versement de 6 €/mois
+    - Allocation de solidarité aux personnes âgées (ASPA) — minimum vieillesse différentiel dès 65 ans (plafonds personne seule / couple, plafonnement individuel si un seul conjoint éligible, abattement d'activité de 0,3 / 0,5 SMIC mensuel) et interrupteur `recours_aspa`
+    - Allocations chômage (ARE — chaîne prélèvements sociaux et IR) — `allocation_chomage_brute` → CSG (0 % / 3,8 % / 6,2 %) et CRDS (0,5 %) avec écrêtement SMIC (CRDS écrêtée en premier, puis CSG déductible, puis CSG imposable), inclusion au barème IR avec abattement de 10 % et intégration à la base ressources RSA/ASPA
     - Prime d'activité (PPA) — montant forfaitaire familial, bonification individuelle (59 à 120 SMIC horaires), pente de 61 % sur les revenus professionnels nets, forfait logement et seuil de versement de 15 €/mois
     - Fiscalité du capital et des hauts revenus — PFU / flat tax (12,8 % IR sur `revenus_capital`), prélèvements sociaux sur le patrimoine (17,2 % en 2024–2025 ; 18,6 % sur `revenus_capital` dès 2026 et maintien à 17,2 % sur revenus fonciers et plus-values immobilières selon LFSS 2026 art. 12), revenus fonciers nets (micro-foncier 30 % ou réel), plus-values immobilières (19 %), CEHR (3 % / 4 %) et IFI (abattement 30 % résidence principale, assujettissement > 1,3 M€, décote)
     - Fiscalité locale et foncière — taxe foncière (`taxe_fonciere_locale` + 3 % CGI art. 1641), taxe d'habitation sur les résidences secondaires (`thrs_locale` + 3 % CGI art. 1641) et taxe sur la valeur du sol (`taxe_valeur_sol`), accompagnées des réformes paramétrées (`policyengine_fr.reforms.lvt_shift` — en S3/S3_IFI les loyers sont exonérés d'IR et de prélèvements sociaux mais conservés dans le RFR et les bases ressources — et `budget_levers`)
-    - Revenu disponible — agrégat ménage net d'impôts directs, de cotisations/prélèvements sociaux et incluant les prestations sociales modélisées (2024–2025)
+    - Taux de TVA paramétrés (`gov.dgfip.tva` : 20 % / 10 % / 5,5 % / 2,1 %) et réforme `make_tva_delta_reform` (hors `revenu_disponible`, défini avant TVA selon Insee c1352)
+    - Revenu disponible — agrégat ménage net d'impôts directs, de cotisations/prélèvements sociaux et incluant les prestations sociales modélisées ainsi que l'ARE nette et l'ASPA (2024–2025)
   not_modelled:
     - Contribution différentielle sur les hauts revenus (CDHR, CGI art. 224, applicable aux revenus 2025)
     - Réductions et crédits d'impôt sur le revenu (emploi à domicile, garde d'enfants, dons, investissements locatifs…)
     - Aides personnelles au logement (APL, ALS, ALF)
-    - Autres prestations familiales et minima sociaux (PAJE, complément familial, ARS, AAH, AEEH, ASPA)
-    - Revenus de remplacement hors retraite (allocations chômage ARE, indemnités journalières)
+    - Autres prestations familiales et minima sociaux (PAJE, complément familial, ARS, AAH, AEEH)
+    - Indemnités journalières (maladie, maternité) et droits bruts Unédic (SJR/durée d'affiliation)
     - Revenus des travailleurs indépendants et non-salariés (BIC, BNC, BA, micro-entrepreneurs)
     - Régimes spéciaux, fonction publique, régime local d'Alsace-Moselle et règles spécifiques aux DOM
   simplifications:
@@ -90,10 +93,11 @@ core:
     - >-
       Allocations familiales (`allocations_familiales`) — ressources de l'année N
       au lieu de N-2 : la modulation et le complément dégressif (CSS art. D521-1)
-      utilisent la somme de `salaire_imposable` et de `pensions_imposables` de
-      l'année courante de la famille en lieu et place du revenu net catégoriel
-      N-2 complet (CSS art. R532-3, hors revenus fonciers). Garde alternée,
-      forfait des 20 ans et plancher de versement non modélisés.
+      utilisent la somme de `salaire_imposable` (qui inclut l'ARE déclarée nette
+      de CSG déductible) et de `pensions_imposables` de l'année courante de la
+      famille en lieu et place du revenu net catégoriel N-2 complet (CSS art.
+      R532-3, hors revenus fonciers). Garde alternée, forfait des 20 ans et
+      plancher de versement non modélisés.
     - >-
       Allocation de soutien familial (`allocation_soutien_familial`) — calcul
       familial et proxy monoparental : le droit est inféré du seul critère
@@ -163,5 +167,36 @@ core:
     - >-
       Périmètre géographique — France métropolitaine uniquement : les réfactions
       d'impôt sur le revenu DOM (30 % / 40 %, CGI art. 197, I, 3), les barèmes et
-      montants spécifiques outre-mer (RSA, AF, exonérations LODEOM) et le régime
+      montants spécifiques outre-mer (RSA, AF, LODEOM) et le régime
       local d'Alsace-Moselle ne sont pas modélisés.
+    - >-
+      ASPA (`aspa`, `aspa_base_ressources`) — lissage annuel (`/ 12`), ressources
+      des seuls conjoints (`Famille.PARENT`) et hors récupération successorale :
+      les pensions et salaires (après abattement CSS art. R815-29 de 0,3 / 0,5
+      SMIC mensuel au SMIC du 1er janvier) sont comptés bruts (art. R815-22),
+      l'ARE est comptée nette (`allocation_chomage_nette`, comme dans
+      `openfisca-france`), sur les seuls conjoints (revenus d'enfants exclus et
+      quotient foyer calculé sur les seuls conjoints) et nets des pensions
+      alimentaires versées, lissés sur 12 mois ; la dérogation d'âge pour
+      inaptitude au travail (62 ans, art. L161-17-2), la taxation forfaitaire
+      à 3 % de l'épargne non productrice (art. R815-25) et le recouvrement sur
+      succession (art. L815-13) ne sont pas modélisés (interrupteur `recours_aspa`).
+    - >-
+      Allocation chômage (`allocation_chomage_brute` → `csg_chomage`,
+      `allocation_chomage_nette`) — montant brut et mois d'indemnisation saisis
+      (`mois_chomage = 12` par défaut), RFR N sans condition bisannuelle N-2/N-3
+      et hors participation 3 % retraite complémentaire : le SJR, la durée
+      Unédic et la contribution de 3 % sur le SJR pour retraite complémentaire
+      AGIRC-ARRCO ne sont pas modélisés ; les seuils de CSG (0 % / 3,8 % /
+      6,2 %) sont évalués sur le RFR N incluant `allocation_chomage_brute` (sans
+      condition de franchissement N-2 et N-3, évitant la circularité mais
+      majorant marginalement le RFR lu par la CEHR et `taux_csg_pension`) ;
+      l'écrêtement SMIC retient le SMIC au 1er janvier (sous-estimant d'environ
+      0,3 % le plancher 2024 après la hausse du 1er novembre 2024) et compare
+      l'ARE seule au SMIC proratisé (`mois_chomage / 12`) — à la différence
+      d'`openfisca-france`, qui ajoute `remuneration_activite_nette` au
+      plancher — selon l'ordre `openfisca-france` (CSG imposable conservée en
+      premier, puis CSG déductible, puis CRDS écrêtée en premier) — attention :
+      avec `mois_chomage = 12` par défaut, toute ARE annuelle < 12 SMIC
+      (~21 203 €) est exonérée même pour une période courte ; et l'abattement
+      IR de 10 % applique le plancher général (CGI art. 83, 3°).

@@ -11,6 +11,7 @@ class rsa_base_ressources(Variable):
         "et s.). Somme, au niveau de la famille :\n"
         "- salaire net annuel des membres (`salaire_net`) ÷ 12 ;\n"
         "- pension de retraite nette (`pension_retraite_nette`) ÷ 12 ;\n"
+        "- allocation chômage nette (`allocation_chomage_nette`) ÷ 12 et ASPA (`aspa`, subsidiarité CASF L262-10) ;\n"
         "- pensions alimentaires perçues ÷ 12 ;\n"
         "- revenus de capitaux mobiliers perçus (`revenus_capital`) ÷ 12 et "
         "revenus fonciers nets du foyer (`revenus_fonciers_nets`) ÷ 12 ;\n"
@@ -45,6 +46,10 @@ class rsa_base_ressources(Variable):
         retraite = (
             famille.sum(individus("pension_retraite_nette", period.this_year)) / 12
         )
+        chomage = (
+            famille.sum(individus("allocation_chomage_nette", period.this_year)) / 12
+        )
+        aspa = famille("aspa", period)
         pensions = (
             famille.sum(individus("pensions_alimentaires_percues", period.this_year))
             / 12
@@ -74,4 +79,14 @@ class rsa_base_ressources(Variable):
         asf_plafond = bmaf * rsa.forfait_asf * nb_enfants
         asf_retenue = min_(asf, asf_plafond)
 
-        return salaire + retraite + pensions + capital + foncier + af_base + asf_retenue
+        return (
+            salaire
+            + retraite
+            + chomage
+            + aspa
+            + pensions
+            + capital
+            + foncier
+            + af_base
+            + asf_retenue
+        )

@@ -221,6 +221,30 @@ enumerated below and mirrored 1-for-1 under `simplifications:` in
 16. **Metropolitan France only.** DOM income-tax reductions (30 % / 40 %, CGI
     art. 197, I, 3), overseas benefit schedules (RSA, AF, LODEOM), and
     Alsace-Moselle local rules are not modelled.
+17. **ASPA smooths annual incomes (`/ 12`), restricts to `Famille.PARENT`,
+    and omits age-62 disability, 3 % dormant savings, and estate recovery.**
+    `aspa_base_ressources` counts gross pensions, gross wages (after the CSS
+    art. R815-29 0,3 / 0,5 monthly SMIC abatement at 1-January SMIC), and net
+    ARE (`allocation_chomage_nette`, matching `openfisca-france`) divided by 12
+    on spouses/parents only (excluding children's incomes and dividing
+    foyer-level rents/alimony across parent declarants only) net of paid
+    alimony ; age-62 incapacity retirement, 3 % imputed return on dormant
+    savings (art. R815-25), and estate recovery (art. L815-13) are omitted
+    (take-up can be toggled via `recours_aspa`).
+18. **ARE omits Unédic SJR rules and the 3 % complementary-pension levy, uses
+    same-year pre-CSG RFR (without N-2/N-3 lookback), and tests the SMIC floor
+    on ARE alone.** Unédic SJR entitlement and the deductible 3 % AGIRC-ARRCO
+    complementary-pension contribution withheld on SJR are not modelled ; CSG
+    tiers (0 % / 3,8 % / 6,2 %) read current-year RFR using
+    `allocation_chomage_brute` without the N-2/N-3 two-year crossing rule
+    (avoiding a cycle with `csg_chomage_deductible`, while slightly overstating
+    the RFR also read by CEHR and pension CSG) ; SMIC *écrêtement* compares ARE
+    alone to `(mois_chomage / 12) × SMIC` (without *activité partielle*) in
+    `openfisca-france`'s retention order (imposable CSG kept first, then
+    deductible CSG, then CRDS — caveat: with the default `mois_chomage = 12`,
+    short spells totaling < 12 months of SMIC are silently exempted unless
+    `mois_chomage` is supplied) ; and the long-term-unemployed higher 10 % IR
+    floor (CGI art. 83, 3°) is omitted.
 
 ---
 
@@ -232,10 +256,11 @@ enumerated below and mirrored 1-for-1 under `simplifications:` in
 - **Income tax reductions & credits** — childcare (*frais de garde*), domestic
   employment (*emploi à domicile*), charitable donations, Pinel/Denormandie.
 - **Housing benefits** — APL, ALS, ALF (Stage B4 of the benefit roadmap).
-- **Other family, disability & minimum-old-age benefits** — PAJE, *complément
-  familial*, ARS, AAH, AEEH, ASPA, Bourses scolaires.
-- **Non-pension replacement income** — unemployment insurance (ARE) and daily
-  sickness/maternity allowances (*indemnités journalières*).
+- **Other family, disability & solidarity benefits** — PAJE, *complément
+  familial*, ARS, AAH, AEEH, Bourses scolaires.
+- **Daily sickness/maternity allowances and Unédic SJR rules** (*indemnités
+  journalières*, SJR/duration entitlement ; ARE tax-levy chain is modelled from
+  input `allocation_chomage_brute`).
 - **Self-employed & unincorporated business income** — BIC, BNC, BA,
   *micro-entrepreneurs*.
 - **Overseas departments (DOM)** and special / civil-service pension & contribution

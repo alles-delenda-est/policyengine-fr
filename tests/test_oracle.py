@@ -23,10 +23,23 @@ def _live_model_value(row: dict) -> float:
     y = str(row["period"])
     salaires_decl = inp.get("salaires")
     salaires_bruts = inp.get("salaires_bruts")
-    incomes = salaires_bruts if salaires_bruts is not None else salaires_decl
+    are_brut = inp.get("are_brut")
+    pensions_retraite = inp.get("pensions_retraite")
+    ages = inp.get("age")
+    if salaires_bruts is not None:
+        incomes = salaires_bruts
+    elif salaires_decl is not None:
+        incomes = salaires_decl
+    elif are_brut is not None:
+        incomes = [0] * len(are_brut)
+    elif pensions_retraite is not None:
+        incomes = [0] * len(pensions_retraite)
+    else:
+        incomes = [0]
     use_brut = salaires_bruts is not None
     pensions = inp.get("pensions")
     is_cadre = bool(inp.get("cadre", False))
+    y_param = y.split("-")[0]
 
     individus = {}
     adults, kids = [], []
@@ -34,17 +47,21 @@ def _live_model_value(row: dict) -> float:
         pid = f"a{i + 1}"
         adults.append(pid)
         individus[pid] = {
-            ("salaire_brut" if use_brut else "salaire_declare"): {y: val},
-            "age": {y: 40},
+            ("salaire_brut" if use_brut else "salaire_declare"): {y_param: val},
+            "age": {y_param: ages[i] if ages else 40},
         }
         if is_cadre:
-            individus[pid]["cadre"] = {y: True}
+            individus[pid]["cadre"] = {y_param: True}
         if pensions is not None:
-            individus[pid]["pensions_alimentaires_percues"] = {y: pensions[i]}
+            individus[pid]["pensions_alimentaires_percues"] = {y_param: pensions[i]}
+        if are_brut is not None:
+            individus[pid]["allocation_chomage_brute"] = {y_param: are_brut[i]}
+        if pensions_retraite is not None:
+            individus[pid]["pension_retraite"] = {y_param: pensions_retraite[i]}
     for j, age in enumerate(inp.get("enfants", [])):
         cid = f"e{j + 1}"
         kids.append(cid)
-        individus[cid] = {"age": {y: age}}
+        individus[cid] = {"age": {y_param: age}}
 
     menage = {"personnes_de_reference": [adults[0]]}
     if len(adults) > 1:
@@ -58,7 +75,7 @@ def _live_model_value(row: dict) -> float:
             "ff": {
                 "declarants": adults,
                 "personnes_a_charge": kids,
-                "parent_isole": {y: bool(inp.get("parent_isole", False))},
+                "parent_isole": {y_param: bool(inp.get("parent_isole", False))},
             }
         },
         "familles": {"fam": {"parents": adults, "enfants": kids}},

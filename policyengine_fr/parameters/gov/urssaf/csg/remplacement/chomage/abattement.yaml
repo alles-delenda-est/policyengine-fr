@@ -1,0 +1,11 @@
+description: Abattement d'assiette pour frais sur les allocations chômage (1,75 % jusqu'à 4 PASS annuels, 0 % au-delà), portant l'assiette à 98,25 %.
+values:
+  2012-01-01: 0.0175
+metadata:
+  unit: /1
+  label: Abattement d'assiette CSG/CRDS (allocations chômage)
+  reference:
+    - title: Article L136-1-2 du Code de la sécurité sociale (abattement de 1,75 % sur les revenus de remplacement)
+      href: https://www.legifrance.gouv.fr/codes/article_lc/LEGIARTI000037385967
+    - title: Unédic — Retenues sociales sur les allocations
+      href: https://www.unedic.org/indemnisation/fiches-thematiques/retenues-sociales-sur-les-allocations

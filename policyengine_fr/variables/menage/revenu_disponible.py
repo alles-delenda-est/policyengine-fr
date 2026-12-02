@@ -25,7 +25,7 @@ class revenu_disponible(Variable):
         "        − prelevements_sociaux_patrimoine − ifi − pensions_alimentaires_versees\n"
         "        − taxe_fonciere − taxe_habitation_residence_secondaire − taxe_valeur_sol\n"
         "        + allocations_familiales + allocation_soutien_familial\n"
-        "        + rsa + prime_activite"
+        "        + rsa + prime_activite + allocation_chomage_nette + aspa"
     )
     definition_period = YEAR
     reference = "https://www.insee.fr/fr/metadonnees/definition/c1352"
@@ -34,6 +34,9 @@ class revenu_disponible(Variable):
         salaire_brut = menage.sum(menage.members("salaire_brut", period))
         pension_retraite_nette = menage.sum(
             menage.members("pension_retraite_nette", period)
+        )
+        allocation_chomage_nette = menage.sum(
+            menage.members("allocation_chomage_nette", period)
         )
         pensions_percues = menage.sum(
             menage.members("pensions_alimentaires_percues", period)
@@ -87,10 +90,12 @@ class revenu_disponible(Variable):
         allocation_soutien_familial = sum_famille_add("allocation_soutien_familial")
         rsa = sum_famille_add("rsa")
         prime_activite = sum_famille_add("prime_activite")
+        aspa = sum_famille_add("aspa")
 
         return (
             salaire_brut
             + pension_retraite_nette
+            + allocation_chomage_nette
             + pensions_percues
             + revenus_capital
             + loyers_economiques
@@ -112,4 +117,5 @@ class revenu_disponible(Variable):
             + allocation_soutien_familial
             + rsa
             + prime_activite
+            + aspa
         )

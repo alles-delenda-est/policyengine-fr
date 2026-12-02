@@ -1,0 +1,9 @@
+description: Taux intermédiaire de la taxe sur la valeur ajoutée (TVA) en France métropolitaine (10 %).
+values:
+  2014-01-01: 0.10
+metadata:
+  unit: /1
+  label: TVA — taux intermédiaire (10 %)
+  reference:
+    - title: Article 279 du Code général des impôts (taux intermédiaire de 10 %)
+      href: https://www.legifrance.gouv.fr/codes/article_lc/LEGIARTI000048802203

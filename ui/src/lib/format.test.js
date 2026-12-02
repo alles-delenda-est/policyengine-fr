@@ -63,8 +63,14 @@ describe('Studio formatting & URL state helpers', () => {
         baseline: { revenu_disponible: 24000 },
         reform: { revenu_disponible: 25200 },
       },
-      rows: [{ section: '=Injected', label: 'Revenu disponible', key: 'revenu_disponible' }],
+      rows: [
+        { section: '=Injected', label: ' =SUM(A1)', key: 'revenu_disponible' },
+        { section: '\n=1+1', label: ' +CMD', key: 'revenu_disponible' },
+        { section: '@HYPERLINK', label: '\t-2+3', key: 'revenu_disponible' },
+      ],
     })
-    expect(csv).toContain("'=Injected;Revenu disponible;revenu_disponible;24000,00;2000,00;25200,00;2100,00;1200,00")
+    expect(csv).toContain("'=Injected;' =SUM(A1);revenu_disponible;24000,00;2000,00;25200,00;2100,00;1200,00")
+    expect(csv).toContain('"\'\n=1+1";\' +CMD;revenu_disponible;')
+    expect(csv).toContain("'@HYPERLINK;'\t-2+3;revenu_disponible;")
   })
 })

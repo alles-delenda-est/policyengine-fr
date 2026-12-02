@@ -1,16 +1,31 @@
 from policyengine_fr.model_api import *
 
 
+from policyengine_fr.variables.gov.dgfip.ir.salaire_imposable import (
+    compute_salaire_imposable_from_declare,
+)
+
+
 def compute_revenu_fiscal_de_reference(
     foyer_fiscal,
     period,
     parameters,
     *,
     pension_var: str = "pension_retraite",
+    chomage_var: str = "allocation_chomage_brute",
     deduct_foncier_csg: bool = True,
 ):
-    """Shared RFR formula parameterized for base simulation and reforms (D-P6 / LVT S3)."""
-    salaires = foyer_fiscal.sum(foyer_fiscal.members("salaire_imposable", period))
+    """Shared RFR formula parameterized for base simulation and reforms (D-P6 / ARE / LVT S3).
+
+    Uses pre-CSG replacement incomes (`pension_retraite` and `allocation_chomage_brute`)
+    before deductible replacement CSG so `taux_csg_pension` and `csg_chomage` remain
+    cycle-free within year N.
+    """
+    p_sal = parameters(period).gov.dgfip.ir.abattement_salaires
+    sal_decl = foyer_fiscal.members("salaire_declare", period) + foyer_fiscal.members(
+        chomage_var, period
+    )
+    salaires = foyer_fiscal.sum(compute_salaire_imposable_from_declare(sal_decl, p_sal))
     p = parameters(period).gov.dgfip.ir.abattement_pensions
     pension_i = foyer_fiscal.members(pension_var, period) + foyer_fiscal.members(
         "pensions_alimentaires_percues", period
@@ -54,7 +69,11 @@ class revenu_fiscal_de_reference(Variable):
     unit = EUR
     documentation = (
         "Proxy du revenu fiscal de référence (RFR, CGI art. 1417 IV) du foyer "
-        "fiscal sur le périmètre modélisé : additionne les salaires imposables, "
+        "fiscal sur le périmètre modélisé : additionne les salaires imposables "
+        "(incluant ici `allocation_chomage_brute` avant CSG déductible afin "
+        "d'éviter toute circularité en année courante N avec `csg_chomage`, ce "
+        "qui majore légèrement le RFR d'environ `0,9 × csg_chomage_deductible` "
+        "avec effet marginal sur la CEHR et `taux_csg_pension`), "
         "les pensions de retraite et pensions alimentaires perçues après "
         "l'abattement mutualisé de 10 % plafonné et assorti du plancher par "
         "bénéficiaire (CGI art. 158, 5, a — évalué sur `pension_retraite` brute "

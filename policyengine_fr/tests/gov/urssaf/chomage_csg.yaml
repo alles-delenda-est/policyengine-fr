@@ -1,0 +1,392 @@
+# CSG, CRDS, écrêtement SMIC sur ARE seule (proratisé `mois_chomage`, CSS art. L136-1-2) et IR sur l'ARE
+# CSS art. L136-1-2, L136-8 III ; CGI art. 79 & 83 ; CASF R262-6
+
+- name: Chômeur seul 12 000 € ARE brute (< seuil RFR exonération) — 0 % CSG/CRDS
+  absolute_error_margin: 0.05
+  period: 2024
+  input:
+    individus:
+      a1: {age: 35, allocation_chomage_brute: 12_000}
+    foyers_fiscaux:
+      ff1: {declarants: [a1]}
+    familles:
+      fam1: {parents: [a1], enfants: []}
+    menages:
+      m1: {personnes_de_reference: [a1]}
+  output:
+    csg_chomage: 0
+    csg_chomage_deductible: 0
+    crds_chomage: 0
+    allocation_chomage_nette: 12_000
+
+- name: "Chômeur seul 22 000 € ARE brute (12 mois) — écrêtement SMIC (ordre openfisca-france : imposable -> déductible -> CRDS)"
+  absolute_error_margin: 0.1
+  period: 2024
+  input:
+    individus:
+      a1: {age: 35, allocation_chomage_brute: 22_000}
+    foyers_fiscaux:
+      ff1: {declarants: [a1]}
+    familles:
+      fam1: {parents: [a1], enfants: []}
+    menages:
+      m1: {personnes_de_reference: [a1]}
+  output:
+    # marge = 22 000 - 21 203,466 = 796,534
+    # CSG imp. (2,4% * 21 615 = 518,76) conservée en plein ; CSG ded. réduite à 796,534 - 518,76 = 277,774 ; CRDS = 0
+    crds_chomage: 0
+    csg_chomage: 796.534
+    csg_chomage_deductible: 277.774
+    allocation_chomage_nette: 21_203.466
+
+- name: Chômeur 12 mois à 14 600 € ARE (40 €/j < SMIC) + 60 000 € salaire annuel — ARE exonérée par écrêtement SMIC (CSS L136-1-2)
+  absolute_error_margin: 0.05
+  period: 2024
+  input:
+    individus:
+      a1: {age: 35, allocation_chomage_brute: 14_600, mois_chomage: 12, salaire_brut: 60_000}
+    foyers_fiscaux:
+      ff1: {declarants: [a1]}
+    familles:
+      fam1: {parents: [a1], enfants: []}
+    menages:
+      m1: {personnes_de_reference: [a1]}
+  output:
+    # Le salaire d'un autre emploi dans l'année n'est pas de l'activité partielle :
+    # ARE 14 600 < SMIC 12 mois (21 203,47) -> CSG et CRDS chômage = 0 !
+    csg_chomage: 0
+    crds_chomage: 0
+
+- name: Chômeur 6 mois à 11 000 € ARE (60 €/j > SMIC) + 6 000 € salaire — écrêté au surplus au-dessus du SMIC 6 mois (398,27 €)
+  absolute_error_margin: 0.2
+  period: 2024
+  input:
+    individus:
+      a1: {age: 35, allocation_chomage_brute: 11_000, mois_chomage: 6, salaire_brut: 6_000}
+    foyers_fiscaux:
+      ff1: {declarants: [a1]}
+    familles:
+      fam1: {parents: [a1], enfants: []}
+    menages:
+      m1: {personnes_de_reference: [a1]}
+  output:
+    # RFR = 14 495 ∈ (12 230, 15 988] -> taux réduit 3,8 % + CRDS 0,5 %
+    # brut = 11 000 * 0,9825 * 0,043 = 464,72 > marge SMIC 6 mois (11 000 - 10 601,73 = 398,27)
+    # Priorité URSSAF : CRDS (54,04) -> 0 ; CSG déductible (410,69) -> 398,27
+    crds_chomage: 0
+    csg_chomage: 398.27
+    csg_chomage_deductible: 398.27
+    allocation_chomage_nette: 10_601.73
+
+- name: Chômeur avec mois_chomage nul (rappel/prime, plancher = 0) et RFR élevé — plein taux sans écrêtement
+  absolute_error_margin: 0.1
+  period: 2024
+  input:
+    individus:
+      a1: {age: 40, allocation_chomage_brute: 15_000, mois_chomage: 0, salaire_brut: 25_000}
+    foyers_fiscaux:
+      ff1: {declarants: [a1]}
+    familles:
+      fam1: {parents: [a1], enfants: []}
+    menages:
+      m1: {personnes_de_reference: [a1]}
+  output:
+    csg_chomage: 913.725
+    crds_chomage: 73.6875
+
+- name: Cumul salaire + ARE atteignant le plafond commun d'abattement IR de 10 % (14 426 € en 2024)
+  absolute_error_margin: 1.0
+  period: 2024
+  input:
+    individus:
+      a1: {age: 42, salaire_brut: 160_000, allocation_chomage_brute: 30_000}
+    foyers_fiscaux:
+      ff1: {declarants: [a1]}
+    familles:
+      fam1: {parents: [a1], enfants: []}
+    menages:
+      m1: {personnes_de_reference: [a1]}
+  output:
+    # salaire_declare (132 342,62) + allocation_chomage_declaree (30 000 - 1 120,05 = 28 879,95) = 161 222,57
+    # 10 % > plafond 14 426 -> salaire_imposable = 161 222,57 - 14 426 = 146 796,58
+    csg_chomage: 1_827.45
+    salaire_imposable: 146_796.58
+
+- name: Chômeur 6 mois sans salaire (12 600 € ARE, 2 100 €/mois) — écrêtement proratisé sur 6 mois (SMIC 6 mois = 10 601,73 €)
+  absolute_error_margin: 0.2
+  period: 2024
+  input:
+    individus:
+      a1: {age: 35, allocation_chomage_brute: 12_600, mois_chomage: 6}
+    foyers_fiscaux:
+      ff1: {declarants: [a1]}
+    familles:
+      fam1: {parents: [a1], enfants: []}
+    menages:
+      m1: {personnes_de_reference: [a1]}
+  output:
+    # RFR = 12 600 * 0.9 = 11 340 <= 12 230 (seuil exo) -> 0 % CSG/CRDS par RFR!
+    csg_chomage: 0
+    crds_chomage: 0
+
+- name: Chômeur 6 mois sans salaire avec revenus fonciers (14 000 € ARE + 10 000 € fonciers) — taux normal avec écrêtement proratisé
+  absolute_error_margin: 0.2
+  period: 2024
+  input:
+    individus:
+      a1: {age: 40, allocation_chomage_brute: 14_000, mois_chomage: 6}
+    foyers_fiscaux:
+      ff1: {declarants: [a1], revenus_fonciers_bruts: 10_000, regime_micro_foncier: true}
+    familles:
+      fam1: {parents: [a1], enfants: []}
+    menages:
+      m1: {personnes_de_reference: [a1]}
+  output:
+    # SMIC 6 mois = 10 601,73 -> marge = 3 398,27 >> brut CSG+CRDS (14000*0.9825*0.067 = 921.59) -> plein prélèvement!
+    csg_chomage: 852.81
+    crds_chomage: 68.78
+
+- name: Chômeur seul 40 000 € ARE brute — taux normal 6,2 % CSG (3,8 % déductible) + 0,5 % CRDS
+  absolute_error_margin: 0.1
+  period: 2024
+  input:
+    individus:
+      a1: {age: 40, allocation_chomage_brute: 40_000}
+    foyers_fiscaux:
+      ff1: {declarants: [a1]}
+    familles:
+      fam1: {parents: [a1], enfants: []}
+    menages:
+      m1: {personnes_de_reference: [a1]}
+  output:
+    csg_chomage: 2_436.60
+    csg_chomage_deductible: 1_493.40
+    crds_chomage: 196.50
+    allocation_chomage_declaree: 38_506.60
+    allocation_chomage_nette: 37_366.90
+    salaire_imposable: 34_655.94
+
+- name: Chômeur haut revenu (200 000 € ARE brute > 4 PASS) — plafond de l'abattement 1,75 % à 4 PASS (185 472 € en 2024)
+  absolute_error_margin: 0.5
+  period: 2024
+  input:
+    individus:
+      a1: {age: 45, allocation_chomage_brute: 200_000}
+    foyers_fiscaux:
+      ff1: {declarants: [a1]}
+    familles:
+      fam1: {parents: [a1], enfants: []}
+    menages:
+      m1: {personnes_de_reference: [a1]}
+  output:
+    # 4 PASS = 185 472 ; assiette = 200 000 - 185 472 * 0.0175 = 196 754.24
+    # csg = 196 754.24 * 0.062 = 12 198.76 ; crds = 196 754.24 * 0.005 = 983.77
+    csg_chomage: 12_198.76
+    crds_chomage: 983.77
+
+- name: Chômeur seul 2025 (15 000 € ARE brute + 3 000 € RCM -> RFR 16 500 € entre seuils 2025 12 817 et 16 755 €) — taux réduit 3,8 %
+  absolute_error_margin: 0.1
+  period: 2025
+  input:
+    individus:
+      a1: {age: 40, allocation_chomage_brute: 15_000, mois_chomage: 6, revenus_capital: 3_000}
+    foyers_fiscaux:
+      ff1: {declarants: [a1]}
+    familles:
+      fam1: {parents: [a1], enfants: []}
+    menages:
+      m1: {personnes_de_reference: [a1]}
+  output:
+    # RFR = 15000*0.9 + 3000 = 16 500 ∈ (12 817, 16 755] -> taux réduit 3,8 % + CRDS 0,5 %
+    # SMIC 6 mois 2025 = 10 811.04 -> marge = 4 188.96 > 633.71
+    csg_chomage: 560.025
+    crds_chomage: 73.6875
+
+- name: Couple sans salaire avec 25 000 € ARE brute (2 parts -> RFR 22 500 € entre 18 760 et 24 526 €) — taux réduit 3,8 % et PPA nulle
+  absolute_error_margin: 0.1
+  period: 2024
+  input:
+    individus:
+      a1: {age: 58, allocation_chomage_brute: 25_000}
+      a2: {age: 59, salaire_brut: 0}
+    foyers_fiscaux:
+      ff1: {declarants: [a1, a2]}
+    familles:
+      fam1: {parents: [a1, a2], enfants: []}
+    menages:
+      m1: {personnes_de_reference: [a1], conjoints: [a2]}
+  output:
+    csg_chomage: [933.375, 0]
+    csg_chomage_deductible: [933.375, 0]
+    crds_chomage: [122.8125, 0]
+    allocation_chomage_nette: [23_943.8125, 0]
+    prime_activite: 0
+
+- name: Parent isolé 2 enfants (2,5 parts -> seuils exonération 22 025 € / réduit 28 795 €) avec 25 000 € ARE + 3 000 € RCM — taux réduit 3,8 % et RSA imputé sur ARE nette
+  absolute_error_margin: 0.2
+  period: 2024
+  input:
+    individus:
+      a1: {age: 35, allocation_chomage_brute: 25_000, revenus_capital: 3_000}
+      e1: {age: 6}
+      e2: {age: 9}
+    foyers_fiscaux:
+      ff1: {declarants: [a1], personnes_a_charge: [e1, e2], parent_isole: true}
+    familles:
+      fam1: {parents: [a1], enfants: [e1, e2]}
+    menages:
+      m1: {personnes_de_reference: [a1], enfants: [e1, e2]}
+  output:
+    # 2,5 parts = 1 + 0,5 (case T base) + 0,5 (T + 1er) + 0,5 (2e enfant) -> 3 demi-parts sup
+    # RFR = 22 500 + 3 000 = 25 500 ∈ (22 025, 28 795] -> CSG réduit 3,8 % ; RSA = 0 car ARE/12 > forfaitaire
+    csg_chomage: [933.375, 0, 0]
+    crds_chomage: [122.8125, 0, 0]
+    rsa: 0
+
+- name: Chômeur 15 000 € ARE (avec 20k foncier) — biais documenté du défaut `mois_chomage = 12` (exonération) vs `mois_chomage = 5` (taux normal)
+  absolute_error_margin: 0.2
+  period: 2024
+  input:
+    individus:
+      full_year_default: {age: 40, allocation_chomage_brute: 15_000}
+      five_months_spell: {age: 40, allocation_chomage_brute: 15_000, mois_chomage: 5}
+    foyers_fiscaux:
+      ff1: {declarants: [full_year_default], revenus_fonciers_bruts: 20_000}
+      ff2: {declarants: [five_months_spell], revenus_fonciers_bruts: 20_000}
+    familles:
+      fam1: {parents: [full_year_default], enfants: []}
+      fam2: {parents: [five_months_spell], enfants: []}
+    menages:
+      m1: {personnes_de_reference: [full_year_default]}
+      m2: {personnes_de_reference: [five_months_spell]}
+  output:
+    # SMIC 12 mois = 21 203,47 -> 0 ; SMIC 5 mois = 8 834,78 -> marge = 6 165,22 >> brut (987,41)
+    csg_chomage: [0, 913.725]
+    crds_chomage: [0, 73.6875]
+
+- name: Chômeur 5 400 € ARE brute seule (450 €/mois) — déduction intégrale du RSA mensuel
+  absolute_error_margin: 0.2
+  period: 2024-01
+  input:
+    individus:
+      a1: {age: 35, allocation_chomage_brute: 5_400}
+    foyers_fiscaux:
+      ff1: {declarants: [a1]}
+    familles:
+      fam1: {parents: [a1], enfants: []}
+    menages:
+      m1: {personnes_de_reference: [a1]}
+  output:
+    # RSA forfaitaire 607,75 - FL 72,93 - ARE 450,00 = 84,82 €/mois
+    rsa: 84.82
+
+- name: "Chômeur avec durée fractionnaire (mois_chomage = 4,5) : plancher proratisé à 4,5/12 SMIC (7 951,30 €)"
+  absolute_error_margin: 0.2
+  period: 2024
+  input:
+    individus:
+      a1: {age: 40, allocation_chomage_brute: 15_000, mois_chomage: 4.5, revenus_capital: 20_000}
+    foyers_fiscaux:
+      ff1: {declarants: [a1]}
+    familles:
+      fam1: {parents: [a1], enfants: []}
+    menages:
+      m1: {personnes_de_reference: [a1]}
+  output:
+    # RFR > seuil normal ; plancher = 4.5/12 * 21203.466 = 7951.30 -> marge = 7048.70 >> brut -> plein taux
+    csg_chomage: 913.725
+    crds_chomage: 73.6875
+
+- name: Couple 2 enfants percevant 95 000 € d'ARE brute — modulation à mi-taux des allocations familiales via salaire_imposable
+  absolute_error_margin: 1.0
+  period: 2024
+  input:
+    individus:
+      p1: {age: 40, allocation_chomage_brute: 95_000}
+      p2: {age: 38}
+      e1: {age: 8}
+      e2: {age: 10}
+    foyers_fiscaux:
+      ff1: {declarants: [p1, p2], personnes_a_charge: [e1, e2]}
+    familles:
+      fam1: {parents: [p1, p2], enfants: [e1, e2]}
+    menages:
+      m1: {personnes_de_reference: [p1], conjoints: [p2], enfants: [e1, e2]}
+  output:
+    # ARE déclarée = 95000 - 95000*0.9825*0.038 = 91 453,18 -> salaire_imposable = 82 307,86 ∈ (74 966, 99 922] -> AF tranche 2 (0,5 × 1771,44 = 885,72 €)
+    allocations_familiales: 885.72
+
+- name: "Bornes RFR exactes (<= seuil) 12 230 € et 15 988 € — passage 0 % -> 3,8 % -> 6,2 %"
+  absolute_error_margin: 0.05
+  period: 2024
+  input:
+    individus:
+      b_exo: {age: 40, allocation_chomage_brute: 10_000, mois_chomage: 0, revenus_capital: 3_230}
+      b_red_lo: {age: 40, allocation_chomage_brute: 10_000, mois_chomage: 0, revenus_capital: 3_231}
+      b_red_hi: {age: 40, allocation_chomage_brute: 10_000, mois_chomage: 0, revenus_capital: 6_988}
+      b_norm: {age: 40, allocation_chomage_brute: 10_000, mois_chomage: 0, revenus_capital: 6_989}
+    foyers_fiscaux:
+      ff1: {declarants: [b_exo]}
+      ff2: {declarants: [b_red_lo]}
+      ff3: {declarants: [b_red_hi]}
+      ff4: {declarants: [b_norm]}
+    familles:
+      fam1: {parents: [b_exo], enfants: []}
+      fam2: {parents: [b_red_lo], enfants: []}
+      fam3: {parents: [b_red_hi], enfants: []}
+      fam4: {parents: [b_norm], enfants: []}
+    menages:
+      m1: {personnes_de_reference: [b_exo]}
+      m2: {personnes_de_reference: [b_red_lo]}
+      m3: {personnes_de_reference: [b_red_hi]}
+      m4: {personnes_de_reference: [b_norm]}
+  output:
+    csg_chomage: [0, 373.35, 373.35, 609.15]
+
+- name: "ARE exactement égale à 4 PASS (185 472 € en 2024) — abattement 1,75 % plein sur 4 PASS"
+  absolute_error_margin: 0.1
+  period: 2024
+  input:
+    individus:
+      a1: {age: 45, allocation_chomage_brute: 185_472}
+    foyers_fiscaux:
+      ff1: {declarants: [a1]}
+    familles:
+      fam1: {parents: [a1], enfants: []}
+    menages:
+      m1: {personnes_de_reference: [a1]}
+  output:
+    # assiette = 185472 * 0.9825 = 182 226,24 -> CSG 6.2% = 11 298,0269
+    csg_chomage: 11_298.03
+
+- name: "Seuils CSG chômage multi-parts (couple 2 enfants, 3,0 parts = +4 demi-parts) : exonération 25 290 € et réduit 33 064 €"
+  absolute_error_margin: 0.05
+  period: 2024
+  input:
+    individus:
+      p1_a: {age: 40, allocation_chomage_brute: 10_000, mois_chomage: 0, revenus_capital: 16_290}
+      p2_a: {age: 38}
+      e1_a: {age: 8}
+      e2_a: {age: 10}
+      p1_b: {age: 40, allocation_chomage_brute: 10_000, mois_chomage: 0, revenus_capital: 24_064}
+      p2_b: {age: 38}
+      e1_b: {age: 8}
+      e2_b: {age: 10}
+      p1_c: {age: 40, allocation_chomage_brute: 10_000, mois_chomage: 0, revenus_capital: 24_065}
+      p2_c: {age: 38}
+      e1_c: {age: 8}
+      e2_c: {age: 10}
+    foyers_fiscaux:
+      ff_a: {declarants: [p1_a, p2_a], personnes_a_charge: [e1_a, e2_a]}
+      ff_b: {declarants: [p1_b, p2_b], personnes_a_charge: [e1_b, e2_b]}
+      ff_c: {declarants: [p1_c, p2_c], personnes_a_charge: [e1_c, e2_c]}
+    familles:
+      fam_a: {parents: [p1_a, p2_a], enfants: [e1_a, e2_a]}
+      fam_b: {parents: [p1_b, p2_b], enfants: [e1_b, e2_b]}
+      fam_c: {parents: [p1_c, p2_c], enfants: [e1_c, e2_c]}
+    menages:
+      m_a: {personnes_de_reference: [p1_a], conjoints: [p2_a], enfants: [e1_a, e2_a]}
+      m_b: {personnes_de_reference: [p1_b], conjoints: [p2_b], enfants: [e1_b, e2_b]}
+      m_c: {personnes_de_reference: [p1_c], conjoints: [p2_c], enfants: [e1_c, e2_c]}
+  output:
+    csg_chomage: [0, 0, 0, 0, 373.35, 0, 0, 0, 609.15, 0, 0, 0]

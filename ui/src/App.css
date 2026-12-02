@@ -42,6 +42,25 @@ body {
   outline-offset: 2px;
 }
 
+.pe-skip-link {
+  position: absolute;
+  left: -9999px;
+  top: 0;
+  z-index: 1000;
+  background: var(--pe-marine);
+  color: #ffffff;
+  padding: 0.5rem 0.9rem;
+  border-radius: 6px;
+  font-size: 0.875rem;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.pe-skip-link:focus {
+  left: 1rem;
+  top: 0.75rem;
+}
+
 a {
   color: var(--pe-indigo);
   text-decoration-thickness: 1px;
