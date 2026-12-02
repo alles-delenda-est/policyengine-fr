@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react'
+import ShareMenu from './ShareMenu.jsx'
 
 export default function ShareBar({
   year,
@@ -11,22 +11,6 @@ export default function ShareBar({
   canExport = true,
   isSimulating,
 }) {
-  const [copyState, setCopyState] = useState('idle')
-  const urlInputRef = useRef(null)
-
-  const handleCopy = async () => {
-    const url = getShareUrl()
-    try {
-      if (!navigator.clipboard?.writeText) throw new Error('no-clipboard')
-      await navigator.clipboard.writeText(url)
-      setCopyState('copied')
-      setTimeout(() => setCopyState('idle'), 2400)
-    } catch {
-      setCopyState('manual')
-      setTimeout(() => urlInputRef.current?.select(), 0)
-    }
-  }
-
   return (
     <div className="pe-command-bar" role="region" aria-label="Réglages globaux d’affichage et partage">
       <div className="pe-command-group">
@@ -86,21 +70,13 @@ export default function ShareBar({
         >
           Exporter CSV
         </button>
-        <button type="button" className="pe-btn pe-btn-primary" onClick={handleCopy}>
-          {copyState === 'copied' ? '✓ Lien copié' : 'Partager le scénario'}
-        </button>
-      </div>
-
-      {copyState === 'manual' && (
-        <input
-          ref={urlInputRef}
-          className="pe-manual-url"
-          readOnly
-          value={getShareUrl()}
-          aria-label="Lien du scénario à copier"
-          onFocus={(e) => e.target.select()}
+        <ShareMenu
+          getShareUrl={getShareUrl}
+          title="PolicyEngine France — Studio socio-fiscal"
+          text="Simulation socio-fiscale et patrimoniale (PolicyEngine France)"
+          label="Partager le scénario"
         />
-      )}
+      </div>
     </div>
   )
 }

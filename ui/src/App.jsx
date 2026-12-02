@@ -1,8 +1,10 @@
 import { useCallback, useDeferredValue, useEffect, useState } from 'react'
 import './App.css'
+import FeedbackWidget from './components/FeedbackWidget.jsx'
 import HouseholdPanel from './components/HouseholdPanel.jsx'
 import ResultsWorkspace from './components/ResultsWorkspace.jsx'
 import ShareBar from './components/ShareBar.jsx'
+import ShareMenu from './components/ShareMenu.jsx'
 import {
   buildStudioCsv,
   decodeStudioState,
@@ -80,7 +82,8 @@ export default function App() {
   useEffect(() => {
     const timer = setTimeout(() => {
       const nextHash = encodeStudioState({ year, periodMode, household, reforms })
-      window.history.replaceState(window.history.state, '', nextHash)
+      const target = nextHash || `${window.location.pathname}${window.location.search}`
+      window.history.replaceState(window.history.state, '', target)
     }, 280)
     return () => clearTimeout(timer)
   }, [year, periodMode, household, reforms])
@@ -153,6 +156,13 @@ export default function App() {
                 : 'Moteur Python vectorisé (2024–2025)'}
             </span>
             <span className="pe-stat-pill">Validé DGFiP &amp; OpenFisca (2024)</span>
+            <ShareMenu
+              getShareUrl={getShareUrl}
+              variant="hero"
+              label="Partager"
+              title="PolicyEngine France — Studio socio-fiscal"
+              text="Simulation socio-fiscale et patrimoniale (PolicyEngine France)"
+            />
           </div>
         </div>
       </header>
@@ -242,6 +252,8 @@ export default function App() {
           .
         </p>
       </footer>
+
+      <FeedbackWidget appName="policyengine-fr" getScenarioHash={() => window.location.hash} />
     </div>
   )
 }
