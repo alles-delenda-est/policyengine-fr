@@ -1,0 +1,45 @@
+{
+  "artifact": "calibration_targets_fr.json",
+  "as_of": "2026-12-02",
+  "aligned_with": [
+    "budget_fr_sim_test/app/src/engine/params.js",
+    "policyengine_fr/data/lvt_yields.json"
+  ],
+  "sources": [
+    {
+      "id": "insee_menages_2025",
+      "label": "Insee / SDES — Nombre de ménages France hors Mayotte au 1er janvier 2025 (31,7 M)",
+      "url": "https://www.insee.fr/fr/statistiques/5007688"
+    },
+    {
+      "id": "dgfip_stat_53",
+      "label": "DGFiP Statistiques n° 53 (nov. 2026) — IRPP 42,1 M foyers, 20,1 M imposés, CEHR 1,32 Md€, Top 0,1 % PFU 3,73 Md€, IFI 2,332 Md€",
+      "url": "https://www.impots.gouv.fr/statistiques"
+    },
+    {
+      "id": "dgfip_nid_25519",
+      "label": "DGFiP nid_25519 / FIPECO — Décomposition par TMI (11 / 30 / 41 / 45 %) et écart IR brut vs crédits d'impôt (~9 Md€)",
+      "url": "https://www.impots.gouv.fr/dgfip-etudes-statistiques"
+    },
+    {
+      "id": "ccss_oct_2026",
+      "label": "Commission des comptes de la sécurité sociale (oct. 2026) §1.3 Tab. 1 — CSG 2025 par assiette (157,21 Md€)",
+      "url": "https://www.securite-sociale.fr/la-secu-en-bref/comptes-de-la-securite-sociale"
+    },
+    {
+      "id": "insee_filosofi",
+      "label": "Insee Filosofi / ERFS — Gini (0,294), taux de pauvreté à 60 % (14,4 %), rapport interdécile D9/D1 (~3,4)",
+      "url": "https://www.insee.fr/fr/metadonnees/source/serie/s1172"
+    },
+    {
+      "id": "insee_cn_2025",
+      "label": "Insee Comptes Nationaux 2025 & Banque de France — Consommation effective des ménages (1 545,9 Md€) et TVA (~208,8 Md€ tot., ~150 Md€ ménages)",
+      "url": "https://www.insee.fr/fr/statistiques/8068592"
+    },
+    {
+      "id": "unedic_2026",
+      "label": "Unédic (juin 2026) & DREES — ARE brute (~37,2 Md€), ASPA (~3,5 Md€), RSA, Prime d'activité, APL (~16 Md€)",
+      "url": "https://www.unedic.org/"
+    }
+  ]
+}

@@ -1,0 +1,91 @@
+{
+  "schema_version": "1.0.0",
+  "as_of": "2026-12-02",
+  "description": "Insee Enquête Budget de Famille (BDF) & Comptes Nationaux 2025 decile consumption propensities (APC) and VAT basket rate weights. Each bracket sums to 1.0 across statutory VAT rate buckets plus exempt/imputed housing rent.",
+  "vat_buckets": ["normal", "intermediaire", "reduit", "super_reduit", "exempt_or_imputed"],
+  "brackets": [
+    {
+      "id": "D1",
+      "p_min": 0.0,
+      "p_max": 0.1,
+      "apc": 1.12,
+      "shares": {"normal": 0.365, "intermediaire": 0.115, "reduit": 0.270, "super_reduit": 0.025, "exempt_or_imputed": 0.225}
+    },
+    {
+      "id": "D2",
+      "p_min": 0.1,
+      "p_max": 0.2,
+      "apc": 1.03,
+      "shares": {"normal": 0.380, "intermediaire": 0.120, "reduit": 0.255, "super_reduit": 0.024, "exempt_or_imputed": 0.221}
+    },
+    {
+      "id": "D3",
+      "p_min": 0.2,
+      "p_max": 0.3,
+      "apc": 0.96,
+      "shares": {"normal": 0.395, "intermediaire": 0.125, "reduit": 0.240, "super_reduit": 0.022, "exempt_or_imputed": 0.218}
+    },
+    {
+      "id": "D4",
+      "p_min": 0.3,
+      "p_max": 0.4,
+      "apc": 0.92,
+      "shares": {"normal": 0.410, "intermediaire": 0.128, "reduit": 0.225, "super_reduit": 0.021, "exempt_or_imputed": 0.216}
+    },
+    {
+      "id": "D5",
+      "p_min": 0.4,
+      "p_max": 0.5,
+      "apc": 0.88,
+      "shares": {"normal": 0.425, "intermediaire": 0.130, "reduit": 0.210, "super_reduit": 0.020, "exempt_or_imputed": 0.215}
+    },
+    {
+      "id": "D6",
+      "p_min": 0.5,
+      "p_max": 0.6,
+      "apc": 0.84,
+      "shares": {"normal": 0.438, "intermediaire": 0.132, "reduit": 0.198, "super_reduit": 0.019, "exempt_or_imputed": 0.213}
+    },
+    {
+      "id": "D7",
+      "p_min": 0.6,
+      "p_max": 0.7,
+      "apc": 0.79,
+      "shares": {"normal": 0.450, "intermediaire": 0.135, "reduit": 0.185, "super_reduit": 0.018, "exempt_or_imputed": 0.212}
+    },
+    {
+      "id": "D8",
+      "p_min": 0.7,
+      "p_max": 0.8,
+      "apc": 0.74,
+      "shares": {"normal": 0.460, "intermediaire": 0.138, "reduit": 0.174, "super_reduit": 0.017, "exempt_or_imputed": 0.211}
+    },
+    {
+      "id": "D9",
+      "p_min": 0.8,
+      "p_max": 0.9,
+      "apc": 0.68,
+      "shares": {"normal": 0.470, "intermediaire": 0.140, "reduit": 0.163, "super_reduit": 0.016, "exempt_or_imputed": 0.211}
+    },
+    {
+      "id": "D10_ex_top1",
+      "p_min": 0.9,
+      "p_max": 0.99,
+      "apc": 0.54,
+      "shares": {"normal": 0.478, "intermediaire": 0.142, "reduit": 0.150, "super_reduit": 0.015, "exempt_or_imputed": 0.215}
+    },
+    {
+      "id": "Top_1pct",
+      "p_min": 0.99,
+      "p_max": 1.0,
+      "apc": 0.28,
+      "shares": {"normal": 0.485, "intermediaire": 0.140, "reduit": 0.135, "super_reduit": 0.012, "exempt_or_imputed": 0.228}
+    }
+  ],
+  "macro_vat_anchor": {
+    "conso_menages_2025_meur": 1545900.0,
+    "vat_households_2025_meur": 150000.0,
+    "vat_total_national_accounts_2025_meur": 208800.0,
+    "non_household_vat_meur": 58800.0
+  }
+}

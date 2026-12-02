@@ -1,0 +1,16 @@
+{
+  "artifact": "insee_bdf_vat_shares.json",
+  "as_of": "2026-12-02",
+  "sources": [
+    {
+      "id": "insee_bdf_cpo",
+      "label": "Insee Enquête Budget de Famille & CPO / IPP — Taux d'épargne et structure de consommation TVA (20 %, 10 %, 5,5 %, 2,1 %, exonérés) par décile de niveau de vie",
+      "url": "https://www.insee.fr/fr/metadonnees/source/serie/s1197"
+    },
+    {
+      "id": "insee_cn_vat_2025",
+      "label": "Insee Comptes Nationaux 2025 — Dépense de consommation finale des ménages (1 545,9 Md€) et TVA totale (208,8 Md€)",
+      "url": "https://www.insee.fr/fr/statistiques/8068592"
+    }
+  ]
+}

@@ -1,0 +1,1 @@
+Added calibrated Pareto-tail synthetic France population (`policyengine_fr.population`, 1,180 quantile slices × 10 archetypes = 11,800 households) with Deville–Särndal pure-NumPy raking, Insee BDF household VAT layer, opt-in non-statutory APL proxy (`is_statutory=False`), primary-sourced calibration targets with explicit macro wedges, and `policyengine-fr-pop` CLI.
