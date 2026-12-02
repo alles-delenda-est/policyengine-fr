@@ -207,6 +207,8 @@ export default function HouseholdPanel({
   dp6ClawbackShare,
   lvtMeta,
   presetSeq = 0,
+  result = null,
+  isSimulating = false,
 }) {
   const [sidebarTab, setSidebarTab] = useState('foyer')
   const patCount = countPatrimoineInputs(household.patrimoine)
@@ -698,6 +700,66 @@ export default function HouseholdPanel({
                 onChange={(e) => setRef('csg_delta_pts', Number(e.target.value))}
               />
             </div>
+
+            {(() => {
+              const plfIrActive =
+                Math.abs(reforms.ir_rate_change_pct) > 1e-6 || reforms.ir_freeze_2024
+              const plfCsgActive = Math.abs(reforms.csg_delta_pts) > 1e-6
+              if (!plfIrActive && !plfCsgActive) return null
+
+              let content = null
+              if (isSimulating) {
+                content = <p className="pe-callout-info">Calcul de l’impact en cours…</p>
+              } else if (result?.baseline && result?.reform_active && result?.reform) {
+                const deltaNdv =
+                  result.reform.revenu_disponible - result.baseline.revenu_disponible
+                const deltaIr = result.reform.impot_revenu - result.baseline.impot_revenu
+                const deltaCsg = (result.reform.csg || 0) - (result.baseline.csg || 0)
+                const unit = periodMode === 'month' ? 'mois' : 'an'
+
+                if (
+                  year === '2024' &&
+                  reforms.ir_freeze_2024 &&
+                  Math.abs(reforms.ir_rate_change_pct) < 1e-6 &&
+                  !plfCsgActive
+                ) {
+                  content = (
+                    <p className="pe-callout-warn">
+                      Le gel du barème aux seuils 2024 ne s’applique qu’à partir de 2025 : basculez
+                      l’année sur <strong>2025</strong> en haut de page.
+                    </p>
+                  )
+                } else if (
+                  plfIrActive &&
+                  !plfCsgActive &&
+                  result.baseline.impot_revenu < 0.5 &&
+                  result.reform.impot_revenu < 0.5
+                ) {
+                  content = (
+                    <p className="pe-callout-warn">
+                      Ce foyer n’est pas imposable à l’IR (0 €) : les leviers IR sont sans effet sur
+                      ce profil. Essayez « Couple, 2 enfants » ou « Cadre supérieur ».
+                    </p>
+                  )
+                } else {
+                  content = (
+                    <p className="pe-callout-info">
+                      Impact net des réformes actives :{' '}
+                      <strong>
+                        {fmtEur(scalePeriod(deltaNdv, periodMode), { signed: true })} / {unit}
+                      </strong>{' '}
+                      (Δ IR : {fmtEur(scalePeriod(deltaIr, periodMode), { signed: true })}
+                      {Math.abs(deltaCsg) >= 0.5
+                        ? ` · Δ CSG : ${fmtEur(scalePeriod(deltaCsg, periodMode), { signed: true })}`
+                        : ''}
+                      ).
+                    </p>
+                  )
+                }
+              }
+
+              return content ? <div aria-live="polite">{content}</div> : null
+            })()}
           </div>
 
           <div className="pe-subcard">
