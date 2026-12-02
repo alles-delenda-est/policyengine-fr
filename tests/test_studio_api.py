@@ -356,7 +356,10 @@ def test_studio_combined_reforms_preserve_all_parameter_levers():
 
     res_csg_only = run({"csg_delta_pts": 1.0})
     res_ir_and_csg = run({"ir_rate_change_pct": -12, "csg_delta_pts": 1.0})
-    assert res_ir_and_csg["reform"]["impot_revenu"] < res_csg_only["reform"]["impot_revenu"]
+    assert (
+        res_ir_and_csg["reform"]["impot_revenu"]
+        < res_csg_only["reform"]["impot_revenu"]
+    )
     assert res_ir_and_csg["reform"]["csg"] > res_ir_only["reform"]["csg"]
 
     res_lvt_only = run({"lvt_scenario": "S1"})
@@ -368,7 +371,10 @@ def test_studio_combined_reforms_preserve_all_parameter_levers():
             "csg_delta_pts": 1.0,
         }
     )
-    assert res_lvt_and_plf["reform"]["impot_revenu"] != res_lvt_only["reform"]["impot_revenu"]
+    assert (
+        res_lvt_and_plf["reform"]["impot_revenu"]
+        != res_lvt_only["reform"]["impot_revenu"]
+    )
     assert res_lvt_and_plf["reform"]["csg"] != res_lvt_only["reform"]["csg"]
 
     res_s3_only = run({"lvt_scenario": "S3_IFI"})
@@ -383,7 +389,9 @@ def test_studio_combined_reforms_preserve_all_parameter_levers():
         }
     )
     assert math.isfinite(res_all_five["reform"]["revenu_disponible"])
-    assert res_all_five["reform"]["impot_revenu"] != res_s3_only["reform"]["impot_revenu"]
+    assert (
+        res_all_five["reform"]["impot_revenu"] != res_s3_only["reform"]["impot_revenu"]
+    )
     assert res_all_five["reform"]["csg"] != res_s3_only["reform"]["csg"]
     assert (
         res_all_five["reform"]["pension_retraite_effective"]
