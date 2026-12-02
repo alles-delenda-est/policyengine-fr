@@ -1,9 +1,9 @@
-description: Taux particulier (super-réduit) de la taxe sur la valeur ajoutée (TVA) en France métropolitaine (2,1 %).
+description: Taux particulier (super-réduit) de la taxe sur la valeur ajoutée (TVA) en France métropolitaine (2,1 %, presse, médicaments remboursables, spectacles…).
 values:
   1986-01-01: 0.021
 metadata:
   unit: /1
   label: TVA — taux super-réduit (2,1 %)
   reference:
-    - title: Article 281 quater du Code général des impôts
+    - title: Articles 281 quater à 281 nonies du Code général des impôts (taux particulier de 2,1 %, dont médicaments art. 281 octies)
       href: https://www.legifrance.gouv.fr/codes/article_lc/LEGIARTI000006304453

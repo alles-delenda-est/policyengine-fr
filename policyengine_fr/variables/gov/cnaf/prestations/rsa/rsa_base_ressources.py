@@ -11,6 +11,7 @@ class rsa_base_ressources(Variable):
         "et s.). Somme, au niveau de la famille :\n"
         "- salaire net annuel des membres (`salaire_net`) ÷ 12 ;\n"
         "- pension de retraite nette (`pension_retraite_nette`) ÷ 12 ;\n"
+        "- allocation chômage nette (`allocation_chomage_nette`) ÷ 12 et ASPA (`aspa`, subsidiarité CASF L262-10) ;\n"
         "- pensions alimentaires perçues ÷ 12 ;\n"
         "- revenus de capitaux mobiliers perçus (`revenus_capital`) ÷ 12 et "
         "revenus fonciers nets du foyer (`revenus_fonciers_nets`) ÷ 12 ;\n"

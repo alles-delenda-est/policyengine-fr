@@ -279,3 +279,39 @@
   output:
     # RSA forfaitaire 607,75 - FL 72,93 - ARE 450,00 = 84,82 €/mois
     rsa: 84.82
+
+- name: "Chômeur avec durée fractionnaire (mois_chomage = 4,5) : plancher proratisé à 4,5/12 SMIC (7 951,30 €)"
+  absolute_error_margin: 0.2
+  period: 2024
+  input:
+    individus:
+      a1: {age: 40, allocation_chomage_brute: 15_000, mois_chomage: 4.5, revenus_capital: 20_000}
+    foyers_fiscaux:
+      ff1: {declarants: [a1]}
+    familles:
+      fam1: {parents: [a1], enfants: []}
+    menages:
+      m1: {personnes_de_reference: [a1]}
+  output:
+    # RFR > seuil normal ; plancher = 4.5/12 * 21203.466 = 7951.30 -> marge = 7048.70 >> brut -> plein taux
+    csg_chomage: 913.725
+    crds_chomage: 73.6875
+
+- name: Couple 2 enfants percevant 95 000 € d'ARE brute — modulation à mi-taux des allocations familiales via salaire_imposable
+  absolute_error_margin: 1.0
+  period: 2024
+  input:
+    individus:
+      p1: {age: 40, allocation_chomage_brute: 95_000}
+      p2: {age: 38}
+      e1: {age: 8}
+      e2: {age: 10}
+    foyers_fiscaux:
+      ff1: {declarants: [p1, p2], personnes_a_charge: [e1, e2]}
+    familles:
+      fam1: {parents: [p1, p2], enfants: [e1, e2]}
+    menages:
+      m1: {personnes_de_reference: [p1], conjoints: [p2], enfants: [e1, e2]}
+  output:
+    # ARE déclarée = 95000 - 95000*0.9825*0.038 = 91 453,18 -> salaire_imposable = 82 307,86 ∈ (74 966, 99 922] -> AF tranche 2 (0,5 × 1771,44 = 885,72 €)
+    allocations_familiales: 885.72
