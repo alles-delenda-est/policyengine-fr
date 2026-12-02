@@ -82,7 +82,8 @@ export default function App() {
   useEffect(() => {
     const timer = setTimeout(() => {
       const nextHash = encodeStudioState({ year, periodMode, household, reforms })
-      window.history.replaceState(window.history.state, '', nextHash)
+      const target = nextHash || `${window.location.pathname}${window.location.search}`
+      window.history.replaceState(window.history.state, '', target)
     }, 280)
     return () => clearTimeout(timer)
   }, [year, periodMode, household, reforms])

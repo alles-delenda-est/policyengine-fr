@@ -26,7 +26,18 @@ describe('Studio formatting & URL state helpers', () => {
     expect(fmtPct(18.6, { decimals: 1 })).toBe('18,6 %')
   })
 
-  it('round-trips household + reform state via URL hash and clamps bounds', () => {
+  it('encodes compact diff-only hashes, round-trips presets/custom/legacy links cleanly', () => {
+    // Default state -> empty hash (0 chars)
+    expect(
+      encodeStudioState({
+        year: '2024',
+        periodMode: 'month',
+        household: DEFAULT_HOUSEHOLD,
+        reforms: DEFAULT_REFORMS,
+      })
+    ).toBe('')
+
+    // Preset + reforms -> short human-readable diff hash
     const state = {
       year: '2025',
       periodMode: 'year',
@@ -38,6 +49,9 @@ describe('Studio formatting & URL state helpers', () => {
       },
     }
     const hash = encodeStudioState(state)
+    expect(hash.length).toBeLessThan(70)
+    expect(hash).toBe('#y=2025&m=y&p=couple_retraites&lvt=S2_IFI&dp6=2.5')
+
     const decoded = decodeStudioState(hash)
     expect(decoded.year).toBe('2025')
     expect(decoded.periodMode).toBe('year')
@@ -46,6 +60,43 @@ describe('Studio formatting & URL state helpers', () => {
     expect(decoded.reforms.lvt_scenario).toBe('S2_IFI')
     expect(decoded.reforms.dp6_underindex_pct).toBe(2.5)
     expect(countActiveReforms(decoded.reforms)).toBe(2)
+
+    // Custom household with children & patrimoine
+    const customHash = encodeStudioState({
+      year: '2025',
+      periodMode: 'month',
+      household: {
+        ...DEFAULT_HOUSEHOLD,
+        couple: true,
+        parent_isole: false,
+        adults: [
+          { ...DEFAULT_HOUSEHOLD.adults[0], salaire_brut: 48000, cadre: true },
+          { ...DEFAULT_HOUSEHOLD.adults[1], age: 35, salaire_brut: 24000 },
+        ],
+        children: [{ age: 4 }, { age: 9 }],
+        patrimoine: { ...DEFAULT_HOUSEHOLD.patrimoine, valeur_terrain_imposable: 120000 },
+      },
+      reforms: { ...DEFAULT_REFORMS, ir_rate_change_pct: 10 },
+    })
+    expect(customHash.length).toBeLessThan(120)
+    const customDecoded = decodeStudioState(customHash)
+    expect(customDecoded.household.couple).toBe(true)
+    expect(customDecoded.household.adults[0].cadre).toBe(true)
+    expect(customDecoded.household.adults[1].salaire_brut).toBe(24000)
+    expect(customDecoded.household.children).toEqual([{ age: 4 }, { age: 9 }])
+    expect(customDecoded.household.patrimoine.valeur_terrain_imposable).toBe(120000)
+    expect(customDecoded.reforms.ir_rate_change_pct).toBe(10)
+
+    // Backward compatibility with legacy `#s=<base64>` share links
+    const legacyB64 = btoa(
+      encodeURIComponent(
+        JSON.stringify({ y: '2025', m: 'y', h: PRESETS[4].household, r: { lvt_scenario: 'S1' } })
+      )
+    )
+    const legacyDecoded = decodeStudioState(`#s=${legacyB64}`)
+    expect(legacyDecoded.year).toBe('2025')
+    expect(legacyDecoded.household.adults[0].pension_retraite).toBe(32000)
+    expect(legacyDecoded.reforms.lvt_scenario).toBe('S1')
 
     const fallback = decodeStudioState('#s=not-valid-base64')
     expect(fallback.year).toBe('2024')

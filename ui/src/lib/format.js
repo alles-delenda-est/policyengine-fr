@@ -1,4 +1,4 @@
-import { DEFAULT_HOUSEHOLD, DEFAULT_PATRIMOINE, DEFAULT_REFORMS } from './presets.js'
+import { DEFAULT_HOUSEHOLD, DEFAULT_PATRIMOINE, DEFAULT_REFORMS, PRESETS } from './presets.js'
 
 const NF_INT = new Intl.NumberFormat('fr-FR', { maximumFractionDigits: 0 })
 const NF_DEC1 = new Intl.NumberFormat('fr-FR', { minimumFractionDigits: 1, maximumFractionDigits: 1 })
@@ -67,16 +67,192 @@ function clampNum(v, fallback, lo, hi) {
   return Math.min(Math.max(n, lo), hi)
 }
 
-export function encodeStudioState({ year, periodMode, household, reforms }) {
-  const payload = {
-    y: year === '2025' ? '2025' : '2024',
-    m: periodMode === 'year' ? 'y' : 'm',
-    h: household,
-    r: reforms,
+const VALID_LVT = ['OFF', 'S1', 'S2', 'S2_IFI', 'S3', 'S3_IFI']
+
+const ADULT_FIELDS = [
+  ['age', 'a'],
+  ['salaire_brut', 's'],
+  ['pension_retraite', 'p'],
+  ['cadre', 'k'],
+  ['effectif_entreprise', 'e'],
+]
+
+const PAT_FIELDS = [
+  ['revenus_capital', 'cap'],
+  ['revenus_fonciers_bruts', 'fon'],
+  ['charges_foncieres_reelles', 'cf'],
+  ['regime_micro_foncier', 'mf'],
+  ['plus_values_immobilieres', 'pv'],
+  ['patrimoine_immobilier_residence_principale', 'rp'],
+  ['patrimoine_immobilier_autre', 'pa'],
+  ['taxe_fonciere_locale', 'tf'],
+  ['thrs_locale', 'th'],
+  ['valeur_terrain_imposable', 'sol'],
+  ['pensions_alimentaires_percues', 'pap'],
+  ['pensions_alimentaires_versees', 'pav'],
+]
+
+function childrenKey(children) {
+  return Array.isArray(children) ? children.map((c) => Number(c?.age) || 0).join(',') : ''
+}
+
+function householdsMatch(a, b) {
+  if (!a || !b) return false
+  if (Boolean(a.couple) !== Boolean(b.couple)) return false
+  if (!a.couple && Boolean(a.parent_isole) !== Boolean(b.parent_isole)) return false
+  if (childrenKey(a.children) !== childrenKey(b.children)) return false
+  const indices = a.couple ? [0, 1] : [0]
+  for (const idx of indices) {
+    const adA = a.adults?.[idx] || {}
+    const adB = b.adults?.[idx] || {}
+    for (const [field] of ADULT_FIELDS) {
+      if (adA[field] !== adB[field]) return false
+    }
   }
-  const json = JSON.stringify(payload)
-  const b64 = btoa(encodeURIComponent(json))
-  return `#s=${b64}`
+  const patA = a.patrimoine || {}
+  const patB = b.patrimoine || {}
+  for (const [field] of PAT_FIELDS) {
+    if ((patA[field] ?? DEFAULT_PATRIMOINE[field]) !== (patB[field] ?? DEFAULT_PATRIMOINE[field])) {
+      return false
+    }
+  }
+  return true
+}
+
+export function encodeStudioState({ year, periodMode, household, reforms }) {
+  const parts = []
+  const push = (k, v) => parts.push(`${encodeURIComponent(k)}=${encodeURIComponent(String(v))}`)
+
+  if (year === '2025') push('y', '2025')
+  if (periodMode === 'year') push('m', 'y')
+
+  const h = household || DEFAULT_HOUSEHOLD
+  const matchedPreset = PRESETS.find((p) => householdsMatch(h, p.household))
+  const baseH = matchedPreset ? matchedPreset.household : DEFAULT_HOUSEHOLD
+  if (matchedPreset) push('p', matchedPreset.id)
+
+  const couple = Boolean(h.couple)
+  if (couple !== Boolean(baseH.couple)) push('c', couple ? '1' : '0')
+  if (Boolean(h.parent_isole) !== Boolean(baseH.parent_isole)) {
+    push('pi', h.parent_isole ? '1' : '0')
+  }
+
+  const chCur = childrenKey(h.children)
+  const chBase = childrenKey(baseH.children)
+  if (chCur !== chBase) {
+    parts.push(`ch=${chCur || '-'}`)
+  }
+
+  const emitAdult = (idx) => {
+    const ad = h.adults?.[idx] || DEFAULT_HOUSEHOLD.adults[idx]
+    const bAd = baseH.adults?.[idx] || DEFAULT_HOUSEHOLD.adults[idx]
+    for (const [field, shortKey] of ADULT_FIELDS) {
+      const val = ad[field]
+      const bVal = bAd[field]
+      if (typeof bVal === 'boolean') {
+        if (Boolean(val) !== bVal) push(`${shortKey}${idx + 1}`, val ? '1' : '0')
+      } else if (Number(val) !== Number(bVal)) {
+        push(`${shortKey}${idx + 1}`, Number(val) || 0)
+      }
+    }
+  }
+  emitAdult(0)
+  if (couple) emitAdult(1)
+
+  const pat = h.patrimoine || DEFAULT_PATRIMOINE
+  const bPat = baseH.patrimoine || DEFAULT_PATRIMOINE
+  for (const [field, shortKey] of PAT_FIELDS) {
+    const val = pat[field] ?? DEFAULT_PATRIMOINE[field]
+    const bVal = bPat[field] ?? DEFAULT_PATRIMOINE[field]
+    if (typeof bVal === 'boolean') {
+      if (Boolean(val) !== bVal) push(shortKey, val ? '1' : '0')
+    } else if (Number(val) !== Number(bVal)) {
+      push(shortKey, Number(val) || 0)
+    }
+  }
+
+  const r = reforms || DEFAULT_REFORMS
+  if (r.lvt_scenario && r.lvt_scenario !== DEFAULT_REFORMS.lvt_scenario) push('lvt', r.lvt_scenario)
+  if (r.lvt_custom_rate !== null && r.lvt_custom_rate !== undefined && r.lvt_custom_rate !== '') {
+    push('lvtr', r.lvt_custom_rate)
+  }
+  if (Number(r.ir_rate_change_pct) !== DEFAULT_REFORMS.ir_rate_change_pct) {
+    push('ir', r.ir_rate_change_pct)
+  }
+  if (Boolean(r.ir_freeze_2024) !== DEFAULT_REFORMS.ir_freeze_2024) {
+    push('irf', r.ir_freeze_2024 ? '1' : '0')
+  }
+  if (Number(r.csg_delta_pts) !== DEFAULT_REFORMS.csg_delta_pts) {
+    push('csg', r.csg_delta_pts)
+  }
+  if (Number(r.dp6_underindex_pct) !== DEFAULT_REFORMS.dp6_underindex_pct) {
+    push('dp6', r.dp6_underindex_pct)
+  }
+  if (
+    r.dp6_threshold_annual !== undefined &&
+    Number(r.dp6_threshold_annual) !== DEFAULT_REFORMS.dp6_threshold_annual
+  ) {
+    push('dp6t', r.dp6_threshold_annual)
+  }
+
+  return parts.length ? `#${parts.join('&')}` : ''
+}
+
+function normalizeDecoded(parsed) {
+  const h = parsed.h || {}
+  const r = parsed.r || {}
+  const a1 = h.adults?.[0] || {}
+  const a2 = h.adults?.[1] || {}
+  const children = Array.isArray(h.children)
+    ? h.children.slice(0, 8).map((c) => ({ age: Math.round(clampNum(c?.age, 8, 0, 24)) }))
+    : []
+  const patIn = h.patrimoine || {}
+  const pat = { ...DEFAULT_PATRIMOINE }
+  for (const k of Object.keys(DEFAULT_PATRIMOINE)) {
+    if (typeof DEFAULT_PATRIMOINE[k] === 'boolean') {
+      pat[k] = patIn[k] === undefined ? DEFAULT_PATRIMOINE[k] : Boolean(patIn[k])
+    } else {
+      pat[k] = clampNum(patIn[k], 0, 0, 1e8)
+    }
+  }
+  return {
+    year: parsed.y === '2025' ? '2025' : '2024',
+    periodMode: parsed.m === 'y' ? 'year' : 'month',
+    household: {
+      couple: Boolean(h.couple),
+      parent_isole: h.parent_isole === undefined ? true : Boolean(h.parent_isole),
+      adults: [
+        {
+          age: Math.round(clampNum(a1.age, 32, 18, 110)),
+          salaire_brut: clampNum(a1.salaire_brut, 30000, 0, 2000000),
+          pension_retraite: clampNum(a1.pension_retraite, 0, 0, 2000000),
+          cadre: Boolean(a1.cadre),
+          effectif_entreprise: Math.round(clampNum(a1.effectif_entreprise, 10, 1, 100000)),
+        },
+        {
+          age: Math.round(clampNum(a2.age, 32, 18, 110)),
+          salaire_brut: clampNum(a2.salaire_brut, 0, 0, 2000000),
+          pension_retraite: clampNum(a2.pension_retraite, 0, 0, 2000000),
+          cadre: Boolean(a2.cadre),
+          effectif_entreprise: Math.round(clampNum(a2.effectif_entreprise, 10, 1, 100000)),
+        },
+      ],
+      children,
+      patrimoine: pat,
+    },
+    reforms: {
+      lvt_scenario: VALID_LVT.includes(r.lvt_scenario) ? r.lvt_scenario : 'OFF',
+      lvt_custom_rate:
+        r.lvt_custom_rate === null || r.lvt_custom_rate === undefined || r.lvt_custom_rate === ''
+          ? null
+          : clampNum(r.lvt_custom_rate, 0.01, 0, 0.1),
+      ir_rate_change_pct: clampNum(r.ir_rate_change_pct, 0, -50, 50),
+      ir_freeze_2024: Boolean(r.ir_freeze_2024),
+      csg_delta_pts: clampNum(r.csg_delta_pts, 0, -5, 5),
+      dp6_underindex_pct: clampNum(r.dp6_underindex_pct, 0, 0, 20),
+      dp6_threshold_annual: clampNum(r.dp6_threshold_annual, 24000, 0, 200000),
+    },
+  }
 }
 
 export function decodeStudioState(hash) {
@@ -86,66 +262,71 @@ export function decodeStudioState(hash) {
     household: structuredClone(DEFAULT_HOUSEHOLD),
     reforms: { ...DEFAULT_REFORMS },
   }
-  if (!hash || !hash.includes('s=')) return fallback
+  if (!hash || typeof hash !== 'string') return fallback
+  const body = hash.replace(/^#/, '')
+  if (!body) return fallback
+
+  // Backward compatibility with legacy base64-encoded JSON share URLs (`#s=...`)
+  if (body.startsWith('s=')) {
+    try {
+      const rawParam = body.slice(2).split('&')[0]
+      if (!rawParam) return fallback
+      return normalizeDecoded(JSON.parse(decodeURIComponent(atob(rawParam))))
+    } catch {
+      return fallback
+    }
+  }
+
   try {
-    const rawParam = hash.replace(/^#/, '').split('s=')[1]?.split('&')[0]
-    if (!rawParam) return fallback
-    const parsed = JSON.parse(decodeURIComponent(atob(rawParam)))
-    const h = parsed.h || {}
-    const r = parsed.r || {}
-    const a1 = h.adults?.[0] || {}
-    const a2 = h.adults?.[1] || {}
-    const children = Array.isArray(h.children)
-      ? h.children.slice(0, 8).map((c) => ({ age: Math.round(clampNum(c?.age, 8, 0, 24)) }))
-      : []
-    const patIn = h.patrimoine || {}
-    const pat = { ...DEFAULT_PATRIMOINE }
-    for (const k of Object.keys(DEFAULT_PATRIMOINE)) {
-      if (typeof DEFAULT_PATRIMOINE[k] === 'boolean') {
-        pat[k] = patIn[k] === undefined ? DEFAULT_PATRIMOINE[k] : Boolean(patIn[k])
+    const q = new URLSearchParams(body)
+    const preset = PRESETS.find((x) => x.id === q.get('p'))
+    const h = structuredClone(preset ? preset.household : DEFAULT_HOUSEHOLD)
+    const r = { ...DEFAULT_REFORMS }
+
+    if (q.has('c')) h.couple = q.get('c') === '1'
+    if (q.has('pi')) h.parent_isole = q.get('pi') === '1'
+
+    if (q.has('ch')) {
+      const chRaw = q.get('ch')
+      if (chRaw === '-' || chRaw === '') {
+        h.children = []
       } else {
-        pat[k] = clampNum(patIn[k], 0, 0, 1e8)
+        h.children = chRaw
+          .split(',')
+          .slice(0, 8)
+          .map((x) => ({ age: Math.round(clampNum(x, 8, 0, 24)) }))
       }
     }
-    const validLvt = ['OFF', 'S1', 'S2', 'S2_IFI', 'S3', 'S3_IFI']
-    return {
-      year: parsed.y === '2025' ? '2025' : '2024',
-      periodMode: parsed.m === 'y' ? 'year' : 'month',
-      household: {
-        couple: Boolean(h.couple),
-        parent_isole: h.parent_isole === undefined ? true : Boolean(h.parent_isole),
-        adults: [
-          {
-            age: Math.round(clampNum(a1.age, 32, 18, 110)),
-            salaire_brut: clampNum(a1.salaire_brut, 30000, 0, 2000000),
-            pension_retraite: clampNum(a1.pension_retraite, 0, 0, 2000000),
-            cadre: Boolean(a1.cadre),
-            effectif_entreprise: Math.round(clampNum(a1.effectif_entreprise, 10, 1, 100000)),
-          },
-          {
-            age: Math.round(clampNum(a2.age, 32, 18, 110)),
-            salaire_brut: clampNum(a2.salaire_brut, 0, 0, 2000000),
-            pension_retraite: clampNum(a2.pension_retraite, 0, 0, 2000000),
-            cadre: Boolean(a2.cadre),
-            effectif_entreprise: Math.round(clampNum(a2.effectif_entreprise, 10, 1, 100000)),
-          },
-        ],
-        children,
-        patrimoine: pat,
-      },
-      reforms: {
-        lvt_scenario: validLvt.includes(r.lvt_scenario) ? r.lvt_scenario : 'OFF',
-        lvt_custom_rate:
-          r.lvt_custom_rate === null || r.lvt_custom_rate === undefined || r.lvt_custom_rate === ''
-            ? null
-            : clampNum(r.lvt_custom_rate, 0.01, 0, 0.1),
-        ir_rate_change_pct: clampNum(r.ir_rate_change_pct, 0, -50, 50),
-        ir_freeze_2024: Boolean(r.ir_freeze_2024),
-        csg_delta_pts: clampNum(r.csg_delta_pts, 0, -5, 5),
-        dp6_underindex_pct: clampNum(r.dp6_underindex_pct, 0, 0, 20),
-        dp6_threshold_annual: clampNum(r.dp6_threshold_annual, 24000, 0, 200000),
-      },
+
+    for (const idx of [0, 1]) {
+      for (const [field, shortKey] of ADULT_FIELDS) {
+        const key = `${shortKey}${idx + 1}`
+        if (!q.has(key)) continue
+        const raw = q.get(key)
+        h.adults[idx][field] = typeof DEFAULT_HOUSEHOLD.adults[idx][field] === 'boolean' ? raw === '1' : Number(raw)
+      }
     }
+
+    for (const [field, shortKey] of PAT_FIELDS) {
+      if (!q.has(shortKey)) continue
+      const raw = q.get(shortKey)
+      h.patrimoine[field] = typeof DEFAULT_PATRIMOINE[field] === 'boolean' ? raw === '1' : Number(raw)
+    }
+
+    if (q.has('lvt')) r.lvt_scenario = q.get('lvt')
+    if (q.has('lvtr')) r.lvt_custom_rate = q.get('lvtr')
+    if (q.has('ir')) r.ir_rate_change_pct = q.get('ir')
+    if (q.has('irf')) r.ir_freeze_2024 = q.get('irf') === '1'
+    if (q.has('csg')) r.csg_delta_pts = q.get('csg')
+    if (q.has('dp6')) r.dp6_underindex_pct = q.get('dp6')
+    if (q.has('dp6t')) r.dp6_threshold_annual = q.get('dp6t')
+
+    return normalizeDecoded({
+      y: q.get('y') === '2025' ? '2025' : '2024',
+      m: q.get('m') === 'y' ? 'y' : 'm',
+      h,
+      r,
+    })
   } catch {
     return fallback
   }
