@@ -228,7 +228,8 @@ enumerated below and mirrored 1-for-1 under `simplifications:` in
     ARE (`allocation_chomage_nette`, matching `openfisca-france`) divided by 12
     on spouses/parents only (excluding children's incomes and dividing
     foyer-level rents/alimony across parent declarants only) net of paid
-    alimony ; age-62 incapacity retirement, 3 % imputed return on dormant
+    alimony ; lowered-age incapacity eligibility (CSS art. R815-1 referring
+    to art. L351-1-5 and L351-8, 2°–5°), 3 % imputed return on dormant
     savings (art. R815-25), and estate recovery (art. L815-13) are omitted
     (take-up can be toggled via `recours_aspa`).
 18. **ARE omits Unédic SJR rules and the 3 % complementary-pension levy, uses

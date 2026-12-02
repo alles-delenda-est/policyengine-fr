@@ -1,11 +1,13 @@
-description: Âge minimum d'éligibilité à l'allocation de solidarité aux personnes âgées (ASPA), hors cas dérogatoires d'inaptitude au travail ou d'anciens combattants (62 ans).
+description: "Âge minimum d'éligibilité à l'allocation de solidarité aux personnes âgées (ASPA), fixé à 65 ans (CSS art. L815-1 et R815-1), hors cas dérogatoires (inaptitude au travail, incapacité ≥ 50 %, retraite anticipée handicap : âge de l'art. L351-1-5 pour les personnes visées aux 2° à 5° de l'art. L351-8)."
 values:
   2007-01-01: 65
 metadata:
   unit: year
   label: Âge minimum ASPA (cas général)
   reference:
-    - title: Article L815-1 du Code de la sécurité sociale (condition d'âge de droit commun à 65 ans)
+    - title: Article R815-1 du Code de la sécurité sociale (âge de 65 ans, abaissé à l'âge de l'art. L351-1-5 pour les personnes visées aux 2° à 5° de l'art. L351-8)
+      href: https://www.legifrance.gouv.fr/codes/article_lc/LEGIARTI000047640498
+    - title: Article L815-1 du Code de la sécurité sociale (principe de la condition d'âge minimum)
       href: https://www.legifrance.gouv.fr/codes/article_lc/LEGIARTI000047451581
     - title: Service-Public.fr — Allocation de solidarité aux personnes âgées (Aspa)
       href: https://www.service-public.gouv.fr/particuliers/vosdroits/F16871

@@ -127,3 +127,70 @@ def test_capital_and_wealth_diagnostic_reforms():
     assert float(ref_wealth.calculate("ifi", "2024")[0]) == pytest.approx(
         214_000.0, abs=1.0
     )
+
+
+def test_are_mois_chomage_default_vs_explicit_spell():
+    """Pin documented bias: omitted mois_chomage defaults to 12 and exempts < 12 SMIC."""
+    from policyengine_fr import Simulation
+
+    def _sim(mois=None):
+        a1 = {
+            "age": {"2024": 35},
+            "allocation_chomage_brute": {"2024": 11_000.0},
+            "salaire_brut": {"2024": 6_000.0},
+        }
+        if mois is not None:
+            a1["mois_chomage"] = {"2024": mois}
+        return Simulation(
+            situation={
+                "individus": {"a1": a1},
+                "foyers_fiscaux": {"ff1": {"declarants": ["a1"]}},
+                "familles": {"fam1": {"parents": ["a1"], "enfants": []}},
+                "menages": {"m1": {"personnes_de_reference": ["a1"]}},
+            }
+        )
+
+    sim_default = _sim()
+    sim_6m = _sim(mois=6.0)
+    assert float(sim_default.calculate("csg_chomage", "2024")[0]) == 0.0
+    assert float(sim_6m.calculate("csg_chomage", "2024")[0]) == pytest.approx(
+        398.27, abs=0.2
+    )
+
+
+def test_are_rfr_gross_overstatement_and_cehr_cross_effect():
+    """Pin RFR uplift of 0.9 * csg_chomage_deductible and its CEHR cross-effect."""
+    from policyengine_fr import Simulation
+
+    # 50 000 € gross ARE + 210 000 € capital income crosses the 250 000 € single CEHR threshold.
+    sim = Simulation(
+        situation={
+            "individus": {
+                "a1": {
+                    "age": {"2024": 45},
+                    "allocation_chomage_brute": {"2024": 50_000.0},
+                    "revenus_capital": {"2024": 210_000.0},
+                }
+            },
+            "foyers_fiscaux": {"ff1": {"declarants": ["a1"]}},
+            "familles": {"fam1": {"parents": ["a1"], "enfants": []}},
+            "menages": {"m1": {"personnes_de_reference": ["a1"]}},
+        }
+    )
+    csg_ded = float(sim.calculate("csg_chomage_deductible", "2024")[0])
+    rfr = float(sim.calculate("revenu_fiscal_de_reference", "2024")[0])
+    salaire_imp = float(sim.calculate("salaire_imposable", "2024")[0])
+    capital = 210_000.0
+
+    # Because RFR uses gross ARE before deductible CSG, it exceeds (salaire_imposable + capital)
+    # by exactly 0.9 * csg_chomage_deductible (above the 10% IR abatement floor).
+    expected_uplift = 0.9 * csg_ded
+    actual_uplift = rfr - (salaire_imp + capital)
+    assert actual_uplift == pytest.approx(expected_uplift, abs=1.0)
+
+    # CEHR (3% above 250k) reflects that pinned RFR uplift: 3% * (rfr - 250_000).
+    cehr = float(sim.calculate("cehr", "2024")[0])
+    assert cehr == pytest.approx(0.03 * (rfr - 250_000.0), abs=1.0)
+    assert cehr - 0.03 * (salaire_imp + capital - 250_000.0) == pytest.approx(
+        0.03 * expected_uplift, abs=0.5
+    )

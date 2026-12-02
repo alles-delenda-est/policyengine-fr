@@ -178,7 +178,8 @@ core:
       `openfisca-france`), sur les seuls conjoints (revenus d'enfants exclus et
       quotient foyer calculé sur les seuls conjoints) et nets des pensions
       alimentaires versées, lissés sur 12 mois ; la dérogation d'âge pour
-      inaptitude au travail (62 ans, art. L161-17-2), la taxation forfaitaire
+      inaptitude au travail (CSS art. R815-1 renvoyant aux art. L351-1-5 et
+      L351-8, 2° à 5°), la taxation forfaitaire
       à 3 % de l'épargne non productrice (art. R815-25) et le recouvrement sur
       succession (art. L815-13) ne sont pas modélisés (interrupteur `recours_aspa`).
     - >-
