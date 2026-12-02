@@ -28,7 +28,6 @@ from urllib.parse import urlparse
 
 import numpy as np
 import yaml
-from policyengine_core.reforms import Reform
 from policyengine_core.simulations import SimulationBuilder
 
 from policyengine_fr import CountryTaxBenefitSystem
@@ -176,7 +175,7 @@ def get_reformed_system(norm: tuple[Any, ...]) -> CountryTaxBenefitSystem:
         return BASE_SYSTEM
 
     lvt_sc, lvt_custom, ir_pct, ir_freeze, csg_pts, dp6_pct, dp6_thresh = norm
-    sub_reforms: list[type[Reform]] = []
+    sub_reforms: list[Callable[[CountryTaxBenefitSystem], CountryTaxBenefitSystem]] = []
     if ir_freeze:
         sub_reforms.append(make_ir_freeze_brackets_reform())
     if abs(ir_pct) > 1e-6:
@@ -192,14 +191,14 @@ def get_reformed_system(norm: tuple[Any, ...]) -> CountryTaxBenefitSystem:
     if lvt_sc != "OFF":
         sub_reforms.append(make_lvt_shift_reform(lvt_sc, custom_rate=lvt_custom))
 
-    class StudioCombinedReform(Reform):
-        name = "Studio combined reform"
-
-        def apply(self):
-            for cls in sub_reforms:
-                cls.apply(self)
-
-    return StudioCombinedReform(_PRISTINE_BASE_SYSTEM)
+    # Chain each reform onto the previous system sequentially rather than calling
+    # `cls.apply(self)` on a single composite class: `Reform.modify_parameters()`
+    # clones `self.baseline.parameters`, so sharing one `self` caused later reforms
+    # (IR proportional, CSG, LVT) to overwrite earlier parameter modifications.
+    system: CountryTaxBenefitSystem = _PRISTINE_BASE_SYSTEM
+    for cls in sub_reforms:
+        system = cls(system)
+    return system
 
 
 def build_situation(household: dict[str, Any], year: str) -> dict[str, Any]:

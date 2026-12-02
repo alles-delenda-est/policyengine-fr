@@ -1,0 +1,8 @@
+{
+  "rewrites": [
+    {
+      "source": "/api/:path*",
+      "destination": "https://policyengine-fr-studio.onrender.com/api/:path*"
+    }
+  ]
+}

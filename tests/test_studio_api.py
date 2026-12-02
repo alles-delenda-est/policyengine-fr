@@ -302,3 +302,110 @@ def test_studio_concurrent_simulations_thread_safe():
         assert math.isfinite(res["baseline"]["revenu_disponible"])
         assert res["reform_active"] is True
         assert math.isfinite(res["reform"]["revenu_disponible"])
+
+
+def test_studio_combined_reforms_preserve_all_parameter_levers():
+    """Combining parameter-modifying reforms in Studio must chain rather than overwrite."""
+    import math
+
+    household = {
+        "couple": True,
+        "parent_isole": False,
+        "adults": [
+            {
+                "age": 45,
+                "salaire_brut": 55_000,
+                "pension_retraite": 0,
+                "cadre": True,
+                "effectif_entreprise": 50,
+            },
+            {
+                "age": 68,
+                "salaire_brut": 0,
+                "pension_retraite": 35_000,
+                "cadre": False,
+                "effectif_entreprise": 10,
+            },
+        ],
+        "children": [],
+        "patrimoine": {
+            "valeur_terrain_imposable": 200_000,
+            "taxe_fonciere_locale": 1_800,
+            "revenus_fonciers_bruts": 12_000,
+        },
+    }
+
+    def run(reforms):
+        return simulate_household(
+            {
+                "year": "2025",
+                "include_curve": False,
+                "household": household,
+                "reforms": reforms,
+            }
+        )
+
+    res_ir_only = run({"ir_rate_change_pct": -12})
+    res_freeze_only = run({"ir_freeze_2024": True})
+    res_freeze_and_ir = run({"ir_freeze_2024": True, "ir_rate_change_pct": -12})
+
+    ir_ir_only = res_ir_only["reform"]["impot_revenu"]
+    ir_freeze_only = res_freeze_only["reform"]["impot_revenu"]
+    ir_freeze_and_ir = res_freeze_and_ir["reform"]["impot_revenu"]
+    assert ir_ir_only < ir_freeze_and_ir < ir_freeze_only
+
+    res_csg_only = run({"csg_delta_pts": 1.0})
+    res_ir_and_csg = run({"ir_rate_change_pct": -12, "csg_delta_pts": 1.0})
+    assert (
+        res_ir_and_csg["reform"]["impot_revenu"]
+        < res_csg_only["reform"]["impot_revenu"]
+    )
+    assert res_ir_and_csg["reform"]["csg"] > res_ir_only["reform"]["csg"]
+
+    res_lvt_only = run({"lvt_scenario": "S1"})
+    res_lvt_and_plf = run(
+        {
+            "lvt_scenario": "S1",
+            "ir_rate_change_pct": -12,
+            "ir_freeze_2024": True,
+            "csg_delta_pts": 1.0,
+        }
+    )
+    assert (
+        res_lvt_and_plf["reform"]["impot_revenu"]
+        != res_lvt_only["reform"]["impot_revenu"]
+    )
+    assert res_lvt_and_plf["reform"]["csg"] != res_lvt_only["reform"]["csg"]
+
+    res_s3_only = run({"lvt_scenario": "S3_IFI"})
+    res_all_five = run(
+        {
+            "lvt_scenario": "S3_IFI",
+            "ir_freeze_2024": True,
+            "ir_rate_change_pct": -12,
+            "csg_delta_pts": 1.0,
+            "dp6_underindex_pct": 2.0,
+            "dp6_threshold_annual": 24_000,
+        }
+    )
+    assert math.isfinite(res_all_five["reform"]["revenu_disponible"])
+    assert (
+        res_all_five["reform"]["impot_revenu"] != res_s3_only["reform"]["impot_revenu"]
+    )
+    assert res_all_five["reform"]["csg"] != res_s3_only["reform"]["csg"]
+    assert (
+        res_all_five["reform"]["pension_retraite_effective"]
+        < res_s3_only["reform"]["pension_retraite_effective"]
+    )
+
+    # Pristine base system remains completely unpolluted after chained reforms
+    res_base_after = run({})
+    assert res_base_after["reform_active"] is False
+    assert (
+        res_base_after["baseline"]["impot_revenu"]
+        == res_ir_only["baseline"]["impot_revenu"]
+    )
+    assert (
+        res_base_after["baseline"]["revenu_disponible"]
+        == res_ir_only["baseline"]["revenu_disponible"]
+    )

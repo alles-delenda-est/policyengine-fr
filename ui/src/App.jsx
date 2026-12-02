@@ -29,22 +29,31 @@ export default function App() {
   const [result, setResult] = useState(null)
   const [isSimulating, setIsSimulating] = useState(false)
   const [apiError, setApiError] = useState(null)
+  const [canRetry, setCanRetry] = useState(false)
+  const [retrySeq, setRetrySeq] = useState(0)
 
   const deferredHousehold = useDeferredValue(household)
   const deferredReforms = useDeferredValue(reforms)
 
-  // Fetch static model metadata once
+  // Fetch static model metadata once (or once a sleeping remote backend wakes up)
+  const hasResult = Boolean(result)
   useEffect(() => {
+    if (metadata) return
     fetch(`${API_BASE}/api/metadata`)
       .then((r) => (r.ok ? r.json() : Promise.reject(new Error(`HTTP ${r.status}`))))
       .then((data) => setMetadata(data))
       .catch(() => {})
-  }, [])
+  }, [metadata, hasResult, retrySeq])
 
-  // Run microsimulation whenever deferred inputs or year change
+  // Run microsimulation whenever deferred inputs, year, or manual retry change
   useEffect(() => {
     const controller = new AbortController()
-    const timer = setTimeout(() => {
+    let retryTimer = null
+    const isLocalHost =
+      typeof window !== 'undefined' && ['localhost', '127.0.0.1'].includes(window.location.hostname)
+
+    const runFetch = (attempt) => {
+      if (controller.signal.aborted) return
       setIsSimulating(true)
       fetch(`${API_BASE}/api/simulate`, {
         method: 'POST',
@@ -57,26 +66,47 @@ export default function App() {
         }),
         signal: controller.signal,
       })
-        .then((r) => (r.ok ? r.json() : Promise.reject(new Error(`HTTP ${r.status}`))))
+        .then((r) => {
+          if (r.ok) return r.json()
+          const err = new Error(`HTTP ${r.status}`)
+          err.status = r.status
+          throw err
+        })
         .then((data) => {
           setResult(data)
           setApiError(null)
+          setCanRetry(false)
           setIsSimulating(false)
         })
         .catch((err) => {
-          if (err.name === 'AbortError') return
+          if (err.name === 'AbortError' || controller.signal.aborted) return
+          const transient = !err.status || [502, 503, 504].includes(err.status)
+          if (!isLocalHost && transient && attempt < 2) {
+            setApiError(
+              'Réveil du moteur Python distant en cours (jusqu’à 30–50 s après veille)… Nouvelle tentative automatique.'
+            )
+            setCanRetry(false)
+            retryTimer = setTimeout(() => runFetch(attempt + 1), 4000)
+            return
+          }
           setApiError(
-            'Serveur Python indisponible. Lancez « python -m policyengine_fr.studio » pour activer le calcul en direct.'
+            isLocalHost
+              ? 'Serveur Python indisponible. Lancez « python -m policyengine_fr.studio » pour activer le calcul en direct.'
+              : 'Serveur de calcul distant temporairement indisponible (démarrage à froid ou maintenance).'
           )
+          setCanRetry(!isLocalHost)
           setIsSimulating(false)
         })
-    }, 35)
+    }
+
+    const timer = setTimeout(() => runFetch(0), 220)
 
     return () => {
       clearTimeout(timer)
+      if (retryTimer !== null) clearTimeout(retryTimer)
       controller.abort()
     }
-  }, [year, deferredHousehold, deferredReforms])
+  }, [year, deferredHousehold, deferredReforms, retrySeq])
 
   // Keep URL hash synced without polluting browser history
   useEffect(() => {
@@ -181,7 +211,16 @@ export default function App() {
 
       {apiError && (
         <div className="pe-alert-error" role="alert">
-          {apiError}
+          <span>{apiError}</span>{' '}
+          {canRetry && (
+            <button
+              type="button"
+              className="pe-btn pe-btn-small"
+              onClick={() => setRetrySeq((n) => n + 1)}
+            >
+              Réessayer
+            </button>
+          )}
         </div>
       )}
 
@@ -225,6 +264,8 @@ export default function App() {
           dp6ClawbackShare={result?.dp6_clawback_share}
           lvtMeta={metadata?.lvt}
           presetSeq={presetSeq}
+          result={result}
+          isSimulating={isSimulating}
         />
 
         <ResultsWorkspace result={result} periodMode={periodMode} metadata={metadata} />
