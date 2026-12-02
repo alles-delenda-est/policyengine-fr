@@ -25,7 +25,7 @@ class revenu_disponible(Variable):
         "        − prelevements_sociaux_patrimoine − ifi − pensions_alimentaires_versees\n"
         "        − taxe_fonciere − taxe_habitation_residence_secondaire − taxe_valeur_sol\n"
         "        + allocations_familiales + allocation_soutien_familial\n"
-        "        + rsa + prime_activite"
+        "        + rsa + prime_activite + allocation_chomage_nette + aspa"
     )
     definition_period = YEAR
     reference = "https://www.insee.fr/fr/metadonnees/definition/c1352"

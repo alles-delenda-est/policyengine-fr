@@ -183,13 +183,16 @@ core:
     - >-
       Allocation chômage (`allocation_chomage_brute` → `csg_chomage`,
       `allocation_chomage_nette`) — montant brut et mois d'indemnisation saisis
-      (`mois_chomage = 12` par défaut), RFR N avant CSG déductible et hors
-      participation 3 % retraite complémentaire : le SJR, la durée Unédic et la
-      contribution de 3 % sur le SJR pour retraite complémentaire AGIRC-ARRCO ne
-      sont pas modélisés ; les seuils de CSG (0 % / 3,8 % / 6,2 %) sont évalués
-      sur le RFR N incluant `allocation_chomage_brute` (évitant la circularité
-      tout en majorant marginalement le RFR utilisé par la CEHR et
-      `taux_csg_pension`) ; l'écrêtement SMIC compare l'ARE seule au SMIC
-      proratisé (`mois_chomage / 12`, sans activité partielle) selon l'ordre
-      URSSAF/Unédic (CRDS puis CSG imposable puis CSG déductible) ; et
-      l'abattement IR de 10 % applique le plancher général (CGI art. 83, 3°).
+      (`mois_chomage = 12` par défaut), RFR N sans condition bisannuelle N-2/N-3
+      et hors participation 3 % retraite complémentaire : le SJR, la durée
+      Unédic et la contribution de 3 % sur le SJR pour retraite complémentaire
+      AGIRC-ARRCO ne sont pas modélisés ; les seuils de CSG (0 % / 3,8 % /
+      6,2 %) sont évalués sur le RFR N incluant `allocation_chomage_brute` (sans
+      condition de franchissement N-2 et N-3, évitant la circularité mais
+      majorant marginalement le RFR lu par la CEHR et `taux_csg_pension`) ;
+      l'écrêtement SMIC compare l'ARE seule au SMIC proratisé (`mois_chomage /
+      12`, sans activité partielle) selon l'ordre `openfisca-france` (CSG
+      imposable conservée en premier, puis CSG déductible, puis CRDS écrêtée en
+      premier) — attention : avec `mois_chomage = 12` par défaut, toute ARE
+      annuelle < 12 SMIC (~21 203 €) est exonérée même pour une période courte ;
+      et l'abattement IR de 10 % applique le plancher général (CGI art. 83, 3°).

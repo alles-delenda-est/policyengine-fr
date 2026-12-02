@@ -6,11 +6,15 @@ def compute_are_prelevements(individu, period, parameters):
 
     Applies CSS art. L136-1-2 (98.25% base up to 4 PASS), art. L136-8 III (RFR tiers:
     0% / 3.8% / 6.2%), and art. L136-1-2, II, 4° SMIC écrêtement comparing the
-    allocation itself against ``(mois_chomage / 12.0) * smic_annuel`` (does not
-    model *activité partielle* cumulative wage+allowance floors, nor the 3%
-    AGIRC-ARRCO complementary-pension deduction on SJR). Follows URSSAF / Unédic
-    payroll reduction priority: CRDS first, then non-deductible CSG, then
-    deductible CSG (whereas ``openfisca-france`` implements the reverse order).
+    allocation itself against ``(mois_chomage / 12.0) * smic_annuel`` (omitting
+    *activité partielle* cumulative wage+allowance floors and the 3% AGIRC-ARRCO
+    complementary-pension levy on SJR).
+
+    Follows ``openfisca_france``'s exact sequential retention order across the
+    margin ``marge = max(alloc - smic_floor, 0)`` (`remplacement.py`):
+    1. Non-deductible CSG (`csg_imposable`) is retained first;
+    2. Deductible CSG (`csg_deductible`) is retained second;
+    3. CRDS (`crds`) is retained third (i.e. reduced first under écrêtement).
     """
     alloc = individu("allocation_chomage_brute", period)
     mois = min_(max_(individu("mois_chomage", period), 0), 12)
@@ -21,7 +25,7 @@ def compute_are_prelevements(individu, period, parameters):
     p_ch = p_urssaf.csg.remplacement.chomage
     seuils = p_urssaf.csg.remplacement.seuils
     pass_annuel = p_urssaf.plafond_securite_sociale
-    taux_crds = p_urssaf.crds.activite.taux
+    taux_crds = p_urssaf.crds.remplacement.taux
     p_smic = parameters(period).gov.smic
     smic_annuel = 12 * p_smic.horaire_brut * p_smic.heures_mensuelles
 
@@ -43,7 +47,6 @@ def compute_are_prelevements(individu, period, parameters):
         0,
         where(rfr <= seuil_reduit, p_ch.taux_reduit, p_ch.taux_normal),
     )
-    # Clamp deductible share to total CSG in case a negative reform lowers taux_normal.
     taux_ded = where(
         rfr <= seuil_exo,
         0,
@@ -59,22 +62,18 @@ def compute_are_prelevements(individu, period, parameters):
     csg_non_ded_brut = max_(csg_tot_brut - csg_ded_brut, 0)
     crds_brut = where(taux_csg > 0, assiette * taux_crds, 0)
 
-    # Écrêtement au SMIC brut proratisé (CSS art. L136-1-2, II, 4°).
-    # Priorité paie URSSAF / Unédic : CRDS -> CSG non déductible -> CSG déductible.
+    # Aligné sur openfisca-france (remplacement.py) : marge consommée dans l'ordre
+    # CSG imposable -> CSG déductible -> CRDS (CRDS écrêtée en premier).
     smic_floor = (mois / 12.0) * smic_annuel
     marge = max_(alloc - smic_floor, 0)
-    excedent = max_(csg_tot_brut + crds_brut - marge, 0)
 
-    cut_crds = min_(excedent, crds_brut)
-    crds = crds_brut - cut_crds
-    rem = max_(excedent - cut_crds, 0)
+    csg_non_ded = min_(csg_non_ded_brut, marge)
+    rem = max_(marge - csg_non_ded, 0)
 
-    cut_non_ded = min_(rem, csg_non_ded_brut)
-    csg_non_ded = csg_non_ded_brut - cut_non_ded
-    rem2 = max_(rem - cut_non_ded, 0)
+    csg_ded = min_(csg_ded_brut, rem)
+    rem2 = max_(rem - csg_ded, 0)
 
-    cut_ded = min_(rem2, csg_ded_brut)
-    csg_ded = csg_ded_brut - cut_ded
+    crds = min_(crds_brut, rem2)
     csg_tot = csg_non_ded + csg_ded
 
     return csg_tot, csg_ded, crds

@@ -19,7 +19,7 @@
     crds_chomage: 0
     allocation_chomage_nette: 12_000
 
-- name: Chômeur seul 22 000 € ARE brute (12 mois) — écrêtement SMIC (priorité URSSAF CRDS puis CSG imp. puis ded.)
+- name: "Chômeur seul 22 000 € ARE brute (12 mois) — écrêtement SMIC (ordre openfisca-france : imposable -> déductible -> CRDS)"
   absolute_error_margin: 0.1
   period: 2024
   input:
@@ -32,9 +32,11 @@
     menages:
       m1: {personnes_de_reference: [a1]}
   output:
+    # marge = 22 000 - 21 203,466 = 796,534
+    # CSG imp. (2,4% * 21 615 = 518,76) conservée en plein ; CSG ded. réduite à 796,534 - 518,76 = 277,774 ; CRDS = 0
     crds_chomage: 0
     csg_chomage: 796.534
-    csg_chomage_deductible: 796.534
+    csg_chomage_deductible: 277.774
     allocation_chomage_nette: 21_203.466
 
 - name: Chômeur 12 mois à 14 600 € ARE (40 €/j < SMIC) + 60 000 € salaire annuel — ARE exonérée par écrêtement SMIC (CSS L136-1-2)
@@ -219,3 +221,61 @@
     crds_chomage: [122.8125, 0]
     allocation_chomage_nette: [23_943.8125, 0]
     prime_activite: 0
+
+- name: Parent isolé 2 enfants (2,5 parts -> seuils exonération 22 025 € / réduit 28 795 €) avec 25 000 € ARE + 3 000 € RCM — taux réduit 3,8 % et RSA imputé sur ARE nette
+  absolute_error_margin: 0.2
+  period: 2024
+  input:
+    individus:
+      a1: {age: 35, allocation_chomage_brute: 25_000, revenus_capital: 3_000}
+      e1: {age: 6}
+      e2: {age: 9}
+    foyers_fiscaux:
+      ff1: {declarants: [a1], personnes_a_charge: [e1, e2], parent_isole: true}
+    familles:
+      fam1: {parents: [a1], enfants: [e1, e2]}
+    menages:
+      m1: {personnes_de_reference: [a1], enfants: [e1, e2]}
+  output:
+    # 2,5 parts = 1 + 0,5 (case T base) + 0,5 (T + 1er) + 0,5 (2e enfant) -> 3 demi-parts sup
+    # RFR = 22 500 + 3 000 = 25 500 ∈ (22 025, 28 795] -> CSG réduit 3,8 % ; RSA = 0 car ARE/12 > forfaitaire
+    csg_chomage: [933.375, 0, 0]
+    crds_chomage: [122.8125, 0, 0]
+    rsa: 0
+
+- name: Chômeur 15 000 € ARE (avec 20k foncier) — biais documenté du défaut `mois_chomage = 12` (exonération) vs `mois_chomage = 5` (taux normal)
+  absolute_error_margin: 0.2
+  period: 2024
+  input:
+    individus:
+      full_year_default: {age: 40, allocation_chomage_brute: 15_000}
+      five_months_spell: {age: 40, allocation_chomage_brute: 15_000, mois_chomage: 5}
+    foyers_fiscaux:
+      ff1: {declarants: [full_year_default], revenus_fonciers_bruts: 20_000}
+      ff2: {declarants: [five_months_spell], revenus_fonciers_bruts: 20_000}
+    familles:
+      fam1: {parents: [full_year_default], enfants: []}
+      fam2: {parents: [five_months_spell], enfants: []}
+    menages:
+      m1: {personnes_de_reference: [full_year_default]}
+      m2: {personnes_de_reference: [five_months_spell]}
+  output:
+    # SMIC 12 mois = 21 203,47 -> 0 ; SMIC 5 mois = 8 834,78 -> marge = 6 165,22 >> brut (987,41)
+    csg_chomage: [0, 913.725]
+    crds_chomage: [0, 73.6875]
+
+- name: Chômeur 5 400 € ARE brute seule (450 €/mois) — déduction intégrale du RSA mensuel
+  absolute_error_margin: 0.2
+  period: 2024-01
+  input:
+    individus:
+      a1: {age: 35, allocation_chomage_brute: 5_400}
+    foyers_fiscaux:
+      ff1: {declarants: [a1]}
+    familles:
+      fam1: {parents: [a1], enfants: []}
+    menages:
+      m1: {personnes_de_reference: [a1]}
+  output:
+    # RSA forfaitaire 607,75 - FL 72,93 - ARE 450,00 = 84,82 €/mois
+    rsa: 84.82

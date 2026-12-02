@@ -12,4 +12,4 @@ class allocation_chomage_brute(Variable):
         "revenu (CGI art. 79 et CSS art. L136-2)."
     )
     definition_period = YEAR
-    reference = "https://www.legifrance.gouv.fr/codes/article_lc/LEGIARTI000048768781"
+    reference = "https://www.unedic.org/indemnisation/fiches-thematiques/retenues-sociales-sur-les-allocations"

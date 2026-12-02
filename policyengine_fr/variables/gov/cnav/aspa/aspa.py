@@ -36,5 +36,4 @@ class aspa(Variable):
             min_(complement, p.plafond_seul),
             complement,
         )
-        montant = where(complement >= p.montant_minimum_verse, complement, 0)
-        return where(recours & (nb_eligibles >= 1), montant, 0)
+        return where(recours & (nb_eligibles >= 1), complement, 0)

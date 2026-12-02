@@ -11,7 +11,11 @@ class mois_chomage(Variable):
         "Nombre de mois équivalent temps plein au cours desquels l'allocataire "
         "perçoit l'ARE durant l'année simulée (vaut 12 par défaut). Permet de "
         "proratiser le plancher d'écrêtement au SMIC (CSS art. L136-1-2, II, 4°) "
-        "pour les chômeurs indemnisés sur une fraction de l'année."
+        "pour les chômeurs indemnisés sur une fraction de l'année.\n\n"
+        "Avertissement (défaut = 12) : si une population ou un scénario saisit une "
+        "allocation perçue sur moins de 12 mois sans renseigner `mois_chomage`, "
+        "le plancher reste égal au SMIC annuel (≈ 21 203 € en 2024) et exonère à "
+        "tort les périodes courtes à allocation journalière élevée."
     )
     definition_period = YEAR
-    reference = "https://www.legifrance.gouv.fr/codes/article_lc/LEGIARTI000048768781"
+    reference = "https://www.unedic.org/indemnisation/fiches-thematiques/retenues-sociales-sur-les-allocations"

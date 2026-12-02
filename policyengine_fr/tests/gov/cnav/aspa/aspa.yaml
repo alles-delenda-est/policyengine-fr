@@ -199,3 +199,51 @@
     # ASPA = 1 012,02 € > RSA forfaitaire couple (1 519,38? non : 607.75*1.5 = 911.63 - FL) -> RSA nul
     aspa: 1012.02
     rsa: 0
+
+- name: Personne seule 68 ans avec 15 000 € de pension et 4 800 € de pension alimentaire versée — déduction des pensions versées
+  absolute_error_margin: 0.1
+  period: 2024-01
+  input:
+    individus:
+      a1: {age: 68, pension_retraite: 15_000}
+    foyers_fiscaux:
+      ff1: {declarants: [a1], pensions_alimentaires_versees: 4_800}
+    familles:
+      fam1: {parents: [a1], enfants: []}
+  output:
+    # Ressources = (15 000 - 4 800) / 12 = 850 €/mois -> ASPA = 1 012,02 - 850,00 = 162,02 €
+    aspa_base_ressources: 850.00
+    aspa: 162.02
+
+- name: Couple âgé avec petit salaire sous l'abattement 0,5 SMIC (9 600 €/an = 800 €/mois < 883,48 €) et 21 600 € ARE brute (< SMIC, ARE nette 21 600 €?)
+  absolute_error_margin: 0.5
+  period: 2024-01
+  input:
+    individus:
+      a1: {age: 67, salaire_brut: 9_600}
+      a2: {age: 66, allocation_chomage_brute: 14_400}
+    foyers_fiscaux:
+      ff1: {declarants: [a1, a2]}
+    familles:
+      fam1: {parents: [a1, a2], enfants: []}
+  output:
+    # salaire 800 €/mo < 883,48 -> salaire retenu = 0 ; ARE 14 400 (< SMIC) -> ARE nette = 1 200 €/mo
+    # ASPA = 1 571,16 - 1 200,00 = 371,16 €/mois
+    aspa_base_ressources: 1200.00
+    aspa: 371.16
+
+- name: Borne d'âge 64 vs 65 ans — 64 ans exclu, 65 ans éligible
+  absolute_error_margin: 0.02
+  period: 2024-01
+  input:
+    individus:
+      age64: {age: 64}
+      age65: {age: 65}
+    foyers_fiscaux:
+      ff1: {declarants: [age64]}
+      ff2: {declarants: [age65]}
+    familles:
+      fam1: {parents: [age64], enfants: []}
+      fam2: {parents: [age65], enfants: []}
+  output:
+    aspa: [0, 1012.02]

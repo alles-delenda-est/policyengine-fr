@@ -23,6 +23,9 @@ meta:
     salaire_net: 5.0
     salaire_declare: 5.0
     reduction_generale: 5.0
+    csg_chomage: 5.0
+    crds_chomage: 5.0
+    aspa: 5.0
 households:
   # --- DGFiP IR simulator (10 rows, declared salary 1AJ) ---
   - {id: single_20k,                       variable: impot_revenu,                inputs: {situation: celibataire, parent_isole: false, salaires: [20000],         enfants: []},             period: "2024", model: 150.02,   official: 150,      captured_on: "2026-06-22"}
@@ -52,3 +55,9 @@ households:
   - {id: single_60k_non_cadre_declare,     variable: salaire_declare,             inputs: {situation: celibataire, parent_isole: false, salaires_bruts: [60000],   enfants: []},             period: "2024", model: 49283.62, official: 49285.06, captured_on: "2026-11-27"}
   - {id: single_60k_cadre_declare,         variable: salaire_declare,             inputs: {situation: celibataire, parent_isole: false, salaires_bruts: [60000], cadre: true, enfants: []},  period: "2024", model: 49269.22, official: 49270.66, captured_on: "2026-11-27"}
   - {id: smic_reduction_generale,          variable: reduction_generale,          inputs: {situation: celibataire, parent_isole: false, salaires_bruts: [21203],   enfants: []},             period: "2024", model: 6772.24,  official: 6772.24,  captured_on: "2026-11-27"}
+  # --- openfisca-france ARE CSG/CRDS & ASPA (captured 2026-12-02 in ../.venv-of312) ---
+  - {id: are_40k_normal_csg,               variable: csg_chomage,                 inputs: {situation: celibataire, parent_isole: false, are_brut: [40000],           enfants: []},             period: "2024", model: 2436.60,  official: 2436.60,  captured_on: "2026-12-02"}
+  - {id: are_40k_normal_crds,              variable: crds_chomage,                inputs: {situation: celibataire, parent_isole: false, are_brut: [40000],           enfants: []},             period: "2024", model: 196.50,   official: 196.50,   captured_on: "2026-12-02"}
+  - {id: are_25k_couple_reduced_csg,       variable: csg_chomage,                 inputs: {situation: maries,      parent_isole: false, are_brut: [25000, 0],        enfants: []},             period: "2024", model: 933.38,   official: 933.37,   captured_on: "2026-12-02"}
+  - {id: aspa_single_6k_pension,           variable: aspa,                        inputs: {situation: celibataire, parent_isole: false, age: [68], pensions_retraite: [6000], enfants: []},    period: "2024-01", model: 512.02, official: 512.02,  captured_on: "2026-12-02"}
+  - {id: aspa_couple_wage_pension,         variable: aspa,                        inputs: {situation: maries,      parent_isole: false, age: [68, 67], salaires_bruts: [13200, 0], pensions_retraite: [6000, 3600], enfants: []}, period: "2024-01", model: 554.64, official: 554.65, captured_on: "2026-12-02"}
