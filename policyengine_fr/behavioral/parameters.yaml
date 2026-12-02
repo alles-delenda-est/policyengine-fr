@@ -1,0 +1,80 @@
+schema_version: "1.0.0"
+as_of: "2026-12-02"
+notes: >
+  Empirical behavioral microsimulation parameters (low / central / high) grounded in
+  French and international peer-reviewed microeconometrics. Every number has an
+  explicit primary source; no black-box calibrations.
+
+mpc:
+  htm_liquid_constrained:
+    low: 0.65
+    central: 0.80
+    high: 0.90
+    threshold_liquid_wealth_months: 0.5
+    source: "Kaplan, Violante & Weidner (2014 BPEA); Banque de France / ECB HFCS France (< 0.5 month liquid wealth HtM share)"
+  non_htm_taper:
+    D1_D2: {low: 0.50, central: 0.62, high: 0.72}
+    D3_D5: {low: 0.35, central: 0.45, high: 0.55}
+    D6_D8: {low: 0.22, central: 0.30, high: 0.40}
+    D9: {low: 0.15, central: 0.22, high: 0.30}
+    D10_ex_top1: {low: 0.10, central: 0.15, high: 0.22}
+    Top_1pct: {low: 0.04, central: 0.08, high: 0.14}
+    source: "Insee Enquête Budget de Famille (BDF) & Banque de France micro-consumption propensities"
+  open_economy_m_anchor: 0.40
+  open_economy_source: "Insee & DG Trésor (modèle Mésange) short-run broad household-tax multiplier"
+
+labor_supply:
+  note: "Applied strictly to active earners (`salaire_brut > 0`); zero intensive margin on retirees/unemployed."
+  brackets:
+    tmi_0:
+      eti: {low: 0.01, central: 0.10, high: 0.20}
+      e_L: {low: 0.01, central: 0.10, high: 0.20}
+      source: "Lehmann, Marical & Rioux (2013 JPubE); Cabannes, Houdré & Landais (2014)"
+    tmi_11:
+      eti: {low: 0.01, central: 0.20, high: 0.39}
+      e_L: {low: 0.01, central: 0.15, high: 0.30}
+      source: "Cabannes, Houdré & Landais (2014, DGFiP ETI estimates)"
+    tmi_30:
+      eti: {low: 0.08, central: 0.20, high: 0.39}
+      e_L: {low: 0.08, central: 0.15, high: 0.30}
+      source: "Cabannes, Houdré & Landais (2014, median middle-bracket ETI/e_L)"
+    tmi_41_45_ex_top1:
+      eti: {low: 0.15, central: 0.31, high: 0.45}
+      e_L: {low: 0.10, central: 0.18, high: 0.25}
+      source: "Cabannes, Houdré & Landais (2014 Tab. 4)"
+    top_1pct:
+      eti: {low: 0.20, central: 0.50, high: 0.70}
+      e_L: {low: 0.10, central: 0.15, high: 0.20}
+      source: "Piketty, Saez & Stantcheva (2014 AEJ:Policy) — separates real labor e_L from total taxable income ETI"
+
+emigration:
+  note: "Applied to top 1% Pareto tail (`p >= 0.99`) adjusted for French situs immunity (CGI art. 965 & 164 B)."
+  slices:
+    P99_999:
+      atr_elasticity: {low: 0.02, central: 0.05, high: 0.12}
+      wealth_semi_elasticity: {low: 0.00, central: 0.00, high: 0.00}
+      source: "Kleven, Landais, Muñoz & Stantcheva (2020 JEP) lower top-1% native mobility"
+    P999_9999:
+      atr_elasticity: {low: 0.05, central: 0.15, high: 0.35}
+      wealth_semi_elasticity: {low: 0.15, central: 0.40, high: 0.80}
+      source: "Kleven et al. (2020 JEP) & France Stratégie / IPP capital/ISF exit evaluations"
+    P9999_99999:
+      atr_elasticity: {low: 0.15, central: 0.35, high: 0.75}
+      wealth_semi_elasticity: {low: 0.40, central: 1.00, high: 2.00}
+      source: "France Stratégie ISF comité d'évaluation (2019–2021) & Bach et al. (IPP PFU)"
+    P99999_100:
+      atr_elasticity: {low: 0.25, central: 0.60, high: 1.25}
+      wealth_semi_elasticity: {low: 0.80, central: 2.00, high: 4.00}
+      source: "Upper Pareto tail international mobility (top ~420 foyers, wealth + capital-income nexus)"
+  situs_immunity:
+    description: "Share of base immune to tax emigration because French-situs real estate & rents remain taxable in France (CGI art. 965 & 164 B)."
+    lvt: 0.95
+    ifi: 0.85
+    ir: 0.00
+    csg: 0.05
+    pfu: 0.00
+    cehr: 0.00
+    broad_wealth: 0.25
+    tva: 0.95
+    pensions: 0.90
+    are: 1.00

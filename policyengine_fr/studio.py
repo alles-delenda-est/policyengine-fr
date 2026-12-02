@@ -50,6 +50,10 @@ BASE_SYSTEM = CountryTaxBenefitSystem()
 # Keep an untouched base system exclusively for Reform cloning (guards against
 # `policyengine_core` cached ParameterNodeAtInstant bleed on queried systems).
 _PRISTINE_BASE_SYSTEM = CountryTaxBenefitSystem()
+# `policyengine_core.simulations` mutates process-global `np.random.seed(0)` and
+# installs a process-wide `randomness_guard` during formula evaluation, so
+# concurrent worker threads in `ThreadingHTTPServer` / WSGI must serialize simulation runs.
+_SIM_LOCK = threading.RLock()
 
 INDIVIDU_VARS = (
     "salaire_brut",
@@ -572,54 +576,56 @@ def simulate_earnings_curve(
 
 def simulate_household(payload: dict[str, Any]) -> dict[str, Any]:
     """Top-level simulation entrypoint used by `/api/simulate` and unit tests."""
-    year = str(payload.get("year") or "2024")
-    if year not in {"2024", "2025"}:
-        year = "2024"
-    household = payload.get("household") or {}
-    norm_ref = normalize_reforms(payload.get("reforms"))
-    reform_active = is_reform_active(norm_ref)
+    with _SIM_LOCK:
+        year = str(payload.get("year") or "2024")
+        if year not in {"2024", "2025"}:
+            year = "2024"
+        household = payload.get("household") or {}
+        norm_ref = normalize_reforms(payload.get("reforms"))
+        reform_active = is_reform_active(norm_ref)
 
-    situation = build_situation(household, year)
-    baseline = _extract_metrics(BASE_SYSTEM, situation, year)
+        situation = build_situation(household, year)
+        baseline = _extract_metrics(BASE_SYSTEM, situation, year)
 
-    ref_system = get_reformed_system(norm_ref) if reform_active else None
-    reform_metrics: dict[str, Any] | None = None
-    deltas: dict[str, float] | None = None
-    dp6_clawback_share: float | None = None
+        ref_system = get_reformed_system(norm_ref) if reform_active else None
+        reform_metrics: dict[str, Any] | None = None
+        deltas: dict[str, float] | None = None
+        dp6_clawback_share: float | None = None
 
-    if reform_active and ref_system is not None:
-        reform_metrics = _extract_metrics(ref_system, situation, year)
-        # Note: in D-P6, `revenu_disponible` automatically reflects `pension_retraite_nette`!
-        deltas = {}
-        for k, v in baseline.items():
-            if isinstance(v, (int, float)) and k in reform_metrics:
-                deltas[k] = round(float(reform_metrics[k]) - float(v), 2)
+        if reform_active and ref_system is not None:
+            reform_metrics = _extract_metrics(ref_system, situation, year)
+            # Note: in D-P6, `revenu_disponible` automatically reflects `pension_retraite_nette`!
+            deltas = {}
+            for k, v in baseline.items():
+                if isinstance(v, (int, float)) and k in reform_metrics:
+                    deltas[k] = round(float(reform_metrics[k]) - float(v), 2)
 
-        gross_pen_cut = (
-            baseline["pension_retraite"] - reform_metrics["pension_retraite_effective"]
-        )
-        if gross_pen_cut > 1.0:
-            net_loss = (
-                baseline["revenu_disponible"] - reform_metrics["revenu_disponible"]
+            gross_pen_cut = (
+                baseline["pension_retraite"]
+                - reform_metrics["pension_retraite_effective"]
             )
-            dp6_clawback_share = round(1.0 - (net_loss / gross_pen_cut), 4)
+            if gross_pen_cut > 1.0:
+                net_loss = (
+                    baseline["revenu_disponible"] - reform_metrics["revenu_disponible"]
+                )
+                dp6_clawback_share = round(1.0 - (net_loss / gross_pen_cut), 4)
 
-    include_curve = bool(payload.get("include_curve", True))
-    curve = (
-        simulate_earnings_curve(household, year, ref_system=ref_system)
-        if include_curve
-        else None
-    )
+        include_curve = bool(payload.get("include_curve", True))
+        curve = (
+            simulate_earnings_curve(household, year, ref_system=ref_system)
+            if include_curve
+            else None
+        )
 
-    return {
-        "year": year,
-        "reform_active": reform_active,
-        "baseline": baseline,
-        "reform": reform_metrics,
-        "deltas": deltas,
-        "dp6_clawback_share": dp6_clawback_share,
-        "curve": curve,
-    }
+        return {
+            "year": year,
+            "reform_active": reform_active,
+            "baseline": baseline,
+            "reform": reform_metrics,
+            "deltas": deltas,
+            "dp6_clawback_share": dp6_clawback_share,
+            "curve": curve,
+        }
 
 
 @functools.lru_cache(maxsize=1)

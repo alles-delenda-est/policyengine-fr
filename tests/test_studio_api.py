@@ -22,6 +22,8 @@ from policyengine_fr.studio import (
 def test_studio_metadata_exposes_policies_variables_and_lvt():
     meta = get_metadata()
     assert meta["years"] == ["2024", "2025"]
+    for section in ("modelled", "not_modelled", "simplifications"):
+        assert all(isinstance(item, str) for item in meta["policies"][section])
     assert len(meta["policies"]["simplifications"]) == 18
     assert "revenu_disponible" in meta["variables"]
     assert "prime_activite" in meta["variables"]
@@ -259,3 +261,44 @@ def test_studio_cors_same_origin_and_allowed_origins(monkeypatch):
         headers={"Origin": "https://trusted.example", "Host": "studio.example"},
     )
     assert hdrs_cfg.get("access-control-allow-origin") == "https://trusted.example"
+
+
+def test_studio_concurrent_simulations_thread_safe():
+    """Concurrent Studio requests must not trip policyengine-core randomness_guard races."""
+    from concurrent.futures import ThreadPoolExecutor
+    import math
+
+    payloads = [
+        {
+            "year": "2025",
+            "include_curve": True,
+            "household": {
+                "couple": True,
+                "adults": [
+                    {"age": 69, "pension_retraite": 32_000},
+                    {"age": 67, "pension_retraite": 16_000},
+                ],
+                "children": [],
+            },
+            "reforms": {"dp6_underindex_pct": 2.0, "dp6_threshold_annual": 24_000},
+        },
+        {
+            "year": "2025",
+            "include_curve": True,
+            "household": {
+                "couple": False,
+                "adults": [{"age": 32, "salaire_brut": 28_000}],
+                "children": [],
+            },
+            "reforms": {"ir_freeze_2024": True},
+        },
+    ] * 6
+
+    with ThreadPoolExecutor(max_workers=6) as pool:
+        results = list(pool.map(simulate_household, payloads))
+
+    assert len(results) == 12
+    for res in results:
+        assert math.isfinite(res["baseline"]["revenu_disponible"])
+        assert res["reform_active"] is True
+        assert math.isfinite(res["reform"]["revenu_disponible"])
