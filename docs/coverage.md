@@ -221,24 +221,26 @@ enumerated below and mirrored 1-for-1 under `simplifications:` in
 16. **Metropolitan France only.** DOM income-tax reductions (30 % / 40 %, CGI
     art. 197, I, 3), overseas benefit schedules (RSA, AF, LODEOM), and
     Alsace-Moselle local rules are not modelled.
-17. **ASPA smooths annual gross incomes (`/ 12`), restricts to `Famille.PARENT`,
+17. **ASPA smooths annual incomes (`/ 12`), restricts to `Famille.PARENT`,
     and omits age-62 disability, 3 % dormant savings, and estate recovery.**
     `aspa_base_ressources` counts gross pensions, gross wages (after the CSS
-    art. R815-29 0,3 / 0,5 monthly SMIC abatement at 1-January SMIC), and gross
-    ARE divided by 12 on spouses/parents only (excluding children's incomes) net
-    of paid alimony ; age-62 incapacity retirement, 3 % imputed return on dormant
+    art. R815-29 0,3 / 0,5 monthly SMIC abatement at 1-January SMIC), and net
+    ARE (`allocation_chomage_nette`, matching `openfisca-france`) divided by 12
+    on spouses/parents only (excluding children's incomes and dividing
+    foyer-level rents/alimony across parent declarants only) net of paid
+    alimony ; age-62 incapacity retirement, 3 % imputed return on dormant
     savings (art. R815-25), and estate recovery (art. L815-13) are omitted
     (take-up can be toggled via `recours_aspa`).
-18. **ARE takes gross benefit and `mois_chomage` as inputs, uses same-year
-    pre-CSG RFR, and applies URSSAF/Unédic SMIC-floor reduction priority.**
-    Unédic SJR entitlement is not modelled ; CSG tiers (0 % / 3,8 % / 6,2 %)
-    read current-year RFR using `allocation_chomage_brute` (avoiding a cycle
-    with `csg_chomage_deductible`, while slightly overstating the RFR also read
-    by CEHR and pension CSG) ; SMIC *écrêtement* compares `alloc + salaire_net`
-    to prorated 1-January SMIC (`mois_chomage / 12` when inactive, full-year
-    when active) reducing CRDS, then non-deductible CSG, then deductible CSG ;
-    and the long-term-unemployed higher 10 % IR floor (CGI art. 83, 3°) is
-    omitted.
+18. **ARE omits Unédic SJR rules and the 3 % complementary-pension levy, uses
+    same-year pre-CSG RFR, and tests the SMIC floor on ARE alone.** Unédic SJR
+    entitlement and the deductible 3 % AGIRC-ARRCO complementary-pension
+    contribution withheld on SJR are not modelled ; CSG tiers (0 % / 3,8 % /
+    6,2 %) read current-year RFR using `allocation_chomage_brute` (avoiding a
+    cycle with `csg_chomage_deductible`, while slightly overstating the RFR
+    also read by CEHR and pension CSG) ; SMIC *écrêtement* compares ARE alone to
+    `(mois_chomage / 12) × SMIC` (without *activité partielle*) reducing CRDS,
+    then non-deductible CSG, then deductible CSG ; and the long-term-unemployed
+    higher 10 % IR floor (CGI art. 83, 3°) is omitted.
 
 ---
 

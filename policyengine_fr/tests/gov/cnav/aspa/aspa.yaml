@@ -147,3 +147,55 @@
       fam1: {parents: [a1], enfants: []}
   output:
     aspa: 1043.59
+
+- name: Couple exactement 65 ans chacun sans ressources — ASPA couple 2024
+  absolute_error_margin: 0.02
+  period: 2024-01
+  input:
+    individus:
+      a1: {age: 65}
+      a2: {age: 65}
+    foyers_fiscaux:
+      ff1: {declarants: [a1, a2]}
+    familles:
+      fam1: {parents: [a1, a2], enfants: []}
+  output:
+    aspa: 1571.16
+
+- name: Couple âgé avec enfant à charge dans le foyer fiscal et 12 000 € de loyers nets — 100 % des loyers comptés (hors division par enfant)
+  absolute_error_margin: 0.1
+  period: 2024-01
+  input:
+    individus:
+      a1: {age: 68}
+      a2: {age: 67}
+      e1: {age: 20}
+    foyers_fiscaux:
+      ff1:
+        declarants: [a1, a2]
+        personnes_a_charge: [e1]
+        revenus_fonciers_bruts: 12_000
+        regime_micro_foncier: false
+    familles:
+      fam1: {parents: [a1, a2], enfants: [e1]}
+  output:
+    # loyers nets = 12 000 / 12 = 1 000 €/mois comptés à 100 % (pas 2/3)
+    # ASPA = 1 571,16 - 1 000 = 571,16 €/mois
+    aspa_base_ressources: 1000.00
+    aspa: 571.16
+
+- name: Couple mixte (67 & 50 ans) sans revenus — ASPA plafonnée au seul éligible puis déduite du RSA (subsidiarité CASF L262-10)
+  absolute_error_margin: 0.2
+  period: 2024-01
+  input:
+    individus:
+      a1: {age: 67}
+      a2: {age: 50}
+    foyers_fiscaux:
+      ff1: {declarants: [a1, a2]}
+    familles:
+      fam1: {parents: [a1, a2], enfants: []}
+  output:
+    # ASPA = 1 012,02 € > RSA forfaitaire couple (1 519,38? non : 607.75*1.5 = 911.63 - FL) -> RSA nul
+    aspa: 1012.02
+    rsa: 0

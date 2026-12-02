@@ -37,12 +37,12 @@
     csg_chomage_deductible: 796.534
     allocation_chomage_nette: 21_203.466
 
-- name: Chômeur 6 mois à 12 600 € ARE + 20 000 € salaire brut — aucun écrêtement SMIC (cumul activité + RFR > seuil)
-  absolute_error_margin: 0.2
+- name: Chômeur 12 mois à 14 600 € ARE (40 €/j < SMIC) + 60 000 € salaire annuel — ARE exonérée par écrêtement SMIC (CSS L136-1-2)
+  absolute_error_margin: 0.05
   period: 2024
   input:
     individus:
-      a1: {age: 35, allocation_chomage_brute: 12_600, mois_chomage: 6, salaire_brut: 20_000}
+      a1: {age: 35, allocation_chomage_brute: 14_600, mois_chomage: 12, salaire_brut: 60_000}
     foyers_fiscaux:
       ff1: {declarants: [a1]}
     familles:
@@ -50,11 +50,65 @@
     menages:
       m1: {personnes_de_reference: [a1]}
   output:
-    # assiette ARE = 12 600 * 0.9825 = 12 379.50 ; RFR > seuil normal -> CSG 6,2%, CRDS 0,5%
-    # marge SMIC = 12 600 + salaire_net(20k) - 21 203.47 >> prélèvements -> aucun écrêtement!
-    csg_chomage: 767.53
-    csg_chomage_deductible: 470.42
-    crds_chomage: 61.90
+    # Le salaire d'un autre emploi dans l'année n'est pas de l'activité partielle :
+    # ARE 14 600 < SMIC 12 mois (21 203,47) -> CSG et CRDS chômage = 0 !
+    csg_chomage: 0
+    crds_chomage: 0
+
+- name: Chômeur 6 mois à 11 000 € ARE (60 €/j > SMIC) + 6 000 € salaire — écrêté au surplus au-dessus du SMIC 6 mois (398,27 €)
+  absolute_error_margin: 0.2
+  period: 2024
+  input:
+    individus:
+      a1: {age: 35, allocation_chomage_brute: 11_000, mois_chomage: 6, salaire_brut: 6_000}
+    foyers_fiscaux:
+      ff1: {declarants: [a1]}
+    familles:
+      fam1: {parents: [a1], enfants: []}
+    menages:
+      m1: {personnes_de_reference: [a1]}
+  output:
+    # RFR = 14 495 ∈ (12 230, 15 988] -> taux réduit 3,8 % + CRDS 0,5 %
+    # brut = 11 000 * 0,9825 * 0,043 = 464,72 > marge SMIC 6 mois (11 000 - 10 601,73 = 398,27)
+    # Priorité URSSAF : CRDS (54,04) -> 0 ; CSG déductible (410,69) -> 398,27
+    crds_chomage: 0
+    csg_chomage: 398.27
+    csg_chomage_deductible: 398.27
+    allocation_chomage_nette: 10_601.73
+
+- name: Chômeur avec mois_chomage nul (rappel/prime, plancher = 0) et RFR élevé — plein taux sans écrêtement
+  absolute_error_margin: 0.1
+  period: 2024
+  input:
+    individus:
+      a1: {age: 40, allocation_chomage_brute: 15_000, mois_chomage: 0, salaire_brut: 25_000}
+    foyers_fiscaux:
+      ff1: {declarants: [a1]}
+    familles:
+      fam1: {parents: [a1], enfants: []}
+    menages:
+      m1: {personnes_de_reference: [a1]}
+  output:
+    csg_chomage: 913.725
+    crds_chomage: 73.6875
+
+- name: Cumul salaire + ARE atteignant le plafond commun d'abattement IR de 10 % (14 426 € en 2024)
+  absolute_error_margin: 1.0
+  period: 2024
+  input:
+    individus:
+      a1: {age: 42, salaire_brut: 160_000, allocation_chomage_brute: 30_000}
+    foyers_fiscaux:
+      ff1: {declarants: [a1]}
+    familles:
+      fam1: {parents: [a1], enfants: []}
+    menages:
+      m1: {personnes_de_reference: [a1]}
+  output:
+    # salaire_declare (132 342,62) + allocation_chomage_declaree (30 000 - 1 120,05 = 28 879,95) = 161 222,57
+    # 10 % > plafond 14 426 -> salaire_imposable = 161 222,57 - 14 426 = 146 796,58
+    csg_chomage: 1_827.45
+    salaire_imposable: 146_796.58
 
 - name: Chômeur 6 mois sans salaire (12 600 € ARE, 2 100 €/mois) — écrêtement proratisé sur 6 mois (SMIC 6 mois = 10 601,73 €)
   absolute_error_margin: 0.2

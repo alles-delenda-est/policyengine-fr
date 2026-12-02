@@ -5,17 +5,15 @@ def compute_are_prelevements(individu, period, parameters):
     """Compute statutory CSG (total & deductible) and CRDS on ARE unemployment benefit.
 
     Applies CSS art. L136-1-2 (98.25% base up to 4 PASS), art. L136-8 III (RFR tiers:
-    0% / 3.8% / 6.2%), and art. L136-1-2, II, 4° SMIC écrêtement comparing combined
-    ``alloc + salaire_net`` against the prorated SMIC floor (full annual SMIC when
-    salary income is present alongside ARE, or ``mois_chomage / 12 * smic_annuel``
-    otherwise). Follows URSSAF / Unédic payroll reduction priority: CRDS first,
-    then non-deductible CSG, then deductible CSG (whereas ``openfisca-france``
-    implements the reverse order).
+    0% / 3.8% / 6.2%), and art. L136-1-2, II, 4° SMIC écrêtement comparing the
+    allocation itself against ``(mois_chomage / 12.0) * smic_annuel`` (does not
+    model *activité partielle* cumulative wage+allowance floors, nor the 3%
+    AGIRC-ARRCO complementary-pension deduction on SJR). Follows URSSAF / Unédic
+    payroll reduction priority: CRDS first, then non-deductible CSG, then
+    deductible CSG (whereas ``openfisca-france`` implements the reverse order).
     """
     alloc = individu("allocation_chomage_brute", period)
     mois = min_(max_(individu("mois_chomage", period), 0), 12)
-    sal_brut = individu("salaire_brut", period)
-    sal_net = individu("salaire_net", period)
     rfr = individu.foyer_fiscal("revenu_fiscal_de_reference", period)
     parts = individu.foyer_fiscal("nombre_parts", period)
 
@@ -61,10 +59,10 @@ def compute_are_prelevements(individu, period, parameters):
     csg_non_ded_brut = max_(csg_tot_brut - csg_ded_brut, 0)
     crds_brut = where(taux_csg > 0, assiette * taux_crds, 0)
 
-    # Écrêtement au SMIC brut (CSS art. L136-1-2, II, 4°) sur alloc + salaire_net.
+    # Écrêtement au SMIC brut proratisé (CSS art. L136-1-2, II, 4°).
     # Priorité paie URSSAF / Unédic : CRDS -> CSG non déductible -> CSG déductible.
-    smic_floor = where(sal_brut > 0, smic_annuel, (mois / 12.0) * smic_annuel)
-    marge = max_(alloc + sal_net - smic_floor, 0)
+    smic_floor = (mois / 12.0) * smic_annuel
+    marge = max_(alloc - smic_floor, 0)
     excedent = max_(csg_tot_brut + crds_brut - marge, 0)
 
     cut_crds = min_(excedent, crds_brut)

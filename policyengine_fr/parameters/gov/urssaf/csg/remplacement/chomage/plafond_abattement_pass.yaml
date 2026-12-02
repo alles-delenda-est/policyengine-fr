@@ -1,6 +1,6 @@
 description: Plafond d'application de l'abattement de 1,75 % sur les allocations chômage exprimé en multiples du PASS annuel (4 PASS).
 values:
-  2017-01-01: 4
+  2012-01-01: 4
 metadata:
   unit: /1
   label: Plafond d'abattement CSG chômage (en PASS)

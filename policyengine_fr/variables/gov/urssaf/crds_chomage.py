@@ -11,11 +11,12 @@ class crds_chomage(Variable):
     unit = EUR
     documentation = (
         "CRDS de 0,5 % sur l'assiette CSG/CRDS des allocations chômage (ord. "
-        "96-50 art. 14), exonérée lorsque la CSG chômage est à taux nul et "
-        "réduite en priorité sous l'écrêtement SMIC (CSS art. L136-1-2)."
+        "n° 96-50 du 24 janvier 1996, art. 14), exonérée lorsque la CSG chômage "
+        "est à taux nul et réduite en priorité sous l'écrêtement SMIC (CSS art. "
+        "L136-1-2)."
     )
     definition_period = YEAR
-    reference = "https://www.legifrance.gouv.fr/codes/article_lc/LEGIARTI000048768781"
+    reference = "https://www.legifrance.gouv.fr/loda/article_lc/LEGIARTI000037947694"
 
     def formula(individu, period, parameters):
         _, _, crds = compute_are_prelevements(individu, period, parameters)
