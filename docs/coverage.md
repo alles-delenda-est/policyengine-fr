@@ -228,7 +228,8 @@ enumerated below and mirrored 1-for-1 under `simplifications:` in
     ARE (`allocation_chomage_nette`, matching `openfisca-france`) divided by 12
     on spouses/parents only (excluding children's incomes and dividing
     foyer-level rents/alimony across parent declarants only) net of paid
-    alimony ; age-62 incapacity retirement, 3 % imputed return on dormant
+    alimony ; lowered-age incapacity eligibility (CSS art. R815-1 referring
+    to art. L351-1-5 and L351-8, 2°–5°), 3 % imputed return on dormant
     savings (art. R815-25), and estate recovery (art. L815-13) are omitted
     (take-up can be toggled via `recours_aspa`).
 18. **ARE omits Unédic SJR rules and the 3 % complementary-pension levy, uses
@@ -237,8 +238,9 @@ enumerated below and mirrored 1-for-1 under `simplifications:` in
     complementary-pension contribution withheld on SJR are not modelled ; CSG
     tiers (0 % / 3,8 % / 6,2 %) read current-year RFR using
     `allocation_chomage_brute` without the N-2/N-3 two-year crossing rule
-    (avoiding a cycle with `csg_chomage_deductible`, while slightly overstating
-    the RFR also read by CEHR and pension CSG) ; SMIC *écrêtement* compares ARE
+    (avoiding a cycle with `csg_chomage_deductible`, while raising RFR by
+    ~0.9 × `csg_chomage_deductible` — which can be significant in relative
+    terms near CEHR 250k/500k and pension-CSG tier thresholds) ; SMIC *écrêtement* compares ARE
     alone to `(mois_chomage / 12) × SMIC` (without *activité partielle*) in
     `openfisca-france`'s retention order (imposable CSG kept first, then
     deductible CSG, then CRDS — caveat: with the default `mois_chomage = 12`,

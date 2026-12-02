@@ -178,7 +178,8 @@ core:
       `openfisca-france`), sur les seuls conjoints (revenus d'enfants exclus et
       quotient foyer calculé sur les seuls conjoints) et nets des pensions
       alimentaires versées, lissés sur 12 mois ; la dérogation d'âge pour
-      inaptitude au travail (62 ans, art. L161-17-2), la taxation forfaitaire
+      inaptitude au travail (CSS art. R815-1 renvoyant aux art. L351-1-5 et
+      L351-8, 2° à 5°), la taxation forfaitaire
       à 3 % de l'épargne non productrice (art. R815-25) et le recouvrement sur
       succession (art. L815-13) ne sont pas modélisés (interrupteur `recours_aspa`).
     - >-
@@ -190,7 +191,9 @@ core:
       AGIRC-ARRCO ne sont pas modélisés ; les seuils de CSG (0 % / 3,8 % /
       6,2 %) sont évalués sur le RFR N incluant `allocation_chomage_brute` (sans
       condition de franchissement N-2 et N-3, évitant la circularité mais
-      majorant marginalement le RFR lu par la CEHR et `taux_csg_pension`) ;
+      rehaussant le RFR d'environ 0,9 × `csg_chomage_deductible`, ce qui peut
+      être significatif en relatif à proximité des seuils de CEHR et de
+      `taux_csg_pension`) ;
       l'écrêtement SMIC retient le SMIC au 1er janvier (sous-estimant d'environ
       0,3 % le plancher 2024 après la hausse du 1er novembre 2024) et compare
       l'ARE seule au SMIC proratisé (`mois_chomage / 12`) — à la différence
