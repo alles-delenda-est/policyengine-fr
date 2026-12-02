@@ -6,4 +6,6 @@ metadata:
   label: Abattement d'assiette CSG/CRDS (allocations chômage)
   reference:
     - title: Article L136-1-2 du Code de la sécurité sociale (abattement de 1,75 % sur les revenus de remplacement)
-      href: https://www.legifrance.gouv.fr/codes/section_lc/LEGITEXT000006073189/LEGISCTA000006172604/
+      href: https://www.legifrance.gouv.fr/codes/article_lc/LEGIARTI000037385967
+    - title: Unédic — Retenues sociales sur les allocations
+      href: https://www.unedic.org/indemnisation/fiches-thematiques/retenues-sociales-sur-les-allocations

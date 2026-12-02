@@ -1,4 +1,4 @@
-description: Plafond mensuel de l'ASPA pour une personne seule (ou un couple dont un seul conjoint est allocataire pour la limite individuelle), revalorisé au 1er janvier.
+description: Plafond mensuel de l'ASPA pour une personne seule (ou un couple dont un seul conjoint est allocataire pour la limite individuelle), revalorisé au 1er janvier (+0,9 % au 1er janvier 2026, CSS art. L161-25).
 values:
   2024-01-01: 1012.02
   2025-01-01: 1034.28
@@ -11,5 +11,3 @@ metadata:
       href: https://www.legifrance.gouv.fr/codes/article_lc/LEGIARTI000047451581
     - title: Service-Public.fr — Montants de l'Aspa (2024–2026)
       href: https://www.service-public.gouv.fr/particuliers/vosdroits/F16871
-    - title: Circulaire CNAV 2025/29 du 19 décembre 2025 — Revalorisation des pensions et de l'ASPA au 1er janvier 2026 (+0,9 %)
-      href: https://www.legislation.cnav.fr/

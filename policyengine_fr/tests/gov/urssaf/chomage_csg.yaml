@@ -358,3 +358,35 @@
   output:
     # assiette = 185472 * 0.9825 = 182 226,24 -> CSG 6.2% = 11 298,0269
     csg_chomage: 11_298.03
+
+- name: "Seuils CSG chômage multi-parts (couple 2 enfants, 3,0 parts = +4 demi-parts) : exonération 25 290 € et réduit 33 064 €"
+  absolute_error_margin: 0.05
+  period: 2024
+  input:
+    individus:
+      p1_a: {age: 40, allocation_chomage_brute: 10_000, mois_chomage: 0, revenus_capital: 16_290}
+      p2_a: {age: 38}
+      e1_a: {age: 8}
+      e2_a: {age: 10}
+      p1_b: {age: 40, allocation_chomage_brute: 10_000, mois_chomage: 0, revenus_capital: 24_064}
+      p2_b: {age: 38}
+      e1_b: {age: 8}
+      e2_b: {age: 10}
+      p1_c: {age: 40, allocation_chomage_brute: 10_000, mois_chomage: 0, revenus_capital: 24_065}
+      p2_c: {age: 38}
+      e1_c: {age: 8}
+      e2_c: {age: 10}
+    foyers_fiscaux:
+      ff_a: {declarants: [p1_a, p2_a], personnes_a_charge: [e1_a, e2_a]}
+      ff_b: {declarants: [p1_b, p2_b], personnes_a_charge: [e1_b, e2_b]}
+      ff_c: {declarants: [p1_c, p2_c], personnes_a_charge: [e1_c, e2_c]}
+    familles:
+      fam_a: {parents: [p1_a, p2_a], enfants: [e1_a, e2_a]}
+      fam_b: {parents: [p1_b, p2_b], enfants: [e1_b, e2_b]}
+      fam_c: {parents: [p1_c, p2_c], enfants: [e1_c, e2_c]}
+    menages:
+      m_a: {personnes_de_reference: [p1_a], conjoints: [p2_a], enfants: [e1_a, e2_a]}
+      m_b: {personnes_de_reference: [p1_b], conjoints: [p2_b], enfants: [e1_b, e2_b]}
+      m_c: {personnes_de_reference: [p1_c], conjoints: [p2_c], enfants: [e1_c, e2_c]}
+  output:
+    csg_chomage: [0, 0, 0, 0, 373.35, 0, 0, 0, 609.15, 0, 0, 0]

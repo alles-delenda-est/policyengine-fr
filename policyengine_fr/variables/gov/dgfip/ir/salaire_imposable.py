@@ -20,7 +20,11 @@ class salaire_imposable(Variable):
         "Salaire net imposable d'une personne: somme du salaire déclaré (case 1AJ) "
         "et de l'allocation chômage déclarée (`allocation_chomage_declaree`), "
         "diminuée de la déduction forfaitaire de 10% pour frais professionnels, "
-        "bornée par un plancher et un plafond annuels et limitée au montant déclaré."
+        "bornée par un plancher et un plafond annuels et limitée au montant déclaré. "
+        "Simplification (documentée dans `modelled_policies.yaml`) : l'abattement "
+        "applique le plancher général (`abattement_salaires.plancher`, CGI art. 83, 3°) "
+        "sans modéliser le plancher majoré des demandeurs d'emploi inscrits depuis "
+        "plus d'un an."
     )
     definition_period = YEAR
     reference = "https://www.service-public.gouv.fr/particuliers/vosdroits/F1989"

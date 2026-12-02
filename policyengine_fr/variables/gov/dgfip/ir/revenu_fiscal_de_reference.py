@@ -69,7 +69,11 @@ class revenu_fiscal_de_reference(Variable):
     unit = EUR
     documentation = (
         "Proxy du revenu fiscal de référence (RFR, CGI art. 1417 IV) du foyer "
-        "fiscal sur le périmètre modélisé : additionne les salaires imposables, "
+        "fiscal sur le périmètre modélisé : additionne les salaires imposables "
+        "(incluant ici `allocation_chomage_brute` avant CSG déductible afin "
+        "d'éviter toute circularité en année courante N avec `csg_chomage`, ce "
+        "qui majore légèrement le RFR d'environ `0,9 × csg_chomage_deductible` "
+        "avec effet marginal sur la CEHR et `taux_csg_pension`), "
         "les pensions de retraite et pensions alimentaires perçues après "
         "l'abattement mutualisé de 10 % plafonné et assorti du plancher par "
         "bénéficiaire (CGI art. 158, 5, a — évalué sur `pension_retraite` brute "
