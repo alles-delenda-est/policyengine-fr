@@ -182,14 +182,20 @@ def test_are_rfr_gross_overstatement_and_cehr_cross_effect():
     salaire_imp = float(sim.calculate("salaire_imposable", "2024")[0])
     capital = 210_000.0
 
+    # Independent hand-checked value anchors (CSS L136-1-2, CGI 83 3°, CGI 223 sexies).
+    assert csg_ded == pytest.approx(1866.75, abs=0.05)
+    assert salaire_imp == pytest.approx(43319.93, abs=0.10)
+    assert rfr == pytest.approx(255000.0, abs=0.10)
+
     # Because RFR uses gross ARE before deductible CSG, it exceeds (salaire_imposable + capital)
     # by exactly 0.9 * csg_chomage_deductible (above the 10% IR abatement floor).
     expected_uplift = 0.9 * csg_ded
     actual_uplift = rfr - (salaire_imp + capital)
     assert actual_uplift == pytest.approx(expected_uplift, abs=1.0)
 
-    # CEHR (3% above 250k) reflects that pinned RFR uplift: 3% * (rfr - 250_000).
+    # CEHR (3% above 250k) reflects that pinned RFR uplift: 3% * (rfr - 250_000) = 150 €.
     cehr = float(sim.calculate("cehr", "2024")[0])
+    assert cehr == pytest.approx(150.0, abs=0.10)
     assert cehr == pytest.approx(0.03 * (rfr - 250_000.0), abs=1.0)
     assert cehr - 0.03 * (salaire_imp + capital - 250_000.0) == pytest.approx(
         0.03 * expected_uplift, abs=0.5

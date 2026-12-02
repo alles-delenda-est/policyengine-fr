@@ -191,7 +191,9 @@ core:
       AGIRC-ARRCO ne sont pas modélisés ; les seuils de CSG (0 % / 3,8 % /
       6,2 %) sont évalués sur le RFR N incluant `allocation_chomage_brute` (sans
       condition de franchissement N-2 et N-3, évitant la circularité mais
-      majorant marginalement le RFR lu par la CEHR et `taux_csg_pension`) ;
+      rehaussant le RFR d'environ 0,9 × `csg_chomage_deductible`, ce qui peut
+      être significatif en relatif à proximité des seuils de CEHR et de
+      `taux_csg_pension`) ;
       l'écrêtement SMIC retient le SMIC au 1er janvier (sous-estimant d'environ
       0,3 % le plancher 2024 après la hausse du 1er novembre 2024) et compare
       l'ARE seule au SMIC proratisé (`mois_chomage / 12`) — à la différence

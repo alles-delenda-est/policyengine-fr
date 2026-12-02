@@ -238,8 +238,9 @@ enumerated below and mirrored 1-for-1 under `simplifications:` in
     complementary-pension contribution withheld on SJR are not modelled ; CSG
     tiers (0 % / 3,8 % / 6,2 %) read current-year RFR using
     `allocation_chomage_brute` without the N-2/N-3 two-year crossing rule
-    (avoiding a cycle with `csg_chomage_deductible`, while slightly overstating
-    the RFR also read by CEHR and pension CSG) ; SMIC *écrêtement* compares ARE
+    (avoiding a cycle with `csg_chomage_deductible`, while raising RFR by
+    ~0.9 × `csg_chomage_deductible` — which can be significant in relative
+    terms near CEHR 250k/500k and pension-CSG tier thresholds) ; SMIC *écrêtement* compares ARE
     alone to `(mois_chomage / 12) × SMIC` (without *activité partielle*) in
     `openfisca-france`'s retention order (imposable CSG kept first, then
     deductible CSG, then CRDS — caveat: with the default `mois_chomage = 12`,
