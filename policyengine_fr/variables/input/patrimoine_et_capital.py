@@ -53,18 +53,57 @@ class regime_micro_foncier(Variable):
     definition_period = YEAR
 
 
+class plus_value_immobiliere_brute(Variable):
+    value_type = float
+    entity = FoyerFiscal
+    label = "Plus-value immobilière brute (avant abattement pour durée de détention)"
+    unit = EUR
+    documentation = (
+        "Plus-value immobilière brute réalisée par le foyer fiscal hors résidence "
+        "principale (prix de cession − prix d'acquisition majoré, CGI art. 150 V "
+        "à 150 VB), avant abattement pour durée de détention. Saisie avec "
+        "`duree_detention_plus_value`, elle permet de calculer séparément les "
+        "bases IR et prélèvements sociaux (CGI art. 150 VC). Si elle est nulle, "
+        "le modèle utilise directement `plus_values_immobilieres` saisie nette."
+    )
+    definition_period = YEAR
+
+
+class duree_detention_plus_value(Variable):
+    value_type = int
+    entity = FoyerFiscal
+    label = "Durée de détention du bien cédé (années pleines)"
+    unit = "year"
+    documentation = (
+        "Nombre d'années pleines de détention du bien cédé, décomptées par "
+        "périodes de douze mois de la date d'acquisition à la date de cession "
+        "(BOFiP BOI-RFPI-PVI-20-20)."
+    )
+    definition_period = YEAR
+
+
 class plus_values_immobilieres(Variable):
     value_type = float
     entity = FoyerFiscal
-    label = "Plus-values immobilières imposables (nettes d'abattement pour durée de détention)"
+    label = "Plus-values immobilières imposables à l'IR (nettes d'abattement pour durée de détention)"
     unit = EUR
     documentation = (
-        "Plus-values immobilières nettes imposables réalisées par le foyer "
-        "fiscal hors résidence principale (CGI art. 150 U à 150 VH ; périmètre "
-        "S2 de LVTShift), soumises au taux forfaitaire d'IR de 19 % et aux "
-        "prélèvements sociaux de 17,2 %."
+        "Plus-values immobilières nettes imposables à l'impôt sur le revenu "
+        "réalisées par le foyer fiscal hors résidence principale (CGI art. 150 U "
+        "à 150 VH ; périmètre S2 de LVTShift), soumises au taux forfaitaire d'IR "
+        "de 19 % et à la surtaxe de l'art. 1609 nonies G. Calculée à partir de "
+        "`plus_value_immobiliere_brute` × (1 − abattement IR pour durée de "
+        "détention) ; peut aussi être saisie directement (montant net), auquel "
+        "cas elle sert aussi d'assiette aux prélèvements sociaux faute de brute."
     )
     definition_period = YEAR
+
+    def formula(foyer_fiscal, period, parameters):
+        brute = foyer_fiscal("plus_value_immobiliere_brute", period)
+        duree = foyer_fiscal("duree_detention_plus_value", period)
+        pv = parameters(period).gov.dgfip.plus_values_immobilieres
+        abattement = min_(pv.abattement_duree_ir.calc(max_(duree, 0)), 1)
+        return max_(brute, 0) * (1 - abattement)
 
 
 class patrimoine_immobilier_residence_principale(Variable):
