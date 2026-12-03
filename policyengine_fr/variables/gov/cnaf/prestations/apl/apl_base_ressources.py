@@ -24,7 +24,10 @@ class apl_base_ressources(Variable):
         "(art. R822-24)."
     )
     definition_period = MONTH
-    reference = "https://www.legifrance.gouv.fr/codes/article_lc/LEGIARTI000042688296"
+    reference = [
+        "https://www.legifrance.gouv.fr/codes/article_lc/LEGIARTI000041419409",
+        "https://www.legifrance.gouv.fr/codes/article_lc/LEGIARTI000041419188",
+    ]
 
     def formula(famille, period, parameters):
         individus = famille.members

@@ -275,10 +275,8 @@
   output:
     apl: 730
 
-- name: Frontières exactes R_L = 0,45 et R_L = 0,75 sur le taux complémentaire T_L
-  # À RL = 0,45 (loyer = 0,45 × 287,35 = 129,3075 €), TL = 0,0000 ; R = 10 500 -> ceil 10 500 -> Rp = 5 265.
-  # L+C = 189,2775 ; P0 = 39,15 ; Pp = 39,15 + 0,0283*5265 = 188,1495 -> brut = 189,2775 - 188,1495 - 5 < 0 -> apl = 0.
-  # À RL = 0,75 (loyer = 0,75 × 287,35 = 215,5125 €) sans revenu : L+C = 275,4825 ; P0 = 39,15 ; brut = 231,3325 ; net floor = 230 €.
+- name: Oracle openfisca-france — frontière R_L = 0,45 avec R_p positif (R = 7 000 €, T_L = 0)
+  # Source : openfisca-france@175.0.45 hors RLS HLM (aide_logement_montant = 94.40 -> floor 94 €, PP = 89.10 €).
   period: 2025-01
   input:
     individus:
@@ -286,11 +284,56 @@
     foyers_fiscaux:
       ff1: {declarants: [a1]}
     familles:
-      fam1: {parents: [a1], enfants: []}
+      fam1: {parents: [a1], enfants: [], apl_base_ressources: 7000}
     menages:
-      m1: {personnes_de_reference: [a1], loyer: 215.5125, zone_apl: 2}
+      m1: {personnes_de_reference: [a1], loyer: 129.31, zone_apl: 2}
   output:
-    apl: 230
+    apl: 94
+
+- name: Oracle openfisca-france — palier intermédiaire R_L = 0,60 avec R_p positif (R = 7 000 €, tranche 1 T_L)
+  # Source : openfisca-france@175.0.45 hors RLS HLM (aide_logement_montant = 136.01 -> floor 136 €, PP = 90.28 €).
+  period: 2025-01
+  input:
+    individus:
+      a1: {age: 30}
+    foyers_fiscaux:
+      ff1: {declarants: [a1]}
+    familles:
+      fam1: {parents: [a1], enfants: [], apl_base_ressources: 7000}
+    menages:
+      m1: {personnes_de_reference: [a1], loyer: 172.41, zone_apl: 2}
+  output:
+    apl: 136
+
+- name: Oracle openfisca-france — frontière R_L = 0,75 avec R_p positif (R = 7 000 €, bascule tranche 2 T_L)
+  # Source : openfisca-france@175.0.45 hors RLS HLM (aide_logement_montant = 178.57 -> floor 178 €, PP = 91.50 €).
+  period: 2025-01
+  input:
+    individus:
+      a1: {age: 30}
+    foyers_fiscaux:
+      ff1: {declarants: [a1]}
+    familles:
+      fam1: {parents: [a1], enfants: [], apl_base_ressources: 7000}
+    menages:
+      m1: {personnes_de_reference: [a1], loyer: 215.51, zone_apl: 2}
+  output:
+    apl: 178
+
+- name: Oracle openfisca-france — palier R_L = 0,90 avec R_p positif (R = 7 000 €, tranche 2 T_L)
+  # Source : openfisca-france@175.0.45 hors RLS HLM (aide_logement_montant = 219.57 -> floor 219 €, PP = 93.30 €).
+  period: 2025-01
+  input:
+    individus:
+      a1: {age: 30}
+    foyers_fiscaux:
+      ff1: {declarants: [a1]}
+    familles:
+      fam1: {parents: [a1], enfants: [], apl_base_ressources: 7000}
+    menages:
+      m1: {personnes_de_reference: [a1], loyer: 258.62, zone_apl: 2}
+  output:
+    apl: 219
 
 - name: Borne d'âge enfant à charge APL — 20 ans inclus vs 21 ans exclu (CCH art. R823-4)
   # 20 ans < 21 ans -> nb_pac = 1 (L = 395,77, C = 73,57, P0 = 39,8939 -> brut 424,446 -> floor = 422 €).

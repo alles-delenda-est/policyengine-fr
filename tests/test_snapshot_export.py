@@ -36,7 +36,7 @@ def test_snapshot_schema_presets_castypes_and_invariants():
 
     assert data["schema_version"] == "1.0.0"
     assert data["year"] == 2025
-    assert data["unmodeled_clawback_programs"] == []
+    assert data["unmodeled_clawback_programs"] == ["apl"]
 
     audit = data["calibration_audit"]
     assert audit["all_passed"] is True

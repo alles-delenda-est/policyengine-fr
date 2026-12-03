@@ -19,16 +19,20 @@ class apl(Variable):
         "famille de la `personne_de_reference` du ménage pour éviter tout double compte "
         "lorsqu'un ménage héberge plusieurs familles.\n\n"
         "Simplifications MVP (documentées dans `modelled_policies.yaml`) : "
-        "ressources lissées de l'année N (`apl_base_ressources`) au lieu des douze "
-        "derniers mois réactualisés trimestriellement ; sans arrondis intermédiaires "
-        "R_L (2 déc. en %) et T_L (3 déc. en %) ; secteur locatif ordinaire en "
-        "métropole uniquement (hors colocation, foyers/CROUS, accession sociale, DOM, "
+        "barèmes couvrant 2024–2025 jusqu'à la revalorisation du 1er octobre 2025 "
+        "(la revalorisation du 1er octobre 2026 n'est pas modélisée) ; tout ménage "
+        "locataire est traité comme occupant un logement conventionné ouvrant droit "
+        "à l'APL (le seuil de versement de 10 € des ALS/ALF prévu à l'art. D542-7 du "
+        "CSS n'est pas appliqué) ; ressources lissées de l'année N (`apl_base_ressources`) "
+        "au lieu des douze derniers mois réactualisés trimestriellement ; sans arrondis "
+        "intermédiaires R_L (2 déc. en %) et T_L (3 déc. en %) ; secteur locatif ordinaire "
+        "en métropole uniquement (hors colocation, foyers/CROUS, accession sociale, DOM, "
         "forfait étudiant, abattement double activité, revenus propres des personnes "
         "à charge, patrimoine > 30 000 € de l'art. R822-24 et réduction de loyer de "
         "solidarité HLM) ; toute valeur de `zone_apl` hors {1, 2, 3} se replie vers la zone 2."
     )
     definition_period = MONTH
-    reference = "https://www.legifrance.gouv.fr/codes/article_lc/LEGIARTI000038881213"
+    reference = "https://www.legifrance.gouv.fr/codes/article_lc/LEGIARTI000038878905"
 
     def formula(famille, period, parameters):
         p = parameters(period).gov.cnaf.prestations.apl
@@ -183,5 +187,6 @@ class apl(Variable):
         apl_brut = max_(
             apl_avant_minoration * coef_maintien - p.minoration_forfaitaire, 0.0
         )
-        apl_net = np.floor(apl_brut * (1.0 - p.taux_crds))
+        crds = np.floor(apl_brut * p.taux_crds * 100.0) / 100.0
+        apl_net = np.floor(max_(0.0, apl_brut - crds))
         return where(est_ref_menage & (loyer_mensuel > 0.0), apl_net, 0.0)

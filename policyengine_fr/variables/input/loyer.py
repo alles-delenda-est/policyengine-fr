@@ -13,4 +13,4 @@ class loyer(Variable):
         "non renseigné)."
     )
     definition_period = MONTH
-    reference = "https://www.legifrance.gouv.fr/codes/article_lc/LEGIARTI000038881213"
+    reference = "https://www.legifrance.gouv.fr/codes/article_lc/LEGIARTI000038878905"

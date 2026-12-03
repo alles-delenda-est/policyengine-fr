@@ -544,7 +544,7 @@ def build_snapshot_dict(
         "schema_version": "1.0.0",
         "as_of": as_of,
         "year": year,
-        "unmodeled_clawback_programs": [],
+        "unmodeled_clawback_programs": ["apl"],
         "calibration_audit": audit_det,
         "baseline": {
             "aggregates_meur": {
@@ -573,7 +573,7 @@ def build_snapshot_dict(
 
 
 def write_snapshot(
-    output_path: Path, *, year: int = 2025, as_of: str = "2026-12-03"
+    output_path: Path, *, year: int = 2025, as_of: str = "2026-12-02"
 ) -> Path:
     """Export deterministic snapshot JSON with sorted keys and LF newlines."""
     payload = build_snapshot_dict(year=year, as_of=as_of)
@@ -589,7 +589,7 @@ def main(argv: list[str] | None = None) -> int:
         description="Export deterministic Day 2b microsim snapshot"
     )
     parser.add_argument("--year", type=int, default=2025)
-    parser.add_argument("--as-of", type=str, default="2026-12-03")
+    parser.add_argument("--as-of", type=str, default="2026-12-02")
     parser.add_argument("--output", type=Path, default=DEFAULT_OUTPUT)
     args = parser.parse_args(argv)
 

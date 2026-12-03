@@ -163,12 +163,12 @@ def test_tva_delta_reform_live_passthrough():
 
 
 def test_opt_in_apl_proxy_is_non_statutory():
-    """Statutory APL runs in baseline core while opt-in proxy remains explicitly non-statutory."""
+    """APL proxy must carry is_statutory=False and leave statutory revenu_disponible intact."""
     pop = SyntheticFrancePopulation(year=2025)
     base = pop.evaluate(None)
-    apl_proxy = pop.estimate_opt_in_apl_proxy(base)
+    apl = pop.estimate_opt_in_apl_proxy(base)
 
-    assert apl_proxy.is_statutory is False
-    assert apl_proxy.aggregate_meur == pytest.approx(16_000.0, rel=1e-3)
-    assert apl_proxy.beneficiary_households > 1_000_000.0
-    assert base.aggregates_meur["apl_meur"] == pytest.approx(13_090.0, rel=0.05)
+    assert apl.is_statutory is False
+    assert apl.aggregate_meur == pytest.approx(16_000.0, rel=1e-3)
+    assert apl.beneficiary_households > 1_000_000.0
+    assert "apl_meur" not in base.aggregates_meur

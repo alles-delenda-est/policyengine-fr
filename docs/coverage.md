@@ -106,10 +106,11 @@ employer `cout_du_travail`.
   on professional income, `ppa_forfait_logement`, netting off non-bonified RSA,
   and 15 €/month minimum payment threshold.
 - **Housing benefits (`apl`, `apl_base_ressources`)** — ordinary metropolitan
-  rental sector (`loyer`, `zone_apl` 1–3): capped rent `L`, utilities allowance `C`,
-  minimum contribution `P_0 = max(floor, 8,5 % × (L + C))`, participation rate
-  `T_p = T_F + T_L(L / L_R)`, resource allowance `R_0`, 5 €/month deduction, and
-  0,5 % CRDS withholding.
+  rental sector (`loyer`, `zone_apl` 1–3, 2024–2025 schedules up to 1 Oct 2025):
+  capped rent `L`, utilities allowance `C`, minimum contribution `P_0 = max(floor,
+  8,5 % × (L + C))`, participation rate `T_p = T_F + T_L(L / L_R)`, resource
+  allowance `R_0`, Art. 10 high-rent dégressivité, 5 €/month deduction, and
+  0,5 % CRDS withholding (no 10 € ALS/ALF minimum threshold).
 
 ### Aggregates
 
@@ -252,8 +253,13 @@ enumerated below and mirrored 1-for-1 under `simplifications:` in
     short spells totaling < 12 months of SMIC are silently exempted unless
     `mois_chomage` is supplied) ; and the long-term-unemployed higher 10 % IR
     floor (CGI art. 83, 3°) is omitted.
-19. **Housing benefits (`apl`, `apl_base_ressources`) use current-year (N)
-    parental income and cover the metropolitan ordinary rental sector only.**
+19. **Housing benefits (`apl`, `apl_base_ressources`) cover 2024–2025 (up to
+    1 Oct 2025), treat all tenants as *conventionné* (no 10 € ALS/ALF floor),
+    and use current-year (N) parental income in the metropolitan ordinary rental
+    sector.** Schedules stop at the 1 Oct 2025 IRL uprating (the 1 Oct 2026
+    uprating is not yet modelled), and every renting household is treated as
+    occupying *conventionné* housing eligible for APL (omitting the 10 €
+    minimum payment threshold for ALS/ALF under CSS art. D542-7).
     `apl_base_ressources` sums current-year (`period.this_year`) net categorical
     incomes across `Famille.PARENT` (`salaire_imposable`, `pensions_imposables`,
     `revenus_capital`, `revenus_fonciers_nets` minus `pensions_alimentaires_versees`),
@@ -261,12 +267,13 @@ enumerated below and mirrored 1-for-1 under `simplifications:` in
     resource window (CCH art. R822-3), and omits the double-activity allowance
     (`dar_1`), the student resource floor (`dar_4`), and dependents' own income
     above 1.25 × ASPA ; dependents are counted under age 21 (art. R823-4) ; art. 10
-    high-rent dégressivité/suppression and floor-to-euro net rounding (art. D823-16)
-    are applied, while intermediate `R_L` (2-decimal %) and `T_L` (3-decimal %)
-    rounding, the > 30 000 € wealth imputation (art. R822-24), roommate/foyer/CROUS,
-    home-ownership accession, DOM, and social-housing RLS schedules are omitted ;
-    benefits attach solely to the `personne_de_reference`'s family and `zone_apl`
-    values outside `{1, 2, 3}` fall back to Zone 2.
+    high-rent dégressivité/suppression and floor-to-euro net rounding after
+    cent-floored CRDS (art. D823-16) are applied, while intermediate `R_L`
+    (2-decimal %) and `T_L` (3-decimal %) rounding, the > 30 000 € wealth
+    imputation (art. R822-24), roommate/foyer/CROUS, home-ownership accession,
+    DOM, and social-housing RLS schedules are omitted ; benefits attach solely
+    to the `personne_de_reference`'s family and `zone_apl` values outside `{1, 2, 3}`
+    fall back to Zone 2.
 
 ---
 
