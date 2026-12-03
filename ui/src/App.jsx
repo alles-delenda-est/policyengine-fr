@@ -84,8 +84,8 @@ export default function App() {
           if (err.name === 'AbortError' || controller.signal.aborted) return
           const transient = !err.status || [429, 502, 503, 504].includes(err.status)
           if (!isLocalHost && transient && attempt < 2) {
-            // Honour the server's Retry-After (rate limit / busy engine), capped at 30 s.
-            const delayS = Math.min(err.retryAfterS ?? 4, 30)
+            // Honour the server's Retry-After (rate limit / busy engine), capped at the 60 s window.
+            const delayS = Math.min(err.retryAfterS ?? 4, 60)
             setApiError(
               err.status === 429
                 ? `Trop de calculs demandés en peu de temps — nouvelle tentative automatique dans ${delayS} s.`

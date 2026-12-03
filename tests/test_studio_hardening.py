@@ -208,6 +208,9 @@ def test_stdlib_server_returns_429_cleanly(tight_rate_limit):
             except urllib.error.HTTPError as exc:
                 statuses.append(exc.code)
                 assert int(exc.headers["Retry-After"]) >= 1
+                # Rejected before the body is read: connection must be closed
+                # (and the unread body drained) rather than kept alive.
+                assert exc.headers["Connection"].lower() == "close"
         assert statuses == [200, 200, 429]
     finally:
         server.shutdown()
