@@ -1197,8 +1197,7 @@ code {
 
 /* Results shown after a failed simulation are the previous ones: make that visible. */
 .pe-results-stale > :not(.pe-stale-note) {
-  opacity: 0.45;
-  filter: grayscale(0.6);
+  opacity: 0.55;
   transition: opacity 0.2s;
 }
 .pe-stale-note {
@@ -1208,4 +1207,11 @@ code {
   background: #fef3f2;
   color: #7a271a;
   font-size: 0.9rem;
+}
+
+.pe-input-hint {
+  display: block;
+  margin-top: 0.25rem;
+  color: #b42318;
+  font-size: 0.8rem;
 }

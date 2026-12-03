@@ -144,7 +144,15 @@ describe('parseFrenchNumber (household inputs typed in French)', () => {
     expect(parseFrenchNumber(raw)).toBeCloseTo(expected, 6)
   })
 
-  it.each(['', '   ', 'abc', '12a', '1e12', '--5', '1.2.3', ',', null, undefined])(
+  it.each([['1.234.567,89', 1234567.89], ['12,5', 12.5], ['1234,5678', 1234.5678]])(
+    'parses grouped/long forms %j as %d',
+    (raw, expected) => {
+      expect(parseFrenchNumber(raw)).toBeCloseTo(expected, 6)
+    }
+  )
+
+  it.each(['', '   ', 'abc', '12a', '1e12', '--5', '1.2.3', ',', null, undefined,
+    '1,5.', '1.5,', '1.500', '1,234', '12.34.5', '1.23,4', '.5', '5,'])(
     'rejects %j',
     (raw) => {
       expect(parseFrenchNumber(raw)).toBeNull()

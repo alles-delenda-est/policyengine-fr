@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react'
+import { useId, useRef, useState } from 'react'
 import { LVT_SCENARIOS } from '../lib/presets.js'
 import {
   countActiveReforms,
@@ -29,7 +29,19 @@ function DraftNumberInput({
   const [draft, setDraft] = useState('')
   const cancelledRef = useRef(false)
   const inputRef = useRef(null)
+  // Value when editing started: valid prefixes are committed live while typing
+  // ("1.5" on the way to "1.500"), so an invalid or cancelled entry must revert
+  // to this, not to whatever prefix was last committed.
+  const focusValueRef = useRef(value)
   const invalid = editing && draft.trim() !== '' && parseFrenchNumber(draft) === null
+  const hintId = useId()
+  const stepBy = (delta) => {
+    const base = parseFrenchNumber(draft) ?? value
+    const lo = min !== undefined ? Math.max(min, base + delta) : base + delta
+    const next = max !== undefined ? Math.min(max, lo) : lo
+    setDraft(String(next))
+    onCommit(next)
+  }
 
   const clampCommit = (raw) => {
     const trimmed = String(raw).trim()
@@ -38,7 +50,7 @@ function DraftNumberInput({
     }
     const parsed = parseFrenchNumber(trimmed)
     if (parsed === null) {
-      return value
+      return focusValueRef.current
     }
     const normalized = integer ? Math.round(parsed) : parsed
     const lo = min !== undefined ? Math.max(min, normalized) : normalized
@@ -46,6 +58,7 @@ function DraftNumberInput({
   }
 
   return (
+    <>
     <input
       ref={inputRef}
       // Text + decimal keypad rather than type="number": number inputs in a
@@ -55,11 +68,16 @@ function DraftNumberInput({
       autoComplete="off"
       className={invalid ? `${className ?? ''} pe-input-invalid`.trim() : className}
       aria-label={ariaLabel}
+      role="spinbutton"
+      aria-valuenow={value}
+      aria-valuemin={min}
+      aria-valuemax={max}
       aria-invalid={invalid || undefined}
-      title={invalid ? 'Saisie non reconnue : utilisez des chiffres, ex. 1 234,56' : undefined}
+      aria-describedby={invalid ? hintId : undefined}
       value={editing ? draft : String(value)}
       onFocus={() => {
         cancelledRef.current = false
+        focusValueRef.current = value
         setEditing(true)
         setDraft(String(value))
       }}
@@ -68,7 +86,11 @@ function DraftNumberInput({
         setDraft(nextRaw)
         if (nextRaw.trim() === '') return
         const parsed = parseFrenchNumber(nextRaw)
-        if (parsed === null) return
+        if (parsed === null) {
+          // Undo any prefix committed while typing; results show the pre-edit value.
+          if (value !== focusValueRef.current) onCommit(focusValueRef.current)
+          return
+        }
         if (min !== undefined && parsed < min) return
         if (max !== undefined && parsed > max) return
         onCommit(integer ? Math.round(parsed) : parsed)
@@ -85,15 +107,26 @@ function DraftNumberInput({
         }
       }}
       onKeyDown={(e) => {
-        if (e.key === 'Enter') {
+        if (e.key === 'ArrowUp' || e.key === 'ArrowDown') {
+          e.preventDefault()
+          const step = e.shiftKey ? 100 : 1
+          stepBy(e.key === 'ArrowUp' ? step : -step)
+        } else if (e.key === 'Enter') {
           e.currentTarget.blur()
         } else if (e.key === 'Escape') {
+          if (value !== focusValueRef.current) onCommit(focusValueRef.current)
           cancelledRef.current = true
           setEditing(false)
           e.currentTarget.blur()
         }
       }}
     />
+    {invalid && (
+      <span id={hintId} className="pe-input-hint" role="alert">
+        Saisie non reconnue : chiffres uniquement, ex. 1 234,56 ou 1500
+      </span>
+    )}
+    </>
   )
 }
 

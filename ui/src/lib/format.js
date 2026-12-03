@@ -401,19 +401,23 @@ export function downloadCsv(csvContent, filename) {
  */
 export function parseFrenchNumber(raw) {
   if (raw === null || raw === undefined) return null
-  let s = String(raw).trim().replace(/[\s\u00a0\u202f']/g, '').replace(/^\u2212/, '-')
-  if (s === '' || !/^-?[\d.,]+$/.test(s) || !/\d/.test(s)) return null
-  const lastComma = s.lastIndexOf(',')
-  const lastDot = s.lastIndexOf('.')
-  if (lastComma !== -1 && lastDot !== -1) {
-    // Both present: the right-most one is the decimal separator.
-    const decimalSep = lastComma > lastDot ? ',' : '.'
-    const thousandsSep = decimalSep === ',' ? '.' : ','
-    s = s.split(thousandsSep).join('').replace(decimalSep, '.')
-  } else if (lastComma !== -1) {
-    s = s.replace(',', '.')
+  const s = String(raw).trim().replace(/[\s\u00a0\u202f']/g, '').replace(/^\u2212/, '-')
+  if (s === '') return null
+  // Plain integer or a single decimal separator with 1-2 (or 4+) decimals.
+  // A single separator followed by exactly 3 digits ("1.500", "1,234") is
+  // ambiguous between French thousands and a decimal, so it is rejected.
+  let m = s.match(/^(-?\d+)(?:[.,](\d+))?$/)
+  if (m) {
+    if (m[2] !== undefined && m[2].length === 3) return null
+    const x = Number(m[2] === undefined ? m[1] : `${m[1]}.${m[2]}`)
+    return Number.isFinite(x) ? x : null
   }
-  if ((s.match(/\./g) || []).length > 1) return null
-  const x = Number(s)
-  return Number.isFinite(x) ? x : null
+  // Grouped thousands with an explicit, different decimal separator:
+  // "1.234,56" / "1,234.56" / "1.234.567,8" (groups of exactly 3 digits).
+  m = s.match(/^(-?\d{1,3}(?:([.,])\d{3})+)(?:([.,])(\d+))?$/)
+  if (m && m[3] !== undefined && m[3] !== m[2]) {
+    const x = Number(`${m[1].split(m[2]).join('')}.${m[4]}`)
+    return Number.isFinite(x) ? x : null
+  }
+  return null
 }
