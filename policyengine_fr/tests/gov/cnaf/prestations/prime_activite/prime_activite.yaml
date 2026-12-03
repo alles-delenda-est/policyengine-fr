@@ -124,3 +124,49 @@
     # forfaitaire = 595,25 × 1,8 = 1 071,45 ; FL 3p+ = 176,78925 ; AF = 0
     ppa_montant_forfaitaire: 1071.45
     prime_activite: 522.40
+
+# --- Revenus 2025 : taux de cumul 61 % → 59,85 % au 1er avril 2025 (décret n° 2025-292) ---
+# SMIC 2025 temps plein = 11,88 × 151,67 × 12 = 21 622 €/an brut → 1 426,3267 €/mois net.
+
+- name: Personne seule au SMIC, mars 2025 — dernier mois au taux de 61 %
+  absolute_error_margin: 0.02
+  period: 2025-03
+  input:
+    individus:
+      adulte_1: {age: 30, salaire_brut: {"2025": 21_622}}
+    familles:
+      famille_1: {parents: [adulte_1], enfants: []}
+  output:
+    # forfaitaire 622,63 (avant revalorisation d'avril) ; FL = 12 % = 74,7156 ;
+    # bonification max = 0,29101 × 622,63 = 181,19
+    # PPA = 622,63 + 0,61 × 1 426,3267 + 181,1916 − 1 426,3267 − 74,7156 = 172,84
+    ppa_bonification: 181.19
+    prime_activite: 172.84
+
+- name: "Personne seule au SMIC, décembre 2025 — taux de 59,85 % (openfisca-france 175.0.45 : 168,83)"
+  absolute_error_margin: 0.02
+  period: 2025-12
+  input:
+    individus:
+      adulte_1: {age: 30, salaire_brut: {"2025": 21_622}}
+    familles:
+      famille_1: {parents: [adulte_1], enfants: []}
+  output:
+    # forfaitaire 633,21 (décret 2025-294) ; FL = 75,9852 ; bonification = 0,29101 × 633,21 = 184,27
+    # PPA = 633,21 + 0,5985 × 1 426,3267 + 184,2704 − 1 426,3267 − 75,9852 = 168,83
+    # (au taux de 61 % on obtiendrait 185,23 : écart = 1,15 % × 1 426,33 = 16,40 €/mois)
+    ppa_bonification: 184.27
+    prime_activite: 168.83
+
+- name: "Personne seule, salaire brut 15 000 €/an, décembre 2025 — taux de 59,85 % (openfisca-france : 233,32)"
+  absolute_error_margin: 0.02
+  period: 2025-12
+  input:
+    individus:
+      adulte_1: {age: 30, salaire_brut: {"2025": 15_000}}
+    familles:
+      famille_1: {parents: [adulte_1], enfants: []}
+  output:
+    # net 989,4969 €/mois ; bonification partielle 73,3789
+    # PPA = 633,21 + 0,5985 × 989,4969 + 73,3789 − 989,4969 − 75,9852 = 233,32
+    prime_activite: 233.32
