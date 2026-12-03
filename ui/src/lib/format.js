@@ -392,3 +392,28 @@ export function downloadCsv(csvContent, filename) {
   document.body.removeChild(link)
   URL.revokeObjectURL(url)
 }
+
+/**
+ * Parse a number typed the French way (or the English way) into a JS number.
+ * Accepts "1234,56", "1 234,56" (normal, no-break or narrow no-break spaces),
+ * "1.234,56", "1,234.56", "1234.56", "-500". Returns null for anything else
+ * (letters, empty, several signs…) so callers can keep the last valid value.
+ */
+export function parseFrenchNumber(raw) {
+  if (raw === null || raw === undefined) return null
+  let s = String(raw).trim().replace(/[\s\u00a0\u202f']/g, '').replace(/^\u2212/, '-')
+  if (s === '' || !/^-?[\d.,]+$/.test(s) || !/\d/.test(s)) return null
+  const lastComma = s.lastIndexOf(',')
+  const lastDot = s.lastIndexOf('.')
+  if (lastComma !== -1 && lastDot !== -1) {
+    // Both present: the right-most one is the decimal separator.
+    const decimalSep = lastComma > lastDot ? ',' : '.'
+    const thousandsSep = decimalSep === ',' ? '.' : ','
+    s = s.split(thousandsSep).join('').replace(decimalSep, '.')
+  } else if (lastComma !== -1) {
+    s = s.replace(',', '.')
+  }
+  if ((s.match(/\./g) || []).length > 1) return null
+  const x = Number(s)
+  return Number.isFinite(x) ? x : null
+}

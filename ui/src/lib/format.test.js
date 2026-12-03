@@ -6,6 +6,7 @@ import {
   encodeStudioState,
   fmtEur,
   fmtPct,
+  parseFrenchNumber,
   scalePeriod,
   unscalePeriod,
 } from './format.js'
@@ -124,4 +125,29 @@ describe('Studio formatting & URL state helpers', () => {
     expect(csv).toContain('"\'\n=1+1";\' +CMD;revenu_disponible;')
     expect(csv).toContain("'@HYPERLINK;'\t-2+3;revenu_disponible;")
   })
+})
+
+describe('parseFrenchNumber (household inputs typed in French)', () => {
+  it.each([
+    ['1234,56', 1234.56],
+    ['1234.56', 1234.56],
+    ['1 234,56', 1234.56],
+    ['1 234,56', 1234.56],
+    ['30 000', 30000],
+    ['1.234,56', 1234.56],
+    ['1,234.56', 1234.56],
+    ['  21622 ', 21622],
+    ['-500', -500],
+    ['−500', -500],
+    ['0', 0],
+  ])('parses %j as %d', (raw, expected) => {
+    expect(parseFrenchNumber(raw)).toBeCloseTo(expected, 6)
+  })
+
+  it.each(['', '   ', 'abc', '12a', '1e12', '--5', '1.2.3', ',', null, undefined])(
+    'rejects %j',
+    (raw) => {
+      expect(parseFrenchNumber(raw)).toBeNull()
+    }
+  )
 })

@@ -1188,3 +1188,24 @@ code {
     display: none !important;
   }
 }
+
+/* Household inputs: unparseable typed value (kept last valid value). */
+.pe-input-invalid {
+  outline: 2px solid #b42318;
+  outline-offset: 1px;
+}
+
+/* Results shown after a failed simulation are the previous ones: make that visible. */
+.pe-results-stale > :not(.pe-stale-note) {
+  opacity: 0.45;
+  filter: grayscale(0.6);
+  transition: opacity 0.2s;
+}
+.pe-stale-note {
+  margin: 0 0 0.75rem;
+  padding: 0.5rem 0.75rem;
+  border-left: 3px solid #b42318;
+  background: #fef3f2;
+  color: #7a271a;
+  font-size: 0.9rem;
+}

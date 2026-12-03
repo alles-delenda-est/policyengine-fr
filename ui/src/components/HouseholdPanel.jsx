@@ -5,6 +5,7 @@ import {
   countPatrimoineInputs,
   fmtEur,
   fmtPct,
+  parseFrenchNumber,
   scalePeriod,
   unscalePeriod,
 } from '../lib/format.js'
@@ -28,14 +29,15 @@ function DraftNumberInput({
   const [draft, setDraft] = useState('')
   const cancelledRef = useRef(false)
   const inputRef = useRef(null)
+  const invalid = editing && draft.trim() !== '' && parseFrenchNumber(draft) === null
 
   const clampCommit = (raw) => {
     const trimmed = String(raw).trim()
     if (trimmed === '') {
       return min > 0 ? value : 0
     }
-    const parsed = Number(trimmed)
-    if (!Number.isFinite(parsed)) {
+    const parsed = parseFrenchNumber(trimmed)
+    if (parsed === null) {
       return value
     }
     const normalized = integer ? Math.round(parsed) : parsed
@@ -46,12 +48,15 @@ function DraftNumberInput({
   return (
     <input
       ref={inputRef}
-      type="number"
-      step={1}
-      min={min}
-      max={max}
-      className={className}
+      // Text + decimal keypad rather than type="number": number inputs in a
+      // non-French browser locale silently drop the comma ("1234,56" -> 123456).
+      type="text"
+      inputMode="decimal"
+      autoComplete="off"
+      className={invalid ? `${className ?? ''} pe-input-invalid`.trim() : className}
       aria-label={ariaLabel}
+      aria-invalid={invalid || undefined}
+      title={invalid ? 'Saisie non reconnue : utilisez des chiffres, ex. 1 234,56' : undefined}
       value={editing ? draft : String(value)}
       onFocus={() => {
         cancelledRef.current = false
@@ -62,8 +67,8 @@ function DraftNumberInput({
         const nextRaw = e.target.value
         setDraft(nextRaw)
         if (nextRaw.trim() === '') return
-        const parsed = Number(nextRaw)
-        if (!Number.isFinite(parsed)) return
+        const parsed = parseFrenchNumber(nextRaw)
+        if (parsed === null) return
         if (min !== undefined && parsed < min) return
         if (max !== undefined && parsed > max) return
         onCommit(integer ? Math.round(parsed) : parsed)
