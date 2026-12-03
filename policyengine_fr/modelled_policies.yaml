@@ -219,8 +219,10 @@ core:
       `pensions_imposables`, `revenus_capital`, `revenus_fonciers_nets` moins
       `pensions_alimentaires_versees`) arrondis à la centaine d'euros supérieure
       au lieu de la fenêtre glissante des 12 derniers mois réactualisée
-      trimestriellement (CCH art. R822-3) ; l'abattement de 30 % pour chômage
-      indemnisé ≥ 2 mois (art. R822-14), l'abattement double activité (`dar_1`),
+      trimestriellement (CCH art. R822-3) ; la neutralisation des ressources en
+      cas de RSA, chômage non indemnisé/ASS > 2 mois ou congé parental (art.
+      R822-15 et R822-17), l'abattement de 30 % pour chômage indemnisé ≥ 2 mois
+      (art. R822-14), l'abattement double activité (`dar_1`),
       le forfait de ressources étudiant (`dar_4`) et les revenus propres des personnes
       à charge (> 1,25 × plafond ASPA) sont omis ; seules les enfants (`Famille.ENFANT`)
       de moins de 21 ans sont retenus à charge (art. R823-4, hors ascendants ≥ 65 ans

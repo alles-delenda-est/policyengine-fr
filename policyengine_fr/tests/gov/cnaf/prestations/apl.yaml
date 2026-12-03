@@ -423,3 +423,23 @@
       m1: {personnes_de_reference: [a1], loyer: 500, zone_apl: 2}
   output:
     apl: 234
+
+- name: Intégration annuelle loyer saisi sur l'année (set_input_dispatch_by_period), APL + RSA et revenu_disponible 2025
+  # loyer={"2025": 500} est répliqué à 500 €/mois (sans division par 12) :
+  # apl = 9×301 (janv.-sept.) + 3×304 (oct.-déc. après revalorisation 2025-10) = 3 621 € ;
+  # apl + rsa (6 798,712 €) = revenu_disponible (10 419,712 €).
+  absolute_error_margin: 0.01
+  period: 2025
+  input:
+    individus:
+      a1: {age: 30}
+    foyers_fiscaux:
+      ff1: {declarants: [a1]}
+    familles:
+      fam1: {parents: [a1], enfants: []}
+    menages:
+      m1: {personnes_de_reference: [a1], loyer: 500, zone_apl: 2}
+  output:
+    apl: 3621.0
+    rsa: 6798.712
+    revenu_disponible: 10419.712

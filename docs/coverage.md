@@ -265,8 +265,10 @@ enumerated below and mirrored 1-for-1 under `simplifications:` in
     incomes across `Famille.PARENT` (`salaire_imposable`, `pensions_imposables`,
     `revenus_capital`, `revenus_fonciers_nets` minus `pensions_alimentaires_versees`),
     rounded up to the next 100 €, rather than the rolling 12-month quarterly R2
-    resource window (CCH art. R822-3), and omits the 30 % abatement for insured
-    unemployment ≥ 2 months (CCH art. R822-14), the double-activity allowance
+    resource window (CCH art. R822-3), and omits income neutralisation for RSA
+    recipients, > 2-month uncompensated unemployment/ASS, and parental leave
+    (CCH art. R822-15 and R822-17), the 30 % abatement for insured unemployment
+    ≥ 2 months (CCH art. R822-14), the double-activity allowance
     (`dar_1`), the student resource floor (`dar_4`), and dependents' own income
     above 1.25 × ASPA ; dependants are restricted to `Famille.ENFANT` under age 21
     (omitting ≥ 65 ascendants and disabled relatives under art. R823-4) ; art. 10
