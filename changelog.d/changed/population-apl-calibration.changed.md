@@ -1,0 +1,1 @@
+Re-calibrated `SyntheticFrancePopulation` income/rent distribution for statutory `apl` inclusion (`loyer`, `zone_apl` 25 % / 50 % / 25 % MVP zoning) and regenerated deterministic `microsim-snapshot.json` (`unmodeled_clawback_programs: []`).
