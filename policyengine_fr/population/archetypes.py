@@ -254,6 +254,8 @@ class SyntheticPopulationArrays:
     taxe_fonciere_locale: np.ndarray  # (N_hh,) float32
     thrs_locale: np.ndarray  # (N_hh,) float32
     valeur_terrain_imposable: np.ndarray  # (N_hh,) float32
+    loyer: np.ndarray  # (N_hh,) float32 monthly tenant rent excl. charges
+    zone_apl: np.ndarray  # (N_hh,) int32 geographic zone (1, 2, or 3)
 
 
 def build_population_arrays(
@@ -289,6 +291,14 @@ def build_population_arrays(
     tf_loc = np.zeros(n_hh, dtype=np.float32)
     thrs_loc = np.zeros(n_hh, dtype=np.float32)
     land_hh = np.zeros(n_hh, dtype=np.float32)
+    loyer_hh = np.zeros(n_hh, dtype=np.float32)
+    # Placeholder MVP pour le zonage géographique (25 % zone 1 / 50 % zone 2 / 25 % zone 3) ;
+    # à remplacer par la distribution INSEE/CNAF par taille d'unité urbaine lors d'un recalibrage territorial.
+    zone_apl = np.where(
+        (slice_idx + arch_idx) % 4 == 0,
+        1,
+        np.where((slice_idx + arch_idx) % 4 == 3, 3, 2),
+    ).astype(np.int32)
 
     ind_age_chunks: list[np.ndarray] = []
     ind_sal_chunks: list[np.ndarray] = []
@@ -362,11 +372,11 @@ def build_population_arrays(
         # Bottom P0-P16 dips cleanly below 60% poverty (~14.4k/UC) for unemployment, single parents & low pensions.
         arch_disp_factor = 1.0
         if spec.is_unemployed:
-            arch_disp_factor = 0.72
+            arch_disp_factor = 0.68
         elif spec.name == "single_parent_1child":
-            arch_disp_factor = 0.80
+            arch_disp_factor = 0.78
         elif spec.name == "single_retiree":
-            arch_disp_factor = 0.86
+            arch_disp_factor = 0.84
         elif spec.is_patrimonial:
             arch_disp_factor = 1.16
 
@@ -385,8 +395,8 @@ def build_population_arrays(
             # Retiree pensions: keep p < 0.74 within 0% / 3.8% / 6.6% RFR tiers
             # so effective CSG rate centers near ~6.03% (25.44 / 422 Md€).
             ret_scale = np.where(
-                p < 0.25,
-                0.78,
+                p < 0.20,
+                0.66,
                 np.where(p < 0.74, 0.84, 1.46),
             )
             total_pen_gross = np.maximum(hh_scale_income * ret_scale, 5_600.0 * spec.uc)
@@ -407,11 +417,11 @@ def build_population_arrays(
             )
         else:
             # Working households calibrated toward ~1,015 Md€ salaires déclarés & ~20.1M taxpaying foyers:
-            # P0-P0.035 captures RSA / min-resource households; P0.035-P0.115 captures working poor (~14.4% poverty).
+            # P0-P0.04 captures RSA / min-resource households; P0.04-P0.165 captures working poor post-APL (~14.4% poverty).
             wage_ratio = np.where(
-                p < 0.035,
-                0.16,
-                np.where(p < 0.115, 0.88, np.where(p < 0.22, 1.00, 1.13)),
+                p < 0.04,
+                0.08,
+                np.where(p < 0.165, 0.56, np.where(p < 0.26, 0.95, 1.13)),
             )
             if spec.is_patrimonial:
                 wage_ratio = np.where(p >= 0.99, 0.30, 0.62)
@@ -483,6 +493,12 @@ def build_population_arrays(
         thrs_loc[s0:s1] = np.where(autre_hh > 50_000.0, 0.0012 * autre_hh, 0.0).astype(
             np.float32
         )
+        # Monthly tenant rent (0 for homeowners) for statutory APL calculation
+        loyer_hh[s0:s1] = np.where(
+            ~is_owner[s0:s1],
+            np.clip(280.0 + 160.0 * spec.uc + 260.0 * p, 350.0, 1250.0) * nominal_idx,
+            0.0,
+        ).astype(np.float32)
 
         # Build Foyers Fiscaux for this archetype block
         ff1_ids = np.arange(ff_cursor, ff_cursor + n_s, dtype=np.int32)
@@ -634,4 +650,6 @@ def build_population_arrays(
         taxe_fonciere_locale=tf_loc,
         thrs_locale=thrs_loc,
         valeur_terrain_imposable=land_hh,
+        loyer=loyer_hh,
+        zone_apl=zone_apl,
     )

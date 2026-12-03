@@ -38,6 +38,7 @@
       "audit_benchmarks": {
         "ir_tmi_shares_meur": {"11": 12400.0, "30": 47700.0, "41": 17400.0, "45": 12200.0},
         "aspa_meur": 3500.0,
+        "apl_meur": 16000.0,
         "rsa_meur": 12000.0,
         "prime_activite_meur": 10000.0,
         "allocations_familiales_meur": 14000.0
@@ -70,6 +71,7 @@
       "audit_benchmarks": {
         "ir_tmi_shares_meur": {"11": 12700.0, "30": 48900.0, "41": 17800.0, "45": 12500.0},
         "aspa_meur": 3500.0,
+        "apl_meur": 16000.0,
         "rsa_meur": 12000.0,
         "prime_activite_meur": 10000.0,
         "allocations_familiales_meur": 14000.0
@@ -91,6 +93,6 @@
     "non_household_vat_share": 0.2816,
     "vat_note": "Insee Comptes Nationaux 2025 & BdF : ~208,8 Md€ TVA totale moins ~150 Md€ TVA des ménages = ~58,8 Md€ (~28,2 %) portée par APU, FBCF, B2B exonérés et tourisme.",
     "apl_unmodeled_proxy_meur": 16000.0,
-    "apl_note": "Aides personnelles au logement (~16 Md€, DREES/CNAF) absentes du noyau statutaire ; fournies uniquement via un proxy explicite non statutaire opt-in (`is_statutory = false`)."
+    "apl_note": "Aides personnelles au logement (~16 Md€, DREES/CNAF) désormais modélisées dans le noyau statutaire (`apl`, secteur locatif ordinaire, hors colocation/foyers/RLS) ; répartition géographique MVP provisoire (25 % zone 1, 50 % zone 2, 25 % zone 3) par (slice_idx + arch_idx) % 4."
   }
 }
