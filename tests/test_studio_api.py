@@ -429,7 +429,9 @@ def _post_wsgi(body: bytes):
 
 
 def test_studio_malformed_requests_stay_400():
-    for body in (b"{not json", b"[1, 2]", b'{"household": [1, 2]}'):
+    deep = b"[" * 20_000 + b"]" * 20_000  # ~40 KB, exhausts the JSON parser
+    nested = b'{"household": ' + deep + b"}"
+    for body in (b"{not json", b"[1, 2]", b'{"household": [1, 2]}', deep, nested):
         status, data = _post_wsgi(body)
         assert status == 400
         assert data == {"error": "Invalid simulation request"}
@@ -450,3 +452,20 @@ def test_studio_unexpected_errors_are_500_and_logged(monkeypatch, caplog):
     assert "secret" not in json.dumps(data)  # nothing internal leaks to the client
     assert data["error_id"] in caplog.text
     assert "RuntimeError: secret internal detail" in caplog.text  # traceback logged
+
+
+def test_studio_internal_type_errors_are_500_not_silent_400(monkeypatch, caplog):
+    """A KeyError/TypeError raised while *simulating* is a server bug."""
+    import policyengine_fr.studio as studio_mod
+
+    for exc in (KeyError("revenu_disponible"), TypeError("bad operand")):
+
+        def boom(*_args, _exc=exc, **_kwargs):
+            raise _exc
+
+        monkeypatch.setattr(studio_mod, "_extract_metrics", boom)
+        caplog.clear()
+        with caplog.at_level("ERROR", logger="policyengine_fr.studio"):
+            status, data = _post_wsgi(b"{}")
+        assert status == 500, exc
+        assert data["error_id"] in caplog.text

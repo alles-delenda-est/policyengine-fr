@@ -45,17 +45,23 @@ from policyengine_fr.reforms import (
 
 logger = logging.getLogger("policyengine_fr.studio")
 
-# Exceptions that mean "the request was malformed" (bad JSON, wrong types or
-# shapes, unparseable situation) -> 400. Anything else is a server-side bug ->
-# 500, logged with its traceback (never sent to the client).
-_CLIENT_ERRORS: tuple[type[BaseException], ...] = (
+# Errors are classified by *where* they happen, not by their type: anything
+# raised while reading/normalising the request is the client's fault (400);
+# anything raised while simulating is a server bug (500, traceback logged,
+# never sent to the client) -- even a KeyError or TypeError.
+_INPUT_ERRORS: tuple[type[BaseException], ...] = (
     ValueError,
     TypeError,
     KeyError,
     AttributeError,
     OverflowError,
-    SituationParsingError,
+    RecursionError,
 )
+
+
+class InvalidSimulationRequest(ValueError):
+    """The `/api/simulate` payload could not be read or normalised."""
+
 
 PACKAGE_DIR = Path(__file__).resolve().parent
 REPO_ROOT = PACKAGE_DIR.parent
@@ -591,17 +597,36 @@ def simulate_earnings_curve(
     }
 
 
-def simulate_household(payload: dict[str, Any]) -> dict[str, Any]:
-    """Top-level simulation entrypoint used by `/api/simulate` and unit tests."""
-    with _SIM_LOCK:
+def _parse_request(
+    payload: Any,
+) -> tuple[str, dict[str, Any], tuple[Any, ...], dict[str, Any], bool]:
+    """Read and normalise a simulate payload; any failure -> InvalidSimulationRequest."""
+    try:
+        if not isinstance(payload, dict):
+            raise TypeError("payload must be a JSON object")
         year = str(payload.get("year") or "2024")
         if year not in {"2024", "2025"}:
             year = "2024"
         household = payload.get("household") or {}
+        if not isinstance(household, dict):
+            raise TypeError("household must be an object")
         norm_ref = normalize_reforms(payload.get("reforms"))
-        reform_active = is_reform_active(norm_ref)
-
         situation = build_situation(household, year)
+        include_curve = bool(payload.get("include_curve", True))
+    except _INPUT_ERRORS as exc:
+        raise InvalidSimulationRequest(type(exc).__name__) from exc
+    return year, household, norm_ref, situation, include_curve
+
+
+def simulate_household(payload: dict[str, Any]) -> dict[str, Any]:
+    """Top-level simulation entrypoint used by `/api/simulate` and unit tests.
+
+    Raises `InvalidSimulationRequest` for malformed input; any other exception
+    is a server-side failure.
+    """
+    year, household, norm_ref, situation, include_curve = _parse_request(payload)
+    with _SIM_LOCK:
+        reform_active = is_reform_active(norm_ref)
         baseline = _extract_metrics(BASE_SYSTEM, situation, year)
 
         ref_system = get_reformed_system(norm_ref) if reform_active else None
@@ -627,7 +652,6 @@ def simulate_household(payload: dict[str, Any]) -> dict[str, Any]:
                 )
                 dp6_clawback_share = round(1.0 - (net_loss / gross_pen_cut), 4)
 
-        include_curve = bool(payload.get("include_curve", True))
         curve = (
             simulate_earnings_curve(household, year, ref_system=ref_system)
             if include_curve
@@ -863,12 +887,14 @@ def _dispatch_request(
                 raw = b"{}"
 
         try:
-            payload = json.loads(raw.decode("utf-8"))
-            if not isinstance(payload, dict):
-                raise ValueError("JSON payload must be an object")
+            try:
+                payload = json.loads(raw.decode("utf-8"))
+            except (ValueError, RecursionError) as exc:
+                # Bad UTF-8/JSON, or nesting deep enough to exhaust the parser.
+                raise InvalidSimulationRequest(type(exc).__name__) from exc
             result = simulate_household(payload)
             return _json_response(base_headers, result)
-        except _CLIENT_ERRORS:
+        except (InvalidSimulationRequest, SituationParsingError):
             return _json_response(
                 base_headers,
                 {"error": "Invalid simulation request"},
