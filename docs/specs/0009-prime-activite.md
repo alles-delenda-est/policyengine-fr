@@ -17,7 +17,7 @@ Monthly on the `Famille` entity, for claimants aged ≥ 18:
 ```text
 montant_base = max(
     ppa_montant_forfaitaire
-    + taux_cumul (61 %) × revenus_activite
+    + taux_cumul (61 % ; 59,85 % depuis le 1er avril 2025, CSS D843-3) × revenus_activite
     + somme_bonifications_individuelles
     − ressources_foyer
     − ppa_forfait_logement,
@@ -28,7 +28,7 @@ prime_activite   = max(montant_base − ppa_non_bonifiee, 0)   # floored at 0; p
 ```
 
 > **Crucial statutory interaction with RSA (`ppa_non_bonifiee` subtraction, CSS art. L842-3):**
-> Subtracting `max(forfaitaire − ressources − forfait_logement, 0)` ensures that a household with zero activity income gets **€0** prime d'activité (covered by RSA instead), and a household receiving both RSA and activity income receives the `61 % × revenus_activite + bonification` in-work supplement without double-counting the guaranteed floor!
+> Subtracting `max(forfaitaire − ressources − forfait_logement, 0)` ensures that a household with zero activity income gets **€0** prime d'activité (covered by RSA instead), and a household receiving both RSA and activity income receives the `taux_cumul × revenus_activite + bonification` in-work supplement (61 %, then 59,85 % from 1 April 2025) without double-counting the guaranteed floor!
 
 ### Decomposed Variables
 

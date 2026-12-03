@@ -170,3 +170,15 @@
     # net 989,4969 €/mois ; bonification partielle 73,3789
     # PPA = 633,21 + 0,5985 × 989,4969 + 73,3789 − 989,4969 − 75,9852 = 233,32
     prime_activite: 233.32
+
+- name: Personne seule au SMIC, avril 2025 — premier mois au taux de 59,85 % (bascule le 1er avril)
+  absolute_error_margin: 0.02
+  period: 2025-04
+  input:
+    individus:
+      adulte_1: {age: 30, salaire_brut: {"2025": 21_622}}
+    familles:
+      famille_1: {parents: [adulte_1], enfants: []}
+  output:
+    # forfaitaire déjà revalorisé à 633,21 au 1er avril (décret 2025-294) -> même montant qu'en décembre
+    prime_activite: 168.83
