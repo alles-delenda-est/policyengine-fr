@@ -25,7 +25,7 @@ class revenu_disponible(Variable):
         "        − prelevements_sociaux_patrimoine − ifi − pensions_alimentaires_versees\n"
         "        − taxe_fonciere − taxe_habitation_residence_secondaire − taxe_valeur_sol\n"
         "        + allocations_familiales + allocation_soutien_familial\n"
-        "        + rsa + prime_activite + allocation_chomage_nette + aspa"
+        "        + rsa + prime_activite + allocation_chomage_nette + aspa + apl"
     )
     definition_period = YEAR
     reference = "https://www.insee.fr/fr/metadonnees/definition/c1352"
@@ -91,6 +91,7 @@ class revenu_disponible(Variable):
         rsa = sum_famille_add("rsa")
         prime_activite = sum_famille_add("prime_activite")
         aspa = sum_famille_add("aspa")
+        apl = sum_famille_add("apl")
 
         return (
             salaire_brut
@@ -118,4 +119,5 @@ class revenu_disponible(Variable):
             + rsa
             + prime_activite
             + aspa
+            + apl
         )

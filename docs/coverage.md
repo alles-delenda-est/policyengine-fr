@@ -105,6 +105,11 @@ employer `cout_du_travail`.
   `ppa_bonification` ramping linearly between 59 and 120 hourly SMIC, 61 % slope
   on professional income, `ppa_forfait_logement`, netting off non-bonified RSA,
   and 15 €/month minimum payment threshold.
+- **Housing benefits (`apl`, `apl_base_ressources`)** — ordinary metropolitan
+  rental sector (`loyer`, `zone_apl` 1–3): capped rent `L`, utilities allowance `C`,
+  minimum contribution `P_0 = max(floor, 8,5 % × (L + C))`, participation rate
+  `T_p = T_F + T_L(L / L_R)`, resource allowance `R_0`, 5 €/month deduction, and
+  0,5 % CRDS withholding.
 
 ### Aggregates
 
@@ -247,6 +252,17 @@ enumerated below and mirrored 1-for-1 under `simplifications:` in
     short spells totaling < 12 months of SMIC are silently exempted unless
     `mois_chomage` is supplied) ; and the long-term-unemployed higher 10 % IR
     floor (CGI art. 83, 3°) is omitted.
+19. **Housing benefits (`apl`, `apl_base_ressources`) use current-year (N)
+    parental income and cover the metropolitan ordinary rental sector only.**
+    `apl_base_ressources` sums current-year (`period.this_year`) net categorical
+    incomes across `Famille.PARENT` (`salaire_imposable`, `pensions_imposables`,
+    `revenus_capital`, `revenus_fonciers_nets` minus `pensions_alimentaires_versees`)
+    rather than the rolling 12-month quarterly R2 resource window (CCH art.
+    R822-3) ; dependents are counted under age 21 (art. R823-4) without
+    non-parent occupant incomes, without the > 30 000 € wealth imputation (art.
+    R822-24), without rounding `R_p` up to the next 100 €, and without
+    roommate/foyer/CROUS, home-ownership accession, DOM, or social-housing RLS
+    schedules.
 
 ---
 
@@ -257,7 +273,9 @@ enumerated below and mirrored 1-for-1 under `simplifications:` in
   for 2025 incomes).
 - **Income tax reductions & credits** — childcare (*frais de garde*), domestic
   employment (*emploi à domicile*), charitable donations, Pinel/Denormandie.
-- **Housing benefits** — APL, ALS, ALF (Stage B4 of the benefit roadmap).
+- **Non-ordinary housing benefit variants** — roommate (*colocation*), student/worker
+  *foyers*/CROUS, social home-ownership (*APL accession*), and social-housing RLS
+  (ordinary rental sector `apl` is modelled).
 - **Other family, disability & solidarity benefits** — PAJE, *complément
   familial*, ARS, AAH, AEEH, Bourses scolaires.
 - **Daily sickness/maternity allowances and Unédic SJR rules** (*indemnités

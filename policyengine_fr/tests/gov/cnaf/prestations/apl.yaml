@@ -1,0 +1,180 @@
+# APL (Aide personnalisée au logement — CCH art. L821-1, D823-16, D823-17 ; arrêté du 27 septembre 2019 modifié)
+# Plafonds Zone 2 (2025) : 287,35 € (seul), 351,72 € (couple), 395,77 € (1 PAC), +57,61 €/PAC suppl.
+# Forfait charges (2025) : 59,97 € + 13,60 €/PAC ; minoration forfaitaire 5 € ; CRDS 0,5 %.
+
+- name: Propriétaire ou loyer nul — APL nulle
+  period: 2025-01
+  input:
+    individus:
+      a1: {age: 30}
+    foyers_fiscaux:
+      ff1: {declarants: [a1]}
+    familles:
+      fam1: {parents: [a1], enfants: []}
+    menages:
+      m1: {personnes_de_reference: [a1], loyer: 0, zone_apl: 2}
+  output:
+    apl: 0
+
+- name: Personne seule sans revenu, locataire Zone 2 (loyer 500 € > plafond 287,35 €) — 2025
+  # L = 287,35 ; C = 59,97 ; P_0 = max(39,15, 0,085*347,32) = 39,15 ; Rp = 0 -> brut = 303,17 ; net CRDS = 301,654
+  absolute_error_margin: 0.02
+  period: 2025-01
+  input:
+    individus:
+      a1: {age: 29}
+    foyers_fiscaux:
+      ff1: {declarants: [a1]}
+    familles:
+      fam1: {parents: [a1], enfants: []}
+    menages:
+      m1: {personnes_de_reference: [a1], loyer: 500, zone_apl: 2}
+  output:
+    apl: 301.65
+
+- name: Personne seule sans revenu, locataire Zone 1 (plafond 329,71 €) — 2025
+  # L = 329,71 ; C = 59,97 ; P_0 = max(39,15, 0,085*389,68 = 33,12) = 39,15 -> brut = 345,53 ; net CRDS = 343,802
+  absolute_error_margin: 0.02
+  period: 2025-01
+  input:
+    individus:
+      a1: {age: 29}
+    foyers_fiscaux:
+      ff1: {declarants: [a1]}
+    familles:
+      fam1: {parents: [a1], enfants: []}
+    menages:
+      m1: {personnes_de_reference: [a1], loyer: 650, zone_apl: 1}
+  output:
+    apl: 343.80
+
+- name: Personne seule sans revenu, locataire Zone 3 (plafond 269,32 €) — 2025
+  # L = 269,32 ; C = 59,97 ; P_0 = 39,15 -> brut = 285,14 ; net CRDS = 283,714
+  absolute_error_margin: 0.02
+  period: 2025-01
+  input:
+    individus:
+      a1: {age: 29}
+    foyers_fiscaux:
+      ff1: {declarants: [a1]}
+    familles:
+      fam1: {parents: [a1], enfants: []}
+    menages:
+      m1: {personnes_de_reference: [a1], loyer: 500, zone_apl: 3}
+  output:
+    apl: 283.71
+
+- name: Personne seule sans revenu, locataire Zone 2 — barème janvier 2024 (plafond 278,28 €, charges 58,08 €, P0 37,91 €)
+  # L = 278,28 ; C = 58,08 ; P_0 = 37,91 -> brut = 293,45 ; net CRDS = 291,983
+  absolute_error_margin: 0.02
+  period: 2024-01
+  input:
+    individus:
+      a1: {age: 29}
+    foyers_fiscaux:
+      ff1: {declarants: [a1]}
+    familles:
+      fam1: {parents: [a1], enfants: []}
+    menages:
+      m1: {personnes_de_reference: [a1], loyer: 500, zone_apl: 2}
+  output:
+    apl: 291.98
+
+- name: Personne seule au SMIC (21 621 €/an brut) en Zone 2 — extinction complète par les ressources
+  absolute_error_margin: 0.02
+  period: 2025-01
+  input:
+    individus:
+      a1:
+        age: 29
+        salaire_brut: {"2025": 21_621}
+    foyers_fiscaux:
+      ff1: {declarants: [a1]}
+    familles:
+      fam1: {parents: [a1], enfants: []}
+    menages:
+      m1: {personnes_de_reference: [a1], loyer: 500, zone_apl: 2}
+  output:
+    apl: 0
+
+- name: Parent isolé 1 enfant (8 ans) à 12 000 € brut/an en Zone 2 — ressources sous R_0 (8 947 €)
+  # R = 8 856,97 € < R_0 = 8 947 € -> Rp = 0 ; L = 395,77 ; C = 73,57 ; P_0 = 0,085*469,34 = 39,8939 -> brut = 424,4461 ; net = 422,324
+  absolute_error_margin: 0.05
+  period: 2025-01
+  input:
+    individus:
+      a1:
+        age: 34
+        salaire_brut: {"2025": 12_000}
+      e1: {age: 8}
+    foyers_fiscaux:
+      ff1: {declarants: [a1], personnes_a_charge: [e1], parent_isole: true}
+    familles:
+      fam1: {parents: [a1], enfants: [e1]}
+    menages:
+      m1: {personnes_de_reference: [a1], enfants: [e1], loyer: 650, zone_apl: 2}
+  output:
+    apl_base_ressources: 8856.97
+    apl: 422.32
+
+- name: Couple 2 enfants (8 et 13 ans), 24 000 € brut/an en Zone 2 — dégressivité positive
+  # R = 17 713,95 € > R_0 (9 148 €) -> Rp = 8 565,95 € ; TP = 0,0238 + 0,0045*0,30 + 0,0068*(453,38/453,38 - 0,75) = 0,02685
+  # L = 453,38 ; C = 87,17 ; L+C = 540,55 ; P_0 = 0,085*540,55 = 45,9468 ; Pp = 45,9468 + 0,02685*8565,95 = 275,9425
+  # brut = 540,55 - 275,9425 - 5 = 259,6075 ; net = 258,31
+  absolute_error_margin: 0.1
+  period: 2025-01
+  input:
+    individus:
+      a1:
+        age: 39
+        salaire_brut: {"2025": 24_000}
+      a2: {age: 37}
+      e1: {age: 8}
+      e2: {age: 13}
+    foyers_fiscaux:
+      ff1: {declarants: [a1, a2], personnes_a_charge: [e1, e2]}
+    familles:
+      fam1: {parents: [a1, a2], enfants: [e1, e2]}
+    menages:
+      m1: {personnes_de_reference: [a1], conjoints: [a2], enfants: [e1, e2], loyer: 750, zone_apl: 2}
+  output:
+    apl: 258.31
+
+- name: Enfant majeur de 21 ans exclu du décompte des personnes à charge (CCH art. R823-4)
+  # Âge 21 >= age_charge_maximum (21) -> nb_pac = 0, traité comme couple sans PAC (L = 351,72, C = 59,97, P_0 = 39,15 -> brut 367,54 ; net CRDS 365,702)
+  absolute_error_margin: 0.05
+  period: 2025-01
+  input:
+    individus:
+      a1: {age: 48}
+      a2: {age: 46}
+      e1: {age: 21}
+    foyers_fiscaux:
+      ff1: {declarants: [a1, a2]}
+      ff2: {declarants: [e1]}
+    familles:
+      fam1: {parents: [a1, a2], enfants: [e1]}
+    menages:
+      m1: {personnes_de_reference: [a1], conjoints: [a2], enfants: [e1], loyer: 700, zone_apl: 2}
+  output:
+    apl: 365.70
+
+- name: Personne seule loyer modéré sous le plafond (L = 200 €, RL = 69,6 % entre 45 % et 75 %) avec pension de retraite et RCM
+  # R_base = pensions_imposables(10 000 - max(452, 1000)) + revenus_capital(1 500) = 9 000 + 1 500 = 10 500 €
+  # Rp = 10 500 - 5 235 = 5 265 € ; L = 200 ; C = 59,97 -> L+C = 259,97 ; P0 = 39,15
+  # RL = 200 / 287,35 = 0,696015 -> TL = 0,0045 * (0,696015 - 0,45) = 0,001107 ; TP = 0,0283 + 0,001107 = 0,029407
+  # Pp = 39,15 + 0,029407 * 5265 = 193,978 -> brut = 259,97 - 193,978 - 5 = 60,992 ; net CRDS = 60,687
+  absolute_error_margin: 0.05
+  period: 2025-01
+  input:
+    individus:
+      a1: {age: 70, pension_retraite: 10_000, revenus_capital: 1_500}
+    foyers_fiscaux:
+      ff1: {declarants: [a1]}
+    familles:
+      fam1: {parents: [a1], enfants: []}
+    menages:
+      m1: {personnes_de_reference: [a1], loyer: 200, zone_apl: 2}
+  output:
+    apl_base_ressources: 10500.0
+    apl: 60.69

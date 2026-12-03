@@ -1,0 +1,15 @@
+description: Plafond mensuel de loyer APL en zone 3 (seul), arrêté du 27 sept. 2019
+  art. 7 et arrêté du 27 sept. 2024.
+values:
+  '2024-01-01': 260.82
+  '2024-10-01': 269.32
+metadata:
+  label: Plafond loyer APL — zone_3 / seul
+  reference:
+  - title: Arrêté du 27 septembre 2019 relatif au calcul des aides personnelles au
+      logement
+    href: https://www.legifrance.gouv.fr/loda/id/JORFTEXT000039158679
+  - title: Arrêté du 27 septembre 2024 — Revalorisation IRL des plafonds et paramètres
+      APL au 1er octobre 2024
+    href: https://www.legifrance.gouv.fr/loda/id/JORFTEXT000050278772
+  unit: currency-EUR

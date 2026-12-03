@@ -186,6 +186,9 @@ class SyntheticFrancePopulation:
         sim.set_input("taxe_fonciere_locale", y_str, pop.taxe_fonciere_locale)
         sim.set_input("thrs_locale", y_str, pop.thrs_locale)
         sim.set_input("valeur_terrain_imposable", y_str, pop.valeur_terrain_imposable)
+        sim.set_input("zone_apl", y_str, pop.zone_apl)
+        for m in range(1, 13):
+            sim.set_input("loyer", f"{self.year}-{m:02d}", pop.loyer)
         return sim
 
     def _extract_household_vectors(
@@ -230,6 +233,7 @@ class SyntheticFrancePopulation:
             sim.calculate_add("prime_activite", y_str), dtype=np.float64
         )
         aspa_hh = np.asarray(sim.calculate_add("aspa", y_str), dtype=np.float64)
+        apl_hh = np.asarray(sim.calculate_add("apl", y_str), dtype=np.float64)
 
         tf_hh = np.asarray(sim.calculate("taxe_fonciere", y_str), dtype=np.float64)
         lvt_hh = np.asarray(sim.calculate("taxe_valeur_sol", y_str), dtype=np.float64)
@@ -277,6 +281,7 @@ class SyntheticFrancePopulation:
             "rsa": rsa_hh,
             "prime_activite": ppa_hh,
             "aspa": aspa_hh,
+            "apl": apl_hh,
             "taxe_fonciere": tf_hh,
             "taxe_valeur_sol": lvt_hh,
             "sol_menages": np.asarray(pop.valeur_terrain_imposable, dtype=np.float64),
@@ -431,6 +436,7 @@ class SyntheticFrancePopulation:
             "rsa_meur": _sum_meur(vecs["rsa"]),
             "prime_activite_meur": _sum_meur(vecs["prime_activite"]),
             "aspa_meur": _sum_meur(vecs["aspa"]),
+            "apl_meur": _sum_meur(vecs["apl"]),
             "conso_menages_meur": conso.consumption_meur,
             "tva_menages_meur": conso.vat_households_meur,
         }
@@ -589,6 +595,7 @@ def audit_calibration(year: int = 2025) -> dict[str, Any]:
             "rsa": round(run.aggregates_meur["rsa_meur"], 1),
             "prime_activite": round(run.aggregates_meur["prime_activite_meur"], 1),
             "aspa": round(run.aggregates_meur["aspa_meur"], 1),
+            "apl_statutory": round(run.aggregates_meur["apl_meur"], 1),
             "apl_proxy_non_statutory": round(
                 pop_model.estimate_opt_in_apl_proxy(run).aggregate_meur, 1
             ),

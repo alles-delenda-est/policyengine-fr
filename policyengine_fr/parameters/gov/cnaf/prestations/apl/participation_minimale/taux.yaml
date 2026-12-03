@@ -1,0 +1,11 @@
+description: Proportion minimale (8,5 %) de la dépense de logement L + C retenue dans
+  P_0 (arrêté du 27 sept. 2019 art. 13).
+values:
+  '2019-10-01': 0.085
+metadata:
+  label: Participation minimale P_0 — taux sur (L + C)
+  reference:
+  - title: Arrêté du 27 septembre 2019 relatif au calcul des aides personnelles au
+      logement
+    href: https://www.legifrance.gouv.fr/loda/id/JORFTEXT000039158679
+  unit: /1

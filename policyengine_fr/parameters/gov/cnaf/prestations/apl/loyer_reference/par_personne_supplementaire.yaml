@@ -1,0 +1,16 @@
+description: Loyer de référence L_R (par personne supplementaire) servant au calcul
+  du taux complémentaire T_L (arrêté du 27 sept. 2019 art. 14 et arrêté du 27 sept.
+  2024 art. 1, 5°).
+values:
+  '2024-01-01': 55.79
+  '2024-10-01': 57.61
+metadata:
+  label: Loyer de référence L_R — par_personne_supplementaire
+  reference:
+  - title: Arrêté du 27 septembre 2019 relatif au calcul des aides personnelles au
+      logement
+    href: https://www.legifrance.gouv.fr/loda/id/JORFTEXT000039158679
+  - title: Arrêté du 27 septembre 2024 — Revalorisation IRL des plafonds et paramètres
+      APL au 1er octobre 2024
+    href: https://www.legifrance.gouv.fr/loda/id/JORFTEXT000050278772
+  unit: currency-EUR

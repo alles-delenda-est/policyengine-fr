@@ -1,0 +1,14 @@
+description: Abattement forfaitaire de ressources R_0 (seul), arrêté du 27 sept. 2019
+  art. 15 (revalorisé au 1er janv. 2024 puis 1er janv. 2025).
+values:
+  '2024-01-01': 5186
+  '2025-01-01': 5235
+metadata:
+  label: Abattement ressources R_0 — seul
+  reference:
+  - title: Arrêté du 27 septembre 2019 relatif au calcul des aides personnelles au
+      logement
+    href: https://www.legifrance.gouv.fr/loda/id/JORFTEXT000039158679
+  - title: Arrêté du 30 décembre 2024 — Paramètres R0 applicables au 1er janvier 2025
+    href: https://www.legifrance.gouv.fr/codes/article_lc/LEGIARTI000038881213
+  unit: currency-EUR
