@@ -106,7 +106,9 @@ class surtaxe_plus_values_immobilieres(Variable):
         "est répartie à parts égales entre ses déclarants (BOFiP "
         "BOI-RFPI-TPVIE-20, § 40 : un couple marié dont la plus-value est de "
         "90 000 € n'est pas redevable). Simplifications : une cession par an ; "
-        "pas de distinction des terrains à bâtir (exclus par la loi)."
+        "quotes-parts égales même pour un bien propre d'un seul époux (surtaxe "
+        "alors sous-estimée) ; pas de distinction des terrains à bâtir, que "
+        "l'art. 1609 nonies G exclut de la surtaxe."
     )
     definition_period = YEAR
     reference = "https://bofip.impots.gouv.fr/bofip/8597-PGP.html/identifiant=BOI-RFPI-TPVIE-20-20230718"

@@ -94,7 +94,10 @@ class plus_values_immobilieres(Variable):
         "de 19 % et à la surtaxe de l'art. 1609 nonies G. Calculée à partir de "
         "`plus_value_immobiliere_brute` × (1 − abattement IR pour durée de "
         "détention) ; peut aussi être saisie directement (montant net), auquel "
-        "cas elle sert aussi d'assiette aux prélèvements sociaux faute de brute."
+        "cas elle sert aussi d'assiette aux prélèvements sociaux faute de brute. "
+        "Saisir l'une OU l'autre : si les deux sont saisies, l'IR utilise la "
+        "nette saisie mais les prélèvements sociaux et le revenu disponible "
+        "utilisent la brute."
     )
     definition_period = YEAR
 

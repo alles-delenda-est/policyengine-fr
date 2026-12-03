@@ -152,7 +152,7 @@ core:
       partir de `plus_value_immobiliere_brute` et `duree_detention_plus_value`,
       bases IR et PS distinctes (abattements CGI art. 150 VC, exonération à 22 et
       30 ans) et surtaxe de l'art. 1609 nonies G appréciée sur des quotes-parts
-      égales entre déclarants, en supposant une cession par an et sans
+      égales entre déclarants (même pour un bien propre d'un seul époux), en supposant une cession par an et sans
       distinguer les terrains à bâtir (exclus de la surtaxe) ; si seule la
       plus-value nette `plus_values_immobilieres` est saisie (population
       synthétique, Studio), elle sert aussi d'assiette aux prélèvements sociaux.

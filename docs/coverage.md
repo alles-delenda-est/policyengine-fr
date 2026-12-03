@@ -215,7 +215,8 @@ enumerated below and mirrored 1-for-1 under `simplifications:` in
     I, 3°); real-estate gains entered as `plus_value_immobiliere_brute` +
     `duree_detention_plus_value` get separate IR and social-levy bases (CGI art.
     150 VC tapers: exempt after 22 and 30 years) and the art. 1609 nonies G
-    surtax, assessed on equal shares between declarants, assuming one sale per
+    surtax, assessed on equal shares between declarants (even for one
+    spouse's separate property), assuming one sale per
     year and not distinguishing building land (excluded from the surtax); when
     only the net `plus_values_immobilieres` is entered (synthetic population,
     Studio) it is also used as the social-levy base.
