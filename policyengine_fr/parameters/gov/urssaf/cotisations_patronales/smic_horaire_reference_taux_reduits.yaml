@@ -1,0 +1,14 @@
+description: SMIC horaire brut de référence servant à calculer les seuils des taux réduits patronaux d'assurance maladie et d'allocations familiales. Depuis la LFSS 2024, il est gelé au SMIC en vigueur au 31 décembre de l'année précédente (11,52 €/h pour 2024, et non 11,65 €/h) ; pour 2025, SMIC au 31 décembre 2024 (11,88 €/h).
+values:
+  2024-01-01: 11.52
+  2025-01-01: 11.88
+metadata:
+  unit: currency-EUR
+  label: SMIC horaire de référence des seuils de taux réduits maladie / famille
+  reference:
+    - title: Décret n° 2023-1329 du 29 décembre 2023 (seuils 2024 = 2,5 et 3,5 SMIC en vigueur au 31 décembre 2023, soit 4 368 € et 6 115,20 € par mois)
+      href: https://www.legifrance.gouv.fr/jorf/id/JORFTEXT000048727890
+    - title: Article L241-2-1 du Code de la sécurité sociale (taux réduit maladie, LFSS 2024)
+      href: https://www.legifrance.gouv.fr/codes/article_lc/LEGIARTI000037947345
+    - title: Décret n° 2023-1216 du 20 décembre 2023 / décret 2024-951 (SMIC 11,52 €/h au 31/12/2023 ; 11,88 €/h au 31/12/2024)
+      href: https://www.legifrance.gouv.fr/jorf/id/JORFTEXT000050387124
