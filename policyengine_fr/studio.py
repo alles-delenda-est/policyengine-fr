@@ -123,7 +123,7 @@ def _clamp_float(
 def _clamp_int(val: Any, default: int = 35, lo: int = 0, hi: int = 115) -> int:
     try:
         x = int(round(float(val)))
-    except (TypeError, ValueError):
+    except (TypeError, ValueError, OverflowError):
         return default
     return max(lo, min(hi, x))
 

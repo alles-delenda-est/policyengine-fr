@@ -442,6 +442,8 @@ def test_studio_rent_input_is_validated():
     bad_zone = simulate_household(_single_renter(loyer=500, zone=9))
     zone2 = simulate_household(_single_renter(loyer=500, zone=2))
     assert bad_zone["baseline"]["apl"] == zone2["baseline"]["apl"]  # falls back to 2
+    inf_zone = simulate_household(_single_renter(loyer=500, zone=float("inf")))
+    assert inf_zone["baseline"]["apl"] == zone2["baseline"]["apl"]
     for junk in (-500, "abc", float("nan"), 1e12):
         res = simulate_household(_single_renter(loyer=junk, zone=2))
         assert res["baseline"]["apl"] >= 0

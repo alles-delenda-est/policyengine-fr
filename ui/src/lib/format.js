@@ -101,11 +101,11 @@ function logementOf(h) {
 }
 
 function householdsMatch(a, b) {
+  if (!a || !b) return false
   const la = logementOf(a)
   const lb = logementOf(b)
   if (Number(la.loyer_mensuel) !== Number(lb.loyer_mensuel)) return false
   if (Number(la.zone_apl) !== Number(lb.zone_apl)) return false
-  if (!a || !b) return false
   if (Boolean(a.couple) !== Boolean(b.couple)) return false
   if (!a.couple && Boolean(a.parent_isole) !== Boolean(b.parent_isole)) return false
   if (childrenKey(a.children) !== childrenKey(b.children)) return false
@@ -374,10 +374,13 @@ function frCsvNum(val) {
   return n.toFixed(2).replace('.', ',')
 }
 
-export function buildStudioCsv({ year, result, rows, url }) {
+export function buildStudioCsv({ year, result, rows, url, household }) {
+  const lo = logementOf(household)
   const headerMeta = [
     ['# PolicyEngine France — Export de simulation ménage'],
     ['# Année fiscale et sociale', year],
+    ['# Loyer mensuel hors charges (€)', frCsvNum(Number(lo.loyer_mensuel) || 0)],
+    ['# Zone APL', lo.zone_apl],
     ['# Lien du scénario', url || ''],
     [],
     [

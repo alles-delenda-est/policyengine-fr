@@ -16,6 +16,7 @@ function childBadgeText(age) {
 }
 
 function DraftNumberInput({
+  id,
   value,
   onCommit,
   min = 0,
@@ -46,6 +47,7 @@ function DraftNumberInput({
   return (
     <input
       ref={inputRef}
+      id={id}
       type="number"
       step={1}
       min={min}
@@ -416,9 +418,12 @@ export default function HouseholdPanel({
             <h4>Logement</h4>
             <div className="pe-field">
               <div className="pe-field-header">
-                <label className="pe-field-label">Loyer mensuel hors charges</label>
+                <label className="pe-field-label" htmlFor="pe-loyer">
+                  Loyer mensuel hors charges
+                </label>
                 <div className="pe-money-box">
                   <DraftNumberInput
+                    id="pe-loyer"
                     min={0}
                     max={10000}
                     value={logement.loyer_mensuel}
@@ -430,7 +435,8 @@ export default function HouseholdPanel({
               </div>
               <p className="pe-muted-note">
                 0 € = propriétaire ou logé gratuitement (pas d’aide au logement). Pour un
-                locataire, l’APL est calculée sur ce loyer selon le barème de la zone.
+                locataire, l’APL est calculée sur ce loyer selon le barème de la zone. Choisir
+                un profil type réinitialise le loyer et la zone.
               </p>
             </div>
             <label className="pe-field-label" htmlFor="pe-zone-apl">
