@@ -591,13 +591,12 @@ export default function HouseholdPanel({
             <p className="pe-field-hint">{activeLvtObj.detail}</p>
 
             {reforms.lvt_scenario !== 'OFF' && (
+              <>
               <p className="pe-muted-note">
                 Les taux TVTN financent aussi la suppression des droits de mutation (DMTO,
                 ≈ 28 % du rendement en S1), qui n’apparaît pas dans le calcul du ménage : le gain
                 des ménages qui achètent un logement est donc sous-estimé.
               </p>
-            )}
-            {reforms.lvt_scenario !== 'OFF' && (
               <div className="pe-field">
                 <div className="pe-field-header">
                   <label className="pe-field-label">
@@ -643,6 +642,7 @@ export default function HouseholdPanel({
                   </p>
                 )}
               </div>
+              </>
             )}
           </div>
 
