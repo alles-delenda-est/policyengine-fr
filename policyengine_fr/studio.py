@@ -14,10 +14,12 @@ from __future__ import annotations
 import argparse
 import functools
 import json
+import logging
 import mimetypes
 import os
 import signal
 import threading
+import uuid
 import webbrowser
 from collections.abc import Callable
 from http import HTTPStatus
@@ -28,6 +30,7 @@ from urllib.parse import urlparse
 
 import numpy as np
 import yaml
+from policyengine_core.errors import SituationParsingError
 from policyengine_core.simulations import SimulationBuilder
 
 from policyengine_fr import CountryTaxBenefitSystem
@@ -38,6 +41,20 @@ from policyengine_fr.reforms import (
     make_ir_freeze_brackets_reform,
     make_ir_proportional_reform,
     make_lvt_shift_reform,
+)
+
+logger = logging.getLogger("policyengine_fr.studio")
+
+# Exceptions that mean "the request was malformed" (bad JSON, wrong types or
+# shapes, unparseable situation) -> 400. Anything else is a server-side bug ->
+# 500, logged with its traceback (never sent to the client).
+_CLIENT_ERRORS: tuple[type[BaseException], ...] = (
+    ValueError,
+    TypeError,
+    KeyError,
+    AttributeError,
+    OverflowError,
+    SituationParsingError,
 )
 
 PACKAGE_DIR = Path(__file__).resolve().parent
@@ -851,11 +868,20 @@ def _dispatch_request(
                 raise ValueError("JSON payload must be an object")
             result = simulate_household(payload)
             return _json_response(base_headers, result)
-        except Exception:
+        except _CLIENT_ERRORS:
             return _json_response(
                 base_headers,
                 {"error": "Invalid simulation request"},
                 status=HTTPStatus.BAD_REQUEST,
+            )
+        except Exception:
+            # Unexpected: log the traceback with a short id the user can quote.
+            error_id = uuid.uuid4().hex[:12]
+            logger.exception("Unhandled error in /api/simulate (error_id=%s)", error_id)
+            return _json_response(
+                base_headers,
+                {"error": "Internal error", "error_id": error_id},
+                status=HTTPStatus.INTERNAL_SERVER_ERROR,
             )
 
     status, resp_headers, body = _json_response(

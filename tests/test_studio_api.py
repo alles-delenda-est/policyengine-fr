@@ -410,3 +410,43 @@ def test_studio_combined_reforms_preserve_all_parameter_levers():
         res_base_after["baseline"]["revenu_disponible"]
         == res_ir_only["baseline"]["revenu_disponible"]
     )
+
+
+def _post_wsgi(body: bytes):
+    environ = {
+        "REQUEST_METHOD": "POST",
+        "PATH_INFO": "/api/simulate",
+        "wsgi.input": io.BytesIO(body),
+        "CONTENT_LENGTH": str(len(body)),
+    }
+    captured = {}
+
+    def start_response(status, headers):
+        captured["status"] = int(status.split(" ", 1)[0])
+
+    out = b"".join(application(environ, start_response))
+    return captured["status"], json.loads(out)
+
+
+def test_studio_malformed_requests_stay_400():
+    for body in (b"{not json", b"[1, 2]", b'{"household": [1, 2]}'):
+        status, data = _post_wsgi(body)
+        assert status == 400
+        assert data == {"error": "Invalid simulation request"}
+
+
+def test_studio_unexpected_errors_are_500_and_logged(monkeypatch, caplog):
+    import policyengine_fr.studio as studio_mod
+
+    def boom(_payload):
+        raise RuntimeError("secret internal detail")
+
+    monkeypatch.setattr(studio_mod, "simulate_household", boom)
+    with caplog.at_level("ERROR", logger="policyengine_fr.studio"):
+        status, data = _post_wsgi(b"{}")
+    assert status == 500
+    assert data["error"] == "Internal error"
+    assert len(data["error_id"]) == 12
+    assert "secret" not in json.dumps(data)  # nothing internal leaks to the client
+    assert data["error_id"] in caplog.text
+    assert "RuntimeError: secret internal detail" in caplog.text  # traceback logged
