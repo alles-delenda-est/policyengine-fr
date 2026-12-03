@@ -252,6 +252,11 @@ export default function HouseholdPanel({
     })
   }
 
+  const logement = { loyer_mensuel: 0, zone_apl: 2, ...(household.logement || {}) }
+  const setLogement = (k, v) => {
+    onHouseholdChange({ ...household, logement: { ...logement, [k]: v } })
+  }
+
   const setRef = (k, v) => onReformsChange({ ...reforms, [k]: v })
 
   const activeLvtObj =
@@ -405,6 +410,42 @@ export default function HouseholdPanel({
                 ))}
               </div>
             )}
+          </div>
+
+          <div className="pe-subcard">
+            <h4>Logement</h4>
+            <div className="pe-field">
+              <div className="pe-field-header">
+                <label className="pe-field-label">Loyer mensuel hors charges</label>
+                <div className="pe-money-box">
+                  <DraftNumberInput
+                    min={0}
+                    max={10000}
+                    value={logement.loyer_mensuel}
+                    ariaLabel="Loyer mensuel hors charges (€/mois)"
+                    onCommit={(v) => setLogement('loyer_mensuel', Math.max(0, v))}
+                  />
+                  <span>€/mois</span>
+                </div>
+              </div>
+              <p className="pe-muted-note">
+                0 € = propriétaire ou logé gratuitement (pas d’aide au logement). Pour un
+                locataire, l’APL est calculée sur ce loyer selon le barème de la zone.
+              </p>
+            </div>
+            <label className="pe-field-label" htmlFor="pe-zone-apl">
+              Zone des aides au logement
+            </label>
+            <select
+              id="pe-zone-apl"
+              className="pe-select"
+              value={logement.zone_apl}
+              onChange={(e) => setLogement('zone_apl', Number(e.target.value))}
+            >
+              <option value={1}>Zone 1 — agglomération parisienne</option>
+              <option value={2}>Zone 2 — grandes agglomérations, reste de l’Île-de-France</option>
+              <option value={3}>Zone 3 — reste du territoire</option>
+            </select>
           </div>
 
           <div className="pe-subcard">

@@ -410,3 +410,38 @@ def test_studio_combined_reforms_preserve_all_parameter_levers():
         res_base_after["baseline"]["revenu_disponible"]
         == res_ir_only["baseline"]["revenu_disponible"]
     )
+
+
+def _single_renter(loyer=None, zone=None, salaire=12_000):
+    household = {
+        "couple": False,
+        "adults": [{"age": 30, "salaire_brut": salaire}],
+        "children": [],
+    }
+    if loyer is not None or zone is not None:
+        household["logement"] = {"loyer_mensuel": loyer, "zone_apl": zone}
+    return {"year": "2025", "household": household, "reforms": {}}
+
+
+def test_studio_rent_input_drives_apl_and_disposable_income():
+    owner = simulate_household(_single_renter())
+    renter = simulate_household(_single_renter(loyer=500, zone=2))
+    assert owner["baseline"]["apl"] == 0
+    assert renter["baseline"]["apl"] > 0
+    # APL flows into disposable income (same household otherwise).
+    assert renter["baseline"]["revenu_disponible"] == pytest.approx(
+        owner["baseline"]["revenu_disponible"] + renter["baseline"]["apl"], abs=1.0
+    )
+    # Zone 1 (Paris) has higher rent ceilings than zone 3 for the same rent.
+    z1 = simulate_household(_single_renter(loyer=700, zone=1))
+    z3 = simulate_household(_single_renter(loyer=700, zone=3))
+    assert z1["baseline"]["apl"] > z3["baseline"]["apl"]
+
+
+def test_studio_rent_input_is_validated():
+    bad_zone = simulate_household(_single_renter(loyer=500, zone=9))
+    zone2 = simulate_household(_single_renter(loyer=500, zone=2))
+    assert bad_zone["baseline"]["apl"] == zone2["baseline"]["apl"]  # falls back to 2
+    for junk in (-500, "abc", float("nan"), 1e12):
+        res = simulate_household(_single_renter(loyer=junk, zone=2))
+        assert res["baseline"]["apl"] >= 0

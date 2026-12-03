@@ -211,6 +211,12 @@ def build_situation(household: dict[str, Any], year: str) -> dict[str, Any]:
 
     children_in = household.get("children") or []
     pat = household.get("patrimoine") or {}
+    # Logement (APL): monthly rent excluding charges and APL zone 1/2/3.
+    logement = household.get("logement") or {}
+    loyer_mensuel = _clamp_float(logement.get("loyer_mensuel"), 0.0, 0.0, 10_000.0)
+    # Same rule as the `zone_apl` variable: anything outside {1, 2, 3} -> zone 2.
+    zone_raw = _clamp_int(logement.get("zone_apl"), 2, -1, 99)
+    zone_apl = zone_raw if zone_raw in (1, 2, 3) else 2
 
     cap_total = _clamp_float(pat.get("revenus_capital"), 0.0)
     alim_percues = _clamp_float(pat.get("pensions_alimentaires_percues"), 0.0)
@@ -308,6 +314,9 @@ def build_situation(household: dict[str, Any], year: str) -> dict[str, Any]:
             "valeur_terrain_imposable": {
                 year: _clamp_float(pat.get("valeur_terrain_imposable"), 0.0)
             },
+            # `loyer` is monthly; a yearly input is dispatched to every month.
+            "loyer": {year: loyer_mensuel},
+            "zone_apl": {year: zone_apl},
         }
     }
 

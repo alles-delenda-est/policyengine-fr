@@ -125,3 +125,26 @@ describe('Studio formatting & URL state helpers', () => {
     expect(csv).toContain("'@HYPERLINK;'\t-2+3;revenu_disponible;")
   })
 })
+
+describe('Logement (APL) share-link state', () => {
+  it('round-trips rent and zone, and keeps short default links', () => {
+    const base = { year: '2024', periodMode: 'month', reforms: DEFAULT_REFORMS }
+    expect(encodeStudioState({ ...base, household: DEFAULT_HOUSEHOLD })).not.toMatch(/lo=|za=/)
+
+    const household = { ...DEFAULT_HOUSEHOLD, logement: { loyer_mensuel: 650, zone_apl: 1 } }
+    const hash = encodeStudioState({ ...base, household })
+    expect(hash).toMatch(/lo=650/)
+    expect(hash).toMatch(/za=1/)
+    const decoded = decodeStudioState(hash)
+    expect(decoded.household.logement).toEqual({ loyer_mensuel: 650, zone_apl: 1 })
+  })
+
+  it('sanitises tampered rent and zone values', () => {
+    const decoded = decodeStudioState('#lo=-40&za=9')
+    expect(decoded.household.logement.loyer_mensuel).toBe(0)
+    expect(decoded.household.logement.zone_apl).toBe(2)
+    const huge = decodeStudioState('#lo=99999999&za=3')
+    expect(huge.household.logement.loyer_mensuel).toBe(10000)
+    expect(huge.household.logement.zone_apl).toBe(3)
+  })
+})
