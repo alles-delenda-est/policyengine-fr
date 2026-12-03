@@ -80,7 +80,7 @@ export default function App() {
         })
         .catch((err) => {
           if (err.name === 'AbortError' || controller.signal.aborted) return
-          const transient = !err.status || [502, 503, 504].includes(err.status)
+          const transient = !err.status || [429, 502, 503, 504].includes(err.status)
           if (!isLocalHost && transient && attempt < 2) {
             setApiError(
               'Réveil du moteur Python distant en cours (jusqu’à 30–50 s après veille)… Nouvelle tentative automatique.'
