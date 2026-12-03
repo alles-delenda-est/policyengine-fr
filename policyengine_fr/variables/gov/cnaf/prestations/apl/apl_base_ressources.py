@@ -14,11 +14,13 @@ class apl_base_ressources(Variable):
         "communes aux pensions de retraite et pensions alimentaires perçues, "
         "`revenus_capital`, `revenus_fonciers_nets`), sous déduction des pensions "
         "alimentaires versées, bornée à zéro.\n\n"
-        "Simplification MVP (documentée dans `modelled_policies.yaml`) : retient "
+        "Simplifications MVP (documentées dans `modelled_policies.yaml`) : retient "
         "les revenus annuels de l'année courante (N) sur les seuls conjoints/parents "
-        "(`Famille.PARENT`), en lieu et place de la fenêtre glissante des douze "
-        "derniers mois réactualisée trimestriellement (art. R822-3), sans "
-        "évaluation forfaitaire ni imputation du patrimoine supérieur à 30 000 € "
+        "(`Famille.PARENT`) en lieu et place de la fenêtre glissante des douze "
+        "derniers mois réactualisée trimestriellement (art. R822-3) ; omet l'abattement "
+        "double activité (`dar_1`), le forfait de ressources étudiant (`dar_4`), la "
+        "prise en compte des revenus propres des personnes à charge au-delà de "
+        "1,25 × plafond ASPA et l'imputation du patrimoine supérieur à 30 000 € "
         "(art. R822-24)."
     )
     definition_period = MONTH

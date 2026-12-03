@@ -10,8 +10,9 @@ class ppa_forfait_logement(Variable):
         "Forfait logement mensuel pris en compte dans les ressources de la "
         "prime d'activité (CSS art. R844-4) : 12 % (1 personne), 16 % × 1,5 "
         "(2 personnes), ou 16,5 % × 1,8 (3 personnes et plus) du montant "
-        "forfaitaire de base PPA. Appliqué systématiquement (même hypothèse "
-        "de foyer logé que pour le RSA)."
+        "forfaitaire de base PPA. Simplification MVP (documentée dans "
+        "`modelled_policies.yaml`) : appliqué systématiquement à toute famille "
+        "éligible (même locataire sans aide au logement, CSS art. R844-4)."
     )
     definition_period = MONTH
     reference = "https://www.legifrance.gouv.fr/codes/article_lc/LEGIARTI000031673915"

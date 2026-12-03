@@ -256,13 +256,17 @@ enumerated below and mirrored 1-for-1 under `simplifications:` in
     parental income and cover the metropolitan ordinary rental sector only.**
     `apl_base_ressources` sums current-year (`period.this_year`) net categorical
     incomes across `Famille.PARENT` (`salaire_imposable`, `pensions_imposables`,
-    `revenus_capital`, `revenus_fonciers_nets` minus `pensions_alimentaires_versees`)
-    rather than the rolling 12-month quarterly R2 resource window (CCH art.
-    R822-3) ; dependents are counted under age 21 (art. R823-4) without
-    non-parent occupant incomes, without the > 30 000 € wealth imputation (art.
-    R822-24), without rounding `R_p` up to the next 100 €, and without
-    roommate/foyer/CROUS, home-ownership accession, DOM, or social-housing RLS
-    schedules.
+    `revenus_capital`, `revenus_fonciers_nets` minus `pensions_alimentaires_versees`),
+    rounded up to the next 100 €, rather than the rolling 12-month quarterly R2
+    resource window (CCH art. R822-3), and omits the double-activity allowance
+    (`dar_1`), the student resource floor (`dar_4`), and dependents' own income
+    above 1.25 × ASPA ; dependents are counted under age 21 (art. R823-4) ; art. 10
+    high-rent dégressivité/suppression and floor-to-euro net rounding (art. D823-16)
+    are applied, while intermediate `R_L` (2-decimal %) and `T_L` (3-decimal %)
+    rounding, the > 30 000 € wealth imputation (art. R822-24), roommate/foyer/CROUS,
+    home-ownership accession, DOM, and social-housing RLS schedules are omitted ;
+    benefits attach solely to the `personne_de_reference`'s family and `zone_apl`
+    values outside `{1, 2, 3}` fall back to Zone 2.
 
 ---
 

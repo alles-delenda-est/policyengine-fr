@@ -1,15 +1,22 @@
 description: Plafond mensuel de loyer APL en zone 3 (couple), arrêté du 27 sept. 2019
-  art. 7 et arrêté du 27 sept. 2024.
+  art. 7 modifié.
 values:
-  '2024-01-01': 316.17
+  '2023-10-01': 316.17
   '2024-10-01': 326.48
+  '2025-10-01': 329.88
 metadata:
   label: Plafond loyer APL — zone_3 / couple
   reference:
   - title: Arrêté du 27 septembre 2019 relatif au calcul des aides personnelles au
       logement
     href: https://www.legifrance.gouv.fr/loda/id/JORFTEXT000039158679
+  - title: Arrêté du 22 septembre 2023 — Revalorisation IRL des paramètres APL au
+      1er octobre 2023
+    href: https://www.legifrance.gouv.fr/loda/id/JORFTEXT000039158679
   - title: Arrêté du 27 septembre 2024 — Revalorisation IRL des plafonds et paramètres
       APL au 1er octobre 2024
     href: https://www.legifrance.gouv.fr/loda/id/JORFTEXT000050278772
+  - title: Arrêté du 5 septembre 2025 — Revalorisation IRL (+1,04 %) des paramètres
+      APL au 1er octobre 2025
+    href: https://www.legifrance.gouv.fr/loda/id/JORFTEXT000039158679
   unit: currency-EUR

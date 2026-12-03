@@ -1,0 +1,13 @@
+description: Coefficient multiplicateur du plafond de loyer déclenchant la dégressivité
+  de l'APL en zone 3 (arrêté du 27 sept. 2019 art. 10).
+values:
+  '2019-10-01': 2.5
+metadata:
+  label: Coefficient dégressivité haut loyer — zone_3
+  reference:
+  - title: Arrêté du 27 septembre 2019 relatif au calcul des aides personnelles au
+      logement
+    href: https://www.legifrance.gouv.fr/loda/id/JORFTEXT000039158679
+  - title: Code de la construction et de l'habitation, art. D823-16 et D823-17
+    href: https://www.legifrance.gouv.fr/codes/article_lc/LEGIARTI000038881213
+  unit: /1

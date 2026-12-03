@@ -113,12 +113,13 @@ core:
       s'applique dès le mois/année du 14e anniversaire au lieu du mois suivant.
     - >-
       Revenu de solidarité active (`rsa`) — lissage annuel (`/ 12`), forfait
-      logement systématique et éligibilité simplifiée : `rsa_base_ressources`
-      lisse sur 12 mois `salaire_net`, `pension_retraite_nette`,
+      logement systématique (même sans aide au logement) et éligibilité simplifiée :
+      `rsa_base_ressources` lisse sur 12 mois `salaire_net`, `pension_retraite_nette`,
       `pensions_alimentaires_percues`, `revenus_capital` et `revenus_fonciers_nets`
       au lieu d'une déclaration trimestrielle (CASF art. R262-7) et retient les
-      AF à leur base non modulée de tranche 1 ; le forfait logement est appliqué
-      à toute famille éligible ; tout membre `ENFANT` de moins de 25 ans est
+      AF à leur base non modulée de tranche 1 ; le forfait logement reste appliqué
+      systématiquement à toute famille éligible même locataire sans APL (écart par
+      rapport aux art. R262-9 et R262-10) ; tout membre `ENFANT` de moins de 25 ans est
       présumé à charge effective et permanente (art. R262-3) ; la majoration
       d'isolement est accordée sans limite de durée (art. L262-9) ; le RSA jeune
       actif (< 25 ans, art. L262-7-1), la taxation forfaitaire de 3 % de
@@ -126,12 +127,13 @@ core:
       versées ne sont pas modélisés.
     - >-
       Prime d'activité (`prime_activite`) — lissage annuel (`/ 12`), SMIC de
-      bonification au 1er janvier, forfait logement systématique et plancher
-      étudiant/apprenti non modélisé : les revenus professionnels nets
+      bonification au 1er janvier, forfait logement systématique (même sans APL)
+      et plancher étudiant/apprenti non modélisé : les revenus professionnels nets
       (`salaire_net / 12`) et les autres ressources issues de `rsa_base_ressources`
       (dont `revenus_capital` et `revenus_fonciers_nets`) sont lissés sur 12
       mois ; `ppa_bonification` lit le SMIC horaire au 1er janvier de l'année
-      (`period.this_year`) ; le forfait logement est systématique ; le plancher
+      (`period.this_year`) ; le forfait logement est appliqué systématiquement
+      même sans perception d'APL (CSS art. R844-4) ; le plancher
       de revenus d'activité (~0,78 SMIC net, CSS art. L842-2) applicable aux
       étudiants salariés et apprentis ainsi que l'isolement temporaire hors
       `nb_parents == 1` ne sont pas modélisés.
@@ -207,13 +209,19 @@ core:
     - >-
       Aides personnelles au logement (`apl`, `apl_base_ressources`) — secteur
       locatif ordinaire en métropole, ressources de l'année courante (N) sur les
-      seuls conjoints (`Famille.PARENT`) et hors arrondi/RLS : `apl_base_ressources`
-      somme les revenus imposables de l'année N (`salaire_imposable`,
+      seuls conjoints (`Famille.PARENT`) et hors forfait étudiant/RLS :
+      `apl_base_ressources` somme les revenus imposables de l'année N (`salaire_imposable`,
       `pensions_imposables`, `revenus_capital`, `revenus_fonciers_nets` moins
-      `pensions_alimentaires_versees`) au lieu de la fenêtre glissante des 12
-      derniers mois réactualisée trimestriellement (CCH art. R822-3) ; les enfants
-      sont retenus à charge jusqu'à `< 21` ans (art. R823-4) sans les revenus
-      propres des colocataires/occupants, sans imputation du patrimoine > 30 000 €
-      (art. R822-24), sans arrondi de `R_p` à la centaine d'euros supérieure,
-      ni colocation, foyer/CROUS, accession sociale, DOM ou réduction de loyer
-      de solidarité (RLS HLM).
+      `pensions_alimentaires_versees`) arrondis à la centaine d'euros supérieure
+      au lieu de la fenêtre glissante des 12 derniers mois réactualisée
+      trimestriellement (CCH art. R822-3) ; l'abattement double activité (`dar_1`),
+      le forfait de ressources étudiant (`dar_4`) et les revenus propres des personnes
+      à charge (> 1,25 × plafond ASPA) sont omis ; les enfants sont retenus à
+      charge jusqu'à `< 21` ans (art. R823-4), la dégressivité/suppression des
+      hauts loyers (art. 10) et l'arrondi final à l'euro inférieur après CRDS
+      (art. D823-16) sont appliqués, tandis que les arrondis intermédiaires R_L
+      (2 déc. en %) et T_L (3 déc. en %), l'imputation du patrimoine > 30 000 €
+      (art. R822-24), la colocation, les foyers/CROUS, l'accession sociale, les
+      DOM et la réduction de loyer de solidarité (RLS HLM) sont omis ; le droit
+      est rattaché à la famille de la `personne_de_reference` et toute valeur
+      de `zone_apl` hors `{1, 2, 3}` se replie vers la zone 2.

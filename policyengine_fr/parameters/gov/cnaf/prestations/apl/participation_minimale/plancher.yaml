@@ -1,8 +1,9 @@
 description: Plancher mensuel de la participation personnelle minimale P_0 (arrêté
-  du 27 sept. 2019 art. 13 et arrêté du 27 sept. 2024 art. 1, 4°).
+  du 27 sept. 2019 art. 13 modifié).
 values:
-  '2024-01-01': 37.91
+  '2023-10-01': 37.91
   '2024-10-01': 39.15
+  '2025-10-01': 39.56
 metadata:
   label: Participation minimale P_0 — plancher
   reference:
@@ -12,4 +13,7 @@ metadata:
   - title: Arrêté du 27 septembre 2024 — Revalorisation IRL des plafonds et paramètres
       APL au 1er octobre 2024
     href: https://www.legifrance.gouv.fr/loda/id/JORFTEXT000050278772
+  - title: Arrêté du 5 septembre 2025 — Revalorisation IRL (+1,04 %) des paramètres
+      APL au 1er octobre 2025
+    href: https://www.legifrance.gouv.fr/loda/id/JORFTEXT000039158679
   unit: currency-EUR

@@ -1,3 +1,5 @@
+import numpy as np
+
 from policyengine_fr.model_api import *
 
 
@@ -9,16 +11,21 @@ class apl(Variable):
     documentation = (
         "Aide personnalisée au logement mensuelle en secteur locatif ordinaire "
         "(CCH art. L821-1, D823-16 et D823-17 ; arrêté du 27 septembre 2019 modifié) :\n\n"
-        "    apl = max(L + C - (P_0 + T_p * max(R - R_0, 0)) - m_f, 0) * (1 - taux_crds)\n\n"
+        "    apl = floor(max(max(L + C - (P_0 + T_p * max(ceil(R / 100) * 100 - R_0, 0)), 0) * c_deg - m_f, 0) * (1 - taux_crds))\n\n"
         "où L = min(loyer, L_plafond(zone, composition)), C est le forfait de charges, "
-        "P_0 = max(plancher, taux * (L + C)), T_p = T_F + T_L(L / L_R), m_f = 5 €/mois, "
-        "et R est la base ressources annuelle nette catégorielle.\n\n"
+        "P_0 = max(plancher, taux * (L + C)), T_p = T_F + T_L(L / L_R), c_deg est le "
+        "coefficient de dégressivité/suppression des hauts loyers (art. 10), m_f = 5 €/mois, "
+        "et R est la base ressources annuelle nette catégorielle. Attribuée à la seule "
+        "famille de la `personne_de_reference` du ménage pour éviter tout double compte "
+        "lorsqu'un ménage héberge plusieurs familles.\n\n"
         "Simplifications MVP (documentées dans `modelled_policies.yaml`) : "
         "ressources lissées de l'année N (`apl_base_ressources`) au lieu des douze "
-        "derniers mois réactualisés trimestriellement ; secteur locatif ordinaire en "
+        "derniers mois réactualisés trimestriellement ; sans arrondis intermédiaires "
+        "R_L (2 déc. en %) et T_L (3 déc. en %) ; secteur locatif ordinaire en "
         "métropole uniquement (hors colocation, foyers/CROUS, accession sociale, DOM, "
-        "plafond patrimonial de 30 000 € de l'art. R822-24, arrondi au centaine d'euros "
-        "supérieure de R_p et réduction de loyer de solidarité HLM)."
+        "forfait étudiant, abattement double activité, revenus propres des personnes "
+        "à charge, patrimoine > 30 000 € de l'art. R822-24 et réduction de loyer de "
+        "solidarité HLM) ; toute valeur de `zone_apl` hors {1, 2, 3} se replie vers la zone 2."
     )
     definition_period = MONTH
     reference = "https://www.legifrance.gouv.fr/codes/article_lc/LEGIARTI000038881213"
@@ -33,17 +40,20 @@ class apl(Variable):
         nb_parents = famille.nb_persons(Famille.PARENT)
         est_couple = (nb_parents >= 2) & (nb_pac == 0)
 
+        # Rattachement au logement via la personne de référence du ménage (zéro double compte multi-familles).
+        est_ref_menage = famille.any(
+            famille.members.has_role(Menage.PERSONNE_DE_REFERENCE)
+        )
         loyer_mensuel = max_(famille.max(famille.members.menage("loyer", period)), 0.0)
         zone = famille.max(famille.members.menage("zone_apl", period.this_year))
 
         def _par_comp(noeud):
-            base = where(
+            return where(
                 nb_pac >= 1,
                 noeud.une_personne_a_charge
                 + (nb_pac - 1) * noeud.par_personne_supplementaire,
                 where(est_couple, noeud.couple, noeud.seul),
             )
-            return base
 
         plafond_z1 = _par_comp(p.plafond_loyer.zone_1)
         plafond_z2 = _par_comp(p.plafond_loyer.zone_2)
@@ -65,7 +75,7 @@ class apl(Variable):
             p.participation_minimale.taux * l_plus_c,
         )
 
-        # Loyer de référence L_R (arrêté du 27 sept. 2019, art. 14)
+        # Loyer de référence L_R et taux complémentaire T_L (arrêté du 27 sept. 2019, art. 14)
         loyer_ref = _par_comp(p.loyer_reference)
         rl = loyer_plafonne / max_(loyer_ref, 1.0)
         tl = where(
@@ -110,7 +120,7 @@ class apl(Variable):
         )
         tp = tf + tl
 
-        # Abattement R_0 (arrêté du 27 sept. 2019, art. 15)
+        # Abattement R_0 et arrondi des ressources à la centaine d'euros supérieure (art. 15)
         r0_node = p.abattement_r0
         r0 = where(
             nb_pac == 0,
@@ -139,10 +149,39 @@ class apl(Variable):
             ),
         )
 
-        ressources = famille("apl_base_ressources", period)
-        rp = max_(ressources - r0, 0.0)
+        ressources_brutes = famille("apl_base_ressources", period)
+        ressources_arrondies = np.ceil(max_(ressources_brutes, 0.0) / 100.0) * 100.0
+        rp = max_(ressources_arrondies - r0, 0.0)
         pp = p0 + tp * rp
 
-        apl_brut = max_(l_plus_c - pp - p.minoration_forfaitaire, 0.0)
-        apl_net = apl_brut * (1.0 - p.taux_crds)
-        return where(loyer_mensuel > 0.0, apl_net, 0.0)
+        apl_avant_minoration = max_(l_plus_c - pp, 0.0)
+
+        # Dégressivité et suppression des loyers excessifs (arrêté du 27 sept. 2019, art. 10)
+        deg = p.degressivite
+        coef_deg = where(
+            zone == 1,
+            deg.zone_1.seuil_degressivite,
+            where(
+                zone == 3, deg.zone_3.seuil_degressivite, deg.zone_2.seuil_degressivite
+            ),
+        )
+        coef_sup = where(
+            zone == 1,
+            deg.zone_1.seuil_suppression,
+            where(
+                zone == 3, deg.zone_3.seuil_suppression, deg.zone_2.seuil_suppression
+            ),
+        )
+        seuil_deg = coef_deg * plafond_loyer
+        seuil_sup = coef_sup * plafond_loyer
+        coef_maintien = where(
+            loyer_mensuel <= seuil_deg,
+            1.0,
+            max_((seuil_sup - loyer_mensuel) / max_(seuil_sup - seuil_deg, 1.0), 0.0),
+        )
+
+        apl_brut = max_(
+            apl_avant_minoration * coef_maintien - p.minoration_forfaitaire, 0.0
+        )
+        apl_net = np.floor(apl_brut * (1.0 - p.taux_crds))
+        return where(est_ref_menage & (loyer_mensuel > 0.0), apl_net, 0.0)

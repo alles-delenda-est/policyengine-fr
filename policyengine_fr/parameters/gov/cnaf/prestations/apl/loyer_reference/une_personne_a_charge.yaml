@@ -1,9 +1,9 @@
 description: Loyer de référence L_R (une personne a charge) servant au calcul du taux
-  complémentaire T_L (arrêté du 27 sept. 2019 art. 14 et arrêté du 27 sept. 2024 art.
-  1, 5°).
+  complémentaire T_L (arrêté du 27 sept. 2019 art. 14 modifié).
 values:
-  '2024-01-01': 383.28
+  '2023-10-01': 383.28
   '2024-10-01': 395.77
+  '2025-10-01': 399.89
 metadata:
   label: Loyer de référence L_R — une_personne_a_charge
   reference:
@@ -13,4 +13,7 @@ metadata:
   - title: Arrêté du 27 septembre 2024 — Revalorisation IRL des plafonds et paramètres
       APL au 1er octobre 2024
     href: https://www.legifrance.gouv.fr/loda/id/JORFTEXT000050278772
+  - title: Arrêté du 5 septembre 2025 — Revalorisation IRL (+1,04 %) des paramètres
+      APL au 1er octobre 2025
+    href: https://www.legifrance.gouv.fr/loda/id/JORFTEXT000039158679
   unit: currency-EUR

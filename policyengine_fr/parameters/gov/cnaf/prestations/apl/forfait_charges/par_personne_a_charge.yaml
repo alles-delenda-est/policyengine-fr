@@ -1,8 +1,9 @@
 description: Majoration mensuelle du forfait de charges par personne à charge, arrêté
-  du 27 sept. 2019 art. 9.
+  du 27 sept. 2019 art. 9 modifié.
 values:
-  '2024-01-01': 13.17
+  '2023-10-01': 13.17
   '2024-10-01': 13.6
+  '2025-10-01': 13.74
 metadata:
   label: Forfait charges APL — par personne à charge
   reference:
@@ -12,4 +13,7 @@ metadata:
   - title: Arrêté du 27 septembre 2024 — Revalorisation IRL des plafonds et paramètres
       APL au 1er octobre 2024
     href: https://www.legifrance.gouv.fr/loda/id/JORFTEXT000050278772
+  - title: Arrêté du 5 septembre 2025 — Revalorisation IRL (+1,04 %) des paramètres
+      APL au 1er octobre 2025
+    href: https://www.legifrance.gouv.fr/loda/id/JORFTEXT000039158679
   unit: currency-EUR
