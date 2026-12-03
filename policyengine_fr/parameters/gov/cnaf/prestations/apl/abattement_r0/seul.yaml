@@ -1,0 +1,15 @@
+description: Abattement forfaitaire de ressources R_0 (seul), arrêté du 27 sept. 2019
+  art. 15 modifié (revalorisé au 1er janv. 2024 et 1er janv. 2025).
+values:
+  '2024-01-01': 5186
+  '2025-01-01': 5235
+metadata:
+  label: Abattement ressources R_0 — seul
+  reference:
+  - title: Code de la construction et de l'habitation, art. D823-17
+    href: https://www.legifrance.gouv.fr/codes/article_lc/LEGIARTI000041419255
+  - title: Arrêté du 15 décembre 2023 (calcul APL 2024, art. 1)
+    href: https://www.legifrance.gouv.fr/jorf/id/JORFTEXT000048621292
+  - title: Arrêté du 30 décembre 2024 (calcul APL 2025, art. 1)
+    href: https://www.legifrance.gouv.fr/jorf/article_jo/JORFARTI000050873296
+  unit: currency-EUR

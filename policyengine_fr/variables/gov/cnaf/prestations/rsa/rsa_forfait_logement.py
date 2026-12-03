@@ -12,9 +12,10 @@ class rsa_forfait_logement(Variable):
         "déduite du RSA. Calculé comme un pourcentage du montant forfaitaire "
         "non majoré applicable au foyer — 12 % pour une personne, 16 % pour "
         "deux, 16,5 % pour trois et plus (base plafonnée à trois personnes).\n\n"
-        "Simplification MVP : le forfait est toujours appliqué (foyer présumé "
-        "logé ou bénéficiaire d'une aide au logement), l'APL n'étant pas "
-        "modélisée. Métropole uniquement."
+        "Simplification MVP (documentée dans `modelled_policies.yaml`) : le forfait "
+        "logement reste appliqué systématiquement à toute famille éligible au RSA "
+        "(même à un locataire ne percevant pas d'aide au logement en l'espèce ; "
+        "CASF art. R262-9 et R262-10). Métropole uniquement."
     )
     definition_period = MONTH
     reference = "https://www.legifrance.gouv.fr/codes/article_lc/LEGIARTI000020526192"

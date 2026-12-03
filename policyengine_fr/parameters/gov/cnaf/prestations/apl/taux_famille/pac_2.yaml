@@ -1,0 +1,11 @@
+description: Taux de participation famille T_F (pac_2), arrêté du 27 sept. 2019 art.
+  14.
+values:
+  '2019-10-01': 0.0238
+metadata:
+  label: Taux famille T_F — pac_2
+  reference:
+  - title: Arrêté du 27 septembre 2019 relatif au calcul des aides personnelles au
+      logement
+    href: https://www.legifrance.gouv.fr/loda/id/JORFTEXT000039158679
+  unit: /1

@@ -97,6 +97,7 @@ FAMILLE_MONTH_SUM_VARS = (
     "allocation_soutien_familial",
     "rsa",
     "prime_activite",
+    "apl",
 )
 
 MENAGE_VARS = (

@@ -1,9 +1,10 @@
 """Opt-in non-statutory benefit proxies (explicitly outside the tax-benefit core).
 
-APL (Aides personnelles au logement, ~16 Md€ in DREES/CNAF aggregates) is NOT
-modelled in PolicyEngineFR's statutory engine because zonal rent ceilings and
-real-time quarterly R2 resources are out of MVP scope. Any estimate exposed here
-carries ``is_statutory=False`` and must never be added to ``revenu_disponible``.
+Statutory ``apl`` (ordinary metropolitan rental sector, CCH art. D823-16) is now
+modelled and included in ``revenu_disponible`` whenever ``loyer > 0``. This module
+retains the explicit opt-in aggregate proxy (``is_statutory=False``) for synthetic
+runs without rental housing inputs; never add it on top of ``revenu_disponible``
+when statutory ``apl`` is active (``loyer > 0``).
 """
 
 from __future__ import annotations

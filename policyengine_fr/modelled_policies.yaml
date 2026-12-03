@@ -15,14 +15,15 @@ core:
     - Allocation de solidarité aux personnes âgées (ASPA) — minimum vieillesse différentiel dès 65 ans (plafonds personne seule / couple, plafonnement individuel si un seul conjoint éligible, abattement d'activité de 0,3 / 0,5 SMIC mensuel) et interrupteur `recours_aspa`
     - Allocations chômage (ARE — chaîne prélèvements sociaux et IR) — `allocation_chomage_brute` → CSG (0 % / 3,8 % / 6,2 %) et CRDS (0,5 %) avec écrêtement SMIC (CRDS écrêtée en premier, puis CSG déductible, puis CSG imposable), inclusion au barème IR avec abattement de 10 % et intégration à la base ressources RSA/ASPA
     - Prime d'activité (PPA) — montant forfaitaire familial, bonification individuelle (59 à 120 SMIC horaires), pente de 61 % sur les revenus professionnels nets, forfait logement et seuil de versement de 15 €/mois
+    - Aides personnelles au logement (APL, `apl`, `apl_base_ressources`) — secteur locatif ordinaire en métropole (barèmes 2024–2025 jusqu'au 1er octobre 2025), loyer plafonné par zone géographique (Zones 1–3) et composition familiale, forfait de charges, participation minimale P_0 (max plancher ou 8,5 % de L+C), taux de participation T_p = T_F + T_L(L / L_R), abattement R_0, dégressivité art. 10, minoration forfaitaire de 5 € et retenue CRDS de 0,5 % (tout ménage locataire traité comme logement conventionné sans seuil minimal de 10 € des ALS/ALF)
     - Fiscalité du capital et des hauts revenus — PFU / flat tax (12,8 % IR sur `revenus_capital`), prélèvements sociaux sur le patrimoine (17,2 % en 2024–2025 ; 18,6 % sur `revenus_capital` dès 2026 et maintien à 17,2 % sur revenus fonciers et plus-values immobilières selon LFSS 2026 art. 12), revenus fonciers nets (micro-foncier 30 % ou réel), plus-values immobilières (19 %), CEHR (3 % / 4 %) et IFI (abattement 30 % résidence principale, assujettissement > 1,3 M€, décote)
     - Fiscalité locale et foncière — taxe foncière (`taxe_fonciere_locale` + 3 % CGI art. 1641), taxe d'habitation sur les résidences secondaires (`thrs_locale` + 3 % CGI art. 1641) et taxe sur la valeur du sol (`taxe_valeur_sol`), accompagnées des réformes paramétrées (`policyengine_fr.reforms.lvt_shift` — en S3/S3_IFI les loyers sont exonérés d'IR et de prélèvements sociaux mais conservés dans le RFR et les bases ressources — et `budget_levers`)
     - "Taux de TVA paramétrés (`gov.dgfip.tva` : 20 % / 10 % / 5,5 % / 2,1 %) et réforme `make_tva_delta_reform` (hors `revenu_disponible`, défini avant TVA selon Insee c1352)"
-    - Revenu disponible — agrégat ménage net d'impôts directs, de cotisations/prélèvements sociaux et incluant les prestations sociales modélisées ainsi que l'ARE nette et l'ASPA (2024–2025)
+    - Revenu disponible — agrégat ménage net d'impôts directs, de cotisations/prélèvements sociaux et incluant les prestations sociales modélisées ainsi que l'ARE nette, l'ASPA et l'APL (2024–2025)
   not_modelled:
     - Contribution différentielle sur les hauts revenus (CDHR, CGI art. 224, applicable aux revenus 2025)
     - Réductions et crédits d'impôt sur le revenu (emploi à domicile, garde d'enfants, dons, investissements locatifs…)
-    - Aides personnelles au logement (APL, ALS, ALF)
+    - Aides au logement en foyer/CROUS, colocation ou accession sociale et RLS HLM (secteur locatif ordinaire modélisé via `apl`)
     - Autres prestations familiales et minima sociaux (PAJE, complément familial, ARS, AAH, AEEH)
     - Indemnités journalières (maladie, maternité) et droits bruts Unédic (SJR/durée d'affiliation)
     - Revenus des travailleurs indépendants et non-salariés (BIC, BNC, BA, micro-entrepreneurs)
@@ -112,12 +113,13 @@ core:
       s'applique dès le mois/année du 14e anniversaire au lieu du mois suivant.
     - >-
       Revenu de solidarité active (`rsa`) — lissage annuel (`/ 12`), forfait
-      logement systématique et éligibilité simplifiée : `rsa_base_ressources`
-      lisse sur 12 mois `salaire_net`, `pension_retraite_nette`,
+      logement systématique (même sans aide au logement) et éligibilité simplifiée :
+      `rsa_base_ressources` lisse sur 12 mois `salaire_net`, `pension_retraite_nette`,
       `pensions_alimentaires_percues`, `revenus_capital` et `revenus_fonciers_nets`
       au lieu d'une déclaration trimestrielle (CASF art. R262-7) et retient les
-      AF à leur base non modulée de tranche 1 ; le forfait logement est appliqué
-      à toute famille éligible ; tout membre `ENFANT` de moins de 25 ans est
+      AF à leur base non modulée de tranche 1 ; le forfait logement reste appliqué
+      systématiquement à toute famille éligible même locataire sans APL (écart par
+      rapport aux art. R262-9 et R262-10) ; tout membre `ENFANT` de moins de 25 ans est
       présumé à charge effective et permanente (art. R262-3) ; la majoration
       d'isolement est accordée sans limite de durée (art. L262-9) ; le RSA jeune
       actif (< 25 ans, art. L262-7-1), la taxation forfaitaire de 3 % de
@@ -125,12 +127,13 @@ core:
       versées ne sont pas modélisés.
     - >-
       Prime d'activité (`prime_activite`) — lissage annuel (`/ 12`), SMIC de
-      bonification au 1er janvier, forfait logement systématique et plancher
-      étudiant/apprenti non modélisé : les revenus professionnels nets
+      bonification au 1er janvier, forfait logement systématique (même sans APL)
+      et plancher étudiant/apprenti non modélisé : les revenus professionnels nets
       (`salaire_net / 12`) et les autres ressources issues de `rsa_base_ressources`
       (dont `revenus_capital` et `revenus_fonciers_nets`) sont lissés sur 12
       mois ; `ppa_bonification` lit le SMIC horaire au 1er janvier de l'année
-      (`period.this_year`) ; le forfait logement est systématique ; le plancher
+      (`period.this_year`) ; le forfait logement est appliqué systématiquement
+      même sans perception d'APL (CSS art. R844-4) ; le plancher
       de revenus d'activité (~0,78 SMIC net, CSS art. L842-2) applicable aux
       étudiants salariés et apprentis ainsi que l'isolement temporaire hors
       `nb_parents == 1` ne sont pas modélisés.
@@ -203,3 +206,34 @@ core:
       avec `mois_chomage = 12` par défaut, toute ARE annuelle < 12 SMIC
       (~21 203 €) est exonérée même pour une période courte ; et l'abattement
       IR de 10 % applique le plancher général (CGI art. 83, 3°).
+    - >-
+      Aides personnelles au logement (`apl`, `apl_base_ressources`) — secteur
+      locatif ordinaire en métropole, barèmes 2024–2025 jusqu'au 1er octobre
+      2025, sans seuil ALS/ALF de 10 €, ressources de l'année N sur les seuls
+      conjoints (`Famille.PARENT`) et hors abattement R822-14 / forfait étudiant / RLS :
+      les paramètres couvrent les revalorisations du 1er octobre 2023 au
+      1er octobre 2025 (la revalorisation du 1er octobre 2026 n'est pas encore
+      modélisée) et tout ménage locataire est traité comme occupant un logement
+      conventionné APL (sans seuil de versement de 10 € des ALS/ALF, CCH art.
+      D823-16 et arrêté du 27 septembre 2019) ; `apl_base_ressources` somme les revenus imposables de l'année N (`salaire_imposable`,
+      `pensions_imposables`, `revenus_capital`, `revenus_fonciers_nets` moins
+      `pensions_alimentaires_versees`) arrondis à la centaine d'euros supérieure
+      au lieu de la fenêtre glissante des 12 derniers mois réactualisée
+      trimestriellement (CCH art. R822-3) ; la neutralisation des ressources en
+      cas de RSA, chômage non indemnisé/ASS > 2 mois ou congé parental (art.
+      R822-15 et R822-17), l'abattement de 30 % pour chômage indemnisé ≥ 2 mois
+      (art. R822-14), l'abattement double activité (`dar_1`),
+      le forfait de ressources étudiant (`dar_4`) et les revenus propres des personnes
+      à charge (> 1,25 × plafond ASPA) sont omis ; seules les enfants (`Famille.ENFANT`)
+      de moins de 21 ans sont retenus à charge (art. R823-4, hors ascendants ≥ 65 ans
+      et parents invalides), la dégressivité/suppression des hauts loyers (art. 10,
+      hors exonération handicap AAH/AEEH de l'art. D823-16) et l'arrondi final
+      à l'euro inférieur après CRDS cent-arrondie (art. D823-16) sont appliqués,
+      tandis que les arrondis intermédiaires R_L (2 déc. en %) et T_L (3 déc. en %),
+      le coefficient de 2/3 des locations meublées (décret n° 2020-17) et
+      l'assimilation couple des femmes enceintes isolées (art. D823-16),
+      l'imputation du patrimoine > 30 000 € (art. R822-24), la colocation, les
+      foyers/CROUS, l'accession sociale, les DOM et la réduction de loyer de
+      solidarité (RLS HLM) sont omis ; le droit est rattaché à la famille de la
+      `personne_de_reference` et toute valeur de `zone_apl` hors `{1, 2, 3}` se
+      replie vers la zone 2.

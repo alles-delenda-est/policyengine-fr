@@ -1,0 +1,445 @@
+# APL (Aide personnalisée au logement — CCH art. L821-1, D823-16, D823-17 ; arrêté du 27 septembre 2019 modifié)
+# Plafonds Zone 2 (2024-10 → 2025-09) : 287,35 € (seul), 351,72 € (couple), 395,77 € (1 PAC), +57,61 €/PAC suppl.
+# Plafonds Zone 2 (à compter du 2025-10) : 290,34 € (seul), 355,38 € (couple), 399,89 € (1 PAC), +58,21 €/PAC suppl.
+# Forfait charges : 59,97 € + 13,60 €/PAC (2024-10) puis 60,59 € + 13,74 €/PAC (2025-10) ; minoration 5 € ; CRDS 0,5 % ; arrondi à l'euro inférieur (D823-16).
+
+- name: Propriétaire ou loyer nul — APL nulle
+  period: 2025-01
+  input:
+    individus:
+      a1: {age: 30}
+    foyers_fiscaux:
+      ff1: {declarants: [a1]}
+    familles:
+      fam1: {parents: [a1], enfants: []}
+    menages:
+      m1: {personnes_de_reference: [a1], loyer: 0, zone_apl: 2}
+  output:
+    apl: 0
+
+- name: Personne seule sans revenu, locataire Zone 2 (loyer 500 € > plafond 287,35 €) — oracle openfisca-france (301,65 € avant arrondi à l'euro)
+  # Oracle indépendant openfisca-france@175.0.45 (aide_logement@2025-01) : 301,65 € -> floor = 301 € (CCH D823-16).
+  period: 2025-01
+  input:
+    individus:
+      a1: {age: 29}
+    foyers_fiscaux:
+      ff1: {declarants: [a1]}
+    familles:
+      fam1: {parents: [a1], enfants: []}
+    menages:
+      m1: {personnes_de_reference: [a1], loyer: 500, zone_apl: 2}
+  output:
+    apl: 301
+
+- name: Personne seule sans revenu, locataire Zone 1 (plafond 329,71 €) — oracle openfisca-france (343,80 € avant arrondi à l'euro)
+  # Oracle indépendant openfisca-france@175.0.45 (aide_logement@2025-01) : 343,80 € -> floor = 343 €.
+  period: 2025-01
+  input:
+    individus:
+      a1: {age: 29}
+    foyers_fiscaux:
+      ff1: {declarants: [a1]}
+    familles:
+      fam1: {parents: [a1], enfants: []}
+    menages:
+      m1: {personnes_de_reference: [a1], loyer: 650, zone_apl: 1}
+  output:
+    apl: 343
+
+- name: Personne seule sans revenu, locataire Zone 3 (plafond 269,32 €) — oracle openfisca-france (283,71 € avant arrondi à l'euro)
+  # Oracle indépendant openfisca-france@175.0.45 (aide_logement@2025-01) : 283,71 € -> floor = 283 €.
+  period: 2025-01
+  input:
+    individus:
+      a1: {age: 29}
+    foyers_fiscaux:
+      ff1: {declarants: [a1]}
+    familles:
+      fam1: {parents: [a1], enfants: []}
+    menages:
+      m1: {personnes_de_reference: [a1], loyer: 500, zone_apl: 3}
+  output:
+    apl: 283
+
+- name: Personne seule sans revenu, locataire Zone 2 — barème janvier 2024 (oracle openfisca-france 291,98 €)
+  # Oracle indépendant openfisca-france@175.0.45 (aide_logement@2024-01) : 291,98 € -> floor = 291 €.
+  period: 2024-01
+  input:
+    individus:
+      a1: {age: 29}
+    foyers_fiscaux:
+      ff1: {declarants: [a1]}
+    familles:
+      fam1: {parents: [a1], enfants: []}
+    menages:
+      m1: {personnes_de_reference: [a1], loyer: 500, zone_apl: 2}
+  output:
+    apl: 291
+
+- name: Revalorisation d'octobre 2025 (2025-11) — Personne seule sans revenu Zone 2 (oracle openfisca-france 304,84 €)
+  # Oracle indépendant openfisca-france@175.0.45 (aide_logement@2025-11) : L=290,34 €, C=60,59 €, P0=39,56 € -> 304,84 € -> floor = 304 €.
+  period: 2025-11
+  input:
+    individus:
+      a1: {age: 29}
+    foyers_fiscaux:
+      ff1: {declarants: [a1]}
+    familles:
+      fam1: {parents: [a1], enfants: []}
+    menages:
+      m1: {personnes_de_reference: [a1], loyer: 500, zone_apl: {"2025": 2}}
+  output:
+    apl: 304
+
+- name: Dégressivité haut loyer (art. 10) en Zone 2 — loyer 800 € entre 2,5× et 3,1× plafond (oracle openfisca-france 156,49 €)
+  # Seuil dégr. = 2,5 × 287,35 = 718,375 € ; seuil suppr. = 3,1 × 287,35 = 890,785 €.
+  # Oracle indépendant openfisca-france@175.0.45 (aide_logement@2025-01) : 156,49 € -> floor = 156 €.
+  period: 2025-01
+  input:
+    individus:
+      a1: {age: 29}
+    foyers_fiscaux:
+      ff1: {declarants: [a1]}
+    familles:
+      fam1: {parents: [a1], enfants: []}
+    menages:
+      m1: {personnes_de_reference: [a1], loyer: 800, zone_apl: 2}
+  output:
+    apl: 156
+
+- name: Suppression complète haut loyer (art. 10) en Zone 2 — loyer 900 € > 3,1× plafond (oracle openfisca-france 0 €)
+  period: 2025-01
+  input:
+    individus:
+      a1: {age: 29}
+    foyers_fiscaux:
+      ff1: {declarants: [a1]}
+    familles:
+      fam1: {parents: [a1], enfants: []}
+    menages:
+      m1: {personnes_de_reference: [a1], loyer: 900, zone_apl: 2}
+  output:
+    apl: 0
+
+- name: Dégressivité haut loyer (art. 10) en Zone 1 — loyer 1 200 € entre 3,4× et 4,0× plafond (oracle openfisca-france 204,54 €)
+  # Seuil dégr. Zone 1 = 3,4 × 329,71 = 1 121,014 € ; seuil suppr. = 4,0 × 329,71 = 1 318,84 €.
+  # Oracle indépendant openfisca-france@175.0.45 (aide_logement@2025-01) : 204,54 € -> floor = 204 €.
+  period: 2025-01
+  input:
+    individus:
+      a1: {age: 29}
+    foyers_fiscaux:
+      ff1: {declarants: [a1]}
+    familles:
+      fam1: {parents: [a1], enfants: []}
+    menages:
+      m1: {personnes_de_reference: [a1], loyer: 1200, zone_apl: 1}
+  output:
+    apl: 204
+
+- name: Suppression complète haut loyer (art. 10) en Zone 1 — loyer 1 350 € > 4,0× plafond (oracle openfisca-france 0 €)
+  period: 2025-01
+  input:
+    individus:
+      a1: {age: 29}
+    foyers_fiscaux:
+      ff1: {declarants: [a1]}
+    familles:
+      fam1: {parents: [a1], enfants: []}
+    menages:
+      m1: {personnes_de_reference: [a1], loyer: 1350, zone_apl: 1}
+  output:
+    apl: 0
+
+- name: Personne seule au SMIC (21 621 €/an brut) en Zone 2 — extinction complète par les ressources
+  period: 2025-01
+  input:
+    individus:
+      a1:
+        age: 29
+        salaire_brut: {"2025": 21_621}
+    foyers_fiscaux:
+      ff1: {declarants: [a1]}
+    familles:
+      fam1: {parents: [a1], enfants: []}
+    menages:
+      m1: {personnes_de_reference: [a1], loyer: 500, zone_apl: 2}
+  output:
+    apl: 0
+
+- name: Couple sans enfant avec revenu d'activité (12 000 € brut/an) en Zone 2 — vérification barème couple avec ressources
+  # R_brute = 8 856,97 € -> ceil = 8 900 € > R0 couple (7 501 €) -> Rp = 1 399 €.
+  # TP = 0,0315 + 0,0045*0,30 + 0,0068*0,25 = 0,03455 ; P0 = 39,15 -> Pp = 87,485 ; brut = 411,69 - 87,485 - 5 = 319,205 ; net floor = 317 €.
+  absolute_error_margin: 0.05
+  period: 2025-01
+  input:
+    individus:
+      a1:
+        age: 35
+        salaire_brut: {"2025": 12_000}
+      a2: {age: 33}
+    foyers_fiscaux:
+      ff1: {declarants: [a1, a2]}
+    familles:
+      fam1: {parents: [a1, a2], enfants: []}
+    menages:
+      m1: {personnes_de_reference: [a1], conjoints: [a2], loyer: 600, zone_apl: 2}
+  output:
+    apl_base_ressources: 8856.97
+    apl: 317
+
+- name: Parent isolé 1 enfant (8 ans) à 12 000 € brut/an en Zone 2 — ceil(R)=8 900 < R_0 (8 947 €)
+  # R_brute = 8 856,97 € -> ceil = 8 900 € < R_0 = 8 947 € -> Rp = 0 ; L = 395,77 ; C = 73,57 ; P_0 = 39,8939 -> brut = 424,446 ; net floor = 422 €.
+  absolute_error_margin: 0.05
+  period: 2025-01
+  input:
+    individus:
+      a1:
+        age: 34
+        salaire_brut: {"2025": 12_000}
+      e1: {age: 8}
+    foyers_fiscaux:
+      ff1: {declarants: [a1], personnes_a_charge: [e1], parent_isole: true}
+    familles:
+      fam1: {parents: [a1], enfants: [e1]}
+    menages:
+      m1: {personnes_de_reference: [a1], enfants: [e1], loyer: 650, zone_apl: 2}
+  output:
+    apl_base_ressources: 8856.97
+    apl: 422
+
+- name: Couple 2 enfants (8 et 13 ans), 24 000 € brut/an en Zone 2 — arrondi ceil(R) à 17 800 € et floor à l'euro (CCH D823-16)
+  # R = 17 713,95 € -> ceil = 17 800 € ; R0 = 9 148 € -> Rp = 8 652 € ; TP = 0,02685 -> Pp = 45,9468 + 232,3062 = 278,253
+  # brut = 540,55 - 278,253 - 5 = 257,297 ; net = 256,01 -> floor = 256 €.
+  period: 2025-01
+  input:
+    individus:
+      a1:
+        age: 39
+        salaire_brut: {"2025": 24_000}
+      a2: {age: 37}
+      e1: {age: 8}
+      e2: {age: 13}
+    foyers_fiscaux:
+      ff1: {declarants: [a1, a2], personnes_a_charge: [e1, e2]}
+    familles:
+      fam1: {parents: [a1, a2], enfants: [e1, e2]}
+    menages:
+      m1: {personnes_de_reference: [a1], conjoints: [a2], enfants: [e1, e2], loyer: 750, zone_apl: 2}
+  output:
+    apl: 256
+
+- name: Famille nombreuse 3 enfants sans revenu (exerçant L_plafond et forfait charges pour 3 PAC)
+  # 3 PAC Zone 2 : L=395,77 + 2*57,61 = 510,99 ; C=59,97 + 3*13,60 = 100,77 ; L+C=611,76 ; P0=52,00 ; R=0 -> L+C - P0 - 5 = 554,76 ; net CRDS = 551,99 -> floor = 551 €.
+  period: 2025-01
+  input:
+    individus:
+      a1: {age: 38}
+      a2: {age: 36}
+      e1: {age: 4}
+      e2: {age: 7}
+      e3: {age: 10}
+    foyers_fiscaux:
+      ff1: {declarants: [a1, a2], personnes_a_charge: [e1, e2, e3]}
+    familles:
+      fam1: {parents: [a1, a2], enfants: [e1, e2, e3]}
+    menages:
+      m1: {personnes_de_reference: [a1], conjoints: [a2], enfants: [e1, e2, e3], loyer: 850, zone_apl: 2}
+  output:
+    apl: 551
+
+- name: Oracle openfisca-france — Couple 3 enfants à charge avec ressources R = 15 000 € (exerçant T_F pac_3 et R_0 pac_3)
+  # Source : openfisca-france@175.0.45 hors RLS HLM (PP = 179,37 €, brut = 427,39 €, net = 425,25 € -> floor = 425 €).
+  period: 2025-01
+  input:
+    individus:
+      a1: {age: 38}
+      a2: {age: 36}
+      e1: {age: 4}
+      e2: {age: 8}
+      e3: {age: 12}
+    foyers_fiscaux:
+      ff1: {declarants: [a1, a2], personnes_a_charge: [e1, e2, e3]}
+    familles:
+      fam1: {parents: [a1, a2], enfants: [e1, e2, e3], apl_base_ressources: 15_000}
+    menages:
+      m1: {personnes_de_reference: [a1], conjoints: [a2], enfants: [e1, e2, e3], loyer: 900, zone_apl: 2}
+  output:
+    apl: 425
+
+- name: Famille nombreuse 7 enfants à charge avec ressources (exercant TF par_pac_supplementaire = -0,0006 et R0 par_pac_supplementaire = +346)
+  # 7 PAC Zone 2 : L=395,77 + 6*57,61 = 741,43 ; C=59,97 + 7*13,60 = 155,17 ; L+C=896,60 ; P0=76,211.
+  # TF = 0,0173 - 0,0006 = 0,0167 ; TL = 0,00305 -> TP = 0,01975 ; R0 = 10554 + 346 = 10900 ; ceil(R) = 15000 -> Rp = 4100.
+  # Pp = 76,211 + 80,975 = 157,186 ; brut = 896,60 - 157,186 - 5 = 734,414 ; net CRDS = 730,74 -> floor = 730 €.
+  period: 2025-01
+  input:
+    individus:
+      a1: {age: 40, pension_retraite: 10_000, revenus_capital: 6_000}
+      a2: {age: 39}
+      e1: {age: 2}
+      e2: {age: 4}
+      e3: {age: 6}
+      e4: {age: 8}
+      e5: {age: 10}
+      e6: {age: 12}
+      e7: {age: 14}
+    foyers_fiscaux:
+      ff1: {declarants: [a1, a2], personnes_a_charge: [e1, e2, e3, e4, e5, e6, e7]}
+    familles:
+      fam1: {parents: [a1, a2], enfants: [e1, e2, e3, e4, e5, e6, e7]}
+    menages:
+      m1: {personnes_de_reference: [a1], conjoints: [a2], enfants: [e1, e2, e3, e4, e5, e6, e7], loyer: 1200, zone_apl: 2}
+  output:
+    apl: 730
+
+- name: Oracle openfisca-france — frontière R_L = 0,45 avec R_p positif (R = 7 000 €, T_L = 0)
+  # Source : openfisca-france@175.0.45 hors RLS HLM (aide_logement_montant = 94.40 -> floor 94 €, PP = 89.10 €).
+  period: 2025-01
+  input:
+    individus:
+      a1: {age: 30}
+    foyers_fiscaux:
+      ff1: {declarants: [a1]}
+    familles:
+      fam1: {parents: [a1], enfants: [], apl_base_ressources: 7000}
+    menages:
+      m1: {personnes_de_reference: [a1], loyer: 129.31, zone_apl: 2}
+  output:
+    apl: 94
+
+- name: Oracle openfisca-france — palier intermédiaire R_L = 0,60 avec R_p positif (R = 7 000 €, tranche 1 T_L)
+  # Source : openfisca-france@175.0.45 hors RLS HLM (aide_logement_montant = 136.01 -> floor 136 €, PP = 90.28 €).
+  period: 2025-01
+  input:
+    individus:
+      a1: {age: 30}
+    foyers_fiscaux:
+      ff1: {declarants: [a1]}
+    familles:
+      fam1: {parents: [a1], enfants: [], apl_base_ressources: 7000}
+    menages:
+      m1: {personnes_de_reference: [a1], loyer: 172.41, zone_apl: 2}
+  output:
+    apl: 136
+
+- name: Oracle openfisca-france — frontière R_L = 0,75 avec R_p positif (R = 7 000 €, bascule tranche 2 T_L)
+  # Source : openfisca-france@175.0.45 hors RLS HLM (aide_logement_montant = 178.57 -> floor 178 €, PP = 91.50 €).
+  period: 2025-01
+  input:
+    individus:
+      a1: {age: 30}
+    foyers_fiscaux:
+      ff1: {declarants: [a1]}
+    familles:
+      fam1: {parents: [a1], enfants: [], apl_base_ressources: 7000}
+    menages:
+      m1: {personnes_de_reference: [a1], loyer: 215.51, zone_apl: 2}
+  output:
+    apl: 178
+
+- name: Oracle openfisca-france — palier R_L = 0,90 avec R_p positif (R = 7 000 €, tranche 2 T_L)
+  # Source : openfisca-france@175.0.45 hors RLS HLM (aide_logement_montant = 219.57 -> floor 219 €, PP = 93.30 €).
+  period: 2025-01
+  input:
+    individus:
+      a1: {age: 30}
+    foyers_fiscaux:
+      ff1: {declarants: [a1]}
+    familles:
+      fam1: {parents: [a1], enfants: [], apl_base_ressources: 7000}
+    menages:
+      m1: {personnes_de_reference: [a1], loyer: 258.62, zone_apl: 2}
+  output:
+    apl: 219
+
+- name: Borne d'âge enfant à charge APL — 20 ans inclus vs 21 ans exclu (CCH art. R823-4)
+  # 20 ans < 21 ans -> nb_pac = 1 (L = 395,77, C = 73,57, P0 = 39,8939 -> brut 424,446 -> floor = 422 €).
+  period: 2025-01
+  input:
+    individus:
+      a1: {age: 48}
+      a2: {age: 46}
+      e1: {age: 20}
+    foyers_fiscaux:
+      ff1: {declarants: [a1, a2], personnes_a_charge: [e1]}
+    familles:
+      fam1: {parents: [a1, a2], enfants: [e1]}
+    menages:
+      m1: {personnes_de_reference: [a1], conjoints: [a2], enfants: [e1], loyer: 700, zone_apl: 2}
+  output:
+    apl: 422
+
+- name: Enfant majeur de 21 ans exclu et absence de double compte multi-familles au sein d'un même ménage
+  # fam1 contient personne_de_reference (a1) -> nb_pac = 0 (21 >= 21 ans) -> L=351,72, C=59,97 -> brut=367,54 -> net floor = 365 €.
+  # fam2 (l'enfant majeur formant une seconde famille dans le même ménage) -> apl = 0 € (pas de double comptage du loyer).
+  period: 2025-01
+  input:
+    individus:
+      a1: {age: 48}
+      a2: {age: 46}
+      e1: {age: 21}
+    foyers_fiscaux:
+      ff1: {declarants: [a1, a2]}
+      ff2: {declarants: [e1]}
+    familles:
+      fam1: {parents: [a1, a2], enfants: []}
+      fam2: {parents: [e1], enfants: []}
+    menages:
+      m1: {personnes_de_reference: [a1], conjoints: [a2], enfants: [e1], loyer: 700, zone_apl: 2}
+  output:
+    apl:
+      - 365
+      - 0
+
+- name: Repli documenté vers la zone 2 pour zone_apl hors {1, 2, 3} (ici zone_apl = 4) et R arrondi à la centaine d'euros supérieure
+  # zone_apl=4 -> zone 2 (L=200, C=59,97) ; R = 10 500 -> ceil = 10 500 -> Rp = 5 265 ; net CRDS floor = 60 €.
+  absolute_error_margin: 0.05
+  period: 2025-01
+  input:
+    individus:
+      a1: {age: 70, pension_retraite: 10_000, revenus_capital: 1_500}
+    foyers_fiscaux:
+      ff1: {declarants: [a1]}
+    familles:
+      fam1: {parents: [a1], enfants: []}
+    menages:
+      m1: {personnes_de_reference: [a1], loyer: 200, zone_apl: 4}
+  output:
+    apl_base_ressources: 10500.0
+    apl: 60
+
+- name: Régression float32 sur arrondi supérieur à la centaine d'euros (salaire_brut = 10 026 € -> R = 7 400 € et non 7 500 €)
+  # Sans arrondi préalable au centime en float64, float32 donnait 7 400,0005 -> ceil 7 500 (-2,8 €).
+  period: 2025-01
+  input:
+    individus:
+      a1: {age: 30, salaire_brut: 10_026}
+    foyers_fiscaux:
+      ff1: {declarants: [a1]}
+    familles:
+      fam1: {parents: [a1], enfants: []}
+    menages:
+      m1: {personnes_de_reference: [a1], loyer: 500, zone_apl: 2}
+  output:
+    apl: 234
+
+- name: Intégration annuelle loyer saisi sur l'année (set_input_dispatch_by_period), APL + RSA et revenu_disponible 2025
+  # loyer={"2025": 500} est répliqué à 500 €/mois (sans division par 12) :
+  # apl = 9×301 (janv.-sept.) + 3×304 (oct.-déc. après revalorisation 2025-10) = 3 621 € ;
+  # apl + rsa (6 798,712 €) = revenu_disponible (10 419,712 €).
+  absolute_error_margin: 0.01
+  period: 2025
+  input:
+    individus:
+      a1: {age: 30}
+    foyers_fiscaux:
+      ff1: {declarants: [a1]}
+    familles:
+      fam1: {parents: [a1], enfants: []}
+    menages:
+      m1: {personnes_de_reference: [a1], loyer: 500, zone_apl: 2}
+  output:
+    apl: 3621.0
+    rsa: 6798.712
+    revenu_disponible: 10419.712
