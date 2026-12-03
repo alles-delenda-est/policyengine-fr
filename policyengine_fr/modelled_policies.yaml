@@ -95,10 +95,13 @@ core:
       Allocations familiales (`allocations_familiales`) — ressources de l'année N
       au lieu de N-2 : la modulation et le complément dégressif (CSS art. D521-1)
       utilisent la somme de `salaire_imposable` (qui inclut l'ARE déclarée nette
-      de CSG déductible) et de `pensions_imposables` de l'année courante de la
-      famille en lieu et place du revenu net catégoriel N-2 complet (CSS art.
-      R532-3, hors revenus fonciers). Garde alternée, forfait des 20 ans et
-      plancher de versement non modélisés.
+      de CSG déductible) et de `pensions_imposables` de l'année courante des
+      seuls parents (allocataire et conjoint ; revenus propres des enfants exclus,
+      CSS art. R532-3 / D553-1) en lieu et place du revenu net catégoriel N-2
+      complet (hors revenus fonciers). Garde alternée, forfait des 20 ans,
+      plancher de versement et condition de rémunération de l'enfant à charge
+      (≤ 55 % du SMIC × 169 h par mois, CSS art. R512-2 : un enfant salarié reste
+      toujours à charge) non modélisés.
     - >-
       Allocation de soutien familial (`allocation_soutien_familial`) — calcul
       familial et proxy monoparental : le droit est inféré du seul critère

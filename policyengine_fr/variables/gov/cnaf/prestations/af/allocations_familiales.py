@@ -20,7 +20,8 @@ class allocations_familiales(Variable):
         "Simplifications MVP: les ressources prises en compte sont la somme des "
         "salaires imposables et des pensions imposables (retraite + pensions "
         "alimentaires perçues après abattement de 10 %) de l'année courante (N) "
-        "de la famille, en lieu et place de la base ressources N-2 réelle "
+        "de l'allocataire et de son conjoint (revenus des enfants exclus), en "
+        "lieu et place de la base ressources N-2 réelle "
         "(revenu net catégoriel de l'année N-2, art. R532-3 CSS). Les deux "
         "coïncident pour un revenu stable mais divergent pour tout ménage dont "
         "le revenu a changé d'une année sur l'autre. Métropole uniquement; "
@@ -60,12 +61,25 @@ class allocations_familiales(Variable):
 
         montant_plein = montant_base + montant_majoration
 
-        # Modulation selon les ressources annuelles de la famille (salaires + pensions).
+        # Modulation selon les ressources annuelles de l'allocataire et de son
+        # conjoint uniquement (CSS art. R532-3 / D553-1) : les revenus propres
+        # des enfants à charge sont exclus de la base ressources.
         individus = famille.members
-        salaires = famille.sum(individus("salaire_imposable", period.this_year))
+        est_parent = individus.has_role(Famille.PARENT)
+        salaires = famille.sum(
+            where(est_parent, individus("salaire_imposable", period.this_year), 0)
+        )
+        # `pensions_imposables` est calculé au niveau du foyer fiscal (abattement
+        # de 10 % plafonné par foyer) : chaque parent déclarant en reçoit une
+        # part égale, de sorte qu'un couple marié/pacsé compte la pension une fois.
         pensions_foyer = individus.foyer_fiscal("pensions_imposables", period.this_year)
-        nb_membres_foyer = max_(individus.foyer_fiscal.nb_persons(), 1)
-        pensions = famille.sum(pensions_foyer / nb_membres_foyer)
+        est_declarant = individus.has_role(FoyerFiscal.DECLARANT)
+        nb_declarants = max_(
+            individus.foyer_fiscal.nb_persons(FoyerFiscal.DECLARANT), 1
+        )
+        pensions = famille.sum(
+            where(est_parent & est_declarant, pensions_foyer / nb_declarants, 0)
+        )
         ressources = salaires + pensions
         plafond_1 = (
             af.plafonds.tranche_1_base + af.plafonds.majoration_par_enfant * nb_enfants
