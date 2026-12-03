@@ -31,9 +31,11 @@ class apl(Variable):
         "(hors ascendants ≥ 65 ans et parents invalides de l'art. R823-4) ; sans "
         "exonération de dégressivité pour bénéficiaires AAH/AEEH (art. D823-16) ; "
         "sans arrondis intermédiaires R_L (2 déc. en %) et T_L (3 déc. en %) ; secteur "
-        "locatif ordinaire en métropole uniquement (hors colocation, foyers/CROUS, "
-        "accession sociale, DOM, revenus propres des personnes à charge, patrimoine "
-        "> 30 000 € de l'art. R822-24 et réduction de loyer de solidarité HLM) ; "
+        "locatif ordinaire nu en métropole uniquement (toutes locations traitées "
+        "comme non meublées sans abattement du 2/3 pour location meublée du décret "
+        "n° 2020-17 ; hors femme enceinte isolée assimilée couple, colocation, "
+        "foyers/CROUS, accession sociale, DOM, revenus propres des personnes à charge, "
+        "patrimoine > 30 000 € de l'art. R822-24 et réduction de loyer de solidarité HLM) ; "
         "toute valeur de `zone_apl` hors {1, 2, 3} se replie vers la zone 2."
     )
     definition_period = MONTH
@@ -159,7 +161,11 @@ class apl(Variable):
         )
 
         ressources_brutes = famille("apl_base_ressources", period)
-        ressources_arrondies = np.ceil(max_(ressources_brutes, 0.0) / 100.0) * 100.0
+        ressources_centimes = (
+            np.round(np.asarray(max_(ressources_brutes, 0.0), dtype=np.float64) * 100.0)
+            / 100.0
+        )
+        ressources_arrondies = np.ceil(ressources_centimes / 100.0) * 100.0
         rp = max_(ressources_arrondies - r0, 0.0)
         pp = p0 + tp * rp
 
@@ -181,8 +187,14 @@ class apl(Variable):
                 zone == 3, deg.zone_3.seuil_suppression, deg.zone_2.seuil_suppression
             ),
         )
-        seuil_deg = coef_deg * plafond_loyer
-        seuil_sup = coef_sup * plafond_loyer
+        seuil_deg = (
+            np.round(np.asarray(coef_deg * plafond_loyer, dtype=np.float64) * 100.0)
+            / 100.0
+        )
+        seuil_sup = (
+            np.round(np.asarray(coef_sup * plafond_loyer, dtype=np.float64) * 100.0)
+            / 100.0
+        )
         coef_maintien = where(
             loyer_mensuel <= seuil_deg,
             1.0,

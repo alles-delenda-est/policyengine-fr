@@ -273,7 +273,9 @@ enumerated below and mirrored 1-for-1 under `simplifications:` in
     high-rent dégressivité/suppression (omitting the CCH art. D823-16 disability
     AAH/AEEH exemption) and floor-to-euro net rounding after cent-floored CRDS
     (art. D823-16) are applied, while intermediate `R_L` (2-decimal %) and `T_L`
-    (3-decimal %) rounding, the > 30 000 € wealth imputation (art. R822-24),
+    (3-decimal %) rounding, the 2/3 rent coefficient for furnished rentals
+    (décret 2020-17), the couple scale for isolated pregnant women (art. D823-16),
+    the > 30 000 € wealth imputation (art. R822-24),
     roommate/foyer/CROUS, home-ownership accession, DOM, and social-housing RLS
     schedules are omitted ; benefits attach solely to the `personne_de_reference`'s
     family and `zone_apl` values outside `{1, 2, 3}` fall back to Zone 2.

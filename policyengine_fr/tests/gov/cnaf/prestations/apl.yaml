@@ -408,3 +408,18 @@
   output:
     apl_base_ressources: 10500.0
     apl: 60
+
+- name: Régression float32 sur arrondi supérieur à la centaine d'euros (salaire_brut = 10 026 € -> R = 7 400 € et non 7 500 €)
+  # Sans arrondi préalable au centime en float64, float32 donnait 7 400,0005 -> ceil 7 500 (-2,8 €).
+  period: 2025-01
+  input:
+    individus:
+      a1: {age: 30, salaire_brut: 10_026}
+    foyers_fiscaux:
+      ff1: {declarants: [a1]}
+    familles:
+      fam1: {parents: [a1], enfants: []}
+    menages:
+      m1: {personnes_de_reference: [a1], loyer: 500, zone_apl: 2}
+  output:
+    apl: 234
