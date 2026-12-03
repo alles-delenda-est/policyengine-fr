@@ -210,23 +210,26 @@ core:
       Aides personnelles au logement (`apl`, `apl_base_ressources`) — secteur
       locatif ordinaire en métropole, barèmes 2024–2025 jusqu'au 1er octobre
       2025, sans seuil ALS/ALF de 10 €, ressources de l'année N sur les seuls
-      conjoints (`Famille.PARENT`) et hors forfait étudiant/RLS :
+      conjoints (`Famille.PARENT`) et hors abattement R822-14 / forfait étudiant / RLS :
       les paramètres couvrent les revalorisations du 1er octobre 2023 au
       1er octobre 2025 (la revalorisation du 1er octobre 2026 n'est pas encore
       modélisée) et tout ménage locataire est traité comme occupant un logement
-      conventionné APL (sans seuil de versement de 10 € des ALS/ALF, CSS art.
-      D542-7) ; `apl_base_ressources` somme les revenus imposables de l'année N (`salaire_imposable`,
+      conventionné APL (sans seuil de versement de 10 € des ALS/ALF, CCH art.
+      D823-16 et arrêté du 27 septembre 2019) ; `apl_base_ressources` somme les revenus imposables de l'année N (`salaire_imposable`,
       `pensions_imposables`, `revenus_capital`, `revenus_fonciers_nets` moins
       `pensions_alimentaires_versees`) arrondis à la centaine d'euros supérieure
       au lieu de la fenêtre glissante des 12 derniers mois réactualisée
-      trimestriellement (CCH art. R822-3) ; l'abattement double activité (`dar_1`),
+      trimestriellement (CCH art. R822-3) ; l'abattement de 30 % pour chômage
+      indemnisé ≥ 2 mois (art. R822-14), l'abattement double activité (`dar_1`),
       le forfait de ressources étudiant (`dar_4`) et les revenus propres des personnes
-      à charge (> 1,25 × plafond ASPA) sont omis ; les enfants sont retenus à
-      charge jusqu'à `< 21` ans (art. R823-4), la dégressivité/suppression des
-      hauts loyers (art. 10) et l'arrondi final à l'euro inférieur après CRDS
-      cent-arrondie (art. D823-16) sont appliqués, tandis que les arrondis
-      intermédiaires R_L (2 déc. en %) et T_L (3 déc. en %), l'imputation du
-      patrimoine > 30 000 € (art. R822-24), la colocation, les foyers/CROUS,
-      l'accession sociale, les DOM et la réduction de loyer de solidarité (RLS HLM)
-      sont omis ; le droit est rattaché à la famille de la `personne_de_reference`
-      et toute valeur de `zone_apl` hors `{1, 2, 3}` se replie vers la zone 2.
+      à charge (> 1,25 × plafond ASPA) sont omis ; seules les enfants (`Famille.ENFANT`)
+      de moins de 21 ans sont retenus à charge (art. R823-4, hors ascendants ≥ 65 ans
+      et parents invalides), la dégressivité/suppression des hauts loyers (art. 10,
+      hors exonération handicap AAH/AEEH de l'art. D823-16) et l'arrondi final
+      à l'euro inférieur après CRDS cent-arrondie (art. D823-16) sont appliqués,
+      tandis que les arrondis intermédiaires R_L (2 déc. en %) et T_L (3 déc. en %),
+      l'imputation du patrimoine > 30 000 € (art. R822-24), la colocation, les
+      foyers/CROUS, l'accession sociale, les DOM et la réduction de loyer de
+      solidarité (RLS HLM) sont omis ; le droit est rattaché à la famille de la
+      `personne_de_reference` et toute valeur de `zone_apl` hors `{1, 2, 3}` se
+      replie vers la zone 2.

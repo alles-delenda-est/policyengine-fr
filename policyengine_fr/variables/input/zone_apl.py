@@ -13,4 +13,7 @@ class zone_apl(Variable):
         "valeur hors {1, 2, 3} se replie vers la zone 2."
     )
     definition_period = YEAR
-    reference = "https://www.legifrance.gouv.fr/loda/id/JORFTEXT000039158679"
+    reference = [
+        "https://www.legifrance.gouv.fr/loda/id/JORFTEXT000000849880",
+        "https://www.legifrance.gouv.fr/loda/id/JORFTEXT000039158679",
+    ]

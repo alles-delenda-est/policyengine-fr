@@ -230,9 +230,8 @@
   output:
     apl: 256
 
-- name: Famille nombreuse 3 enfants (exercant la tranche T_F pac_3 et R_0 pac_3) et 7 enfants (branche par_pac_supplementaire)
-  # 3 PAC : L=510,99 ; C=100,77 ; L+C=611,76 ; P0=52,00 ; TF=0,0201 ; R0=9498 ; Rp=2602 (R=12000 net imp. ≈ 12000)
-  # Ici sans salaire : L+C - P0 - 5 = 554,76 ; net CRDS = 551,99 -> floor = 551 €.
+- name: Famille nombreuse 3 enfants sans revenu (exerçant L_plafond et forfait charges pour 3 PAC)
+  # 3 PAC Zone 2 : L=395,77 + 2*57,61 = 510,99 ; C=59,97 + 3*13,60 = 100,77 ; L+C=611,76 ; P0=52,00 ; R=0 -> L+C - P0 - 5 = 554,76 ; net CRDS = 551,99 -> floor = 551 €.
   period: 2025-01
   input:
     individus:
@@ -249,6 +248,25 @@
       m1: {personnes_de_reference: [a1], conjoints: [a2], enfants: [e1, e2, e3], loyer: 850, zone_apl: 2}
   output:
     apl: 551
+
+- name: Oracle openfisca-france — Couple 3 enfants à charge avec ressources R = 15 000 € (exerçant T_F pac_3 et R_0 pac_3)
+  # Source : openfisca-france@175.0.45 hors RLS HLM (PP = 179,37 €, brut = 427,39 €, net = 425,25 € -> floor = 425 €).
+  period: 2025-01
+  input:
+    individus:
+      a1: {age: 38}
+      a2: {age: 36}
+      e1: {age: 4}
+      e2: {age: 8}
+      e3: {age: 12}
+    foyers_fiscaux:
+      ff1: {declarants: [a1, a2], personnes_a_charge: [e1, e2, e3]}
+    familles:
+      fam1: {parents: [a1, a2], enfants: [e1, e2, e3], apl_base_ressources: 15_000}
+    menages:
+      m1: {personnes_de_reference: [a1], conjoints: [a2], enfants: [e1, e2, e3], loyer: 900, zone_apl: 2}
+  output:
+    apl: 425
 
 - name: Famille nombreuse 7 enfants à charge avec ressources (exercant TF par_pac_supplementaire = -0,0006 et R0 par_pac_supplementaire = +346)
   # 7 PAC Zone 2 : L=395,77 + 6*57,61 = 741,43 ; C=59,97 + 7*13,60 = 155,17 ; L+C=896,60 ; P0=76,211.

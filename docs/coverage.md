@@ -259,21 +259,24 @@ enumerated below and mirrored 1-for-1 under `simplifications:` in
     sector.** Schedules stop at the 1 Oct 2025 IRL uprating (the 1 Oct 2026
     uprating is not yet modelled), and every renting household is treated as
     occupying *conventionné* housing eligible for APL (omitting the 10 €
-    minimum payment threshold for ALS/ALF under CSS art. D542-7).
+    minimum payment threshold for ALS/ALF under CCH art. D823-16 and the
+    27 September 2019 arrêté).
     `apl_base_ressources` sums current-year (`period.this_year`) net categorical
     incomes across `Famille.PARENT` (`salaire_imposable`, `pensions_imposables`,
     `revenus_capital`, `revenus_fonciers_nets` minus `pensions_alimentaires_versees`),
     rounded up to the next 100 €, rather than the rolling 12-month quarterly R2
-    resource window (CCH art. R822-3), and omits the double-activity allowance
+    resource window (CCH art. R822-3), and omits the 30 % abatement for insured
+    unemployment ≥ 2 months (CCH art. R822-14), the double-activity allowance
     (`dar_1`), the student resource floor (`dar_4`), and dependents' own income
-    above 1.25 × ASPA ; dependents are counted under age 21 (art. R823-4) ; art. 10
-    high-rent dégressivité/suppression and floor-to-euro net rounding after
-    cent-floored CRDS (art. D823-16) are applied, while intermediate `R_L`
-    (2-decimal %) and `T_L` (3-decimal %) rounding, the > 30 000 € wealth
-    imputation (art. R822-24), roommate/foyer/CROUS, home-ownership accession,
-    DOM, and social-housing RLS schedules are omitted ; benefits attach solely
-    to the `personne_de_reference`'s family and `zone_apl` values outside `{1, 2, 3}`
-    fall back to Zone 2.
+    above 1.25 × ASPA ; dependants are restricted to `Famille.ENFANT` under age 21
+    (omitting ≥ 65 ascendants and disabled relatives under art. R823-4) ; art. 10
+    high-rent dégressivité/suppression (omitting the CCH art. D823-16 disability
+    AAH/AEEH exemption) and floor-to-euro net rounding after cent-floored CRDS
+    (art. D823-16) are applied, while intermediate `R_L` (2-decimal %) and `T_L`
+    (3-decimal %) rounding, the > 30 000 € wealth imputation (art. R822-24),
+    roommate/foyer/CROUS, home-ownership accession, DOM, and social-housing RLS
+    schedules are omitted ; benefits attach solely to the `personne_de_reference`'s
+    family and `zone_apl` values outside `{1, 2, 3}` fall back to Zone 2.
 
 ---
 
