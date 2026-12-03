@@ -70,15 +70,16 @@ class allocations_familiales(Variable):
             where(est_parent, individus("salaire_imposable", period.this_year), 0)
         )
         # `pensions_imposables` est calculé au niveau du foyer fiscal (abattement
-        # de 10 % plafonné par foyer) : chaque parent déclarant en reçoit une
-        # part égale, de sorte qu'un couple marié/pacsé compte la pension une fois.
+        # de 10 % plafonné par foyer) : il est réparti à parts égales entre les
+        # seuls parents *déclarants* de ce foyer, de sorte qu'un couple marié/pacsé
+        # compte la pension une fois, et que ni des enfants (déclarants par défaut
+        # quand aucun foyer n'est saisi) ni des grands-parents ne diluent ou
+        # n'ajoutent de part.
         pensions_foyer = individus.foyer_fiscal("pensions_imposables", period.this_year)
-        est_declarant = individus.has_role(FoyerFiscal.DECLARANT)
-        nb_declarants = max_(
-            individus.foyer_fiscal.nb_persons(FoyerFiscal.DECLARANT), 1
-        )
+        parent_declarant = est_parent & individus.has_role(FoyerFiscal.DECLARANT)
+        nb_parents_declarants = max_(individus.foyer_fiscal.sum(parent_declarant), 1)
         pensions = famille.sum(
-            where(est_parent & est_declarant, pensions_foyer / nb_declarants, 0)
+            where(parent_declarant, pensions_foyer / nb_parents_declarants, 0)
         )
         ressources = salaires + pensions
         plafond_1 = (

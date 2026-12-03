@@ -349,3 +349,19 @@
   output:
     # 63 043,53 + pensions imposables 16 938 = 79 981,53 € > plafond tranche 1 -> 0,5 × 149,2608
     allocations_familiales: 74.6304
+
+- name: Pension d'un parent sans foyer fiscal saisi — comptée en entier (enfants déclarants par défaut exclus du partage)
+  absolute_error_margin: 0.01
+  period: 2024-06
+  input:
+    individus:
+      parent_1: {age: 45, salaire_brut: {"2024": 85_000}}
+      parent_2: {age: 43, pension_retraite: {"2024": 20_000}}
+      enfant_1: {age: 17}
+      enfant_2: {age: 10}
+    familles:
+      famille_1: {parents: [parent_1, parent_2], enfants: [enfant_1, enfant_2]}
+  output:
+    # sans `foyers_fiscaux`, le moteur crée un foyer unique où chacun est « déclarant » :
+    # la pension doit rester attribuée aux seuls parents -> même demi-taux que le cas contrôle
+    allocations_familiales: 74.6304

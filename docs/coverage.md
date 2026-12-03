@@ -175,7 +175,11 @@ enumerated below and mirrored 1-for-1 under `simplifications:` in
    instead of N-2.** Both the 3-tranche modulation and *complément dégressif*
    (CSS art. D521-1) read the current-year `salaire_imposable` and
    `pensions_imposables` of the parents only (allocataire and partner — children's
-   own earnings are excluded, as in CSS art. R532-3 / D553-1) rather than N-2
+   own earnings are excluded, as in CSS art. R532-3 / D553-1; the foyer-level
+   `pensions_imposables` is shared equally among the foyer's *declarant* parents,
+   so a parent attached as *personne à charge* to another foyer counts no pension,
+   and a dependent child's own retirement pension inside the parents' foyer is
+   still counted) rather than N-2
    *revenu net catégoriel* (omitting rental income). Shared custody (*garde
    alternée*), the age-20 flat allowance, and minimum payment floor are not
    modelled, nor is the dependent-child earnings test (a child earning more than
