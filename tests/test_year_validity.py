@@ -66,8 +66,10 @@ def test_strict_mode_from_environment(monkeypatch):
         _impot(tbs, "2027")
 
 
-def test_simulation_with_reform_is_also_guarded():
+def test_simulation_with_reform_is_also_guarded(monkeypatch):
     from policyengine_fr.reforms import make_ir_proportional_reform
+
+    monkeypatch.delenv("POLICYENGINE_FR_STRICT_YEARS", raising=False)
 
     with pytest.warns(PartiallyParameterisedYearWarning):
         sim = policyengine_fr.Simulation(
@@ -86,3 +88,38 @@ def test_guarded_parameters_remain_picklable_and_cloneable():
         with pytest.raises(UnsupportedYearError):
             node("2026-01-01")
         assert node("2025-01-01") is not None
+
+
+def test_each_later_year_warns_separately():
+    tbs = CountryTaxBenefitSystem(strict_years=False)
+    with pytest.warns(PartiallyParameterisedYearWarning) as record:
+        tbs.parameters("2026-01-01")
+        tbs.parameters("2027-01-01")
+        tbs.parameters("2026-06-01")
+    years = sorted(str(w.message).split("; ")[1][:4] for w in record)
+    assert years == ["2026", "2027"]
+
+
+def test_system_clone_gets_its_own_guarded_tree():
+    tbs = CountryTaxBenefitSystem(strict_years=True)
+    clone = tbs.clone()
+    assert clone.parameters is not tbs.parameters
+    rate = clone.parameters.gov.dgfip.ir.bareme.brackets[1].rate
+    rate.update(period="year:2025:1", value=0.99)
+    assert tbs.parameters("2025-01-01").gov.dgfip.ir.bareme.rates[1] == pytest.approx(
+        0.11
+    )
+    with pytest.raises(UnsupportedYearError):
+        clone.parameters("2026-01-01")
+
+
+def test_core_reform_object_inherits_guard():
+    from policyengine_core.reforms import Reform
+
+    class NoOp(Reform):
+        def apply(self):
+            pass
+
+    reformed = NoOp(CountryTaxBenefitSystem(strict_years=True))
+    with pytest.raises(UnsupportedYearError):
+        reformed.parameters("2026-01-01")

@@ -56,8 +56,10 @@ def _check_year(guard: dict, instant) -> None:
     if guard["strict"]:
         raise UnsupportedYearError(message)
     if year not in guard["warned"]:
+        # Warn *before* recording, so a warning turned into an error (pytest
+        # filterwarnings=error, -W error) does not silence later reads.
+        warnings.warn(message, PartiallyParameterisedYearWarning)
         guard["warned"].add(year)
-        warnings.warn(message, PartiallyParameterisedYearWarning, stacklevel=3)
 
 
 class YearGuardedParameterNode(ParameterNode):
@@ -104,16 +106,19 @@ class CountryTaxBenefitSystem(TaxBenefitSystem):
         super().__init__(entities, reform=reform)
         self._initial_reform = reform
 
+    # Stored under the same ``__dict__["parameters"]`` key core uses, so
+    # ``TaxBenefitSystem.clone()`` (which copies ``__dict__`` and writes a fresh
+    # ``parameters`` clone) still gives the clone its own tree.
     @property
     def parameters(self):
-        return self.__dict__.get("_parameters")
+        return self.__dict__.get("parameters")
 
     @parameters.setter
     def parameters(self, node) -> None:
         # Re-installed on every assignment (loading, reform modify_parameters).
         if node is not None and "_year_guard" in self.__dict__:
             _install_year_guard(node, self._year_guard)
-        self.__dict__["_parameters"] = node
+        self.__dict__["parameters"] = node
 
     def apply_reform_set(self, reform):
         # ``Simulation(reform=...)`` instantiates ``CountryTaxBenefitSystem(reform=reform)``
