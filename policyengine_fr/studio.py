@@ -17,6 +17,7 @@ import json
 import mimetypes
 import os
 import signal
+import sys
 import threading
 import time
 import webbrowser
@@ -84,6 +85,34 @@ _RATE_LIMITER = _new_rate_limiter()
 
 class StudioBusyError(RuntimeError):
     """Raised when the simulation lock cannot be acquired in time."""
+
+
+# Header *names* (never values) reported once per process, so an operator can
+# see from the host logs which client-IP header their proxy chain provides and
+# then set STUDIO_CLIENT_IP_HEADER accordingly (see render.yaml / fly.toml).
+_FORWARDING_HEADER_NAMES = (
+    "x-forwarded-for",
+    "x-real-ip",
+    "true-client-ip",
+    "cf-connecting-ip",
+    "fly-client-ip",
+    "x-vercel-forwarded-for",
+    "forwarded",
+)
+_forwarding_headers_logged = threading.Event()
+
+
+def _log_forwarding_headers_once(present: list[str]) -> None:
+    if _forwarding_headers_logged.is_set():
+        return
+    _forwarding_headers_logged.set()
+    names = ", ".join(present) if present else "none"
+    print(
+        f"[studio] forwarding headers seen on first request: {names}; "
+        f"rate-limit key = {_CLIENT_IP_HEADER or 'REMOTE_ADDR'}",
+        file=sys.stderr,
+        flush=True,
+    )
 
 
 def _client_id(headers: dict[str, str], remote_addr: str) -> str:
@@ -734,6 +763,7 @@ MAX_REQUEST_BYTES = 65_536
 # Keep in sync with the `headers` block in `ui/vercel.json` (the public UI is
 # served by Vercel; this copy covers the Python-served UI on Render/locally).
 # 'unsafe-inline' for styles is required by React/Recharts inline style attributes.
+# If VITE_SUPABASE_URL or VITE_API_BASE ever point elsewhere, add them to connect-src.
 CONTENT_SECURITY_POLICY = "; ".join(
     (
         "default-src 'self'",
@@ -799,6 +829,7 @@ def _cors_headers(origin: str, host: str) -> list[tuple[str, str]]:
             ("Vary", "Origin"),
             ("Access-Control-Allow-Headers", "Content-Type"),
             ("Access-Control-Allow-Methods", "GET, HEAD, POST, OPTIONS"),
+            ("Access-Control-Expose-Headers", "Retry-After"),
         ]
     return [("Vary", "Origin")]
 
@@ -984,6 +1015,14 @@ def application(environ: dict[str, Any], start_response: Any) -> list[bytes]:
         if wsgi_key in environ:
             headers[_CLIENT_IP_HEADER] = str(environ[wsgi_key])
     remote_addr = str(environ.get("REMOTE_ADDR") or "")
+    if method.upper() == "POST":
+        _log_forwarding_headers_once(
+            [
+                n
+                for n in _FORWARDING_HEADER_NAMES
+                if "HTTP_" + n.upper().replace("-", "_") in environ
+            ]
+        )
 
     stream = environ.get("wsgi.input")
 
@@ -1001,6 +1040,14 @@ def application(environ: dict[str, Any], start_response: Any) -> list[bytes]:
     return [body]
 
 
+# Responses sent before the request body is read: close the connection and drain
+# a small unread remainder so Windows TCP does not RST before the client reads it.
+_CLOSE_AND_DRAIN_STATUSES = (
+    HTTPStatus.REQUEST_ENTITY_TOO_LARGE,
+    HTTPStatus.TOO_MANY_REQUESTS,
+)
+
+
 class StudioRequestHandler(BaseHTTPRequestHandler):
     """HTTP handler serving `/api/*` and static Vite assets from `ui/dist`."""
 
@@ -1013,6 +1060,10 @@ class StudioRequestHandler(BaseHTTPRequestHandler):
 
     def _handle(self) -> None:
         headers = {k.lower(): v for k, v in self.headers.items()}
+        if self.command == "POST":
+            _log_forwarding_headers_once(
+                [n for n in _FORWARDING_HEADER_NAMES if n in headers]
+            )
         status, resp_headers, body = _dispatch_request(
             self.command,
             self.path,
@@ -1021,7 +1072,7 @@ class StudioRequestHandler(BaseHTTPRequestHandler):
             self.client_address[0] if self.client_address else "",
         )
         self.send_response(status)
-        if status == HTTPStatus.REQUEST_ENTITY_TOO_LARGE:
+        if status in _CLOSE_AND_DRAIN_STATUSES:
             self.close_connection = True
             self.send_header("Connection", "close")
         for name, val in resp_headers:
@@ -1030,7 +1081,7 @@ class StudioRequestHandler(BaseHTTPRequestHandler):
         if body:
             self.wfile.write(body)
         self.wfile.flush()
-        if status == HTTPStatus.REQUEST_ENTITY_TOO_LARGE:
+        if status in _CLOSE_AND_DRAIN_STATUSES:
             # Drain small remainder (< 256 KiB) so Windows TCP does not send RST before client reads 413.
             try:
                 rem = int(headers.get("content-length") or 0)

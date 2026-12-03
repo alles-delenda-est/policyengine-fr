@@ -166,3 +166,49 @@ def test_vercel_security_headers_match_python_policy():
     assert hdrs["x-frame-options"] == "DENY"
     assert hdrs["x-content-type-options"] == "nosniff"
     assert "max-age=" in hdrs["strict-transport-security"]
+
+
+def test_cors_exposes_retry_after_to_the_ui():
+    env = {"HTTP_ORIGIN": "http://localhost:5173"}
+    _, headers, _ = _wsgi("GET", "/api/health", environ_extra=env)
+    assert headers["access-control-expose-headers"] == "Retry-After"
+
+
+def test_forwarding_header_names_logged_once_without_values(monkeypatch, capsys):
+    monkeypatch.setattr(studio, "_forwarding_headers_logged", threading.Event())
+    env = {
+        "REMOTE_ADDR": "203.0.113.90",
+        "HTTP_X_FORWARDED_FOR": "198.51.100.23, 10.0.0.1",
+        "HTTP_CF_CONNECTING_IP": "198.51.100.23",
+    }
+    _wsgi("POST", "/api/simulate", SMIC_PAYLOAD, env)
+    _wsgi("POST", "/api/simulate", SMIC_PAYLOAD, env)
+    err = capsys.readouterr().err
+    assert err.count("[studio] forwarding headers seen") == 1
+    assert "x-forwarded-for" in err and "cf-connecting-ip" in err
+    assert "198.51.100.23" not in err  # names only: never log client IPs
+
+
+def test_stdlib_server_returns_429_cleanly(tight_rate_limit):
+    import urllib.error
+    import urllib.request
+
+    server = studio.create_server("127.0.0.1", 0)
+    port = server.server_address[1]
+    thread = threading.Thread(target=server.serve_forever, daemon=True)
+    thread.start()
+    try:
+        url = f"http://127.0.0.1:{port}/api/simulate"
+        statuses = []
+        for _ in range(3):
+            req = urllib.request.Request(url, data=SMIC_PAYLOAD, method="POST")
+            try:
+                with urllib.request.urlopen(req, timeout=30) as resp:
+                    statuses.append(resp.status)
+            except urllib.error.HTTPError as exc:
+                statuses.append(exc.code)
+                assert int(exc.headers["Retry-After"]) >= 1
+        assert statuses == [200, 200, 429]
+    finally:
+        server.shutdown()
+        server.server_close()

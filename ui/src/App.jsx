@@ -70,6 +70,8 @@ export default function App() {
           if (r.ok) return r.json()
           const err = new Error(`HTTP ${r.status}`)
           err.status = r.status
+          const retryAfter = Number.parseInt(r.headers.get('Retry-After') ?? '', 10)
+          err.retryAfterS = Number.isFinite(retryAfter) && retryAfter > 0 ? retryAfter : null
           throw err
         })
         .then((data) => {
@@ -82,11 +84,17 @@ export default function App() {
           if (err.name === 'AbortError' || controller.signal.aborted) return
           const transient = !err.status || [429, 502, 503, 504].includes(err.status)
           if (!isLocalHost && transient && attempt < 2) {
+            // Honour the server's Retry-After (rate limit / busy engine), capped at 30 s.
+            const delayS = Math.min(err.retryAfterS ?? 4, 30)
             setApiError(
-              'Réveil du moteur Python distant en cours (jusqu’à 30–50 s après veille)… Nouvelle tentative automatique.'
+              err.status === 429
+                ? `Trop de calculs demandés en peu de temps — nouvelle tentative automatique dans ${delayS} s.`
+                : err.status === 503 && err.retryAfterS
+                  ? 'Moteur de calcul très sollicité — nouvelle tentative automatique dans quelques secondes.'
+                  : 'Réveil du moteur Python distant en cours (jusqu’à 30–50 s après veille)… Nouvelle tentative automatique.'
             )
             setCanRetry(false)
-            retryTimer = setTimeout(() => runFetch(attempt + 1), 4000)
+            retryTimer = setTimeout(() => runFetch(attempt + 1), delayS * 1000)
             return
           }
           setApiError(
