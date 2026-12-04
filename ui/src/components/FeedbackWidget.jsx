@@ -18,6 +18,8 @@ export default function FeedbackWidget({ appName = 'policyengine-fr', getScenari
 
   const triggerRef = useRef(null)
   const textareaRef = useRef(null)
+  const closeTimerRef = useRef(null)
+  const focusTimerRef = useRef(null)
 
   const reset = useCallback(() => {
     setMessage('')
@@ -30,20 +32,30 @@ export default function FeedbackWidget({ appName = 'policyengine-fr', getScenari
 
   const close = useCallback(() => {
     setOpen(false)
-    setTimeout(() => {
+    clearTimeout(closeTimerRef.current)
+    closeTimerRef.current = setTimeout(() => {
       reset()
       triggerRef.current?.focus()
     }, 150)
   }, [reset])
 
+  useEffect(() => () => {
+    clearTimeout(closeTimerRef.current)
+    clearTimeout(focusTimerRef.current)
+  }, [])
+
   useEffect(() => {
     if (!open) return undefined
-    setTimeout(() => textareaRef.current?.focus(), 0)
+    clearTimeout(closeTimerRef.current)
+    focusTimerRef.current = setTimeout(() => textareaRef.current?.focus(), 0)
     const onKeyDown = (e) => {
       if (e.key === 'Escape') close()
     }
     document.addEventListener('keydown', onKeyDown)
-    return () => document.removeEventListener('keydown', onKeyDown)
+    return () => {
+      clearTimeout(focusTimerRef.current)
+      document.removeEventListener('keydown', onKeyDown)
+    }
   }, [open, close])
 
   const submit = useCallback(
@@ -56,9 +68,12 @@ export default function FeedbackWidget({ appName = 'policyengine-fr', getScenari
       }
       setStatus('loading')
       const hash = typeof getScenarioHash === 'function' ? getScenarioHash() : window.location.hash
+      const controller = new AbortController()
+      const timeoutId = setTimeout(() => controller.abort(), 10_000)
       try {
         const res = await fetch(`${SUPABASE_URL}/rest/v1/feedback`, {
           method: 'POST',
+          signal: controller.signal,
           headers: {
             'Content-Type': 'application/json',
             apikey: SUPABASE_ANON_KEY,
@@ -76,6 +91,8 @@ export default function FeedbackWidget({ appName = 'policyengine-fr', getScenari
         setStatus('success')
       } catch {
         setStatus('error')
+      } finally {
+        clearTimeout(timeoutId)
       }
     },
     [message, name, email, honeypot, includeScenario, appName, getScenarioHash]
@@ -166,6 +183,7 @@ export default function FeedbackWidget({ appName = 'policyengine-fr', getScenari
                       value={email}
                       onChange={(e) => setEmail(e.target.value)}
                       placeholder="votre@email.fr"
+                      maxLength={254}
                       disabled={status === 'loading'}
                     />
                   </label>
