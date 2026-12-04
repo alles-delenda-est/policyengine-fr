@@ -5,5 +5,5 @@ metadata:
   unit: currency-EUR
   label: Montant minimum versé de la prime d'activité
   reference:
-    - title: Article D843-3 du Code de la sécurité sociale (seuil de versement de 15 €)
-      href: https://www.legifrance.gouv.fr/codes/article_lc/LEGIARTI000031673893
+    - title: Article D846-2 du Code de la sécurité sociale, créé par le décret n° 2015-1710 du 21 décembre 2015 (« Le montant en dessous duquel la prime d'activité n'est pas versée est fixé à 15 euros »)
+      href: https://www.legifrance.gouv.fr/codes/texte_lc/LEGITEXT000006073189/
