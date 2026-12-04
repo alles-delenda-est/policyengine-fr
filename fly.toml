@@ -8,6 +8,8 @@ primary_region = "cdg"
   PORT = "8080"
   WEB_CONCURRENCY = "1"
   GUNICORN_THREADS = "4"
+  # Shared limiter key until a client-IP header is verified (see render.yaml).
+  STUDIO_RATE_LIMIT = "1200/minute"
 
 [http_service]
   internal_port = 8080
