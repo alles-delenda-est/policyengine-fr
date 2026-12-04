@@ -14,12 +14,14 @@ from __future__ import annotations
 import argparse
 import functools
 import json
+import logging
 import mimetypes
 import os
 import signal
 import sys
 import threading
 import time
+import uuid
 import webbrowser
 from collections.abc import Callable
 from http import HTTPStatus
@@ -33,6 +35,7 @@ import yaml
 from limits import parse as parse_rate_limit
 from limits.storage import MemoryStorage
 from limits.strategies import FixedWindowRateLimiter
+from policyengine_core.errors import SituationParsingError
 from policyengine_core.simulations import SimulationBuilder
 
 from policyengine_fr import CountryTaxBenefitSystem
@@ -44,6 +47,26 @@ from policyengine_fr.reforms import (
     make_ir_proportional_reform,
     make_lvt_shift_reform,
 )
+
+logger = logging.getLogger("policyengine_fr.studio")
+
+# Errors are classified by *where* they happen, not by their type: anything
+# raised while reading/normalising the request is the client's fault (400);
+# anything raised while simulating is a server bug (500, traceback logged,
+# never sent to the client) -- even a KeyError or TypeError.
+_INPUT_ERRORS: tuple[type[BaseException], ...] = (
+    ValueError,
+    TypeError,
+    KeyError,
+    AttributeError,
+    OverflowError,
+    RecursionError,
+)
+
+
+class InvalidSimulationRequest(ValueError):
+    """The `/api/simulate` payload could not be read or normalised."""
+
 
 PACKAGE_DIR = Path(__file__).resolve().parent
 REPO_ROOT = PACKAGE_DIR.parent
@@ -651,29 +674,53 @@ def simulate_earnings_curve(
     }
 
 
+def _parse_request(
+    payload: Any,
+) -> tuple[str, dict[str, Any], tuple[Any, ...], dict[str, Any], bool]:
+    """Read and normalise a simulate payload; any failure -> InvalidSimulationRequest."""
+    try:
+        if not isinstance(payload, dict):
+            raise TypeError("payload must be a JSON object")
+        year = str(payload.get("year") or "2024")
+        if year not in {"2024", "2025"}:
+            year = "2024"
+        household = payload.get("household") or {}
+        if not isinstance(household, dict):
+            raise TypeError("household must be an object")
+        norm_ref = normalize_reforms(payload.get("reforms"))
+        situation = build_situation(household, year)
+        include_curve = bool(payload.get("include_curve", True))
+    except _INPUT_ERRORS as exc:
+        raise InvalidSimulationRequest(type(exc).__name__) from exc
+    return year, household, norm_ref, situation, include_curve
+
+
 def simulate_household(payload: dict[str, Any]) -> dict[str, Any]:
     """Top-level simulation entrypoint used by `/api/simulate` and unit tests.
 
-    Raises `StudioBusyError` if another simulation holds the lock for longer
-    than `SIM_LOCK_TIMEOUT_S`.
+    Raises `InvalidSimulationRequest` for malformed input, `StudioBusyError` if
+    another simulation holds the lock for longer than `SIM_LOCK_TIMEOUT_S`, or
+    any unexpected server error.
     """
+    year, household, norm_ref, situation, include_curve = _parse_request(payload)
     if not _SIM_LOCK.acquire(timeout=SIM_LOCK_TIMEOUT_S):
         raise StudioBusyError("Simulation engine busy")
     try:
-        return _simulate_household_locked(payload)
+        return _simulate_household_locked(
+            year, household, norm_ref, situation, include_curve
+        )
     finally:
         _SIM_LOCK.release()
 
 
-def _simulate_household_locked(payload: dict[str, Any]) -> dict[str, Any]:
-    year = str(payload.get("year") or "2024")
-    if year not in {"2024", "2025"}:
-        year = "2024"
-    household = payload.get("household") or {}
-    norm_ref = normalize_reforms(payload.get("reforms"))
+def _simulate_household_locked(
+    year: str,
+    household: dict[str, Any],
+    norm_ref: tuple[Any, ...],
+    situation: dict[str, Any],
+    include_curve: bool,
+) -> dict[str, Any]:
     reform_active = is_reform_active(norm_ref)
-
-    situation = build_situation(household, year)
     baseline = _extract_metrics(BASE_SYSTEM, situation, year)
 
     ref_system = get_reformed_system(norm_ref) if reform_active else None
@@ -698,7 +745,6 @@ def _simulate_household_locked(payload: dict[str, Any]) -> dict[str, Any]:
             )
             dp6_clawback_share = round(1.0 - (net_loss / gross_pen_cut), 4)
 
-    include_curve = bool(payload.get("include_curve", True))
     curve = (
         simulate_earnings_curve(household, year, ref_system=ref_system)
         if include_curve
@@ -970,9 +1016,11 @@ def _dispatch_request(
                 raw = b"{}"
 
         try:
-            payload = json.loads(raw.decode("utf-8"))
-            if not isinstance(payload, dict):
-                raise ValueError("JSON payload must be an object")
+            try:
+                payload = json.loads(raw.decode("utf-8"))
+            except (ValueError, RecursionError) as exc:
+                # Bad UTF-8/JSON, or nesting deep enough to exhaust the parser.
+                raise InvalidSimulationRequest(type(exc).__name__) from exc
             result = simulate_household(payload)
             return _json_response(base_headers, result)
         except StudioBusyError:
@@ -983,11 +1031,20 @@ def _dispatch_request(
             )
             resp_headers.append(("Retry-After", "2"))
             return status, resp_headers, body
-        except Exception:
+        except (InvalidSimulationRequest, SituationParsingError):
             return _json_response(
                 base_headers,
                 {"error": "Invalid simulation request"},
                 status=HTTPStatus.BAD_REQUEST,
+            )
+        except Exception:
+            # Unexpected: log the traceback with a short id the user can quote.
+            error_id = uuid.uuid4().hex[:12]
+            logger.exception("Unhandled error in /api/simulate (error_id=%s)", error_id)
+            return _json_response(
+                base_headers,
+                {"error": "Internal error", "error_id": error_id},
+                status=HTTPStatus.INTERNAL_SERVER_ERROR,
             )
 
     status, resp_headers, body = _json_response(
