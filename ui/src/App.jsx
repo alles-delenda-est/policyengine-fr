@@ -138,9 +138,10 @@ export default function App() {
       result,
       rows: LEDGER_ROWS,
       url: getShareUrl(),
+      household,
     })
     downloadCsv(csv, `policyengine-fr-simulation-${year}.csv`)
-  }, [year, result, getShareUrl])
+  }, [year, result, getShareUrl, household])
 
   const handleResetAll = useCallback(() => {
     setHousehold(structuredClone(DEFAULT_HOUSEHOLD))
