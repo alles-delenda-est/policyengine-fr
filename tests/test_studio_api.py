@@ -410,3 +410,99 @@ def test_studio_combined_reforms_preserve_all_parameter_levers():
         res_base_after["baseline"]["revenu_disponible"]
         == res_ir_only["baseline"]["revenu_disponible"]
     )
+
+
+def _single_renter(loyer=None, zone=None, salaire=12_000):
+    household = {
+        "couple": False,
+        "adults": [{"age": 30, "salaire_brut": salaire}],
+        "children": [],
+    }
+    if loyer is not None or zone is not None:
+        household["logement"] = {"loyer_mensuel": loyer, "zone_apl": zone}
+    return {"year": "2025", "household": household, "reforms": {}}
+
+
+def test_studio_rent_input_drives_apl_and_disposable_income():
+    owner = simulate_household(_single_renter())
+    renter = simulate_household(_single_renter(loyer=500, zone=2))
+    assert owner["baseline"]["apl"] == 0
+    assert renter["baseline"]["apl"] > 0
+    # APL flows into disposable income (same household otherwise).
+    assert renter["baseline"]["revenu_disponible"] == pytest.approx(
+        owner["baseline"]["revenu_disponible"] + renter["baseline"]["apl"], abs=1.0
+    )
+    # Zone 1 (Paris) has higher rent ceilings than zone 3 for the same rent.
+    z1 = simulate_household(_single_renter(loyer=700, zone=1))
+    z3 = simulate_household(_single_renter(loyer=700, zone=3))
+    assert z1["baseline"]["apl"] > z3["baseline"]["apl"]
+
+
+def test_studio_rent_input_is_validated():
+    bad_zone = simulate_household(_single_renter(loyer=500, zone=9))
+    zone2 = simulate_household(_single_renter(loyer=500, zone=2))
+    assert bad_zone["baseline"]["apl"] == zone2["baseline"]["apl"]  # falls back to 2
+    inf_zone = simulate_household(_single_renter(loyer=500, zone=float("inf")))
+    assert inf_zone["baseline"]["apl"] == zone2["baseline"]["apl"]
+    for junk in (-500, "abc", float("nan"), 1e12):
+        res = simulate_household(_single_renter(loyer=junk, zone=2))
+        assert res["baseline"]["apl"] >= 0
+
+
+def _post_wsgi(body: bytes):
+    environ = {
+        "REQUEST_METHOD": "POST",
+        "PATH_INFO": "/api/simulate",
+        "wsgi.input": io.BytesIO(body),
+        "CONTENT_LENGTH": str(len(body)),
+    }
+    captured = {}
+
+    def start_response(status, headers):
+        captured["status"] = int(status.split(" ", 1)[0])
+
+    out = b"".join(application(environ, start_response))
+    return captured["status"], json.loads(out)
+
+
+def test_studio_malformed_requests_stay_400():
+    deep = b"[" * 20_000 + b"]" * 20_000  # ~40 KB, exhausts the JSON parser
+    nested = b'{"household": ' + deep + b"}"
+    for body in (b"{not json", b"[1, 2]", b'{"household": [1, 2]}', deep, nested):
+        status, data = _post_wsgi(body)
+        assert status == 400
+        assert data == {"error": "Invalid simulation request"}
+
+
+def test_studio_unexpected_errors_are_500_and_logged(monkeypatch, caplog):
+    import policyengine_fr.studio as studio_mod
+
+    def boom(_payload):
+        raise RuntimeError("secret internal detail")
+
+    monkeypatch.setattr(studio_mod, "simulate_household", boom)
+    with caplog.at_level("ERROR", logger="policyengine_fr.studio"):
+        status, data = _post_wsgi(b"{}")
+    assert status == 500
+    assert data["error"] == "Internal error"
+    assert len(data["error_id"]) == 12
+    assert "secret" not in json.dumps(data)  # nothing internal leaks to the client
+    assert data["error_id"] in caplog.text
+    assert "RuntimeError: secret internal detail" in caplog.text  # traceback logged
+
+
+def test_studio_internal_type_errors_are_500_not_silent_400(monkeypatch, caplog):
+    """A KeyError/TypeError raised while *simulating* is a server bug."""
+    import policyengine_fr.studio as studio_mod
+
+    for exc in (KeyError("revenu_disponible"), TypeError("bad operand")):
+
+        def boom(*_args, _exc=exc, **_kwargs):
+            raise _exc
+
+        monkeypatch.setattr(studio_mod, "_extract_metrics", boom)
+        caplog.clear()
+        with caplog.at_level("ERROR", logger="policyengine_fr.studio"):
+            status, data = _post_wsgi(b"{}")
+        assert status == 500, exc
+        assert data["error_id"] in caplog.text

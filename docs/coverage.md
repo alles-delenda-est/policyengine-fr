@@ -102,7 +102,7 @@ employer `cout_du_travail`.
   dependent-child eligibility (art. L262-4), and 6 €/month minimum payment
   threshold (art. R262-39).
 - **Prime d'activité (`prime_activite`)** — `ppa_montant_forfaitaire`, individual
-  `ppa_bonification` ramping linearly between 59 and 120 hourly SMIC, 61 % slope
+  `ppa_bonification` ramping linearly between 59 and 120 hourly SMIC, 61 % slope (59,85 % from 1 April 2025)
   on professional income, `ppa_forfait_logement`, netting off non-bonified RSA,
   and 15 €/month minimum payment threshold.
 - **Housing benefits (`apl`, `apl_base_ressources`)** — ordinary metropolitan

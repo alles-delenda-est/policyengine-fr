@@ -57,3 +57,45 @@
     # maladie passe à 13 %, famille reste à 3,45 %, vieillesse plaf sur PASS, T2 retraite+CEG+CET activées
     cotisations_patronales: 24_003.33
     cout_du_travail: 84_003.33
+
+# --- Seuils des taux réduits 2024 : SMIC de référence gelé au 31/12/2023 (11,52 €/h) ---
+# Décret n° 2023-1329 : maladie 2,5 × 11,52 × 1 820 h = 52 416 € ; famille 3,5 × = 73 382,40 €
+# (et non 11,65 €/h, qui donnerait 53 008,67 € et 74 212,13 €). Plancher « 2 SMIC 2024 » non contraignant.
+
+- name: Salarié à 52 000 € en 2024 — sous le seuil maladie gelé (52 416 €), taux réduit 7 %
+  absolute_error_margin: 1.0
+  period: 2024
+  input:
+    salaire_brut: 52_000
+    effectif_entreprise: 10
+  output:
+    cotisations_patronales: 17_688.45
+
+- name: Salarié à 52 700 € en 2024 — au-dessus du seuil maladie gelé (52 416 €), taux plein 13 %
+  absolute_error_margin: 1.0
+  period: 2024
+  input:
+    salaire_brut: 52_700
+    effectif_entreprise: 10
+  output:
+    # 17 926,00 au taux de 7 % + 6 % × 52 700 = 3 162,00 -> 21 088,00
+    cotisations_patronales: 21_088.00
+
+- name: Salarié à 73 000 € en 2024 — sous le seuil famille gelé (73 382,40 €), taux réduit 3,45 %
+  absolute_error_margin: 1.0
+  period: 2024
+  input:
+    salaire_brut: 73_000
+    effectif_entreprise: 10
+  output:
+    cotisations_patronales: 29_195.01
+
+- name: Salarié à 73 800 € en 2024 — au-dessus du seuil famille gelé (73 382,40 €), taux plein 5,25 %
+  absolute_error_margin: 1.0
+  period: 2024
+  input:
+    salaire_brut: 73_800
+    effectif_entreprise: 10
+  output:
+    # 29 514,50 au taux de 3,45 % + 1,8 % × 73 800 = 1 328,40 -> 30 842,90
+    cotisations_patronales: 30_842.90
