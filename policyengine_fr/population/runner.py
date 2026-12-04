@@ -524,7 +524,14 @@ class SyntheticFrancePopulation:
 
 
 def audit_calibration(year: int = 2025) -> dict[str, Any]:
-    """Run full baseline evaluation and audit every target, gate, weight bound, and wedge."""
+    """Run full baseline evaluation and audit every target, gate, weight bound, and wedge.
+
+    Interpretation: ``hard_checks`` are the aggregates the weights are *raked to*
+    (IR, CSG, CEHR, IFI, PFU top tail, land…), so near-zero error there only shows
+    the raking converged — it is not out-of-sample validation. Only the
+    ``distributional_checks`` (Gini, poverty, D9/D1) and aggregates that are not
+    raking targets test the model against independent data.
+    """
     pop_model = SyntheticFrancePopulation(year=year)
     run = pop_model.evaluate(None)
     cal = pop_model.calibration_result
