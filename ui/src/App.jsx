@@ -276,7 +276,15 @@ export default function App() {
           isSimulating={isSimulating}
         />
 
-        <ResultsWorkspace result={result} periodMode={periodMode} metadata={metadata} />
+        <div className={apiError && result ? 'pe-results-stale' : undefined}>
+          {apiError && result && (
+            <p className="pe-stale-note" role="status">
+              Résultats non à jour : ils correspondent à la dernière simulation réussie, pas aux
+              paramètres affichés.
+            </p>
+          )}
+          <ResultsWorkspace result={result} periodMode={periodMode} metadata={metadata} />
+        </div>
       </main>
 
       <footer className="pe-footer">

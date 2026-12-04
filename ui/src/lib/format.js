@@ -392,3 +392,32 @@ export function downloadCsv(csvContent, filename) {
   document.body.removeChild(link)
   URL.revokeObjectURL(url)
 }
+
+/**
+ * Parse a number typed the French way (or the English way) into a JS number.
+ * Accepts "1234,56", "1 234,56" (normal, no-break or narrow no-break spaces),
+ * "1.234,56", "1,234.56", "1234.56", "-500". Returns null for anything else
+ * (letters, empty, several signs…) so callers can keep the last valid value.
+ */
+export function parseFrenchNumber(raw) {
+  if (raw === null || raw === undefined) return null
+  const s = String(raw).trim().replace(/[\s\u00a0\u202f']/g, '').replace(/^\u2212/, '-')
+  if (s === '') return null
+  // Plain integer or a single decimal separator with 1-2 (or 4+) decimals.
+  // A single separator followed by exactly 3 digits ("1.500", "1,234") is
+  // ambiguous between French thousands and a decimal, so it is rejected.
+  let m = s.match(/^(-?\d+)(?:[.,](\d+))?$/)
+  if (m) {
+    if (m[2] !== undefined && m[2].length === 3) return null
+    const x = Number(m[2] === undefined ? m[1] : `${m[1]}.${m[2]}`)
+    return Number.isFinite(x) ? x : null
+  }
+  // Grouped thousands with an explicit, different decimal separator:
+  // "1.234,56" / "1,234.56" / "1.234.567,8" (groups of exactly 3 digits).
+  m = s.match(/^(-?\d{1,3}(?:([.,])\d{3})+)(?:([.,])(\d+))?$/)
+  if (m && m[3] !== undefined && m[3] !== m[2]) {
+    const x = Number(`${m[1].split(m[2]).join('')}.${m[4]}`)
+    return Number.isFinite(x) ? x : null
+  }
+  return null
+}
