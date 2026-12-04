@@ -10,3 +10,10 @@ services:
         value: "1"
       - key: GUNICORN_THREADS
         value: "4"
+      # Behind Vercel -> Render the TCP peer is a proxy, so until the real
+      # client-IP header is verified in the logs ("[studio] forwarding headers
+      # seen ...") the limiter key is shared by all users: keep this cap above
+      # normal traffic. Once verified, set STUDIO_CLIENT_IP_HEADER and lower
+      # STUDIO_RATE_LIMIT to "300/minute".
+      - key: STUDIO_RATE_LIMIT
+        value: "1200/minute"
