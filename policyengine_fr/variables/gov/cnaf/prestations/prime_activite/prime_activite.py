@@ -8,11 +8,13 @@ class prime_activite(Variable):
     unit = EUR
     documentation = (
         "Prime d'activité mensuelle (CSS art. L841-1 à L845-3, D843-1 à D843-3, D846-2) :\n\n"
-        "    montant_base = max(ppa_montant_forfaitaire + 61 % × revenus_activite\n"
+        "    montant_base = max(ppa_montant_forfaitaire + taux × revenus_activite\n"
         "                       + bonifications − ressources − ppa_forfait_logement, 0)\n"
         "    ppa_non_bonifiee = max(ppa_montant_forfaitaire − ressources\n"
         "                           − ppa_forfait_logement, 0)\n"
         "    prime_activite = max(montant_base − ppa_non_bonifiee, 0)\n\n"
+        "où taux = `taux_cumul_activite` (61 % ; 59,85 % depuis le 1er avril 2025, "
+        "décret n° 2025-292).\n\n"
         "Versée si au moins un parent a 18 ans ou plus et si le montant atteint "
         "15 €/mois (CSS art. D846-2). La soustraction de `ppa_non_bonifiee` "
         "(art. L842-3) garantit qu'un foyer sans revenu d'activité perçoit 0 € "
