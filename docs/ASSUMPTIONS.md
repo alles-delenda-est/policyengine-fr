@@ -95,6 +95,22 @@ All 25 rows in `tests/fixtures/oracle_values.yaml` have `official != null` (`0` 
 
 ---
 
+### 4.7 What the synthetic-population calibration audit does and does not validate
+
+`policyengine_fr.population.runner.audit_calibration` (exported as
+`calibration_audit` in `microsim-snapshot.json`) reports two kinds of check:
+
+- **`hard_checks`** — the aggregates the household weights are *raked to* (IR,
+  CSG, CEHR, IFI, PFU top tail, land base, household count…). Near-zero error
+  there only shows that the raking converged; it is **not** out-of-sample
+  validation. In particular, wealth, capital income, rents and gains are
+  generated as stylised multiples of income, so IFI/CEHR yields match through the
+  weights rather than through a realistic wealth distribution.
+- **`distributional_checks`** (Gini, poverty rate, D9/D1) and any aggregate that
+  is not a raking target — these are the genuine tests against independent data.
+
+Report population results with that distinction in mind.
+
 ## 5. Interactive Studio UI Architecture & Design Assumptions (`feat/ui-studio`, PR #33)
 
 1. **Zero-Extra-Dependency Python Microsimulation Server (`policyengine_fr/studio.py`):**

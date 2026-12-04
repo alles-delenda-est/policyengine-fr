@@ -39,7 +39,7 @@ export const PRESETS = [
     id: 'smic_seul',
     titre: 'Salarié seul au SMIC',
     badge: '29 ans · 1 767 €/mois',
-    resume: 'Réduction générale Fillon maximale + Prime d’activité (~152 €/mois)',
+    resume: 'Réduction générale Fillon maximale + Prime d’activité (~176 €/mois en 2024)',
     household: {
       couple: false,
       parent_isole: false,

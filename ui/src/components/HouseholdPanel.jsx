@@ -629,6 +629,12 @@ export default function HouseholdPanel({
             <p className="pe-field-hint">{activeLvtObj.detail}</p>
 
             {reforms.lvt_scenario !== 'OFF' && (
+              <>
+              <p className="pe-muted-note">
+                Les taux TVTN financent aussi la suppression des droits de mutation (DMTO,
+                ≈ 28 % du rendement en S1), qui n’apparaît pas dans le calcul du ménage : le gain
+                des ménages qui achètent un logement est donc sous-estimé.
+              </p>
               <div className="pe-field">
                 <div className="pe-field-header">
                   <label className="pe-field-label">
@@ -674,6 +680,7 @@ export default function HouseholdPanel({
                   </p>
                 )}
               </div>
+              </>
             )}
           </div>
 
@@ -806,8 +813,9 @@ export default function HouseholdPanel({
               <span className="pe-tag">Décision D-P6</span>
             </div>
             <p className="pe-muted-note">
-              Sous-indexe les pensions brutes individuelles excédant un seuil annuel avec lissage
-              au seuil (aucun retraité juste au-dessus ne passe sous le seuil).
+              Sous-indexe l’intégralité de la pension brute individuelle des retraités dont la
+              pension dépasse un seuil annuel (et non le seul excédent), avec lissage au seuil :
+              aucun retraité juste au-dessus ne passe sous le seuil.
             </p>
 
             <div className="pe-field">
@@ -856,7 +864,9 @@ export default function HouseholdPanel({
                   <p className="pe-callout-info">
                     Retour fiscal mécanique observé sur ce foyer (moindre IR + CSG/CRDS/CASA) :{' '}
                     <strong>{fmtPct(dp6ClawbackShare * 100, { decimals: 1 })}</strong> de la baisse
-                    brute (bande calibrée D-P6 : 35 %–45 %).
+                    brute. La bande 35 %–45 % calibrée pour D-P6 correspond à un retraité au taux
+                    marginal d’IR de 30 % ; elle est plus basse pour les petites pensions et plus
+                    haute pour les grosses.
                   </p>
                 )}
               </>

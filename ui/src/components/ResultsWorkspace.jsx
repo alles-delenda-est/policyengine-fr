@@ -520,8 +520,9 @@ function CurvesView({ curve, periodMode, reformActive }) {
               CSG/CRDS, l’impôt sur le revenu et la sortie progressive du RSA / de la Prime
               d’activité (100 % − ΔRevenu disponible / ΔSalaire brut).{' '}
               <em>
-                Hors aides au logement (APL non modélisées, qui ajoutent en pratique ~30 pts de
-                dégressivité entre 0 et 1,5 SMIC).
+                Hors aides au logement : le modèle calcule l’APL, mais le Studio ne permet pas
+                encore de saisir un loyer, elle n’est donc pas incluse ici (pour un locataire, elle
+                ajouterait une dégressivité marquée entre 0 et 1,5 SMIC).
               </em>
             </p>
           </div>
