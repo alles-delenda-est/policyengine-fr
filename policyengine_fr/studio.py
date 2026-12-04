@@ -14,10 +14,14 @@ from __future__ import annotations
 import argparse
 import functools
 import json
+import logging
 import mimetypes
 import os
 import signal
+import sys
 import threading
+import time
+import uuid
 import webbrowser
 from collections.abc import Callable
 from http import HTTPStatus
@@ -28,6 +32,10 @@ from urllib.parse import urlparse
 
 import numpy as np
 import yaml
+from limits import parse as parse_rate_limit
+from limits.storage import MemoryStorage
+from limits.strategies import FixedWindowRateLimiter
+from policyengine_core.errors import SituationParsingError
 from policyengine_core.simulations import SimulationBuilder
 
 from policyengine_fr import CountryTaxBenefitSystem
@@ -39,6 +47,26 @@ from policyengine_fr.reforms import (
     make_ir_proportional_reform,
     make_lvt_shift_reform,
 )
+
+logger = logging.getLogger("policyengine_fr.studio")
+
+# Errors are classified by *where* they happen, not by their type: anything
+# raised while reading/normalising the request is the client's fault (400);
+# anything raised while simulating is a server bug (500, traceback logged,
+# never sent to the client) -- even a KeyError or TypeError.
+_INPUT_ERRORS: tuple[type[BaseException], ...] = (
+    ValueError,
+    TypeError,
+    KeyError,
+    AttributeError,
+    OverflowError,
+    RecursionError,
+)
+
+
+class InvalidSimulationRequest(ValueError):
+    """The `/api/simulate` payload could not be read or normalised."""
+
 
 PACKAGE_DIR = Path(__file__).resolve().parent
 REPO_ROOT = PACKAGE_DIR.parent
@@ -53,6 +81,78 @@ _PRISTINE_BASE_SYSTEM = CountryTaxBenefitSystem()
 # installs a process-wide `randomness_guard` during formula evaluation, so
 # concurrent worker threads in `ThreadingHTTPServer` / WSGI must serialize simulation runs.
 _SIM_LOCK = threading.RLock()
+
+# --- Abuse resistance (security review 2026-12-03) ---------------------------
+# Each reformed CountryTaxBenefitSystem costs ~7 MB; a large cache lets anyone
+# exhaust a 512 MB host by sending many distinct reform values. Rebuilding a
+# system only costs ~20 ms, so a small cache loses almost nothing.
+REFORM_CACHE_SIZE = 8
+# Simulations run one at a time. Rather than letting requests pile up behind the
+# lock (tying up every worker thread), give up after this many seconds with 503.
+SIM_LOCK_TIMEOUT_S = float(os.environ.get("STUDIO_SIM_LOCK_TIMEOUT_S", "8"))
+# Per-client budget for POST /api/simulate. The UI debounces inputs by 220 ms,
+# so one person dragging a slider sends at most ~4-5 requests per second.
+_RATE_LIMIT = parse_rate_limit(os.environ.get("STUDIO_RATE_LIMIT", "300/minute"))
+# Header holding the real client IP, e.g. "true-client-ip". Only set this once
+# you have verified that your proxy *overwrites* it: client-supplied values are
+# otherwise trivially spoofable. Empty (default) = key on the TCP peer address.
+_CLIENT_IP_HEADER = os.environ.get("STUDIO_CLIENT_IP_HEADER", "").strip().lower()
+
+
+def _new_rate_limiter() -> FixedWindowRateLimiter:
+    return FixedWindowRateLimiter(MemoryStorage())
+
+
+_RATE_LIMITER = _new_rate_limiter()
+
+
+class StudioBusyError(RuntimeError):
+    """Raised when the simulation lock cannot be acquired in time."""
+
+
+# Header *names* (never values) reported once per process, so an operator can
+# see from the host logs which client-IP header their proxy chain provides and
+# then set STUDIO_CLIENT_IP_HEADER accordingly (see render.yaml / fly.toml).
+_FORWARDING_HEADER_NAMES = (
+    "x-forwarded-for",
+    "x-real-ip",
+    "true-client-ip",
+    "cf-connecting-ip",
+    "fly-client-ip",
+    "x-vercel-forwarded-for",
+    "forwarded",
+)
+_forwarding_headers_logged = threading.Event()
+
+
+def _log_forwarding_headers_once(present: list[str]) -> None:
+    if _forwarding_headers_logged.is_set():
+        return
+    _forwarding_headers_logged.set()
+    names = ", ".join(present) if present else "none"
+    print(
+        f"[studio] forwarding headers seen on first request: {names}; "
+        f"rate-limit key = {_CLIENT_IP_HEADER or 'REMOTE_ADDR'}",
+        file=sys.stderr,
+        flush=True,
+    )
+
+
+def _client_id(headers: dict[str, str], remote_addr: str) -> str:
+    if _CLIENT_IP_HEADER:
+        forwarded = (headers.get(_CLIENT_IP_HEADER) or "").split(",")[0].strip()
+        if forwarded:
+            return forwarded[:64]
+    return (remote_addr or "unknown")[:64]
+
+
+def _rate_limit_retry_after(client: str) -> int | None:
+    """Consume one unit for `client`; return seconds to wait if over budget."""
+    if _RATE_LIMITER.hit(_RATE_LIMIT, "simulate", client):
+        return None
+    reset_time = _RATE_LIMITER.get_window_stats(_RATE_LIMIT, "simulate", client)[0]
+    return max(1, int(reset_time - time.time()) + 1)
+
 
 INDIVIDU_VARS = (
     "salaire_brut",
@@ -123,7 +223,7 @@ def _clamp_float(
 def _clamp_int(val: Any, default: int = 35, lo: int = 0, hi: int = 115) -> int:
     try:
         x = int(round(float(val)))
-    except (TypeError, ValueError):
+    except (TypeError, ValueError, OverflowError):
         return default
     return max(lo, min(hi, x))
 
@@ -169,7 +269,7 @@ def is_reform_active(norm: tuple[Any, ...]) -> bool:
     )
 
 
-@functools.lru_cache(maxsize=64)
+@functools.lru_cache(maxsize=REFORM_CACHE_SIZE)
 def get_reformed_system(norm: tuple[Any, ...]) -> CountryTaxBenefitSystem:
     """Build and cache a composite `CountryTaxBenefitSystem` for the given reform tuple."""
     if not is_reform_active(norm):
@@ -211,6 +311,12 @@ def build_situation(household: dict[str, Any], year: str) -> dict[str, Any]:
 
     children_in = household.get("children") or []
     pat = household.get("patrimoine") or {}
+    # Logement (APL): monthly rent excluding charges and APL zone 1/2/3.
+    logement = household.get("logement") or {}
+    loyer_mensuel = _clamp_float(logement.get("loyer_mensuel"), 0.0, 0.0, 10_000.0)
+    # Same rule as the `zone_apl` variable: anything outside {1, 2, 3} -> zone 2.
+    zone_raw = _clamp_int(logement.get("zone_apl"), 2, -1, 99)
+    zone_apl = zone_raw if zone_raw in (1, 2, 3) else 2
 
     cap_total = _clamp_float(pat.get("revenus_capital"), 0.0)
     alim_percues = _clamp_float(pat.get("pensions_alimentaires_percues"), 0.0)
@@ -308,6 +414,9 @@ def build_situation(household: dict[str, Any], year: str) -> dict[str, Any]:
             "valeur_terrain_imposable": {
                 year: _clamp_float(pat.get("valeur_terrain_imposable"), 0.0)
             },
+            # `loyer` is monthly; a yearly input is dispatched to every month.
+            "loyer": {year: loyer_mensuel},
+            "zone_apl": {year: zone_apl},
         }
     }
 
@@ -574,58 +683,92 @@ def simulate_earnings_curve(
     }
 
 
-def simulate_household(payload: dict[str, Any]) -> dict[str, Any]:
-    """Top-level simulation entrypoint used by `/api/simulate` and unit tests."""
-    with _SIM_LOCK:
+def _parse_request(
+    payload: Any,
+) -> tuple[str, dict[str, Any], tuple[Any, ...], dict[str, Any], bool]:
+    """Read and normalise a simulate payload; any failure -> InvalidSimulationRequest."""
+    try:
+        if not isinstance(payload, dict):
+            raise TypeError("payload must be a JSON object")
         year = str(payload.get("year") or "2024")
         if year not in {"2024", "2025"}:
             year = "2024"
         household = payload.get("household") or {}
+        if not isinstance(household, dict):
+            raise TypeError("household must be an object")
         norm_ref = normalize_reforms(payload.get("reforms"))
-        reform_active = is_reform_active(norm_ref)
-
         situation = build_situation(household, year)
-        baseline = _extract_metrics(BASE_SYSTEM, situation, year)
-
-        ref_system = get_reformed_system(norm_ref) if reform_active else None
-        reform_metrics: dict[str, Any] | None = None
-        deltas: dict[str, float] | None = None
-        dp6_clawback_share: float | None = None
-
-        if reform_active and ref_system is not None:
-            reform_metrics = _extract_metrics(ref_system, situation, year)
-            # Note: in D-P6, `revenu_disponible` automatically reflects `pension_retraite_nette`!
-            deltas = {}
-            for k, v in baseline.items():
-                if isinstance(v, (int, float)) and k in reform_metrics:
-                    deltas[k] = round(float(reform_metrics[k]) - float(v), 2)
-
-            gross_pen_cut = (
-                baseline["pension_retraite"]
-                - reform_metrics["pension_retraite_effective"]
-            )
-            if gross_pen_cut > 1.0:
-                net_loss = (
-                    baseline["revenu_disponible"] - reform_metrics["revenu_disponible"]
-                )
-                dp6_clawback_share = round(1.0 - (net_loss / gross_pen_cut), 4)
-
         include_curve = bool(payload.get("include_curve", True))
-        curve = (
-            simulate_earnings_curve(household, year, ref_system=ref_system)
-            if include_curve
-            else None
-        )
+    except _INPUT_ERRORS as exc:
+        raise InvalidSimulationRequest(type(exc).__name__) from exc
+    return year, household, norm_ref, situation, include_curve
 
-        return {
-            "year": year,
-            "reform_active": reform_active,
-            "baseline": baseline,
-            "reform": reform_metrics,
-            "deltas": deltas,
-            "dp6_clawback_share": dp6_clawback_share,
-            "curve": curve,
-        }
+
+def simulate_household(payload: dict[str, Any]) -> dict[str, Any]:
+    """Top-level simulation entrypoint used by `/api/simulate` and unit tests.
+
+    Raises `InvalidSimulationRequest` for malformed input, `StudioBusyError` if
+    another simulation holds the lock for longer than `SIM_LOCK_TIMEOUT_S`, or
+    any unexpected server error.
+    """
+    year, household, norm_ref, situation, include_curve = _parse_request(payload)
+    if not _SIM_LOCK.acquire(timeout=SIM_LOCK_TIMEOUT_S):
+        raise StudioBusyError("Simulation engine busy")
+    try:
+        return _simulate_household_locked(
+            year, household, norm_ref, situation, include_curve
+        )
+    finally:
+        _SIM_LOCK.release()
+
+
+def _simulate_household_locked(
+    year: str,
+    household: dict[str, Any],
+    norm_ref: tuple[Any, ...],
+    situation: dict[str, Any],
+    include_curve: bool,
+) -> dict[str, Any]:
+    reform_active = is_reform_active(norm_ref)
+    baseline = _extract_metrics(BASE_SYSTEM, situation, year)
+
+    ref_system = get_reformed_system(norm_ref) if reform_active else None
+    reform_metrics: dict[str, Any] | None = None
+    deltas: dict[str, float] | None = None
+    dp6_clawback_share: float | None = None
+
+    if reform_active and ref_system is not None:
+        reform_metrics = _extract_metrics(ref_system, situation, year)
+        # Note: in D-P6, `revenu_disponible` automatically reflects `pension_retraite_nette`!
+        deltas = {}
+        for k, v in baseline.items():
+            if isinstance(v, (int, float)) and k in reform_metrics:
+                deltas[k] = round(float(reform_metrics[k]) - float(v), 2)
+
+        gross_pen_cut = (
+            baseline["pension_retraite"] - reform_metrics["pension_retraite_effective"]
+        )
+        if gross_pen_cut > 1.0:
+            net_loss = (
+                baseline["revenu_disponible"] - reform_metrics["revenu_disponible"]
+            )
+            dp6_clawback_share = round(1.0 - (net_loss / gross_pen_cut), 4)
+
+    curve = (
+        simulate_earnings_curve(household, year, ref_system=ref_system)
+        if include_curve
+        else None
+    )
+
+    return {
+        "year": year,
+        "reform_active": reform_active,
+        "baseline": baseline,
+        "reform": reform_metrics,
+        "deltas": deltas,
+        "dp6_clawback_share": dp6_clawback_share,
+        "curve": curve,
+    }
 
 
 @functools.lru_cache(maxsize=1)
@@ -672,10 +815,31 @@ def get_metadata() -> dict[str, Any]:
 
 MAX_REQUEST_BYTES = 65_536
 
+# Keep in sync with the `headers` block in `ui/vercel.json` (the public UI is
+# served by Vercel; this copy covers the Python-served UI on Render/locally).
+# 'unsafe-inline' for styles is required by React/Recharts inline style attributes.
+# If VITE_SUPABASE_URL or VITE_API_BASE ever point elsewhere, add them to connect-src.
+CONTENT_SECURITY_POLICY = "; ".join(
+    (
+        "default-src 'self'",
+        "script-src 'self'",
+        "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
+        "font-src 'self' https://fonts.gstatic.com",
+        "img-src 'self' data:",
+        "connect-src 'self' https://sqsqkspbwlvplbrypgpe.supabase.co",
+        "object-src 'none'",
+        "base-uri 'self'",
+        "form-action 'self'",
+        "frame-ancestors 'none'",
+    )
+)
+
 _SECURITY_HEADERS: tuple[tuple[str, str], ...] = (
     ("X-Content-Type-Options", "nosniff"),
     ("Referrer-Policy", "strict-origin-when-cross-origin"),
     ("X-Frame-Options", "DENY"),
+    ("Content-Security-Policy", CONTENT_SECURITY_POLICY),
+    ("Permissions-Policy", "camera=(), microphone=(), geolocation=()"),
 )
 
 _TEXT_MIME_PREFIXES = (
@@ -720,6 +884,7 @@ def _cors_headers(origin: str, host: str) -> list[tuple[str, str]]:
             ("Vary", "Origin"),
             ("Access-Control-Allow-Headers", "Content-Type"),
             ("Access-Control-Allow-Methods", "GET, HEAD, POST, OPTIONS"),
+            ("Access-Control-Expose-Headers", "Retry-After"),
         ]
     return [("Vary", "Origin")]
 
@@ -745,6 +910,7 @@ def _dispatch_request(
     path: str,
     headers: dict[str, str],
     read_body: Callable[[int | None], bytes],
+    remote_addr: str = "",
 ) -> tuple[HTTPStatus, list[tuple[str, str]], bytes]:
     """Transport-agnostic HTTP router shared by stdlib HTTP server and WSGI."""
     verb = method.upper()
@@ -777,11 +943,15 @@ def _dispatch_request(
         if dist_dir is not None:
             dist_resolved = dist_dir.resolve()
             rel = clean_path.lstrip("/") or "index.html"
-            candidate = (dist_resolved / rel).resolve()
-            if candidate.is_relative_to(dist_resolved) and candidate.is_file():
-                target = candidate
-            else:
-                target = dist_resolved / "index.html"
+            try:
+                candidate = (dist_resolved / rel).resolve()
+                is_servable = (
+                    candidate.is_relative_to(dist_resolved) and candidate.is_file()
+                )
+            except (ValueError, OSError):
+                # e.g. embedded NUL byte (ValueError on Python 3.12 resolve()).
+                is_servable = False
+            target = candidate if is_servable else dist_resolved / "index.html"
             if target.is_file():
                 raw = target.read_bytes()
                 mime, _ = mimetypes.guess_type(str(target))
@@ -817,6 +987,15 @@ def _dispatch_request(
             return _json_response(
                 base_headers, {"error": "Not found"}, status=HTTPStatus.NOT_FOUND
             )
+        retry_after = _rate_limit_retry_after(_client_id(norm_headers, remote_addr))
+        if retry_after is not None:
+            status, resp_headers, body = _json_response(
+                base_headers,
+                {"error": "Too many requests, please retry shortly"},
+                status=HTTPStatus.TOO_MANY_REQUESTS,
+            )
+            resp_headers.append(("Retry-After", str(retry_after)))
+            return status, resp_headers, body
         cl_raw = (norm_headers.get("content-length") or "").strip()
         if cl_raw:
             try:
@@ -846,16 +1025,35 @@ def _dispatch_request(
                 raw = b"{}"
 
         try:
-            payload = json.loads(raw.decode("utf-8"))
-            if not isinstance(payload, dict):
-                raise ValueError("JSON payload must be an object")
+            try:
+                payload = json.loads(raw.decode("utf-8"))
+            except (ValueError, RecursionError) as exc:
+                # Bad UTF-8/JSON, or nesting deep enough to exhaust the parser.
+                raise InvalidSimulationRequest(type(exc).__name__) from exc
             result = simulate_household(payload)
             return _json_response(base_headers, result)
-        except Exception:
+        except StudioBusyError:
+            status, resp_headers, body = _json_response(
+                base_headers,
+                {"error": "Simulation engine busy, please retry shortly"},
+                status=HTTPStatus.SERVICE_UNAVAILABLE,
+            )
+            resp_headers.append(("Retry-After", "2"))
+            return status, resp_headers, body
+        except (InvalidSimulationRequest, SituationParsingError):
             return _json_response(
                 base_headers,
                 {"error": "Invalid simulation request"},
                 status=HTTPStatus.BAD_REQUEST,
+            )
+        except Exception:
+            # Unexpected: log the traceback with a short id the user can quote.
+            error_id = uuid.uuid4().hex[:12]
+            logger.exception("Unhandled error in /api/simulate (error_id=%s)", error_id)
+            return _json_response(
+                base_headers,
+                {"error": "Internal error", "error_id": error_id},
+                status=HTTPStatus.INTERNAL_SERVER_ERROR,
             )
 
     status, resp_headers, body = _json_response(
@@ -878,6 +1076,19 @@ def application(environ: dict[str, Any], start_response: Any) -> list[bytes]:
         headers["host"] = str(environ["HTTP_HOST"])
     if "CONTENT_LENGTH" in environ:
         headers["content-length"] = str(environ["CONTENT_LENGTH"])
+    if _CLIENT_IP_HEADER:
+        wsgi_key = "HTTP_" + _CLIENT_IP_HEADER.upper().replace("-", "_")
+        if wsgi_key in environ:
+            headers[_CLIENT_IP_HEADER] = str(environ[wsgi_key])
+    remote_addr = str(environ.get("REMOTE_ADDR") or "")
+    if method.upper() == "POST":
+        _log_forwarding_headers_once(
+            [
+                n
+                for n in _FORWARDING_HEADER_NAMES
+                if "HTTP_" + n.upper().replace("-", "_") in environ
+            ]
+        )
 
     stream = environ.get("wsgi.input")
 
@@ -888,27 +1099,46 @@ def application(environ: dict[str, Any], start_response: Any) -> list[bytes]:
             return stream.read()
         return stream.read(limit)
 
-    status, resp_headers, body = _dispatch_request(method, path, headers, _read_body)
+    status, resp_headers, body = _dispatch_request(
+        method, path, headers, _read_body, remote_addr
+    )
     start_response(f"{status.value} {status.phrase}", resp_headers)
     return [body]
 
 
+# Responses sent before the request body is read: close the connection and drain
+# a small unread remainder so Windows TCP does not RST before the client reads it.
+_CLOSE_AND_DRAIN_STATUSES = (
+    HTTPStatus.REQUEST_ENTITY_TOO_LARGE,
+    HTTPStatus.TOO_MANY_REQUESTS,
+)
+
+
 class StudioRequestHandler(BaseHTTPRequestHandler):
     """HTTP handler serving `/api/*` and static Vite assets from `ui/dist`."""
+
+    # Socket timeout (seconds): drop clients that stall mid-request (e.g. a
+    # Content-Length larger than the bytes actually sent) instead of pinning a thread.
+    timeout = 15
 
     def log_message(self, fmt: str, *args: Any) -> None:
         return  # Keep console clean during rapid 60fps slider requests
 
     def _handle(self) -> None:
         headers = {k.lower(): v for k, v in self.headers.items()}
+        if self.command == "POST":
+            _log_forwarding_headers_once(
+                [n for n in _FORWARDING_HEADER_NAMES if n in headers]
+            )
         status, resp_headers, body = _dispatch_request(
             self.command,
             self.path,
             headers,
             lambda n: self.rfile.read(n) if n is not None else self.rfile.read(),
+            self.client_address[0] if self.client_address else "",
         )
         self.send_response(status)
-        if status == HTTPStatus.REQUEST_ENTITY_TOO_LARGE:
+        if status in _CLOSE_AND_DRAIN_STATUSES:
             self.close_connection = True
             self.send_header("Connection", "close")
         for name, val in resp_headers:
@@ -917,7 +1147,7 @@ class StudioRequestHandler(BaseHTTPRequestHandler):
         if body:
             self.wfile.write(body)
         self.wfile.flush()
-        if status == HTTPStatus.REQUEST_ENTITY_TOO_LARGE:
+        if status in _CLOSE_AND_DRAIN_STATUSES:
             # Drain small remainder (< 256 KiB) so Windows TCP does not send RST before client reads 413.
             try:
                 rem = int(headers.get("content-length") or 0)

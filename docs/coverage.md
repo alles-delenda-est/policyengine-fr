@@ -103,7 +103,7 @@ employer `cout_du_travail`.
   dependent-child eligibility (art. L262-4), and 6 €/month minimum payment
   threshold (art. R262-39).
 - **Prime d'activité (`prime_activite`)** — `ppa_montant_forfaitaire`, individual
-  `ppa_bonification` ramping linearly between 59 and 120 hourly SMIC, 61 % slope
+  `ppa_bonification` ramping linearly between 59 and 120 hourly SMIC, 61 % slope (59,85 % from 1 April 2025)
   on professional income, `ppa_forfait_logement`, netting off non-bonified RSA,
   and 15 €/month minimum payment threshold.
 - **Housing benefits (`apl`, `apl_base_ressources`)** — ordinary metropolitan
@@ -174,10 +174,18 @@ enumerated below and mirrored 1-for-1 under `simplifications:` in
    assigns single-declarant parts (1,5 or 2 with `parent_isole`).
 8. **AF means-testing uses current-year (N) `salaire_imposable + pensions_imposables`
    instead of N-2.** Both the 3-tranche modulation and *complément dégressif*
-   (CSS art. D521-1) read current-year family `salaire_imposable` and
-   `pensions_imposables` rather than N-2 *revenu net catégoriel* (CSS art.
-   R532-3, omitting rental income). Shared custody (*garde alternée*), the
-   age-20 flat allowance, and minimum payment floor are not modelled.
+   (CSS art. D521-1) read the current-year `salaire_imposable` and
+   `pensions_imposables` of the parents only (allocataire and partner — children's
+   own earnings are excluded, as in CSS art. R532-3 / D553-1; the foyer-level
+   `pensions_imposables` is shared equally among the foyer's *declarant* parents,
+   so a parent attached as *personne à charge* to another foyer counts no pension,
+   and a dependent child's own retirement pension inside the parents' foyer is
+   still counted) rather than N-2
+   *revenu net catégoriel* (omitting rental income). Shared custody (*garde
+   alternée*), the age-20 flat allowance, and minimum payment floor are not
+   modelled, nor is the dependent-child earnings test (a child earning more than
+   55 % of the SMIC × 169 h a month stops being *à charge*, CSS art. R512-2): a
+   working child always counts as a dependent.
 9. **ASF is computed at the family total on a single-parent proxy.** Eligibility
    is inferred solely from `nb_parents == 1`, and the differential offset
    (`max(asf_pleine - pension/12, 0)`) is netted at the family level rather than

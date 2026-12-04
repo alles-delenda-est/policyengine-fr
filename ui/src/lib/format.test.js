@@ -6,6 +6,7 @@ import {
   encodeStudioState,
   fmtEur,
   fmtPct,
+  parseFrenchNumber,
   scalePeriod,
   unscalePeriod,
 } from './format.js'
@@ -124,4 +125,60 @@ describe('Studio formatting & URL state helpers', () => {
     expect(csv).toContain('"\'\n=1+1";\' +CMD;revenu_disponible;')
     expect(csv).toContain("'@HYPERLINK;'\t-2+3;revenu_disponible;")
   })
+})
+
+describe('Logement (APL) share-link state', () => {
+  it('round-trips rent and zone, and keeps short default links', () => {
+    const base = { year: '2024', periodMode: 'month', reforms: DEFAULT_REFORMS }
+    expect(encodeStudioState({ ...base, household: DEFAULT_HOUSEHOLD })).not.toMatch(/lo=|za=/)
+
+    const household = { ...DEFAULT_HOUSEHOLD, logement: { loyer_mensuel: 650, zone_apl: 1 } }
+    const hash = encodeStudioState({ ...base, household })
+    expect(hash).toMatch(/lo=650/)
+    expect(hash).toMatch(/za=1/)
+    const decoded = decodeStudioState(hash)
+    expect(decoded.household.logement).toEqual({ loyer_mensuel: 650, zone_apl: 1 })
+  })
+
+  it('sanitises tampered rent and zone values', () => {
+    const decoded = decodeStudioState('#lo=-40&za=9')
+    expect(decoded.household.logement.loyer_mensuel).toBe(0)
+    expect(decoded.household.logement.zone_apl).toBe(2)
+    const huge = decodeStudioState('#lo=99999999&za=3')
+    expect(huge.household.logement.loyer_mensuel).toBe(10000)
+    expect(huge.household.logement.zone_apl).toBe(3)
+  })
+})
+
+describe('parseFrenchNumber (household inputs typed in French)', () => {
+  it.each([
+    ['1234,56', 1234.56],
+    ['1234.56', 1234.56],
+    ['1 234,56', 1234.56],
+    ['1 234,56', 1234.56],
+    ['30 000', 30000],
+    ['1.234,56', 1234.56],
+    ['1,234.56', 1234.56],
+    ['  21622 ', 21622],
+    ['-500', -500],
+    ['−500', -500],
+    ['0', 0],
+  ])('parses %j as %d', (raw, expected) => {
+    expect(parseFrenchNumber(raw)).toBeCloseTo(expected, 6)
+  })
+
+  it.each([['1.234.567,89', 1234567.89], ['12,5', 12.5], ['1234,5678', 1234.5678]])(
+    'parses grouped/long forms %j as %d',
+    (raw, expected) => {
+      expect(parseFrenchNumber(raw)).toBeCloseTo(expected, 6)
+    }
+  )
+
+  it.each(['', '   ', 'abc', '12a', '1e12', '--5', '1.2.3', ',', null, undefined,
+    '1,5.', '1.5,', '1.500', '1,234', '12.34.5', '1.23,4', '.5', '5,'])(
+    'rejects %j',
+    (raw) => {
+      expect(parseFrenchNumber(raw)).toBeNull()
+    }
+  )
 })

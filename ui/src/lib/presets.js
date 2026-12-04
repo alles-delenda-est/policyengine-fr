@@ -13,6 +13,10 @@ export const DEFAULT_PATRIMOINE = {
   pensions_alimentaires_versees: 0,
 }
 
+// Logement (aides au logement / APL): monthly rent excluding charges and APL zone.
+// Rent 0 = owner or housed free of charge (no APL).
+export const DEFAULT_LOGEMENT = { loyer_mensuel: 0, zone_apl: 2 }
+
 export const DEFAULT_HOUSEHOLD = {
   couple: false,
   parent_isole: true,
@@ -22,6 +26,7 @@ export const DEFAULT_HOUSEHOLD = {
   ],
   children: [],
   patrimoine: { ...DEFAULT_PATRIMOINE },
+  logement: { ...DEFAULT_LOGEMENT },
 }
 
 export const DEFAULT_REFORMS = {
@@ -39,7 +44,7 @@ export const PRESETS = [
     id: 'smic_seul',
     titre: 'Salarié seul au SMIC',
     badge: '29 ans · 1 767 €/mois',
-    resume: 'Réduction générale Fillon maximale + Prime d’activité (~152 €/mois)',
+    resume: 'Réduction générale Fillon maximale + Prime d’activité (~176 €/mois en 2024)',
     household: {
       couple: false,
       parent_isole: false,
