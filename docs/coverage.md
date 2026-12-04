@@ -70,7 +70,8 @@ employer `cout_du_travail`.
   single; doubled for couples).
 - **PFU & patrimonial levies (`pfu_ir`, `prelevements_sociaux_patrimoine`,
   `impot_plus_values_immobilieres`)** — 12,8 % flat IR on `revenus_capital`, 19 %
-  IR on `plus_values_immobilieres`, and social levies of 17,2 % in 2024–2025
+  IR plus the art. 1609 nonies G surtax on `plus_values_immobilieres` (separate
+  IR / social-levy bases from gross gain and holding period), and social levies of 17,2 % in 2024–2025
   (18,6 % on `revenus_capital` from 2026-01-01 per LFSS 2026 art. 12, while
   `revenus_fonciers_nets` and `plus_values_immobilieres` stay at 17,2 %).
 - **IFI (`ifi`)** — 30 % principal-residence abatement, strict `> 1 300 000 €`
@@ -219,8 +220,14 @@ enumerated below and mirrored 1-for-1 under `simplifications:` in
     `2026-01-01` (*produits de placement* effective date under LFSS 2026 art. 12
     II, whereas roll-assessed securities gains shifted on 2025 income); *régime
     réel* rental losses do not offset global income (10 700 € cap, CGI art. 156,
-    I, 3°); and `plus_values_immobilieres` is entered net of holding-period
-    tapers (CGI art. 150 VC) and omits the art. 1609 nonies G surtax.
+    I, 3°); real-estate gains entered as `plus_value_immobiliere_brute` +
+    `duree_detention_plus_value` get separate IR and social-levy bases (CGI art.
+    150 VC tapers: exempt after 22 and 30 years) and the art. 1609 nonies G
+    surtax, assessed on equal shares between declarants (even for one
+    spouse's separate property), assuming one sale per
+    year and not distinguishing building land (excluded from the surtax); when
+    only the net `plus_values_immobilieres` is entered (synthetic population,
+    Studio) it is also used as the social-levy base.
 14. **CEHR omits exceptional-income quotient smoothing and IFI omits the 75 % cap.**
     CEHR (CGI art. 223 sexies) is evaluated on current RFR without
     exceptional-income smoothing, and IFI models the 30 % principal-residence

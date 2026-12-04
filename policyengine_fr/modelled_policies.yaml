@@ -16,7 +16,7 @@ core:
     - Allocations chômage (ARE — chaîne prélèvements sociaux et IR) — `allocation_chomage_brute` → CSG (0 % / 3,8 % / 6,2 %) et CRDS (0,5 %) avec écrêtement SMIC (CRDS écrêtée en premier, puis CSG déductible, puis CSG imposable), inclusion au barème IR avec abattement de 10 % et intégration à la base ressources RSA/ASPA
     - Prime d'activité (PPA) — montant forfaitaire familial, bonification individuelle (59 à 120 SMIC horaires), pente de 61 % (59,85 % depuis le 1er avril 2025) sur les revenus professionnels nets, forfait logement et seuil de versement de 15 €/mois
     - Aides personnelles au logement (APL, `apl`, `apl_base_ressources`) — secteur locatif ordinaire en métropole (barèmes 2024–2025 jusqu'au 1er octobre 2025), loyer plafonné par zone géographique (Zones 1–3) et composition familiale, forfait de charges, participation minimale P_0 (max plancher ou 8,5 % de L+C), taux de participation T_p = T_F + T_L(L / L_R), abattement R_0, dégressivité art. 10, minoration forfaitaire de 5 € et retenue CRDS de 0,5 % (tout ménage locataire traité comme logement conventionné sans seuil minimal de 10 € des ALS/ALF)
-    - Fiscalité du capital et des hauts revenus — PFU / flat tax (12,8 % IR sur `revenus_capital`), prélèvements sociaux sur le patrimoine (17,2 % en 2024–2025 ; 18,6 % sur `revenus_capital` dès 2026 et maintien à 17,2 % sur revenus fonciers et plus-values immobilières selon LFSS 2026 art. 12), revenus fonciers nets (micro-foncier 30 % ou réel), plus-values immobilières (19 %), CEHR (3 % / 4 %) et IFI (abattement 30 % résidence principale, assujettissement > 1,3 M€, décote)
+    - Fiscalité du capital et des hauts revenus — PFU / flat tax (12,8 % IR sur `revenus_capital`), prélèvements sociaux sur le patrimoine (17,2 % en 2024–2025 ; 18,6 % sur `revenus_capital` dès 2026 et maintien à 17,2 % sur revenus fonciers et plus-values immobilières selon LFSS 2026 art. 12), revenus fonciers nets (micro-foncier 30 % ou réel), plus-values immobilières (19 % + surtaxe art. 1609 nonies G, bases IR / PS distinctes selon la durée de détention), CEHR (3 % / 4 %) et IFI (abattement 30 % résidence principale, assujettissement > 1,3 M€, décote)
     - Fiscalité locale et foncière — taxe foncière (`taxe_fonciere_locale` + 3 % CGI art. 1641), taxe d'habitation sur les résidences secondaires (`thrs_locale` + 3 % CGI art. 1641) et taxe sur la valeur du sol (`taxe_valeur_sol`), accompagnées des réformes paramétrées (`policyengine_fr.reforms.lvt_shift` — en S3/S3_IFI les loyers sont exonérés d'IR et de prélèvements sociaux mais conservés dans le RFR et les bases ressources — et `budget_levers`)
     - "Taux de TVA paramétrés (`gov.dgfip.tva` : 20 % / 10 % / 5,5 % / 2,1 %) et réforme `make_tva_delta_reform` (hors `revenu_disponible`, défini avant TVA selon Insee c1352)"
     - Revenu disponible — agrégat ménage net d'impôts directs, de cotisations/prélèvements sociaux et incluant les prestations sociales modélisées ainsi que l'ARE nette, l'ASPA et l'APL (2024–2025)
@@ -154,9 +154,14 @@ core:
       placement de l'art. 12 II de la LFSS 2026, alors que les plus-values
       mobilières imposées par voie de rôle basculent dès les revenus 2025) ; le
       régime réel foncier n'impute pas les déficits fonciers sur le revenu global
-      (plafond de 10 700 €, CGI art. 156, I, 3°) ; `plus_values_immobilieres` est
-      saisi net des abattements pour durée de détention (CGI art. 150 VC) et hors
-      surtaxe de l'art. 1609 nonies G.
+      (plafond de 10 700 €, CGI art. 156, I, 3°) ; plus-values immobilières : à
+      partir de `plus_value_immobiliere_brute` et `duree_detention_plus_value`,
+      bases IR et PS distinctes (abattements CGI art. 150 VC, exonération à 22 et
+      30 ans) et surtaxe de l'art. 1609 nonies G appréciée sur des quotes-parts
+      égales entre déclarants (même pour un bien propre d'un seul époux), en supposant une cession par an et sans
+      distinguer les terrains à bâtir (exclus de la surtaxe) ; si seule la
+      plus-value nette `plus_values_immobilieres` est saisie (population
+      synthétique, Studio), elle sert aussi d'assiette aux prélèvements sociaux.
     - >-
       CEHR et IFI (`cehr`, `ifi`) — lissage exceptionnel CEHR et plafonnement
       IFI à 75 % non modélisés : la CEHR (CGI art. 223 sexies) est calculée sur

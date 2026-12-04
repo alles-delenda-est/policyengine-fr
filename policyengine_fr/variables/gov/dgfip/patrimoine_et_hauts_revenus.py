@@ -49,16 +49,102 @@ class pfu_ir(Variable):
         return capital * taux
 
 
+class plus_values_immobilieres_base_ps(Variable):
+    value_type = float
+    entity = FoyerFiscal
+    label = "Plus-values immobilières soumises aux prélèvements sociaux (après abattement PS)"
+    unit = EUR
+    documentation = (
+        "Assiette des prélèvements sociaux sur les plus-values immobilières : "
+        "plus-value brute × (1 − abattement pour durée de détention propre aux "
+        "prélèvements sociaux, exonération totale après 30 ans contre 22 ans "
+        "pour l'IR ; CGI art. 150 VC). Si seule la plus-value nette "
+        "(`plus_values_immobilieres`) est saisie, sans brute, elle sert "
+        "d'assiette (simplification : l'abattement PS, plus lent, est alors "
+        "assimilé à l'abattement IR)."
+    )
+    definition_period = YEAR
+
+    def formula(foyer_fiscal, period, parameters):
+        brute = max_(foyer_fiscal("plus_value_immobiliere_brute", period), 0)
+        duree = max_(foyer_fiscal("duree_detention_plus_value", period), 0)
+        pv = parameters(period).gov.dgfip.plus_values_immobilieres
+        abattement = min_(pv.abattement_duree_ps.calc(duree), 1)
+        net_saisie = foyer_fiscal("plus_values_immobilieres", period)
+        return where(brute > 0, brute * (1 - abattement), net_saisie)
+
+
+class plus_value_immobiliere_realisee(Variable):
+    value_type = float
+    entity = FoyerFiscal
+    label = "Plus-value immobilière effectivement encaissée (revenu du ménage)"
+    unit = EUR
+    documentation = (
+        "Montant de plus-value immobilière ajouté au revenu disponible : la "
+        "plus-value brute si elle est saisie (gain réellement encaissé, quelle "
+        "que soit la part exonérée par l'abattement), sinon la plus-value nette "
+        "saisie (`plus_values_immobilieres`)."
+    )
+    definition_period = YEAR
+
+    def formula(foyer_fiscal, period, parameters):
+        brute = max_(foyer_fiscal("plus_value_immobiliere_brute", period), 0)
+        return where(brute > 0, brute, foyer_fiscal("plus_values_immobilieres", period))
+
+
+class surtaxe_plus_values_immobilieres(Variable):
+    value_type = float
+    entity = FoyerFiscal
+    label = "Taxe sur les plus-values immobilières élevées (CGI art. 1609 nonies G)"
+    unit = EUR
+    documentation = (
+        "Surtaxe due lorsque la plus-value imposable à l'IR (après abattement "
+        "pour durée de détention) dépasse 50 000 € : 2 % à 6 % de la totalité "
+        "de la plus-value selon la tranche, avec lissage dans les 10 000 "
+        "premiers euros de chaque tranche (taux × PV − (seuil + 10 000 − PV) × "
+        "coefficient). Le seuil s'apprécie par cédant : la plus-value du foyer "
+        "est répartie à parts égales entre ses déclarants (BOFiP "
+        "BOI-RFPI-TPVIE-20, § 40 : un couple marié dont la plus-value est de "
+        "90 000 € n'est pas redevable). Simplifications : une cession par an ; "
+        "quotes-parts égales même pour un bien propre d'un seul époux (surtaxe "
+        "alors sous-estimée) ; pas de distinction des terrains à bâtir, que "
+        "l'art. 1609 nonies G exclut de la surtaxe."
+    )
+    definition_period = YEAR
+    reference = "https://bofip.impots.gouv.fr/bofip/8597-PGP.html/identifiant=BOI-RFPI-TPVIE-20-20230718"
+
+    def formula(foyer_fiscal, period, parameters):
+        s = parameters(period).gov.dgfip.plus_values_immobilieres.surtaxe
+        nb_declarants = max_(foyer_fiscal.nb_persons(FoyerFiscal.DECLARANT), 1)
+        part = foyer_fiscal("plus_values_immobilieres", period) / nb_declarants
+
+        taux = part * 0
+        coefficient = part * 0
+        seuil = part * 0
+        for t, r, c in zip(
+            s.taux.thresholds, s.taux.amounts, s.coefficient_lissage.amounts
+        ):
+            dans_tranche = part > t
+            taux = where(dans_tranche, r, taux)
+            coefficient = where(dans_tranche, c, coefficient)
+            seuil = where(dans_tranche, t, seuil)
+        fin_lissage = seuil + s.largeur_lissage
+        lissage = where(part <= fin_lissage, (fin_lissage - part) * coefficient, 0)
+        surtaxe_part = where(taux > 0, max_(taux * part - lissage, 0), 0)
+        return surtaxe_part * nb_declarants
+
+
 class impot_plus_values_immobilieres(Variable):
     value_type = float
     entity = FoyerFiscal
-    label = "Impôt sur le revenu forfaitaire sur les plus-values immobilières (19 %)"
+    label = "Impôt sur le revenu sur les plus-values immobilières (19 % + surtaxe)"
     unit = EUR
     documentation = (
         "Impôt sur le revenu forfaitaire au taux de 19 % (CGI art. 200 B ; "
         "ligne `gains_ir` du scénario S2 de LVTShift) sur les plus-values "
-        "immobilières imposables des particuliers. Hors surtaxe de l'article "
-        "1609 nonies G."
+        "immobilières imposables des particuliers, majoré de la taxe sur les "
+        "plus-values immobilières élevées (`surtaxe_plus_values_immobilieres`, "
+        "CGI art. 1609 nonies G)."
     )
     definition_period = YEAR
     reference = "https://www.legifrance.gouv.fr/codes/article_lc/LEGIARTI000025049174"
@@ -66,7 +152,8 @@ class impot_plus_values_immobilieres(Variable):
     def formula(foyer_fiscal, period, parameters):
         pv = foyer_fiscal("plus_values_immobilieres", period)
         taux = parameters(period).gov.dgfip.plus_values_immobilieres.taux_ir
-        return pv * taux
+        surtaxe = foyer_fiscal("surtaxe_plus_values_immobilieres", period)
+        return pv * taux + surtaxe
 
 
 class prelevements_sociaux_patrimoine(Variable):
@@ -91,7 +178,8 @@ class prelevements_sociaux_patrimoine(Variable):
     def formula(foyer_fiscal, period, parameters):
         capital = foyer_fiscal.sum(foyer_fiscal.members("revenus_capital", period))
         foncier = foyer_fiscal("revenus_fonciers_nets", period)
-        pv = foyer_fiscal("plus_values_immobilieres", period)
+        # Assiette PS propre (abattement pour durée de détention plus lent que l'IR).
+        pv = foyer_fiscal("plus_values_immobilieres_base_ps", period)
         p = parameters(period).gov.urssaf.patrimoine
         return capital * p.taux_global + (foncier + pv) * p.taux_immobilier
 
