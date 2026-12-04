@@ -70,7 +70,7 @@ def test_snapshot_schema_presets_castypes_and_invariants():
                 elif r_stat < 0.0:
                     assert r_beh >= r_stat - 1e-9
 
-    assert set(data["lvt_scenarios"].keys()) == {"S1", "S2", "S3", "S3_IFI"}
+    assert set(data["lvt_scenarios"].keys()) == {"S1", "S2", "S2_IFI", "S3", "S3_IFI"}
     assert set(data["diagnostic_tail_reforms"].keys()) == {
         "pfu_plus_5pp",
         "cehr_plus_2pp",

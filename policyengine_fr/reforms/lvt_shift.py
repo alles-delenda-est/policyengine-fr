@@ -14,6 +14,18 @@ equal-yield replacement scenarios (spec 0005 of LVTShift and `LVT_MODULE` of
   retaining net rents in ``revenu_fiscal_de_reference`` and ``rsa_base_ressources``
   so means-tested benefits and RFR-assessed levies remain intact) -> 1.30 %
 - ``S3_IFI`` : ``S3`` + IFI -> 1.34 %
+
+Not revenue-neutral for households. The rates are LVTShift's *national*
+equal-yield rates (all landowners, including companies, replacing TFPB, TFPNB,
+the TF annex levies, THRS and DMTO). Here they are applied in full to household
+land (`valeur_terrain_imposable`, ~4 221 Md€ -> ~46 Md€ in S1) while only the
+taxes this package models are removed (household `taxe_fonciere_locale` and
+`thrs_locale`, ~23 Md€). DMTO and the TF annex levies are not modelled, so they
+are not refunded: the 2025 microsimulation shows a net household tax increase of
+~20.6 Md€ in S1 (~14.4 Md€ in S3), i.e. ~650 €/household/yr more than in
+LVTShift's equal-yield parcel analysis. Read decile results as "LVT minus the
+modelled property taxes", not as an equal-yield swap (cross-repo audit
+2026-12-04 §2.3).
 """
 
 from __future__ import annotations
