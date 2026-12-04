@@ -92,7 +92,7 @@ export default function FeedbackWidget({ appName = 'policyengine-fr', getScenari
         title="Votre avis / Feedback"
       >
         <span aria-hidden="true">✉</span>
-        <span>Feedback</span>
+        <span>Votre avis</span>
       </button>
 
       {open && (

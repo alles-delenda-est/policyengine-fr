@@ -1,10 +1,11 @@
-import { useRef, useState } from 'react'
+import { useId, useRef, useState } from 'react'
 import { LVT_SCENARIOS } from '../lib/presets.js'
 import {
   countActiveReforms,
   countPatrimoineInputs,
   fmtEur,
   fmtPct,
+  parseFrenchNumber,
   scalePeriod,
   unscalePeriod,
 } from '../lib/format.js'
@@ -16,6 +17,7 @@ function childBadgeText(age) {
 }
 
 function DraftNumberInput({
+  id,
   value,
   onCommit,
   min = 0,
@@ -28,15 +30,28 @@ function DraftNumberInput({
   const [draft, setDraft] = useState('')
   const cancelledRef = useRef(false)
   const inputRef = useRef(null)
+  // Value when editing started: valid prefixes are committed live while typing
+  // ("1.5" on the way to "1.500"), so an invalid or cancelled entry must revert
+  // to this, not to whatever prefix was last committed.
+  const focusValueRef = useRef(value)
+  const invalid = editing && draft.trim() !== '' && parseFrenchNumber(draft) === null
+  const hintId = useId()
+  const stepBy = (delta) => {
+    const base = parseFrenchNumber(draft) ?? value
+    const lo = min !== undefined ? Math.max(min, base + delta) : base + delta
+    const next = max !== undefined ? Math.min(max, lo) : lo
+    setDraft(String(next))
+    onCommit(next)
+  }
 
   const clampCommit = (raw) => {
     const trimmed = String(raw).trim()
     if (trimmed === '') {
       return min > 0 ? value : 0
     }
-    const parsed = Number(trimmed)
-    if (!Number.isFinite(parsed)) {
-      return value
+    const parsed = parseFrenchNumber(trimmed)
+    if (parsed === null) {
+      return focusValueRef.current
     }
     const normalized = integer ? Math.round(parsed) : parsed
     const lo = min !== undefined ? Math.max(min, normalized) : normalized
@@ -44,17 +59,27 @@ function DraftNumberInput({
   }
 
   return (
+    <>
     <input
       ref={inputRef}
-      type="number"
-      step={1}
-      min={min}
-      max={max}
-      className={className}
+      id={id}
+      // Text + decimal keypad rather than type="number": number inputs in a
+      // non-French browser locale silently drop the comma ("1234,56" -> 123456).
+      type="text"
+      inputMode="decimal"
+      autoComplete="off"
+      className={invalid ? `${className ?? ''} pe-input-invalid`.trim() : className}
       aria-label={ariaLabel}
+      role="spinbutton"
+      aria-valuenow={value}
+      aria-valuemin={min}
+      aria-valuemax={max}
+      aria-invalid={invalid || undefined}
+      aria-describedby={invalid ? hintId : undefined}
       value={editing ? draft : String(value)}
       onFocus={() => {
         cancelledRef.current = false
+        focusValueRef.current = value
         setEditing(true)
         setDraft(String(value))
       }}
@@ -62,8 +87,12 @@ function DraftNumberInput({
         const nextRaw = e.target.value
         setDraft(nextRaw)
         if (nextRaw.trim() === '') return
-        const parsed = Number(nextRaw)
-        if (!Number.isFinite(parsed)) return
+        const parsed = parseFrenchNumber(nextRaw)
+        if (parsed === null) {
+          // Undo any prefix committed while typing; results show the pre-edit value.
+          if (value !== focusValueRef.current) onCommit(focusValueRef.current)
+          return
+        }
         if (min !== undefined && parsed < min) return
         if (max !== undefined && parsed > max) return
         onCommit(integer ? Math.round(parsed) : parsed)
@@ -80,15 +109,26 @@ function DraftNumberInput({
         }
       }}
       onKeyDown={(e) => {
-        if (e.key === 'Enter') {
+        if (e.key === 'ArrowUp' || e.key === 'ArrowDown') {
+          e.preventDefault()
+          const step = e.shiftKey ? 100 : 1
+          stepBy(e.key === 'ArrowUp' ? step : -step)
+        } else if (e.key === 'Enter') {
           e.currentTarget.blur()
         } else if (e.key === 'Escape') {
+          if (value !== focusValueRef.current) onCommit(focusValueRef.current)
           cancelledRef.current = true
           setEditing(false)
           e.currentTarget.blur()
         }
       }}
     />
+    {invalid && (
+      <span id={hintId} className="pe-input-hint" role="alert">
+        Saisie non reconnue : chiffres uniquement, ex. 1 234,56 ou 1500
+      </span>
+    )}
+    </>
   )
 }
 
@@ -252,6 +292,11 @@ export default function HouseholdPanel({
     })
   }
 
+  const logement = { loyer_mensuel: 0, zone_apl: 2, ...(household.logement || {}) }
+  const setLogement = (k, v) => {
+    onHouseholdChange({ ...household, logement: { ...logement, [k]: v } })
+  }
+
   const setRef = (k, v) => onReformsChange({ ...reforms, [k]: v })
 
   const activeLvtObj =
@@ -405,6 +450,46 @@ export default function HouseholdPanel({
                 ))}
               </div>
             )}
+          </div>
+
+          <div className="pe-subcard">
+            <h4>Logement</h4>
+            <div className="pe-field">
+              <div className="pe-field-header">
+                <label className="pe-field-label" htmlFor="pe-loyer">
+                  Loyer mensuel hors charges
+                </label>
+                <div className="pe-money-box">
+                  <DraftNumberInput
+                    id="pe-loyer"
+                    min={0}
+                    max={10000}
+                    value={logement.loyer_mensuel}
+                    ariaLabel="Loyer mensuel hors charges (€/mois)"
+                    onCommit={(v) => setLogement('loyer_mensuel', Math.max(0, v))}
+                  />
+                  <span>€/mois</span>
+                </div>
+              </div>
+              <p className="pe-muted-note">
+                0 € = propriétaire ou logé gratuitement (pas d’aide au logement). Pour un
+                locataire, l’APL est calculée sur ce loyer selon le barème de la zone. Choisir
+                un profil type réinitialise le loyer et la zone.
+              </p>
+            </div>
+            <label className="pe-field-label" htmlFor="pe-zone-apl">
+              Zone des aides au logement
+            </label>
+            <select
+              id="pe-zone-apl"
+              className="pe-select"
+              value={logement.zone_apl}
+              onChange={(e) => setLogement('zone_apl', Number(e.target.value))}
+            >
+              <option value={1}>Zone 1 — agglomération parisienne</option>
+              <option value={2}>Zone 2 — grandes agglomérations, reste de l’Île-de-France</option>
+              <option value={3}>Zone 3 — reste du territoire</option>
+            </select>
           </div>
 
           <div className="pe-subcard">
@@ -591,6 +676,12 @@ export default function HouseholdPanel({
             <p className="pe-field-hint">{activeLvtObj.detail}</p>
 
             {reforms.lvt_scenario !== 'OFF' && (
+              <>
+              <p className="pe-muted-note">
+                Les taux TVTN financent aussi la suppression des droits de mutation (DMTO,
+                ≈ 28 % du rendement en S1), qui n’apparaît pas dans le calcul du ménage : le gain
+                des ménages qui achètent un logement est donc sous-estimé.
+              </p>
               <div className="pe-field">
                 <div className="pe-field-header">
                   <label className="pe-field-label">
@@ -636,6 +727,7 @@ export default function HouseholdPanel({
                   </p>
                 )}
               </div>
+              </>
             )}
           </div>
 
@@ -768,8 +860,9 @@ export default function HouseholdPanel({
               <span className="pe-tag">Décision D-P6</span>
             </div>
             <p className="pe-muted-note">
-              Sous-indexe les pensions brutes individuelles excédant un seuil annuel avec lissage
-              au seuil (aucun retraité juste au-dessus ne passe sous le seuil).
+              Sous-indexe l’intégralité de la pension brute individuelle des retraités dont la
+              pension dépasse un seuil annuel (et non le seul excédent), avec lissage au seuil :
+              aucun retraité juste au-dessus ne passe sous le seuil.
             </p>
 
             <div className="pe-field">
@@ -818,7 +911,9 @@ export default function HouseholdPanel({
                   <p className="pe-callout-info">
                     Retour fiscal mécanique observé sur ce foyer (moindre IR + CSG/CRDS/CASA) :{' '}
                     <strong>{fmtPct(dp6ClawbackShare * 100, { decimals: 1 })}</strong> de la baisse
-                    brute (bande calibrée D-P6 : 35 %–45 %).
+                    brute. La bande 35 %–45 % calibrée pour D-P6 correspond à un retraité au taux
+                    marginal d’IR de 30 % ; elle est plus basse pour les petites pensions et plus
+                    haute pour les grosses.
                   </p>
                 )}
               </>

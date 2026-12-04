@@ -1,4 +1,4 @@
-import { DEFAULT_HOUSEHOLD, DEFAULT_PATRIMOINE, DEFAULT_REFORMS, PRESETS } from './presets.js'
+import { DEFAULT_HOUSEHOLD, DEFAULT_LOGEMENT, DEFAULT_PATRIMOINE, DEFAULT_REFORMS, PRESETS } from './presets.js'
 
 const NF_INT = new Intl.NumberFormat('fr-FR', { maximumFractionDigits: 0 })
 const NF_DEC1 = new Intl.NumberFormat('fr-FR', { minimumFractionDigits: 1, maximumFractionDigits: 1 })
@@ -96,8 +96,16 @@ function childrenKey(children) {
   return Array.isArray(children) ? children.map((c) => Number(c?.age) || 0).join(',') : ''
 }
 
+function logementOf(h) {
+  return { ...DEFAULT_LOGEMENT, ...(h?.logement || {}) }
+}
+
 function householdsMatch(a, b) {
   if (!a || !b) return false
+  const la = logementOf(a)
+  const lb = logementOf(b)
+  if (Number(la.loyer_mensuel) !== Number(lb.loyer_mensuel)) return false
+  if (Number(la.zone_apl) !== Number(lb.zone_apl)) return false
   if (Boolean(a.couple) !== Boolean(b.couple)) return false
   if (!a.couple && Boolean(a.parent_isole) !== Boolean(b.parent_isole)) return false
   if (childrenKey(a.children) !== childrenKey(b.children)) return false
@@ -171,6 +179,11 @@ export function encodeStudioState({ year, periodMode, household, reforms }) {
     }
   }
 
+  const lo = logementOf(h)
+  const bLo = logementOf(baseH)
+  if (Number(lo.loyer_mensuel) !== Number(bLo.loyer_mensuel)) push('lo', Number(lo.loyer_mensuel) || 0)
+  if (Number(lo.zone_apl) !== Number(bLo.zone_apl)) push('za', Number(lo.zone_apl) || 2)
+
   const r = reforms || DEFAULT_REFORMS
   if (r.lvt_scenario && r.lvt_scenario !== DEFAULT_REFORMS.lvt_scenario) push('lvt', r.lvt_scenario)
   if (r.lvt_custom_rate !== null && r.lvt_custom_rate !== undefined && r.lvt_custom_rate !== '') {
@@ -206,6 +219,12 @@ function normalizeDecoded(parsed) {
   const children = Array.isArray(h.children)
     ? h.children.slice(0, 8).map((c) => ({ age: Math.round(clampNum(c?.age, 8, 0, 24)) }))
     : []
+  const loIn = h.logement || {}
+  const zone = Math.round(Number(loIn.zone_apl))
+  const logement = {
+    loyer_mensuel: clampNum(loIn.loyer_mensuel, 0, 0, 10000),
+    zone_apl: [1, 2, 3].includes(zone) ? zone : 2,
+  }
   const patIn = h.patrimoine || {}
   const pat = { ...DEFAULT_PATRIMOINE }
   for (const k of Object.keys(DEFAULT_PATRIMOINE)) {
@@ -239,6 +258,7 @@ function normalizeDecoded(parsed) {
       ],
       children,
       patrimoine: pat,
+      logement,
     },
     reforms: {
       lvt_scenario: VALID_LVT.includes(r.lvt_scenario) ? r.lvt_scenario : 'OFF',
@@ -313,6 +333,12 @@ export function decodeStudioState(hash) {
       h.patrimoine[field] = typeof DEFAULT_PATRIMOINE[field] === 'boolean' ? raw === '1' : Number(raw)
     }
 
+    if (q.has('lo') || q.has('za')) {
+      h.logement = { ...DEFAULT_LOGEMENT, ...(h.logement || {}) }
+      if (q.has('lo')) h.logement.loyer_mensuel = Number(q.get('lo'))
+      if (q.has('za')) h.logement.zone_apl = Number(q.get('za'))
+    }
+
     if (q.has('lvt')) r.lvt_scenario = q.get('lvt')
     if (q.has('lvtr')) r.lvt_custom_rate = q.get('lvtr')
     if (q.has('ir')) r.ir_rate_change_pct = q.get('ir')
@@ -348,10 +374,13 @@ function frCsvNum(val) {
   return n.toFixed(2).replace('.', ',')
 }
 
-export function buildStudioCsv({ year, result, rows, url }) {
+export function buildStudioCsv({ year, result, rows, url, household }) {
+  const lo = logementOf(household)
   const headerMeta = [
     ['# PolicyEngine France — Export de simulation ménage'],
     ['# Année fiscale et sociale', year],
+    ['# Loyer mensuel hors charges (€)', frCsvNum(Number(lo.loyer_mensuel) || 0)],
+    ['# Zone APL', lo.zone_apl],
     ['# Lien du scénario', url || ''],
     [],
     [
@@ -391,4 +420,33 @@ export function downloadCsv(csvContent, filename) {
   link.click()
   document.body.removeChild(link)
   URL.revokeObjectURL(url)
+}
+
+/**
+ * Parse a number typed the French way (or the English way) into a JS number.
+ * Accepts "1234,56", "1 234,56" (normal, no-break or narrow no-break spaces),
+ * "1.234,56", "1,234.56", "1234.56", "-500". Returns null for anything else
+ * (letters, empty, several signs…) so callers can keep the last valid value.
+ */
+export function parseFrenchNumber(raw) {
+  if (raw === null || raw === undefined) return null
+  const s = String(raw).trim().replace(/[\s\u00a0\u202f']/g, '').replace(/^\u2212/, '-')
+  if (s === '') return null
+  // Plain integer or a single decimal separator with 1-2 (or 4+) decimals.
+  // A single separator followed by exactly 3 digits ("1.500", "1,234") is
+  // ambiguous between French thousands and a decimal, so it is rejected.
+  let m = s.match(/^(-?\d+)(?:[.,](\d+))?$/)
+  if (m) {
+    if (m[2] !== undefined && m[2].length === 3) return null
+    const x = Number(m[2] === undefined ? m[1] : `${m[1]}.${m[2]}`)
+    return Number.isFinite(x) ? x : null
+  }
+  // Grouped thousands with an explicit, different decimal separator:
+  // "1.234,56" / "1,234.56" / "1.234.567,8" (groups of exactly 3 digits).
+  m = s.match(/^(-?\d{1,3}(?:([.,])\d{3})+)(?:([.,])(\d+))?$/)
+  if (m && m[3] !== undefined && m[3] !== m[2]) {
+    const x = Number(`${m[1].split(m[2]).join('')}.${m[4]}`)
+    return Number.isFinite(x) ? x : null
+  }
+  return null
 }

@@ -43,5 +43,6 @@ export const LEDGER_ROWS = [
   { section: '5. Prestations sociales (CNAF) & revenu disponible', key: 'allocation_soutien_familial', label: 'Allocation de soutien familial (ASF différentielle)', varMeta: 'allocation_soutien_familial', sign: 'benefit' },
   { section: '5. Prestations sociales (CNAF) & revenu disponible', key: 'rsa', label: 'Revenu de solidarité active (RSA)', varMeta: 'rsa', sign: 'benefit' },
   { section: '5. Prestations sociales (CNAF) & revenu disponible', key: 'prime_activite', label: 'Prime d’activité (PPA)', varMeta: 'prime_activite', sign: 'benefit' },
+  { section: '5. Prestations sociales (CNAF) & revenu disponible', key: 'apl', label: 'Aide personnalisée au logement (APL)', varMeta: 'apl', sign: 'benefit' },
   { section: '5. Prestations sociales (CNAF) & revenu disponible', key: 'revenu_disponible', label: 'Revenu disponible net du ménage', varMeta: 'revenu_disponible', highlight: true },
 ]

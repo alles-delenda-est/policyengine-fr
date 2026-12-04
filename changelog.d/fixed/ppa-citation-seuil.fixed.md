@@ -1,0 +1,1 @@
+Prime d'activité citations: the 15 €/month payment floor is CSS art. D846-2 (décret n° 2015-1710), not D843-3 (which holds the professional-income fraction). Bonification parameters now note that D843-2 changes from 1 April 2026 (décret n° 2026-222: thresholds 59–138 × SMIC, maximum 37,7 %), not yet parameterised. Documentation only; no numbers change.

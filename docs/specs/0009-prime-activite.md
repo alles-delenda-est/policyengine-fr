@@ -2,7 +2,7 @@
 
 **Status:** Implemented · **Priority:** P1 (Benefit Roadmap Stage B3) ·
 **Depends on:** Specs 0001/0004 (`salaire_net`), Spec 0002 (RSA composition & resource-base pattern) ·
-**Legal basis:** CSS art. L841-1 à L845-3, R842-1 à R844-5, D843-1 à D843-2
+**Legal basis:** CSS art. L841-1 à L845-3, R842-1 à R844-5, D843-1 à D843-3 (D843-3: fraction of professional income), D846-2 (15 € payment floor)
 
 ---
 
@@ -36,4 +36,4 @@ prime_activite   = max(montant_base − ppa_non_bonifiee, 0)   # floored at 0; p
 2. `ppa_forfait_logement` (`Famille`, `MONTH`): `12 %` / `16 % × 1,5` / `16,5 % × 1,8` of the *PPA* single-person base amount (CSS art. R844-4), always applied (consistent with RSA).
 3. `ppa_bonification` (`Individu`, `MONTH`): individual supplement per active member aged ≥ 18 whose monthly `salaire_net` lies above `59 × SMIC_horaire_brut` (≈ 0.5 SMIC), rising linearly to `0,29101 × montant_de_base_ppa` at `120 × SMIC_horaire_brut` (≈ 1.0 SMIC) and constant above (CSS art. D843-2).
 4. `ppa_base_ressources` (`Famille`, `MONTH`): total monthly family resources (`salaire_net/12 + pension_retraite_nette/12 + pensions_alimentaires_percues/12 + AF_base_reduite + ASF_forfaitisee`).
-5. `prime_activite` (`Famille`, `MONTH`): assembled formula above, gated by at least one parent aged ≥ 18 and a `15 €/mois` minimum payment threshold (CSS art. D843-3), wired into `revenu_disponible`.
+5. `prime_activite` (`Famille`, `MONTH`): assembled formula above, gated by at least one parent aged ≥ 18 and a `15 €/mois` minimum payment threshold (CSS art. D846-2), wired into `revenu_disponible`.
