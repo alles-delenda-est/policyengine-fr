@@ -20,7 +20,8 @@ from policyengine_fr.population.runner import (
 from .mpc import load_behavioral_parameters
 
 Band = Literal["low", "central", "high"]
-_ROLES = ("personne_de_reference", "conjoint", "enfant")
+# Lever families whose reforms move the gain from work and so get a participation response.
+PARTICIPATION_FAMILIES: tuple[str, ...] = ("ir", "csg", "tva")
 
 
 @dataclass(frozen=True)
@@ -83,11 +84,11 @@ def compute_participation_tax_rates(
 ) -> ParticipationRates:
     """Compute individual participation tax rates (PTR) for observed workers aged 18-64.
 
-    Vectorizes across households by running one in-work simulation and up to three
-    zeroed-salary simulations (one per household role: ``personne_de_reference``,
-    ``conjoint``, ``enfant``) from fresh tax-benefit systems so caches never leak.
-    If a household has multiple eligible individuals sharing the same role, they are
-    zeroed jointly in that role pass.
+    Vectorizes across households: pass k zeroes the salary of the k-th eligible
+    worker of every household at once (households are independent), so each
+    worker's own gain from work is measured with everyone else in the household
+    still working. One in-work simulation plus one simulation per pass, each from
+    a fresh tax-benefit system so caches never leak.
 
     Parameters
     ----------
@@ -113,10 +114,19 @@ def compute_participation_tax_rates(
 
     ptr = np.zeros(pop.n_individus, dtype=np.float64)
 
-    for role in _ROLES:
-        role_mask = eligible & (pop.role_men == role)
-        if not np.any(role_mask):
-            continue
+    # Rank of each eligible worker among the eligible workers of their household
+    elig_idx = np.flatnonzero(eligible)
+    hh_of_elig = np.asarray(pop.ind_to_hh, dtype=np.int64)[elig_idx]
+    order = np.argsort(hh_of_elig, kind="mergesort")
+    sorted_hh = hh_of_elig[order]
+    group_start = np.searchsorted(sorted_hh, sorted_hh, side="left")
+    rank = np.empty(elig_idx.size, dtype=np.int64)
+    rank[order] = np.arange(elig_idx.size) - group_start
+    n_passes = int(rank.max()) + 1 if rank.size else 0
+
+    for k in range(n_passes):
+        role_mask = np.zeros(pop.n_individus, dtype=bool)
+        role_mask[elig_idx[rank == k]] = True
         sal_zeroed = pop.salaire_brut.copy()
         sal_zeroed[role_mask] = np.float32(0.0)
 
@@ -197,8 +207,19 @@ def participation_elasticities(
     if total_w <= 0.0:
         return eps
 
+    # Weighted midpoint rank; workers with identical earnings share one rank
+    e_sorted = e_sub[order]
     cum_share = np.cumsum(w_sorted) / total_w
-    decile_idx = np.minimum(np.floor(10.0 * cum_share).astype(np.int64), 9)
+    mid_share = cum_share - 0.5 * w_sorted / total_w
+    first_of_tie = np.searchsorted(e_sorted, e_sorted, side="left")
+    last_of_tie = np.searchsorted(e_sorted, e_sorted, side="right") - 1
+    tie_share = 0.5 * (
+        cum_share[first_of_tie]
+        - w_sorted[first_of_tie] / total_w
+        + cum_share[last_of_tie]
+    )
+    mid_share = np.where(last_of_tie > first_of_tie, tie_share, mid_share)
+    decile_idx = np.minimum(np.floor(10.0 * mid_share).astype(np.int64), 9)
     decile_idx = np.maximum(decile_idx, 0)
 
     eps_sorted = decile_vals[decile_idx]
@@ -216,6 +237,7 @@ def compute_participation_response(
     lever_family: str,
     band: Band = "central",
     tot_stat: float,
+    r_stat_meur: float | None = None,
 ) -> ParticipationResponse:
     """Compute extensive-margin worker change, fiscal effect, and Laffer offset share.
 
@@ -236,14 +258,19 @@ def compute_participation_response(
     band : Band, optional
         Uncertainty band ("low", "central", "high"), by default "central".
     tot_stat : float
-        Static change in labor taxes on active households (M€).
+        Static change in labor taxes on active households (M€); used as the
+        denominator only when ``r_stat_meur`` is not given.
+    r_stat_meur : float | None, optional
+        Full static budget effect of the reform (M€), the base the aggregator
+        multiplies by (1 - theta). When given, theta_ext = -ΔRev_ext / r_stat_meur,
+        so the offset booked equals the participation revenue change exactly.
 
     Returns
     -------
     ParticipationResponse
         Extensive-margin offset ``theta_ext``, fiscal impact in M€, and worker change.
     """
-    if lever_family not in ("ir", "csg", "tva"):
+    if lever_family not in PARTICIPATION_FAMILIES:
         return ParticipationResponse(
             theta_ext=0.0,
             delta_revenue_meur=0.0,
@@ -275,7 +302,10 @@ def compute_participation_response(
     keep1 = np.maximum(1.0 - ptr1, floor_keep)
     x = np.where(elig, np.log(keep1) - np.log(keep0), 0.0)
 
-    if lever_family == "tva":
+    v_base = np.asarray(base_run.consumption.effective_vat_rate, dtype=np.float64)
+    v_ref = np.asarray(ref_run.consumption.effective_vat_rate, dtype=np.float64)
+    vat_changed = bool(np.any(np.abs(v_ref - v_base) > 1e-12))
+    if vat_changed:
         # The effective VAT rate may be a population-wide scalar or a per-household array.
         n_hh = int(pop.n_households)
         v0_hh = np.broadcast_to(
@@ -295,14 +325,30 @@ def compute_participation_response(
     dp = np.where(elig, np.clip(eps * x, -0.5, 0.5), 0.0)
 
     delta_workers = math.fsum((w_ind * dp).tolist())
-    delta_rev_meur = math.fsum((w_ind * dp * ptr1 * earnings).tolist()) / 1e6
+    # Fiscal cost of one exit under the reform: taxes and contributions lost plus
+    # benefits gained (ptr1 x E), plus the VAT lost on the consumption that the
+    # household's lower disposable income ((1 - ptr1) x E) no longer finances.
+    n_hh = int(pop.n_households)
+    v1_hh = np.broadcast_to(v_ref, (n_hh,))
+    ndv1 = np.maximum(
+        np.asarray(ref_run.household_arrays["revenu_disponible"], dtype=np.float64), 1.0
+    )
+    conso1 = np.asarray(ref_run.consumption.household_consumption_eur, dtype=np.float64)
+    conso_share = np.clip(conso1 / ndv1, 0.0, 1.5)
+    vat_per_eur_ndv = (v1_hh * conso_share)[pop.ind_to_hh]
+    fiscal_cost = ptr1 * earnings + vat_per_eur_ndv * (1.0 - ptr1) * earnings
+    delta_rev_meur = math.fsum((w_ind * dp * fiscal_cost).tolist()) / 1e6
 
+    # Sign gating as for the intensive margin: theta_ext is an offset share, so a
+    # participation change that moves revenue the same way as the static effect
+    # (not expected for ir/csg/tva) is not booked as a negative offset.
+    denom = float(r_stat_meur) if r_stat_meur is not None else float(tot_stat)
     if (
-        abs(tot_stat) >= 1e-3
+        abs(denom) >= 1e-3
         and delta_rev_meur != 0.0
-        and np.sign(delta_rev_meur) != np.sign(tot_stat)
+        and np.sign(delta_rev_meur) != np.sign(denom)
     ):
-        theta_ext = float(np.clip(-delta_rev_meur / tot_stat, 0.0, 0.92))
+        theta_ext = float(np.clip(-delta_rev_meur / denom, 0.0, 0.92))
     else:
         theta_ext = 0.0
 

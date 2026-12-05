@@ -14,7 +14,11 @@ from policyengine_fr.population.runner import MicroSimRun, SyntheticFrancePopula
 from .emigration import compute_emigration_response
 from .labor_supply import compute_active_emtr, compute_labor_and_eti_offsets
 from .mpc import compute_demand_response, household_mpc
-from .participation import ParticipationRates, compute_participation_tax_rates
+from .participation import (
+    PARTICIPATION_FAMILIES,
+    ParticipationRates,
+    compute_participation_tax_rates,
+)
 
 Band = Literal["low", "central", "high"]
 
@@ -38,6 +42,7 @@ class BehavioralEvaluation:
     inequality_delta: dict[str, float]
     theta_participation_micro: dict[str, float] = field(default_factory=dict)
     participation_change_workers: dict[str, float] = field(default_factory=dict)
+    participation_delta_revenue_meur: dict[str, float] = field(default_factory=dict)
 
 
 def combine_non_double_counting(theta_dom: float, theta_emig: float) -> float:
@@ -117,13 +122,14 @@ def evaluate_behavioral_reform(
     else:
         ref_emtr = base_emtr
 
-    if include_participation:
+    # PTRs only where the margin applies; reform PTRs follow the reform-EMTR switch
+    if include_participation and lever_family in PARTICIPATION_FAMILIES:
         base_ptr: ParticipationRates | None = (
             compute_participation_tax_rates(pop_model, None)
             if ptr_base is None
             else ptr_base
         )
-        if reform is not None and lever_family in ("ir", "csg"):
+        if compute_reform_emtr and reform is not None and lever_family in ("ir", "csg"):
             ref_ptr: ParticipationRates | None = compute_participation_tax_rates(
                 pop_model, reform
             )
@@ -151,6 +157,7 @@ def evaluate_behavioral_reform(
     r_beh: dict[str, float] = {}
     exits: dict[str, float] = {}
     t_part: dict[str, float] = {}
+    d_part_rev: dict[str, float] = {}
     d_workers: dict[str, float] = {}
 
     for band in ("low", "central", "high"):
@@ -174,6 +181,7 @@ def evaluate_behavioral_reform(
             band=band,  # type: ignore[arg-type]
             ptr_base=base_ptr,
             ptr_reform=ref_ptr,
+            r_stat_meur=r_stat,
         )
         emig = compute_emigration_response(
             pop_model=pop_model,
@@ -196,6 +204,7 @@ def evaluate_behavioral_reform(
         exits[band] = round(emig.emigration_exits_foyers, 1)
         t_part[band] = round(lab.theta_ext_micro, 4)
         d_workers[band] = round(lab.delta_participation_workers, 0)
+        d_part_rev[band] = round(lab.delta_participation_meur, 2)
 
     deciles, tail = _distributional_impacts(base_run, ref_run, pop_model.pop.p_mid)
     ineq_delta = {
@@ -231,4 +240,5 @@ def evaluate_behavioral_reform(
         inequality_delta=ineq_delta,
         theta_participation_micro=t_part,
         participation_change_workers=d_workers,
+        participation_delta_revenue_meur=d_part_rev,
     )

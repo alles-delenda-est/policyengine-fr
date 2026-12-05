@@ -281,3 +281,94 @@ def test_vat_rise_and_cut_move_participation_symmetrically(pop_2025_participatio
     assert out["cut"].participation_change_workers["central"] > 0.0
     for band in ("low", "central", "high"):
         assert 0.0 <= out["rise"].theta_participation_micro[band] <= 0.92
+
+
+def test_ptr_matches_zeroing_one_worker_at_a_time(pop_2025_participation):
+    """10. Each worker's PTR equals a direct run that zeroes only that worker's salary."""
+    from policyengine_fr.population.runner import _fresh_base_system
+
+    pop_model, _base_run, _emtr, ptr_base = pop_2025_participation
+    pop = pop_model.pop
+    y = str(pop_model.year)
+    elig = np.flatnonzero(ptr_base.eligible)
+    n_elig_hh = np.bincount(pop.ind_to_hh[elig], minlength=pop.n_households)[
+        pop.ind_to_hh
+    ]
+    multi = elig[n_elig_hh[elig] >= 2]
+    picks = [int(elig[0]), int(elig[len(elig) // 2]), int(multi[0]), int(multi[-1])]
+
+    y1 = np.asarray(
+        pop_model._build_simulation(_fresh_base_system()).calculate(
+            "revenu_disponible", y
+        ),
+        dtype=np.float64,
+    )
+    for i in picks:
+        sal = pop.salaire_brut.copy()
+        sal[i] = np.float32(0.0)
+        sim = pop_model._build_simulation(_fresh_base_system())
+        sim.set_input("salaire_brut", y, sal.astype(np.float32))
+        y0 = np.asarray(sim.calculate("revenu_disponible", y), dtype=np.float64)
+        h = pop.ind_to_hh[i]
+        expected = np.clip(
+            1.0 - (y1[h] - y0[h]) / float(pop.salaire_brut[i]), -0.5, 0.98
+        )
+        assert ptr_base.ptr[i] == pytest.approx(expected, abs=1e-6)
+
+
+def test_offset_booked_equals_participation_revenue_change(pop_2025_participation):
+    """11. r_stat x theta_ext equals minus the participation revenue change (CSG +1 pt)."""
+    from policyengine_fr.reforms import make_csg_all_bases_delta_reform
+
+    pop_model, base_run, emtr_base, ptr_base = pop_2025_participation
+    ev = evaluate_behavioral_reform(
+        pop_model=pop_model,
+        base_run=base_run,
+        reform=make_csg_all_bases_delta_reform(0.01),
+        lever_family="csg",
+        emtr_base=emtr_base,
+        ptr_base=ptr_base,
+    )
+    d_rev = ev.participation_delta_revenue_meur["central"]
+    assert d_rev < -100.0  # a 1-point CSG rise costs over 100 M€ through exits
+    booked = ev.r_stat_meur * ev.theta_participation_micro["central"]
+    assert booked == pytest.approx(-d_rev, rel=0.01)
+    assert ev.participation_change_workers["central"] < -10_000
+
+
+def test_vat_wedge_applies_inside_mixed_reforms(pop_2025_participation):
+    """12. A VAT rise bundled with an IR rise adds to the participation response."""
+    pop_model, base_run, emtr_base, ptr_base = pop_2025_participation
+    common = dict(
+        pop_model=pop_model,
+        base_run=base_run,
+        lever_family="ir",
+        emtr_base=emtr_base,
+        ptr_base=ptr_base,
+    )
+    ir_only = evaluate_behavioral_reform(
+        reform=make_ir_proportional_reform(1.10), **common
+    )
+    mixed = evaluate_behavioral_reform(
+        reform=(make_ir_proportional_reform(1.10), make_tva_delta_reform(0.02)),
+        **common,
+    )
+    assert (
+        mixed.participation_change_workers["central"]
+        < ir_only.participation_change_workers["central"]
+    )
+
+
+def test_identical_earnings_share_one_decile():
+    """13. Workers with equal earnings get the same elasticity, whatever their order."""
+    earnings = np.array([10.0] * 5 + [20.0] * 5 + [30.0] * 10)
+    eligible = np.ones(earnings.size, dtype=bool)
+    weights = np.ones(earnings.size)
+    eps = participation_elasticities(earnings, eligible, weights, "central")
+    for value in (10.0, 20.0, 30.0):
+        assert np.unique(eps[earnings == value]).size == 1
+    shuffled = np.random.default_rng(0).permutation(earnings.size)
+    eps_shuffled = participation_elasticities(
+        earnings[shuffled], eligible, weights, "central"
+    )
+    assert np.array_equal(eps_shuffled, eps[shuffled])

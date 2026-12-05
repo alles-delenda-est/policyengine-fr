@@ -65,6 +65,7 @@ def _pack_eval(
         "theta_eti_micro": ev.theta_eti_micro,
         "theta_participation_micro": ev.theta_participation_micro,
         "participation_change_workers": ev.participation_change_workers,
+        "participation_delta_revenue_meur": ev.participation_delta_revenue_meur,
         "theta_emigration": ev.theta_emigration,
         "theta_total_with_emigration": ev.theta_total_with_emigration,
         "r_beh_meur": ev.r_beh_meur,
@@ -499,6 +500,17 @@ def build_snapshot_dict(
                 "m_effective": {"low": 0.4, "central": 0.4, "high": 0.4},
                 "theta_real_micro": {"low": 0.0, "central": 0.0, "high": 0.0},
                 "theta_eti_micro": {"low": 0.0, "central": 0.0, "high": 0.0},
+                "theta_participation_micro": {"low": 0.0, "central": 0.0, "high": 0.0},
+                "participation_change_workers": {
+                    "low": 0.0,
+                    "central": 0.0,
+                    "high": 0.0,
+                },
+                "participation_delta_revenue_meur": {
+                    "low": 0.0,
+                    "central": 0.0,
+                    "high": 0.0,
+                },
                 "theta_emigration": {"low": 0.0, "central": 0.0, "high": 0.0},
                 "theta_total_with_emigration": {
                     "low": 0.0,
@@ -544,6 +556,7 @@ def build_snapshot_dict(
             "m_effective": knot["m_effective"],
             "theta_real_micro": knot["theta_real_micro"],
             "theta_eti_micro": knot["theta_eti_micro"],
+            "theta_participation_micro": knot["theta_participation_micro"],
             "theta_emigration": knot["theta_emigration"],
             "theta_total_with_emigration": knot["theta_total_with_emigration"],
         }

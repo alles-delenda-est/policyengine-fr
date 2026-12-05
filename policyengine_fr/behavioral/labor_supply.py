@@ -17,7 +17,11 @@ from policyengine_fr.population.runner import (
 )
 
 from .mpc import load_behavioral_parameters
-from .participation import ParticipationRates, compute_participation_response
+from .participation import (
+    PARTICIPATION_FAMILIES,
+    ParticipationRates,
+    compute_participation_response,
+)
 
 Band = Literal["low", "central", "high"]
 
@@ -137,6 +141,7 @@ def compute_labor_and_eti_offsets(
     extra_tax_rate_delta: np.ndarray | float = 0.0,
     ptr_base: ParticipationRates | None = None,
     ptr_reform: ParticipationRates | None = None,
+    r_stat_meur: float | None = None,
 ) -> LaborSupplyResponse:
     """Compute Saez-consistent domestic Laffer offsets (theta_real <= theta_eti)."""
     w = base_run.weights
@@ -217,7 +222,7 @@ def compute_labor_and_eti_offsets(
     delta_part_workers = 0.0
     delta_part_meur = 0.0
 
-    if ptr_base is not None and lever_family not in ("pensions", "are", "lvt", "ifi"):
+    if ptr_base is not None and lever_family in PARTICIPATION_FAMILIES:
         part_res = compute_participation_response(
             pop_model=pop_model,
             base_run=base_run,
@@ -227,6 +232,7 @@ def compute_labor_and_eti_offsets(
             lever_family=lever_family,
             band=band,
             tot_stat=tot_stat,
+            r_stat_meur=r_stat_meur,
         )
         theta_ext = part_res.theta_ext
         delta_part_workers = part_res.delta_workers
