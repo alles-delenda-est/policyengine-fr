@@ -304,7 +304,10 @@ def compute_participation_response(
 
     v_base = np.asarray(base_run.consumption.effective_vat_rate, dtype=np.float64)
     v_ref = np.asarray(ref_run.consumption.effective_vat_rate, dtype=np.float64)
-    vat_changed = bool(np.any(np.abs(v_ref - v_base) > 1e-12))
+    # The effective rate also drifts by ~1e-5 with the income mix under pure IR/CSG
+    # reforms; only a statutory VAT change moves it by more than 1e-4 (a 1-point
+    # normal-rate change moves it by ~3e-3).
+    vat_changed = bool(np.any(np.abs(v_ref - v_base) > 1e-4))
     if vat_changed:
         # The effective VAT rate may be a population-wide scalar or a per-household array.
         n_hh = int(pop.n_households)

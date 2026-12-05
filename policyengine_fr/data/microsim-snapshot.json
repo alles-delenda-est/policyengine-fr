@@ -205,23 +205,23 @@
         "low": 0.0017
       },
       "theta_eti_micro": {
-        "central": 0.3126,
-        "high": 0.3986,
+        "central": 0.3127,
+        "high": 0.3987,
         "low": 0.1674
       },
       "theta_participation_micro": {
-        "central": 0.0877,
-        "high": 0.1318,
+        "central": 0.0878,
+        "high": 0.1319,
         "low": 0.0441
       },
       "theta_real_micro": {
-        "central": 0.258,
-        "high": 0.3797,
-        "low": 0.1407
+        "central": 0.2581,
+        "high": 0.3798,
+        "low": 0.1408
       },
       "theta_total_with_emigration": {
-        "central": 0.3155,
-        "high": 0.4043,
+        "central": 0.3156,
+        "high": 0.4044,
         "low": 0.1688
       }
     },
@@ -271,24 +271,24 @@
         "low": 0.004
       },
       "theta_eti_micro": {
-        "central": 0.6386,
+        "central": 0.6387,
         "high": 0.95,
-        "low": 0.2756
+        "low": 0.2757
       },
       "theta_participation_micro": {
-        "central": 0.0262,
-        "high": 0.04,
-        "low": 0.0137
+        "central": 0.0263,
+        "high": 0.0402,
+        "low": 0.0138
       },
       "theta_real_micro": {
-        "central": 0.3273,
-        "high": 0.5045,
-        "low": 0.1844
+        "central": 0.3274,
+        "high": 0.5047,
+        "low": 0.1845
       },
       "theta_total_with_emigration": {
-        "central": 0.6422,
+        "central": 0.6423,
         "high": 0.9511,
-        "low": 0.2785
+        "low": 0.2786
       }
     },
     "travail_assurance_chomage": {
@@ -1723,19 +1723,19 @@
             }
           ],
           "participation_change_workers": {
-            "central": 121299.0,
-            "high": 181383.0,
-            "low": 60250.0
+            "central": 121397.0,
+            "high": 181530.0,
+            "low": 60299.0
           },
           "participation_delta_revenue_meur": {
-            "central": 1123.56,
-            "high": 1688.89,
-            "low": 564.88
+            "central": 1124.38,
+            "high": 1690.11,
+            "low": 565.29
           },
           "r_beh_meur": {
-            "central": -10601.28,
-            "high": -7356.68,
-            "low": -12756.75
+            "central": -10600.46,
+            "high": -7355.45,
+            "low": -12756.34
           },
           "r_stat_meur": -13501.45,
           "theta_emigration": {
@@ -1744,23 +1744,23 @@
             "low": 0.0
           },
           "theta_eti_micro": {
-            "central": 0.2148,
-            "high": 0.4551,
+            "central": 0.2149,
+            "high": 0.4552,
             "low": 0.0552
           },
           "theta_participation_micro": {
-            "central": 0.0832,
-            "high": 0.1251,
-            "low": 0.0418
+            "central": 0.0833,
+            "high": 0.1252,
+            "low": 0.0419
           },
           "theta_real_micro": {
-            "central": 0.1274,
-            "high": 0.2539,
+            "central": 0.1275,
+            "high": 0.254,
             "low": 0.0497
           },
           "theta_total_with_emigration": {
-            "central": 0.2148,
-            "high": 0.4551,
+            "central": 0.2149,
+            "high": 0.4552,
             "low": 0.0552
           }
         },
@@ -1899,19 +1899,19 @@
             }
           ],
           "participation_change_workers": {
-            "central": -60937.0,
-            "high": -91119.0,
-            "low": -30273.0
+            "central": -60987.0,
+            "high": -91194.0,
+            "low": -30298.0
           },
           "participation_delta_revenue_meur": {
-            "central": -582.56,
-            "high": -875.57,
-            "low": -292.95
+            "central": -582.99,
+            "high": -876.22,
+            "low": -293.16
           },
           "r_beh_meur": {
-            "central": 4351.13,
-            "high": 3720.37,
-            "low": 5441.2
+            "central": 4350.7,
+            "high": 3719.73,
+            "low": 5440.99
           },
           "r_stat_meur": 6748.96,
           "theta_emigration": {
@@ -1921,22 +1921,22 @@
           },
           "theta_eti_micro": {
             "central": 0.3526,
-            "high": 0.4434,
+            "high": 0.4435,
             "low": 0.1924
           },
           "theta_participation_micro": {
-            "central": 0.0863,
-            "high": 0.1297,
+            "central": 0.0864,
+            "high": 0.1298,
             "low": 0.0434
           },
           "theta_real_micro": {
-            "central": 0.2865,
-            "high": 0.4155,
+            "central": 0.2866,
+            "high": 0.4156,
             "low": 0.1589
           },
           "theta_total_with_emigration": {
-            "central": 0.3553,
-            "high": 0.4487,
+            "central": 0.3554,
+            "high": 0.4488,
             "low": 0.1938
           }
         },
@@ -2075,19 +2075,19 @@
             }
           ],
           "participation_change_workers": {
-            "central": -122506.0,
-            "high": -183179.0,
-            "low": -60860.0
+            "central": -122607.0,
+            "high": -183330.0,
+            "low": -60910.0
           },
           "participation_delta_revenue_meur": {
-            "central": -1184.23,
-            "high": -1779.73,
-            "low": -595.47
+            "central": -1185.1,
+            "high": -1781.04,
+            "low": -595.91
           },
           "r_beh_meur": {
-            "central": 9240.42,
-            "high": 8041.13,
-            "low": 11221.12
+            "central": 9239.56,
+            "high": 8039.83,
+            "low": 11220.68
           },
           "r_stat_meur": 13499.56,
           "theta_emigration": {
@@ -2096,23 +2096,23 @@
             "low": 0.0017
           },
           "theta_eti_micro": {
-            "central": 0.3126,
-            "high": 0.3986,
+            "central": 0.3127,
+            "high": 0.3987,
             "low": 0.1674
           },
           "theta_participation_micro": {
-            "central": 0.0877,
-            "high": 0.1318,
+            "central": 0.0878,
+            "high": 0.1319,
             "low": 0.0441
           },
           "theta_real_micro": {
-            "central": 0.258,
-            "high": 0.3797,
-            "low": 0.1407
+            "central": 0.2581,
+            "high": 0.3798,
+            "low": 0.1408
           },
           "theta_total_with_emigration": {
-            "central": 0.3155,
-            "high": 0.4043,
+            "central": 0.3156,
+            "high": 0.4044,
             "low": 0.1688
           }
         },
@@ -2251,19 +2251,19 @@
             }
           ],
           "participation_change_workers": {
-            "central": -246873.0,
-            "high": -369127.0,
-            "low": -122648.0
+            "central": -247078.0,
+            "high": -369433.0,
+            "low": -122750.0
           },
           "participation_delta_revenue_meur": {
-            "central": -2441.35,
-            "high": -3668.45,
-            "low": -1227.48
+            "central": -2443.15,
+            "high": -3671.16,
+            "low": -1228.39
           },
           "r_beh_meur": {
-            "central": 18689.12,
-            "high": 15357.81,
-            "low": 22897.82
+            "central": 18687.33,
+            "high": 15355.13,
+            "low": 22896.91
           },
           "r_stat_meur": 26999.18,
           "theta_emigration": {
@@ -2272,23 +2272,23 @@
             "low": 0.0017
           },
           "theta_eti_micro": {
-            "central": 0.3048,
-            "high": 0.4256,
+            "central": 0.3049,
+            "high": 0.4257,
             "low": 0.1505
           },
           "theta_participation_micro": {
-            "central": 0.0904,
-            "high": 0.1359,
+            "central": 0.0905,
+            "high": 0.136,
             "low": 0.0455
           },
           "theta_real_micro": {
             "central": 0.2435,
-            "high": 0.3725,
+            "high": 0.3726,
             "low": 0.128
           },
           "theta_total_with_emigration": {
-            "central": 0.3078,
-            "high": 0.4312,
+            "central": 0.3079,
+            "high": 0.4313,
             "low": 0.1519
           }
         }
@@ -3141,19 +3141,19 @@
             }
           ],
           "participation_change_workers": {
-            "central": 58565.0,
-            "high": 88699.0,
-            "low": 29854.0
+            "central": 58938.0,
+            "high": 89258.0,
+            "low": 30040.0
           },
           "participation_delta_revenue_meur": {
-            "central": 510.24,
-            "high": 781.05,
-            "low": 267.47
+            "central": 513.35,
+            "high": 785.74,
+            "low": 269.04
           },
           "r_beh_meur": {
-            "central": -11206.54,
-            "high": -5090.3,
-            "low": -17741.68
+            "central": -11203.43,
+            "high": -5085.62,
+            "low": -17740.11
           },
           "r_stat_meur": -22569.51,
           "theta_emigration": {
@@ -3162,24 +3162,24 @@
             "low": 0.0
           },
           "theta_eti_micro": {
-            "central": 0.5035,
-            "high": 0.7745,
-            "low": 0.2139
+            "central": 0.5036,
+            "high": 0.7747,
+            "low": 0.214
           },
           "theta_participation_micro": {
-            "central": 0.0226,
-            "high": 0.0346,
+            "central": 0.0227,
+            "high": 0.0348,
             "low": 0.0119
           },
           "theta_real_micro": {
-            "central": 0.2545,
-            "high": 0.3965,
-            "low": 0.1433
+            "central": 0.2546,
+            "high": 0.3967,
+            "low": 0.1434
           },
           "theta_total_with_emigration": {
-            "central": 0.5035,
-            "high": 0.7745,
-            "low": 0.2139
+            "central": 0.5036,
+            "high": 0.7747,
+            "low": 0.214
           }
         },
         {
@@ -3317,19 +3317,19 @@
             }
           ],
           "participation_change_workers": {
-            "central": 30047.0,
-            "high": 45488.0,
-            "low": 15315.0
+            "central": 30235.0,
+            "high": 45769.0,
+            "low": 15409.0
           },
           "participation_delta_revenue_meur": {
-            "central": 270.5,
-            "high": 413.79,
-            "low": 141.71
+            "central": 272.07,
+            "high": 416.16,
+            "low": 142.51
           },
           "r_beh_meur": {
-            "central": -5232.73,
-            "high": -1994.01,
-            "low": -8744.76
+            "central": -5231.16,
+            "high": -1991.64,
+            "low": -8743.97
           },
           "r_stat_meur": -11362.09,
           "theta_emigration": {
@@ -3338,23 +3338,23 @@
             "low": 0.0
           },
           "theta_eti_micro": {
-            "central": 0.5395,
-            "high": 0.8245,
+            "central": 0.5396,
+            "high": 0.8247,
             "low": 0.2304
           },
           "theta_participation_micro": {
-            "central": 0.0238,
-            "high": 0.0364,
+            "central": 0.0239,
+            "high": 0.0366,
             "low": 0.0125
           },
           "theta_real_micro": {
-            "central": 0.2724,
-            "high": 0.422,
+            "central": 0.2726,
+            "high": 0.4222,
             "low": 0.1537
           },
           "theta_total_with_emigration": {
-            "central": 0.5395,
-            "high": 0.8245,
+            "central": 0.5396,
+            "high": 0.8247,
             "low": 0.2304
           }
         },
@@ -3493,19 +3493,19 @@
             }
           ],
           "participation_change_workers": {
-            "central": -15950.0,
-            "high": -24121.0,
-            "low": -8117.0
+            "central": -16044.0,
+            "high": -24263.0,
+            "low": -8164.0
           },
           "participation_delta_revenue_meur": {
-            "central": -146.43,
-            "high": -223.81,
-            "low": -76.62
+            "central": -147.24,
+            "high": -225.01,
+            "low": -77.03
           },
           "r_beh_meur": {
-            "central": 2164.45,
-            "high": 349.31,
-            "low": 4184.84
+            "central": 2163.66,
+            "high": 348.13,
+            "low": 4184.44
           },
           "r_stat_meur": 5724.27,
           "theta_emigration": {
@@ -3514,24 +3514,24 @@
             "low": 0.0039
           },
           "theta_eti_micro": {
-            "central": 0.6182,
-            "high": 0.9376,
-            "low": 0.266
+            "central": 0.6183,
+            "high": 0.9378,
+            "low": 0.2661
           },
           "theta_participation_micro": {
-            "central": 0.0256,
-            "high": 0.0391,
-            "low": 0.0134
+            "central": 0.0257,
+            "high": 0.0393,
+            "low": 0.0135
           },
           "theta_real_micro": {
-            "central": 0.3166,
-            "high": 0.4889,
-            "low": 0.1781
+            "central": 0.3168,
+            "high": 0.4891,
+            "low": 0.1782
           },
           "theta_total_with_emigration": {
-            "central": 0.6219,
-            "high": 0.939,
-            "low": 0.2689
+            "central": 0.622,
+            "high": 0.9392,
+            "low": 0.269
           }
         },
         {
@@ -3669,19 +3669,19 @@
             }
           ],
           "participation_change_workers": {
-            "central": -32280.0,
-            "high": -48808.0,
-            "low": -16424.0
+            "central": -32470.0,
+            "high": -49092.0,
+            "low": -16518.0
           },
           "participation_delta_revenue_meur": {
-            "central": -299.99,
-            "high": -458.37,
-            "low": -156.91
+            "central": -301.6,
+            "high": -460.8,
+            "low": -157.73
           },
           "r_beh_meur": {
-            "central": 4104.4,
+            "central": 4102.81,
             "high": 560.68,
-            "low": 8275.2
+            "low": 8274.39
           },
           "r_stat_meur": 11469.83,
           "theta_emigration": {
@@ -3690,24 +3690,24 @@
             "low": 0.004
           },
           "theta_eti_micro": {
-            "central": 0.6386,
+            "central": 0.6387,
             "high": 0.95,
-            "low": 0.2756
+            "low": 0.2757
           },
           "theta_participation_micro": {
-            "central": 0.0262,
-            "high": 0.04,
-            "low": 0.0137
+            "central": 0.0263,
+            "high": 0.0402,
+            "low": 0.0138
           },
           "theta_real_micro": {
-            "central": 0.3273,
-            "high": 0.5045,
-            "low": 0.1844
+            "central": 0.3274,
+            "high": 0.5047,
+            "low": 0.1845
           },
           "theta_total_with_emigration": {
-            "central": 0.6422,
+            "central": 0.6423,
             "high": 0.9511,
-            "low": 0.2785
+            "low": 0.2786
           }
         },
         {
@@ -3845,19 +3845,19 @@
             }
           ],
           "participation_change_workers": {
-            "central": -65483.0,
-            "high": -98981.0,
-            "low": -33312.0
+            "central": -65863.0,
+            "high": -99550.0,
+            "low": -33501.0
           },
           "participation_delta_revenue_meur": {
-            "central": -626.25,
-            "high": -956.46,
-            "low": -327.39
+            "central": -629.51,
+            "high": -961.37,
+            "low": -329.04
           },
           "r_beh_meur": {
-            "central": 7170.08,
+            "central": 7166.86,
             "high": 1123.6,
-            "low": 16098.05
+            "low": 16096.41
           },
           "r_stat_meur": 23007.4,
           "theta_emigration": {
@@ -3866,24 +3866,24 @@
             "low": 0.0042
           },
           "theta_eti_micro": {
-            "central": 0.6851,
+            "central": 0.6852,
             "high": 0.95,
             "low": 0.2974
           },
           "theta_participation_micro": {
-            "central": 0.0272,
-            "high": 0.0416,
-            "low": 0.0142
+            "central": 0.0274,
+            "high": 0.0418,
+            "low": 0.0143
           },
           "theta_real_micro": {
-            "central": 0.3528,
-            "high": 0.5436,
-            "low": 0.1993
+            "central": 0.3529,
+            "high": 0.5439,
+            "low": 0.1994
           },
           "theta_total_with_emigration": {
-            "central": 0.6884,
+            "central": 0.6885,
             "high": 0.9512,
-            "low": 0.3003
+            "low": 0.3004
           }
         },
         {
@@ -4021,19 +4021,19 @@
             }
           ],
           "participation_change_workers": {
-            "central": -99064.0,
-            "high": -149715.0,
-            "low": -50398.0
+            "central": -99636.0,
+            "high": -150572.0,
+            "low": -50682.0
           },
           "participation_delta_revenue_meur": {
-            "central": -977.06,
-            "high": -1491.74,
-            "low": -510.58
+            "central": -982.0,
+            "high": -1499.18,
+            "low": -513.07
           },
           "r_beh_meur": {
-            "central": 9200.72,
+            "central": 9195.84,
             "high": 1687.72,
-            "low": 23441.16
+            "low": 23438.68
           },
           "r_stat_meur": 34591.46,
           "theta_emigration": {
@@ -4042,24 +4042,24 @@
             "low": 0.0044
           },
           "theta_eti_micro": {
-            "central": 0.7311,
+            "central": 0.7312,
             "high": 0.95,
             "low": 0.3194
           },
           "theta_participation_micro": {
-            "central": 0.0282,
-            "high": 0.0431,
+            "central": 0.0284,
+            "high": 0.0433,
             "low": 0.0148
           },
           "theta_real_micro": {
-            "central": 0.3777,
-            "high": 0.5808,
-            "low": 0.2141
+            "central": 0.3779,
+            "high": 0.581,
+            "low": 0.2142
           },
           "theta_total_with_emigration": {
-            "central": 0.734,
+            "central": 0.7342,
             "high": 0.9512,
-            "low": 0.3223
+            "low": 0.3224
           }
         }
       ],
