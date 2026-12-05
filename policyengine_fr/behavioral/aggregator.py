@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 import math
 from typing import Any, Literal
 
@@ -14,6 +14,7 @@ from policyengine_fr.population.runner import MicroSimRun, SyntheticFrancePopula
 from .emigration import compute_emigration_response
 from .labor_supply import compute_active_emtr, compute_labor_and_eti_offsets
 from .mpc import compute_demand_response, household_mpc
+from .participation import ParticipationRates, compute_participation_tax_rates
 
 Band = Literal["low", "central", "high"]
 
@@ -35,6 +36,8 @@ class BehavioralEvaluation:
     deciles: list[dict[str, Any]]
     pareto_tail: list[dict[str, Any]]
     inequality_delta: dict[str, float]
+    theta_participation_micro: dict[str, float] = field(default_factory=dict)
+    participation_change_workers: dict[str, float] = field(default_factory=dict)
 
 
 def combine_non_double_counting(theta_dom: float, theta_emig: float) -> float:
@@ -103,6 +106,8 @@ def evaluate_behavioral_reform(
     emtr_base: np.ndarray | None = None,
     compute_reform_emtr: bool = True,
     extra_wealth_rate_pp: float = 0.0,
+    ptr_base: ParticipationRates | None = None,
+    include_participation: bool = True,
 ) -> BehavioralEvaluation:
     """Evaluate reform + full low/central/high MPC, EMTR/ETI/e_L, & Top-tail emigration."""
     ref_run = pop_model.evaluate(reform)
@@ -111,6 +116,22 @@ def evaluate_behavioral_reform(
         ref_emtr = compute_active_emtr(pop_model, reform)
     else:
         ref_emtr = base_emtr
+
+    if include_participation:
+        base_ptr: ParticipationRates | None = (
+            compute_participation_tax_rates(pop_model, None)
+            if ptr_base is None
+            else ptr_base
+        )
+        if reform is not None and lever_family in ("ir", "csg"):
+            ref_ptr: ParticipationRates | None = compute_participation_tax_rates(
+                pop_model, reform
+            )
+        else:
+            ref_ptr = base_ptr
+    else:
+        base_ptr = None
+        ref_ptr = None
 
     w = base_run.weights
     # Net fiscal yield (+ = revenue gain / deficit improvement for government)
@@ -129,6 +150,8 @@ def evaluate_behavioral_reform(
     t_tot: dict[str, float] = {}
     r_beh: dict[str, float] = {}
     exits: dict[str, float] = {}
+    t_part: dict[str, float] = {}
+    d_workers: dict[str, float] = {}
 
     for band in ("low", "central", "high"):
         mpc_arr = household_mpc(
@@ -149,6 +172,8 @@ def evaluate_behavioral_reform(
             emtr_reform=ref_emtr,
             lever_family=lever_family,
             band=band,  # type: ignore[arg-type]
+            ptr_base=base_ptr,
+            ptr_reform=ref_ptr,
         )
         emig = compute_emigration_response(
             pop_model=pop_model,
@@ -169,6 +194,8 @@ def evaluate_behavioral_reform(
         t_tot[band] = round(comb, 4)
         r_beh[band] = round(r_b, 2)
         exits[band] = round(emig.emigration_exits_foyers, 1)
+        t_part[band] = round(lab.theta_ext_micro, 4)
+        d_workers[band] = round(lab.delta_participation_workers, 0)
 
     deciles, tail = _distributional_impacts(base_run, ref_run, pop_model.pop.p_mid)
     ineq_delta = {
@@ -202,4 +229,6 @@ def evaluate_behavioral_reform(
         deciles=deciles,
         pareto_tail=tail,
         inequality_delta=ineq_delta,
+        theta_participation_micro=t_part,
+        participation_change_workers=d_workers,
     )

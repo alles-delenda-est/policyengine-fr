@@ -16,6 +16,7 @@ from policyengine_fr import CountryTaxBenefitSystem, Simulation
 from policyengine_fr.behavioral import (
     BehavioralEvaluation,
     compute_active_emtr,
+    compute_participation_tax_rates,
     evaluate_behavioral_reform,
 )
 from policyengine_fr.population import SyntheticFrancePopulation, audit_calibration
@@ -62,6 +63,8 @@ def _pack_eval(
         "m_effective": ev.m_effective,
         "theta_real_micro": ev.theta_real_micro,
         "theta_eti_micro": ev.theta_eti_micro,
+        "theta_participation_micro": ev.theta_participation_micro,
+        "participation_change_workers": ev.participation_change_workers,
         "theta_emigration": ev.theta_emigration,
         "theta_total_with_emigration": ev.theta_total_with_emigration,
         "r_beh_meur": ev.r_beh_meur,
@@ -326,6 +329,7 @@ def build_snapshot_dict(
     pop_model = SyntheticFrancePopulation(year=year)
     base_run = pop_model.evaluate(None)
     emtr_base = compute_active_emtr(pop_model, None)
+    ptr_base = compute_participation_tax_rates(pop_model, None)
 
     audit = audit_calibration(year=year)
     # Remove runtime wall-clock field so snapshot SHA-256 is 100% deterministic
@@ -375,6 +379,7 @@ def build_snapshot_dict(
                 lever_family=fam,
                 emtr_base=emtr_base,
                 compute_reform_emtr=(fam in ("ir", "csg")),
+                ptr_base=ptr_base,
             )
             knot_entries.append(_pack_eval(ev, extra={"param": k}))
         levers_out[lid] = {
@@ -392,6 +397,7 @@ def build_snapshot_dict(
             lever_family="lvt",
             emtr_base=emtr_base,
             compute_reform_emtr=False,
+            ptr_base=ptr_base,
         )
         lvt_out[sc] = _pack_eval(ev)
 
@@ -413,6 +419,7 @@ def build_snapshot_dict(
                 emtr_base=emtr_base,
                 compute_reform_emtr=False,
                 extra_wealth_rate_pp=w_pp,
+                ptr_base=ptr_base,
             )
         )
         for dk, (fam, rcls, w_pp) in diag_specs.items()
@@ -516,6 +523,7 @@ def build_snapshot_dict(
                 lever_family=fam,
                 emtr_base=emtr_base,
                 compute_reform_emtr=(fam in ("ir", "csg")),
+                ptr_base=ptr_base,
             )
             presets_out[pid] = _pack_eval(ev, extra={"macro_only_levers": macro_only})
 
