@@ -33,11 +33,11 @@ labor_supply:
     tmi_11:
       eti: {low: 0.01, central: 0.20, high: 0.39}
       e_L: {low: 0.01, central: 0.15, high: 0.30}
-      source: "Cabannes, Houdré & Landais (2014, DGFiP ETI estimates)"
+      source: "Lehmann, Marical & Rioux (2013 JPubE); Cabannes, Houdré & Landais (2014, DGFiP ETI estimates)"
     tmi_30:
       eti: {low: 0.08, central: 0.20, high: 0.39}
       e_L: {low: 0.08, central: 0.15, high: 0.30}
-      source: "Cabannes, Houdré & Landais (2014, median middle-bracket ETI/e_L)"
+      source: "Lehmann, Marical & Rioux (2013 JPubE); Cabannes, Houdré & Landais (2014)"
     tmi_41_45_ex_top1:
       eti: {low: 0.15, central: 0.31, high: 0.45}
       e_L: {low: 0.10, central: 0.18, high: 0.25}
