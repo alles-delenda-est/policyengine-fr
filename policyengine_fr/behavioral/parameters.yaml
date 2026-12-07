@@ -1,5 +1,5 @@
 schema_version: "1.0.0"
-as_of: "2026-12-02"
+as_of: "2026-12-05"
 notes: >
   Empirical behavioral microsimulation parameters (low / central / high) grounded in
   French and international peer-reviewed microeconometrics. Every number has an
@@ -24,7 +24,7 @@ mpc:
   open_economy_source: "Insee & DG Trésor (modèle Mésange) short-run broad household-tax multiplier"
 
 labor_supply:
-  note: "Applied strictly to active earners (`salaire_brut > 0`); zero intensive margin on retirees/unemployed."
+  note: "Intensive margin applied to active earners (`salaire_brut > 0`); extensive (participation) margin applied to observed workers aged 18-64; zero response on retirees/unemployed."
   brackets:
     tmi_0:
       eti: {low: 0.01, central: 0.10, high: 0.20}
@@ -33,11 +33,11 @@ labor_supply:
     tmi_11:
       eti: {low: 0.01, central: 0.20, high: 0.39}
       e_L: {low: 0.01, central: 0.15, high: 0.30}
-      source: "Cabannes, Houdré & Landais (2014, DGFiP ETI estimates)"
+      source: "Lehmann, Marical & Rioux (2013 JPubE); Cabannes, Houdré & Landais (2014, DGFiP ETI estimates)"
     tmi_30:
       eti: {low: 0.08, central: 0.20, high: 0.39}
       e_L: {low: 0.08, central: 0.15, high: 0.30}
-      source: "Cabannes, Houdré & Landais (2014, median middle-bracket ETI/e_L)"
+      source: "Lehmann, Marical & Rioux (2013 JPubE); Cabannes, Houdré & Landais (2014)"
     tmi_41_45_ex_top1:
       eti: {low: 0.15, central: 0.31, high: 0.45}
       e_L: {low: 0.10, central: 0.18, high: 0.25}
@@ -46,6 +46,22 @@ labor_supply:
       eti: {low: 0.20, central: 0.50, high: 0.70}
       e_L: {low: 0.10, central: 0.15, high: 0.20}
       source: "Piketty, Saez & Stantcheva (2014 AEJ:Policy) — separates real labor e_L from total taxable income ETI"
+  participation:
+    note: >
+      Extensive (participation) margin, applied to observed workers aged 18-64 via the
+      Immervoll-Kleven-Kreiner-Saez (2007) expected-value method: d ln P = eps_ext x d ln(1 - PTR).
+      PTR uses out-of-work income = assistance only (RSA, APL, prime d'activité, family
+      benefits recomputed with the salary set to zero); unemployment insurance (ARE) excluded.
+      Decile shape follows IKKS (2007): highest for the lowest-paid, zero in deciles 9-10.
+      Central scaled so the earnings-weighted aggregate on the synthetic population is ~0.10
+      (headcount mean ~0.19, close to the IKKS average of 0.2; low ~0.09, high ~0.28), giving intensive (~0.16) + extensive (~0.10) ~ 0.25 total.
+    earnings_weighted_target: {low: 0.05, central: 0.10, high: 0.15}
+    deciles:
+      low:     [0.20, 0.20, 0.15, 0.13, 0.10, 0.08, 0.05, 0.03, 0.0, 0.0]
+      central: [0.41, 0.41, 0.31, 0.26, 0.20, 0.15, 0.10, 0.05, 0.0, 0.0]
+      high:    [0.61, 0.61, 0.46, 0.38, 0.31, 0.23, 0.15, 0.08, 0.0, 0.0]
+    ptr_floor_keep_share: 0.02
+    source: "Immervoll, Kleven, Kreiner & Saez (2007, EJ 117(516)) decile profile, average 0.2 assumed for France; Chetty, Guren, Manoli & Weber (2011, AER P&P) steady-state extensive elasticity ~0.25; Bargain, Orsini & Peichl (2014, JHR) extensive margin dominates for low incomes; Elminejad et al. (2023) total hours elasticity 0.25 (range 0.15-0.40)."
 
 emigration:
   note: "Applied to top 1% Pareto tail (`p >= 0.99`) adjusted for French situs immunity (CGI art. 965 & 164 B)."

@@ -17,6 +17,11 @@ from policyengine_fr.population.runner import (
 )
 
 from .mpc import load_behavioral_parameters
+from .participation import (
+    PARTICIPATION_FAMILIES,
+    ParticipationRates,
+    compute_participation_response,
+)
 
 Band = Literal["low", "central", "high"]
 
@@ -31,6 +36,10 @@ class LaborSupplyResponse:
     delta_labor_beh_meur: float
     active_mean_emtr_base: float
     active_mean_emtr_reform: float
+    theta_ext_micro: float = 0.0
+    theta_real_intensive_micro: float = 0.0
+    delta_participation_workers: float = 0.0
+    delta_participation_meur: float = 0.0
 
 
 def compute_active_emtr(
@@ -130,6 +139,9 @@ def compute_labor_and_eti_offsets(
     lever_family: str,
     band: Band = "central",
     extra_tax_rate_delta: np.ndarray | float = 0.0,
+    ptr_base: ParticipationRates | None = None,
+    ptr_reform: ParticipationRates | None = None,
+    r_stat_meur: float | None = None,
 ) -> LaborSupplyResponse:
     """Compute Saez-consistent domestic Laffer offsets (theta_real <= theta_eti)."""
     w = base_run.weights
@@ -177,8 +189,6 @@ def compute_labor_and_eti_offsets(
             active, d_eff_rate * ref_run.consumption.household_consumption_eur, 0.0
         )
 
-    # Marginal tax change implied on wage income
-    dtau = tau1 - tau0
     # Smooth log-linear revenue erosion/feedback weighted on active earners
     y_base = np.where(active, sal_hh, 0.0)
     # Leakage relative to static tax change:
@@ -193,20 +203,43 @@ def compute_labor_and_eti_offsets(
     tot_lost_eti = math.fsum((w * tax_change_eti_lost).tolist()) / 1e6
 
     if abs(tot_stat) < 1e-3:
-        theta_real = 0.0
-        theta_eti = 0.0
+        theta_real_intensive = 0.0
+        theta_eti_intensive = 0.0
     else:
         # Opposite sign when tax hike shrinks taxable base -> offset = -lost / tot_stat >= 0
-        theta_real = (
+        theta_real_intensive = (
             float(max(0.0, min(-tot_lost_real / tot_stat, 0.92)))
             if np.sign(tot_stat) != np.sign(tot_lost_real)
             else 0.0
         )
-        theta_eti = (
-            float(max(theta_real, min(-tot_lost_eti / tot_stat, 0.95)))
+        theta_eti_intensive = (
+            float(max(theta_real_intensive, min(-tot_lost_eti / tot_stat, 0.95)))
             if np.sign(tot_stat) != np.sign(tot_lost_eti)
             else 0.0
         )
+
+    theta_ext = 0.0
+    delta_part_workers = 0.0
+    delta_part_meur = 0.0
+
+    if ptr_base is not None and lever_family in PARTICIPATION_FAMILIES:
+        part_res = compute_participation_response(
+            pop_model=pop_model,
+            base_run=base_run,
+            ref_run=ref_run,
+            ptr_base=ptr_base,
+            ptr_reform=ptr_reform,
+            lever_family=lever_family,
+            band=band,
+            tot_stat=tot_stat,
+            r_stat_meur=r_stat_meur,
+        )
+        theta_ext = part_res.theta_ext
+        delta_part_workers = part_res.delta_workers
+        delta_part_meur = part_res.delta_revenue_meur
+
+    theta_real = min(theta_real_intensive + theta_ext, 0.92)
+    theta_eti = max(theta_real, min(theta_eti_intensive + theta_ext, 0.95))
 
     # Ensure inactive retirees/ARE reforms with near-zero active EMTR delta return clean ~0
     if lever_family in ("pensions", "are", "lvt", "ifi"):
@@ -225,4 +258,8 @@ def compute_labor_and_eti_offsets(
         delta_labor_beh_meur=tot_stat * (1.0 - theta_eti),
         active_mean_emtr_base=emtr_b_mean,
         active_mean_emtr_reform=emtr_r_mean,
+        theta_ext_micro=theta_ext,
+        theta_real_intensive_micro=theta_real_intensive,
+        delta_participation_workers=delta_part_workers,
+        delta_participation_meur=delta_part_meur,
     )

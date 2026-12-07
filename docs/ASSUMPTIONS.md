@@ -64,6 +64,7 @@
 
 - **Statutory RFR Thresholds (CSS art. L136-8 III):** 2024 (`12,230 / 15,988 / 24,813 €` + `3,265 / 4,269 / 6,623 €` per half-part) and 2025 (`12,817 / 16,755 / 26,004 €` + `3,422 / 4,474 / 6,941 €`), rates `0 / 3.8 / 6.6 / 8.3 %` CSG, `0.5 %` CRDS, `0.3 %` CASA.
 - **Known Proxy Limitation:** Evaluated on current-year `revenu_fiscal_de_reference` computed with pre-pension-CSG gross `pension_retraite` (after the floored/capped CGI art. 158-5-a 10 % allowance) to avoid circularity in year N. This slightly overstates RFR (and CEHR by `~3 %` of deductible pension CSG) for very high pensions above `250 k€`.
+- **Population Calibration Target Scope:** `calibration_targets_fr.json` targets `pensions_brutes_meur = 422,000 M€` (2025), aligned with `budget_fr_sim_test` and COR June 2026's all-in system spending (`422.2 Md€` = `14.1 %` GDP, which includes ~`21 Md€` of admin, social action & ASPA/minimum vieillesse vs ~`401 Md€` actual household pensions paid; ASPA is calibrated separately at `3,500 M€`).
 
 ### 4.4 Multi-Year Parameterisation (`Spec 0007`: 2024, 2025 & LFSS 2026 Capital Split)
 
