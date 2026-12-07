@@ -58,7 +58,7 @@
 
 - **AF *Complément dégressif* (`Bug B3`, CSS art. D521-1, al. 3):** Smooths both income thresholds via `max(0, montant_module − depassement / 12)`. Family resources sum current-year `salaire_imposable + pensions_imposables`.
 - **RSA (`Spec 0002`, CASF art. L262-1 et s.):** `(age_parent >= 25) | (nb_enfants_charge >= 1)` with dependent children `< 25`; `rsa_montant_forfaitaire` `607.75 / 635.71 / 646.52 €` + R262-1 weights (`+40 %` from 3rd child) and *RSA majoré*; `rsa_base_ressources` counts `/ 12` of net wages, net pensions, alimony received, capital, and net rents, plus unmodulated Tranche-1 base AF (excl. age majoration) and `min(asf, 0.225 × BMAF × nb_enfants)`.
-- **Prime d'activité (`Spec 0009`, CSS art. L841-1 et s.):** `595.25 / 622.63 / 633.21 €`, `61 %` activity slope, individual bonification (`59 → 120 × SMIC_horaire` evaluated on Jan 1, max `0.29101 × base`), netting `ppa_non_bonifiee`, `15 €/month` floor.
+- **Prime d'activité (`Spec 0009`, CSS art. L841-1 et s.):** `595.25 / 622.63 / 633.21 €`, `61 %` activity slope (`59,85 %` from 1 April 2025, décret 2025-292), individual bonification (`59 → 120 × SMIC_horaire` evaluated on Jan 1, max `0.29101 × base`), netting `ppa_non_bonifiee`, `15 €/month` floor.
 
 ### 4.3 Retirement Pensions, RFR & Banded CSG/CRDS/CASA (`Specs 0005, 0006`)
 
@@ -94,6 +94,22 @@ All 25 rows in `tests/fixtures/oracle_values.yaml` have `official != null` (`0` 
 | `reduction_generale` (2024) | `openfisca-france` `175.0.45` | 1 (`Δ = 0.00 €`) | Full-time SMIC baseline; gross `cotisations_patronales`, **2025**, pensions/CSG, patrimonial/IFI, and **reforms** have YAML/property tests only (no automated oracle rows yet). |
 
 ---
+
+### 4.7 What the synthetic-population calibration audit does and does not validate
+
+`policyengine_fr.population.runner.audit_calibration` (exported as
+`calibration_audit` in `microsim-snapshot.json`) reports two kinds of check:
+
+- **`hard_checks`** — the aggregates the household weights are *raked to* (IR,
+  CSG, CEHR, IFI, PFU top tail, land base, household count…). Near-zero error
+  there only shows that the raking converged; it is **not** out-of-sample
+  validation. In particular, wealth, capital income, rents and gains are
+  generated as stylised multiples of income, so IFI/CEHR yields match through the
+  weights rather than through a realistic wealth distribution.
+- **`distributional_checks`** (Gini, poverty rate, D9/D1) and any aggregate that
+  is not a raking target — these are the genuine tests against independent data.
+
+Report population results with that distinction in mind.
 
 ## 5. Interactive Studio UI Architecture & Design Assumptions (`feat/ui-studio`, PR #33)
 

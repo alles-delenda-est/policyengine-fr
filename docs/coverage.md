@@ -70,7 +70,8 @@ employer `cout_du_travail`.
   single; doubled for couples).
 - **PFU & patrimonial levies (`pfu_ir`, `prelevements_sociaux_patrimoine`,
   `impot_plus_values_immobilieres`)** — 12,8 % flat IR on `revenus_capital`, 19 %
-  IR on `plus_values_immobilieres`, and social levies of 17,2 % in 2024–2025
+  IR plus the art. 1609 nonies G surtax on `plus_values_immobilieres` (separate
+  IR / social-levy bases from gross gain and holding period), and social levies of 17,2 % in 2024–2025
   (18,6 % on `revenus_capital` from 2026-01-01 per LFSS 2026 art. 12, while
   `revenus_fonciers_nets` and `plus_values_immobilieres` stay at 17,2 %).
 - **IFI (`ifi`)** — 30 % principal-residence abatement, strict `> 1 300 000 €`
@@ -102,7 +103,7 @@ employer `cout_du_travail`.
   dependent-child eligibility (art. L262-4), and 6 €/month minimum payment
   threshold (art. R262-39).
 - **Prime d'activité (`prime_activite`)** — `ppa_montant_forfaitaire`, individual
-  `ppa_bonification` ramping linearly between 59 and 120 hourly SMIC, 61 % slope
+  `ppa_bonification` ramping linearly between 59 and 120 hourly SMIC, 61 % slope (59,85 % from 1 April 2025)
   on professional income, `ppa_forfait_logement`, netting off non-bonified RSA,
   and 15 €/month minimum payment threshold.
 - **Housing benefits (`apl`, `apl_base_ressources`)** — ordinary metropolitan
@@ -173,10 +174,18 @@ enumerated below and mirrored 1-for-1 under `simplifications:` in
    assigns single-declarant parts (1,5 or 2 with `parent_isole`).
 8. **AF means-testing uses current-year (N) `salaire_imposable + pensions_imposables`
    instead of N-2.** Both the 3-tranche modulation and *complément dégressif*
-   (CSS art. D521-1) read current-year family `salaire_imposable` and
-   `pensions_imposables` rather than N-2 *revenu net catégoriel* (CSS art.
-   R532-3, omitting rental income). Shared custody (*garde alternée*), the
-   age-20 flat allowance, and minimum payment floor are not modelled.
+   (CSS art. D521-1) read the current-year `salaire_imposable` and
+   `pensions_imposables` of the parents only (allocataire and partner — children's
+   own earnings are excluded, as in CSS art. R532-3 / D553-1; the foyer-level
+   `pensions_imposables` is shared equally among the foyer's *declarant* parents,
+   so a parent attached as *personne à charge* to another foyer counts no pension,
+   and a dependent child's own retirement pension inside the parents' foyer is
+   still counted) rather than N-2
+   *revenu net catégoriel* (omitting rental income). Shared custody (*garde
+   alternée*), the age-20 flat allowance, and minimum payment floor are not
+   modelled, nor is the dependent-child earnings test (a child earning more than
+   55 % of the SMIC × 169 h a month stops being *à charge*, CSS art. R512-2): a
+   working child always counts as a dependent.
 9. **ASF is computed at the family total on a single-parent proxy.** Eligibility
    is inferred solely from `nb_parents == 1`, and the differential offset
    (`max(asf_pleine - pension/12, 0)`) is netted at the family level rather than
@@ -211,8 +220,14 @@ enumerated below and mirrored 1-for-1 under `simplifications:` in
     `2026-01-01` (*produits de placement* effective date under LFSS 2026 art. 12
     II, whereas roll-assessed securities gains shifted on 2025 income); *régime
     réel* rental losses do not offset global income (10 700 € cap, CGI art. 156,
-    I, 3°); and `plus_values_immobilieres` is entered net of holding-period
-    tapers (CGI art. 150 VC) and omits the art. 1609 nonies G surtax.
+    I, 3°); real-estate gains entered as `plus_value_immobiliere_brute` +
+    `duree_detention_plus_value` get separate IR and social-levy bases (CGI art.
+    150 VC tapers: exempt after 22 and 30 years) and the art. 1609 nonies G
+    surtax, assessed on equal shares between declarants (even for one
+    spouse's separate property), assuming one sale per
+    year and not distinguishing building land (excluded from the surtax); when
+    only the net `plus_values_immobilieres` is entered (synthetic population,
+    Studio) it is also used as the social-levy base.
 14. **CEHR omits exceptional-income quotient smoothing and IFI omits the 75 % cap.**
     CEHR (CGI art. 223 sexies) is evaluated on current RFR without
     exceptional-income smoothing, and IFI models the 30 % principal-residence

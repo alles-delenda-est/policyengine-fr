@@ -85,7 +85,10 @@ def test_s1_4_pass_csg_abatement_cap_continuity(year: str, pass_4: float):
 def test_s2_smic_fillon_and_employer_thresholds(effectif: int):
     """S2: Ex-Fillon `reduction_generale` stays >=0, disappears at 1.6 SMIC, cout_du_travail >= brut."""
     smic_24 = 12.0 * 11.65 * 151.67
-    for anchor in (smic_24, 1.6 * smic_24, 2.5 * smic_24, 3.5 * smic_24):
+    # Maladie / famille reduced-rate cliffs use the SMIC frozen at 31/12/2023
+    # (11,52 €/h, décret n° 2023-1329), not the current 11,65 €/h.
+    smic_ref_24 = 12.0 * 11.52 * 151.67
+    for anchor in (smic_24, 1.6 * smic_24, 2.5 * smic_ref_24, 3.5 * smic_ref_24):
         grid = [anchor + d for d in DELTAS]
         sim = _single_earner_vec(grid, effectif=effectif, year="2024")
         red = np.asarray(sim.calculate("reduction_generale", "2024"), dtype=float)

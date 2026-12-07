@@ -119,6 +119,10 @@ def make_lvt_shift_reform(
             self.modify_parameters(_modify_params)
             self.neutralize_variable("taxe_fonciere")
             self.neutralize_variable("taxe_habitation_residence_secondaire")
+            if replace_gains:
+                # S2+ replaces all taxation of real-estate gains (IR 19 %, PS, and
+                # the art. 1609 nonies G surtaxe, which LVTShift's yields predate).
+                self.neutralize_variable("surtaxe_plus_values_immobilieres")
             if replace_ifi:
                 self.neutralize_variable("ifi")
             if replace_rents:
@@ -197,7 +201,9 @@ def make_lvt_shift_reform(
                         pv = (
                             0
                             if replace_gains
-                            else foyer_fiscal("plus_values_immobilieres", period)
+                            else foyer_fiscal(
+                                "plus_values_immobilieres_base_ps", period
+                            )
                         )
                         p = parameters(period).gov.urssaf.patrimoine
                         return (

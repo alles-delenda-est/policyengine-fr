@@ -21,6 +21,7 @@ dependencies = [
     "policyengine_core>=3.23.6,<4",
     "numpy",
     "pandas>=2.2.0",
+    "limits>=5.8,<6",
     "pytest",
 ]
 

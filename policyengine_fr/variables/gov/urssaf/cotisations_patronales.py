@@ -9,7 +9,8 @@ class cotisations_patronales(Variable):
     documentation = (
         "Cotisations sociales patronales brutes (avant réduction générale "
         "dégressive, spec 0008), secteur privé régime général :\n"
-        "- maladie avec bandeau bas salaires (7 % jusqu'à 2,5 SMIC en 2024 / "
+        "- maladie avec bandeau bas salaires (seuils calculés sur le SMIC gelé au "
+        "31 décembre N-1 : 11,52 €/h en 2024 ; 7 % jusqu'à 2,5 SMIC en 2024 / "
         "2,25 SMIC en 2025, 13 % au-delà),\n"
         "- allocations familiales avec bandeau (3,45 % jusqu'à 3,5 SMIC en "
         "2024 / 3,3 SMIC en 2025, 5,25 % au-delà),\n"
@@ -45,20 +46,26 @@ class cotisations_patronales(Variable):
         rg = parameters(period).gov.urssaf.reduction_generale
         pass_annuel = parameters(period).gov.urssaf.plafond_securite_sociale
         smic = parameters(period).gov.smic
-        smic_annuel = smic.horaire_brut * smic.heures_mensuelles * 12
 
         tranche_1 = min_(brut, pass_annuel)
         tranche_2 = min_(max_(brut - pass_annuel, 0), 7 * pass_annuel)
         tranches_1_2 = min_(brut, 8 * pass_annuel)
         plafond_4_pass = min_(brut, 4 * pass_annuel)
 
+        # Seuils des taux réduits maladie / famille : SMIC de référence gelé au
+        # 31 décembre N-1 (LFSS 2024, décret n° 2023-1329) — 11,52 €/h en 2024,
+        # et non le SMIC courant. Le plancher « 2 SMIC courants » n'est pas
+        # contraignant (2 × 21 203 € < 2,5 × 20 966 €) et n'est pas modélisé.
+        smic_annuel_reference = (
+            cp.smic_horaire_reference_taux_reduits * smic.heures_mensuelles * 12
+        )
         taux_maladie = where(
-            brut <= cp.maladie_seuil_smic * smic_annuel,
+            brut <= cp.maladie_seuil_smic * smic_annuel_reference,
             cp.maladie_taux_reduit,
             cp.maladie_taux_plein,
         )
         taux_famille = where(
-            brut <= cp.famille_seuil_smic * smic_annuel,
+            brut <= cp.famille_seuil_smic * smic_annuel_reference,
             cp.famille_taux_reduit,
             cp.famille_taux_plein,
         )

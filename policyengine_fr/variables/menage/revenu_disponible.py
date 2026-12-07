@@ -18,7 +18,7 @@ class revenu_disponible(Variable):
         "    revenu_disponible =\n"
         "        salaire_brut + pension_retraite + pensions_alimentaires_percues\n"
         "        + revenus_capital + max(revenus_fonciers_bruts − charges_foncieres_reelles, 0)\n"
-        "        + plus_values_immobilieres\n"
+        "        + plus_value_immobiliere_realisee\n"
         "        − cotisations_salariales − csg − crds\n"
         "        − csg_retraite − crds_retraite − casa_retraite\n"
         "        − impot_revenu − cehr − pfu_ir − impot_plus_values_immobilieres\n"
@@ -72,7 +72,7 @@ class revenu_disponible(Variable):
             )
             / membres_foyer
         )
-        plus_values_immo = sum_foyer("plus_values_immobilieres")
+        plus_values_immo = sum_foyer("plus_value_immobiliere_realisee")
 
         impot_revenu = sum_foyer("impot_revenu")
         cehr = sum_foyer("cehr")

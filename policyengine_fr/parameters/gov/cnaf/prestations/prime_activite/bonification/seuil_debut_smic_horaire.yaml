@@ -5,5 +5,5 @@ metadata:
   unit: hour
   label: Seuil d'entrée de la bonification individuelle PPA (en heures de SMIC)
   reference:
-    - title: Article D843-2 du Code de la sécurité sociale (Décret n° 2018-1197 du 21 décembre 2018)
+    - title: Article D843-2 du Code de la sécurité sociale (Décret n° 2018-1197 du 21 décembre 2018) — modifié à compter du 1er avril 2026 par le décret n° 2026-222 (seuils 59 à 138 × SMIC, maximum 37,7 % du montant forfaitaire) ; valeurs 2026 non encore paramétrées
       href: https://www.legifrance.gouv.fr/codes/article_lc/LEGIARTI000037850516

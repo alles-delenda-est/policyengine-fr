@@ -313,3 +313,55 @@
     # pension déclarée = 105 000 × (1 − 5,9 %) = 98 805 ; pensions_imposables = 98 805 − 4 399 = 94 406 €
     # 74 966 < 94 406 <= 99 922 -> tranche 2 (demi-taux) : 142,6976 × 0,5 = 71,3488 €
     allocations_familiales: 71.3488
+
+# --- Base ressources : allocataire et conjoint uniquement (CSS R532-3 / D553-1) ---
+# Les revenus propres d'un enfant à charge ne sont pas des ressources du foyer AF.
+
+- name: Couple, enfants de 17 et 10 ans, l'aîné gagne 20 000 €/an — ses revenus ne comptent pas (taux plein)
+  absolute_error_margin: 0.01
+  period: 2024-06
+  input:
+    individus:
+      parent_1: {age: 45, salaire_brut: {"2024": 85_000}}
+      parent_2: {age: 43}
+      enfant_1: {age: 17, salaire_brut: {"2024": 20_000}}
+      enfant_2: {age: 10}
+    familles:
+      famille_1: {parents: [parent_1, parent_2], enfants: [enfant_1, enfant_2]}
+  output:
+    # ressources des parents = salaire imposable 63 043,53 € < plafond tranche 1 (2 enfants)
+    # -> taux plein : 0,32 × 466,44 = 149,26 (avant correction : 74,63, revenus de l'enfant comptés)
+    allocations_familiales: 149.2608
+
+- name: Contrôle — une pension perçue par un parent reste dans la base ressources (demi-taux)
+  absolute_error_margin: 0.01
+  period: 2024-06
+  input:
+    individus:
+      parent_1: {age: 45, salaire_brut: {"2024": 85_000}}
+      parent_2: {age: 43, pension_retraite: {"2024": 20_000}}
+      enfant_1: {age: 17}
+      enfant_2: {age: 10}
+    foyers_fiscaux:
+      foyer_1: {declarants: [parent_1, parent_2], personnes_a_charge: [enfant_1, enfant_2]}
+    familles:
+      famille_1: {parents: [parent_1, parent_2], enfants: [enfant_1, enfant_2]}
+  output:
+    # 63 043,53 + pensions imposables 16 938 = 79 981,53 € > plafond tranche 1 -> 0,5 × 149,2608
+    allocations_familiales: 74.6304
+
+- name: Pension d'un parent sans foyer fiscal saisi — comptée en entier (enfants déclarants par défaut exclus du partage)
+  absolute_error_margin: 0.01
+  period: 2024-06
+  input:
+    individus:
+      parent_1: {age: 45, salaire_brut: {"2024": 85_000}}
+      parent_2: {age: 43, pension_retraite: {"2024": 20_000}}
+      enfant_1: {age: 17}
+      enfant_2: {age: 10}
+    familles:
+      famille_1: {parents: [parent_1, parent_2], enfants: [enfant_1, enfant_2]}
+  output:
+    # sans `foyers_fiscaux`, le moteur crée un foyer unique où chacun est « déclarant » :
+    # la pension doit rester attribuée aux seuls parents -> même demi-taux que le cas contrôle
+    allocations_familiales: 74.6304
