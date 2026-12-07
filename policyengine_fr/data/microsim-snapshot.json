@@ -174,8 +174,8 @@
       }
     ],
     "wedges_meur": {
-      "apl_note": "Aides personnelles au logement (~16 Md€, DREES/CNAF) désormais modélisées dans le noyau statutaire (`apl`, secteur locatif ordinaire, hors colocation/foyers/RLS) ; répartition géographique MVP provisoire (25 % zone 1, 50 % zone 2, 25 % zone 3) par (slice_idx + arch_idx) % 4.",
-      "apl_unmodeled_proxy_meur": 16000.0,
+      "apl_note": "Aides personnelles au logement : total de référence ~16 Md€ (DREES/CNAF, `apl_total_reference_meur`), désormais modélisées dans le noyau statutaire (`apl`, secteur locatif ordinaire) ; le résidu non modélisé (colocation, foyers, réduction de loyer de solidarité) vaut ce total moins `baseline.aggregates_meur.apl_meur`, soit ~3 Md€ ; répartition géographique MVP provisoire (25 % zone 1, 50 % zone 2, 25 % zone 3) par (slice_idx + arch_idx) % 4.",
+      "apl_total_reference_meur": 16000.0,
       "corporate_land_share": 0.312,
       "corporate_land_wealth_meur": 1901000.0,
       "csg_jeux_out_of_scope_meur": 687.0,
@@ -536,8 +536,8 @@
       "rsa": 2567.0
     },
     "wedges_meur": {
-      "apl_note": "Aides personnelles au logement (~16 Md€, DREES/CNAF) désormais modélisées dans le noyau statutaire (`apl`, secteur locatif ordinaire, hors colocation/foyers/RLS) ; répartition géographique MVP provisoire (25 % zone 1, 50 % zone 2, 25 % zone 3) par (slice_idx + arch_idx) % 4.",
-      "apl_unmodeled_proxy_meur": 16000.0,
+      "apl_note": "Aides personnelles au logement : total de référence ~16 Md€ (DREES/CNAF, `apl_total_reference_meur`), désormais modélisées dans le noyau statutaire (`apl`, secteur locatif ordinaire) ; le résidu non modélisé (colocation, foyers, réduction de loyer de solidarité) vaut ce total moins `baseline.aggregates_meur.apl_meur`, soit ~3 Md€ ; répartition géographique MVP provisoire (25 % zone 1, 50 % zone 2, 25 % zone 3) par (slice_idx + arch_idx) % 4.",
+      "apl_total_reference_meur": 16000.0,
       "corporate_land_share": 0.312,
       "corporate_land_wealth_meur": 1901000.0,
       "csg_jeux_out_of_scope_meur": 687.0,
@@ -5695,6 +5695,166 @@
         "central": 0.0001,
         "high": 0.0003,
         "low": 0.0001
+      }
+    },
+    "S2_IFI": {
+      "deciles": [
+        {
+          "eur_mo": -0.1,
+          "eur_yr": -1.17,
+          "households": 2594306.0,
+          "id": "D1",
+          "pct_ndv": -0.007,
+          "total_meur": -3.05
+        },
+        {
+          "eur_mo": -3.23,
+          "eur_yr": -38.74,
+          "households": 3836843.0,
+          "id": "D2",
+          "pct_ndv": -0.19,
+          "total_meur": -148.63
+        },
+        {
+          "eur_mo": -17.04,
+          "eur_yr": -204.42,
+          "households": 3987066.0,
+          "id": "D3",
+          "pct_ndv": -0.713,
+          "total_meur": -815.05
+        },
+        {
+          "eur_mo": -27.24,
+          "eur_yr": -326.89,
+          "households": 3641579.0,
+          "id": "D4",
+          "pct_ndv": -0.999,
+          "total_meur": -1190.39
+        },
+        {
+          "eur_mo": -40.18,
+          "eur_yr": -482.12,
+          "households": 3097775.0,
+          "id": "D5",
+          "pct_ndv": -1.292,
+          "total_meur": -1493.49
+        },
+        {
+          "eur_mo": -47.14,
+          "eur_yr": -565.63,
+          "households": 2875748.0,
+          "id": "D6",
+          "pct_ndv": -1.387,
+          "total_meur": -1626.61
+        },
+        {
+          "eur_mo": -74.75,
+          "eur_yr": -897.01,
+          "households": 2564717.0,
+          "id": "D7",
+          "pct_ndv": -2.013,
+          "total_meur": -2300.57
+        },
+        {
+          "eur_mo": -87.16,
+          "eur_yr": -1045.93,
+          "households": 2614914.0,
+          "id": "D8",
+          "pct_ndv": -1.87,
+          "total_meur": -2735.02
+        },
+        {
+          "eur_mo": -107.67,
+          "eur_yr": -1292.0,
+          "households": 2884545.0,
+          "id": "D9",
+          "pct_ndv": -1.972,
+          "total_meur": -3726.84
+        },
+        {
+          "eur_mo": -122.36,
+          "eur_yr": -1468.32,
+          "households": 3602506.0,
+          "id": "D10",
+          "pct_ndv": -1.24,
+          "total_meur": -5289.64
+        }
+      ],
+      "emigration_exits_foyers": {
+        "central": 37.4,
+        "high": 89.8,
+        "low": 15.0
+      },
+      "inequality_delta": {
+        "d9_d1_delta": -0.0506,
+        "gini_delta": -0.00105,
+        "poverty_pp_delta": -0.255
+      },
+      "lever_family": "lvt",
+      "m_effective": {
+        "central": 0.2689,
+        "high": 0.3608,
+        "low": 0.1934
+      },
+      "pareto_tail": [
+        {
+          "eur_mo": 5.49,
+          "eur_yr": 65.88,
+          "households": 884520.0,
+          "id": "Top 1%",
+          "pct_ndv": 0.032,
+          "total_meur": 58.27
+        },
+        {
+          "eur_mo": 3419.58,
+          "eur_yr": 41034.96,
+          "households": 30237.0,
+          "id": "Top 0.1%",
+          "pct_ndv": 4.316,
+          "total_meur": 1240.78
+        },
+        {
+          "eur_mo": 7426.24,
+          "eur_yr": 89114.84,
+          "households": 6378.0,
+          "id": "Top 0.01%",
+          "pct_ndv": 4.661,
+          "total_meur": 568.36
+        },
+        {
+          "eur_mo": 14866.59,
+          "eur_yr": 178399.08,
+          "households": 666.0,
+          "id": "Top 0.001%",
+          "pct_ndv": 5.497,
+          "total_meur": 118.83
+        }
+      ],
+      "r_beh_meur": {
+        "central": 19328.0,
+        "high": 19326.22,
+        "low": 19328.77
+      },
+      "r_stat_meur": 19329.27,
+      "theta_emigration": {
+        "central": 0.0001,
+        "high": 0.0002,
+        "low": 0.0
+      },
+      "theta_eti_micro": {
+        "central": 0.0,
+        "high": 0.0,
+        "low": 0.0
+      },
+      "theta_real_micro": {
+        "central": 0.0,
+        "high": 0.0,
+        "low": 0.0
+      },
+      "theta_total_with_emigration": {
+        "central": 0.0001,
+        "high": 0.0002,
+        "low": 0.0
       }
     },
     "S3": {
