@@ -390,7 +390,7 @@ def build_snapshot_dict(
 
     # LVT Shift scenarios
     lvt_out: dict[str, Any] = {}
-    for sc in ("S1", "S2", "S3", "S3_IFI"):
+    for sc in ("S1", "S2", "S2_IFI", "S3", "S3_IFI"):
         ev = evaluate_behavioral_reform(
             pop_model=pop_model,
             base_run=base_run,
