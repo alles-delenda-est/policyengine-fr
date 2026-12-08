@@ -1,0 +1,1 @@
+Daily watch workflow (`lvt-yields-watch.yml`) and `scripts/check_lvt_yields.py`: compares LVTShift's live `yields.json` with the pinned `lvt_yields.json` and opens one issue on drift, mirroring budget_fr_sim_test. Read-only; updating the pin stays a reviewed PR.
