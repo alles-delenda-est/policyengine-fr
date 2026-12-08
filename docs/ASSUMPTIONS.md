@@ -112,6 +112,22 @@ All 25 rows in `tests/fixtures/oracle_values.yaml` have `official != null` (`0` 
 
 Report population results with that distinction in mind.
 
+### 4.8 Rent incidence: rents held fixed (first-round statutory incidence)
+
+Rents (`loyer`) are inputs that no reform changes. Every reform touching APL or
+landlords' taxes is therefore read with **0 % pass-through to rents**: an APL cut
+falls wholly on the tenant, and the S3/S3_IFI removal of IR and social levies on
+net rents (`policyengine_fr.reforms.lvt_shift`) stays wholly with the landlord.
+This is a modelling choice, not an empirical estimate. LVTShift's research note
+(`lvtshift-fr/docs/research/apl-rent-incidence.md`, 26 Oct 2026) puts APL-to-rent
+pass-through at **0.45 (0.2–0.8)** over 3–8 years (Fack 2005 DD with controls,
+Grislain-Letrémy & Trevien, Collinson & Ganong, Nordic and NZ studies), and
+landlord rental-income-tax pass-through at **0.10 short run, 0.3 at 5 years,
+0.5 long run (0.25–0.75)**, with the land-rent share capitalised into prices.
+Beyond the short run, decile results for these reforms overstate tenants' gains
+or losses, and understate landlords'. Simplification 20 in `docs/coverage.md`
+(cross-repo audit 2026-12-04 §3.3).
+
 ## 5. Interactive Studio UI Architecture & Design Assumptions (`feat/ui-studio`, PR #33)
 
 1. **Zero-Extra-Dependency Python Microsimulation Server (`policyengine_fr/studio.py`):**

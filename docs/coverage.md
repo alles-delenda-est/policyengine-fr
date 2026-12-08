@@ -297,6 +297,20 @@ enumerated below and mirrored 1-for-1 under `simplifications:` in
     schedules are omitted ; benefits attach solely to the `personne_de_reference`'s
     family and `zone_apl` values outside `{1, 2, 3}` fall back to Zone 2.
 
+20. **Rents are fixed inputs: first-round statutory incidence only (0 % pass-through
+    to rents).** `loyer` is never changed by a reform. A change in APL, or in
+    landlords' taxes (S3/S3_IFI removal of IR and social levies on rents in
+    `policyengine_fr.reforms.lvt_shift`, taxe foncière, land value tax), is
+    therefore assumed to pass 0 % into rents: the whole gain or loss stays with
+    the tenant receiving APL or with the landlord. LVTShift's research note
+    (`lvtshift-fr/docs/research/apl-rent-incidence.md`) estimates APL-to-rent
+    pass-through at 0.45 (range 0.2–0.8) over 3–8 years, and landlord
+    rental-income-tax pass-through at 0.10 in the short run, 0.3 at 5 years and
+    0.5 in the long run (range 0.25–0.75); the share falling on land rent is
+    capitalised into land prices rather than passed into rents. Decile results
+    for reforms that touch APL or landlords' taxes therefore overstate tenants'
+    gains (or losses) beyond the short run.
+
 ---
 
 ## ❌ What is missing from the tax-benefit system

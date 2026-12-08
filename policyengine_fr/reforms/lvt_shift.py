@@ -26,6 +26,11 @@ are not refunded: the 2025 microsimulation shows a net household tax increase of
 LVTShift's equal-yield parcel analysis. Read decile results as "LVT minus the
 modelled property taxes", not as an equal-yield swap (cross-repo audit
 2026-12-04 §2.3).
+
+Rents are held fixed (0 % pass-through): the S3 gain on rental income stays with
+landlords, and no LVT or property-tax change reaches tenants' rents. LVTShift's
+research note estimates long-run landlord-tax pass-through at ~0.5 (APL ~0.45);
+see `docs/ASSUMPTIONS.md` §4.8 and simplification 20 in `docs/coverage.md`.
 """
 
 from __future__ import annotations
