@@ -24,7 +24,7 @@ def test_studio_metadata_exposes_policies_variables_and_lvt():
     assert meta["years"] == ["2024", "2025"]
     for section in ("modelled", "not_modelled", "simplifications"):
         assert all(isinstance(item, str) for item in meta["policies"][section])
-    assert len(meta["policies"]["simplifications"]) == 20
+    assert len(meta["policies"]["simplifications"]) == 21
     assert "revenu_disponible" in meta["variables"]
     assert "droits_mutation_annualises" in meta["variables"]
     assert "apl" in meta["variables"]
