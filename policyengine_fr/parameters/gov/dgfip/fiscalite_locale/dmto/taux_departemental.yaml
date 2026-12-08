@@ -1,0 +1,12 @@
+description: Taux départemental de droit commun des droits de mutation à titre onéreux (DMTO) sur les
+  mutations d'immeubles à titre onéreux (4,50 % en 2024–2025 ; relèvement maximal autorisé à 5,00 %
+  par la LFI 2025 art. 116 appliqué au 1er janvier suivant selon la convention annuelle).
+values:
+  2024-01-01: 0.045
+  2026-01-01: 0.05
+metadata:
+  unit: /1
+  label: Taux départemental des DMTO immobiliers
+  reference:
+  - title: Article 1594 D du Code général des impôts (LFI 2025, art. 116)
+    href: https://www.legifrance.gouv.fr/codes/article_lc/LEGIARTI000051193888

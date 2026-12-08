@@ -97,6 +97,26 @@ def test_lvt_s1_replaces_tf_and_thrs_with_land_value_tax():
     assert delta_rd == pytest.approx(2_060.0 + 515.0 - 1_100.0, abs=0.05)
 
 
+def test_lvt_s1_neutralizes_annualised_dmto_on_real_estate_owner():
+    sit = _owner_situation(
+        tf_locale=2_000,
+        thrs_locale=500,
+        terrain=100_000,
+        patrimoine_autre=300_000,
+    )
+    base = Simulation(situation=sit)
+    ref = Simulation(situation=sit, reform=make_lvt_shift_reform("S1"))
+
+    dmto_base = float(base.calculate("droits_mutation_annualises", "2024")[0])
+    assert dmto_base == pytest.approx(540.02, abs=0.1)
+    assert float(ref.calculate("droits_mutation_annualises", "2024")[0]) == 0.0
+
+    delta_rd = float(ref.calculate("revenu_disponible", "2024")[0]) - float(
+        base.calculate("revenu_disponible", "2024")[0]
+    )
+    assert delta_rd == pytest.approx(2_060.0 + 515.0 + dmto_base - 1_100.0, abs=0.1)
+
+
 def test_lvt_s3_ifi_removes_ifi_gains_and_rental_taxes_but_keeps_pfu():
     sit = _owner_situation(
         tf_locale=3_000,

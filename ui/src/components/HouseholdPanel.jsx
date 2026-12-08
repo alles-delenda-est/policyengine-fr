@@ -678,9 +678,9 @@ export default function HouseholdPanel({
             {reforms.lvt_scenario !== 'OFF' && (
               <>
               <p className="pe-muted-note">
-                Les taux TVTN financent aussi la suppression des droits de mutation (DMTO,
-                ≈ 28 % du rendement en S1), qui n’apparaît pas dans le calcul du ménage : le gain
-                des ménages qui achètent un logement est donc sous-estimé.
+                Les taux TVTN financent aussi la suppression des droits de mutation (DMTO),
+                estimés en régime permanent à 5,81 % × 3,1 %/an sur le patrimoine immobilier
+                déclaré (RP + autre) et annulés dans les scénarios S1 à S3_IFI.
               </p>
               <div className="pe-field">
                 <div className="pe-field-header">

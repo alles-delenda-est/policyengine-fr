@@ -18,14 +18,13 @@ equal-yield replacement scenarios (spec 0005 of LVTShift and `LVT_MODULE` of
 Not revenue-neutral for households. The rates are LVTShift's *national*
 equal-yield rates (all landowners, including companies, replacing TFPB, TFPNB,
 the TF annex levies, THRS and DMTO). Here they are applied in full to household
-land (`valeur_terrain_imposable`, ~4 221 Md€ -> ~46 Md€ in S1) while only the
-taxes this package models are removed (household `taxe_fonciere_locale` and
-`thrs_locale`, ~23 Md€). DMTO and the TF annex levies are not modelled, so they
-are not refunded: the 2025 microsimulation shows a net household tax increase of
-~20.6 Md€ in S1 (~14.4 Md€ in S3), i.e. ~650 €/household/yr more than in
-LVTShift's equal-yield parcel analysis. Read decile results as "LVT minus the
-modelled property taxes", not as an equal-yield swap (cross-repo audit
-2026-12-04 §2.3).
+land (`valeur_terrain_imposable`, ~4 221 Md€ -> ~46 Md€ in S1) while
+modelled household `taxe_fonciere`, `taxe_habitation_residence_secondaire` (~22.6 Md€),
+and annualised `droits_mutation_annualises` (~13.8 Md€) are removed; the
+remaining gap (~8.9 Md€ in S1, ~2.6 Md€ in S3, ~1.9 Md€ in S3_IFI) comes from
+uncalibrated household TFPB/TF annexes vs the 68.8 % household share of
+national property taxes and corporate/household land incidence shift
+(cross-repo audit 2026-12-04 §2.3 & §3.3).
 """
 
 from __future__ import annotations
@@ -119,6 +118,7 @@ def make_lvt_shift_reform(
             self.modify_parameters(_modify_params)
             self.neutralize_variable("taxe_fonciere")
             self.neutralize_variable("taxe_habitation_residence_secondaire")
+            self.neutralize_variable("droits_mutation_annualises")
             if replace_gains:
                 # S2+ replaces all taxation of real-estate gains (IR 19 %, PS, and
                 # the art. 1609 nonies G surtaxe, which LVTShift's yields predate).

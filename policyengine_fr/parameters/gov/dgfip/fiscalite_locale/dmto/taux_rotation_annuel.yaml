@@ -1,0 +1,11 @@
+description: Taux de rotation annuel moyen du parc immobilier résidentiel des ménages (~950 000
+  transactions annuelles en moyenne 2021–2025 sur ~30,5 millions de logements, soit 3,1 %/an),
+  utilisé pour annualiser la charge attendue de DMTO en régime permanent.
+values:
+  2024-01-01: 0.031
+metadata:
+  unit: /1
+  label: Taux de rotation annuel moyen du patrimoine immobilier des ménages (3,1 %/an)
+  reference:
+  - title: IGEDD / CGEDD — Séries longues sur l'immobilier (Jacques Friggit) & Notaires de France
+    href: https://www.cgedd.fr/prix-immobilier-friggit.html

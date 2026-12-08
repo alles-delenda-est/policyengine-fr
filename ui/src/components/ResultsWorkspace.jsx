@@ -150,6 +150,7 @@ function OverviewWaterfall({ result, periodMode }) {
       { key: 'pension_retraite_nette', label: 'Pension de retraite nette' },
       { key: 'taxe_fonciere', label: 'Taxe foncière' },
       { key: 'taxe_habitation_residence_secondaire', label: 'TH résidence secondaire' },
+      { key: 'droits_mutation_annualises', label: 'DMTO annualisés' },
       { key: 'ifi', label: 'IFI' },
       { key: 'impot_plus_values_immobilieres', label: 'IR plus-values immo.' },
       { key: 'prelevements_sociaux_patrimoine', label: 'Prélèvements sociaux patrimoine' },
@@ -298,6 +299,7 @@ function OverviewWaterfall({ result, periodMode }) {
                 active.ifi +
                 active.taxe_fonciere +
                 active.taxe_habitation_residence_secondaire +
+                active.droits_mutation_annualises +
                 active.taxe_valeur_sol >
                 0 && (
                 <div>
@@ -311,6 +313,7 @@ function OverviewWaterfall({ result, periodMode }) {
                           active.ifi +
                           active.taxe_fonciere +
                           active.taxe_habitation_residence_secondaire +
+                          active.droits_mutation_annualises +
                           active.taxe_valeur_sol,
                         periodMode
                       )

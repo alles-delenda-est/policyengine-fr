@@ -203,6 +203,7 @@ FAMILLE_MONTH_SUM_VARS = (
 MENAGE_VARS = (
     "taxe_fonciere",
     "taxe_habitation_residence_secondaire",
+    "droits_mutation_annualises",
     "taxe_valeur_sol",
     "revenu_disponible",
 )
@@ -505,6 +506,7 @@ def _extract_metrics(
         + foyer_vals["ifi"]
         + men_vals["taxe_fonciere"]
         + men_vals["taxe_habitation_residence_secondaire"]
+        + men_vals["droits_mutation_annualises"]
         + men_vals["taxe_valeur_sol"],
         2,
     )

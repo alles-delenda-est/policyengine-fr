@@ -24,8 +24,9 @@ def test_studio_metadata_exposes_policies_variables_and_lvt():
     assert meta["years"] == ["2024", "2025"]
     for section in ("modelled", "not_modelled", "simplifications"):
         assert all(isinstance(item, str) for item in meta["policies"][section])
-    assert len(meta["policies"]["simplifications"]) == 19
+    assert len(meta["policies"]["simplifications"]) == 20
     assert "revenu_disponible" in meta["variables"]
+    assert "droits_mutation_annualises" in meta["variables"]
     assert "apl" in meta["variables"]
     assert "prime_activite" in meta["variables"]
     assert len(meta["lvt"]["variants"]) == 5
@@ -506,3 +507,40 @@ def test_studio_internal_type_errors_are_500_not_silent_400(monkeypatch, caplog)
             status, data = _post_wsgi(b"{}")
         assert status == 500, exc
         assert data["error_id"] in caplog.text
+
+
+def test_studio_dmto_annualises_in_baseline_and_neutralized_in_lvt_s1():
+    out = simulate_household(
+        {
+            "year": "2025",
+            "include_curve": False,
+            "household": {
+                "couple": False,
+                "adults": [{"age": 45, "salaire_brut": 50_000}],
+                "children": [],
+                "patrimoine": {
+                    "patrimoine_immobilier_residence_principale": 300_000,
+                    "taxe_fonciere_locale": 1_500,
+                    "valeur_terrain_imposable": 120_000,
+                },
+            },
+            "reforms": {"lvt_scenario": "S1"},
+        }
+    )
+    base = out["baseline"]
+    ref = out["reform"]
+    assert base["droits_mutation_annualises"] == pytest.approx(540.02, abs=0.1)
+    assert ref["droits_mutation_annualises"] == 0.0
+    # Studio ledger accounting identity holds with annualised DMTO included
+    assert base["revenu_disponible"] == pytest.approx(
+        base["revenu_primaire_brut"]
+        - base["prelevements_totaux"]
+        + base["prestations_totales"],
+        abs=0.05,
+    )
+    assert ref["revenu_disponible"] == pytest.approx(
+        ref["revenu_primaire_brut"]
+        - ref["prelevements_totaux"]
+        + ref["prestations_totales"],
+        abs=0.05,
+    )

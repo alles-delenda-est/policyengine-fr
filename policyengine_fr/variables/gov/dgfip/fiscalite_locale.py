@@ -62,3 +62,39 @@ class taxe_valeur_sol(Variable):
         terrain = menage("valeur_terrain_imposable", period)
         taux = parameters(period).gov.dgfip.fiscalite_locale.taux_lvt_national
         return terrain * taux
+
+
+class droits_mutation_annualises(Variable):
+    value_type = float
+    entity = Menage
+    label = "Droits de mutation à titre onéreux annualisés (DMTO)"
+    unit = EUR
+    documentation = (
+        "Charge annuelle attendue en régime permanent au titre des droits de "
+        "mutation à titre onéreux (DMTO) sur le patrimoine immobilier du ménage : "
+        "(patrimoine_immobilier_residence_principale + patrimoine_immobilier_autre) "
+        "× [taux_departemental × (1 + frais_assiette_etat) + taux_communal] "
+        "× taux_rotation_annuel (CGI art. 1594 D, 1584 et 1647 V ; rotation moyenne "
+        "3,1 %/an). Neutralisée par les réformes de remplacement LVTShift S1 à S3_IFI."
+    )
+    definition_period = YEAR
+    reference = "https://www.legifrance.gouv.fr/codes/article_lc/LEGIARTI000051193888"
+
+    def formula(menage, period, parameters):
+        ones = menage.members("salaire_brut", period) * 0 + 1
+        membres_foyer = menage.members.foyer_fiscal.sum(ones)
+        patrimoine_immo = menage.sum(
+            (
+                menage.members.foyer_fiscal(
+                    "patrimoine_immobilier_residence_principale", period
+                )
+                + menage.members.foyer_fiscal("patrimoine_immobilier_autre", period)
+            )
+            / membres_foyer
+        )
+        dmto = parameters(period).gov.dgfip.fiscalite_locale.dmto
+        taux_dmto = (
+            dmto.taux_departemental * (1 + dmto.frais_assiette_etat)
+            + dmto.taux_communal
+        )
+        return max_(patrimoine_immo, 0) * taux_dmto * dmto.taux_rotation_annuel

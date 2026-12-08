@@ -36,6 +36,7 @@ export const LEDGER_ROWS = [
   { section: '4. Capital, immobilier & fiscalité locale', key: 'ifi', label: 'Impôt sur la fortune immobilière (IFI)', varMeta: 'ifi', sign: 'levy' },
   { section: '4. Capital, immobilier & fiscalité locale', key: 'taxe_fonciere', label: 'Taxe foncière (frais d’État 3 % inclus)', varMeta: 'taxe_fonciere', sign: 'levy' },
   { section: '4. Capital, immobilier & fiscalité locale', key: 'taxe_habitation_residence_secondaire', label: 'Taxe d’habitation résidence secondaire (THRS)', varMeta: 'taxe_habitation_residence_secondaire', sign: 'levy' },
+  { section: '4. Capital, immobilier & fiscalité locale', key: 'droits_mutation_annualises', label: 'DMTO annualisés (estimation sur valeur immobilière)', varMeta: 'droits_mutation_annualises', sign: 'levy' },
   { section: '4. Capital, immobilier & fiscalité locale', key: 'taxe_valeur_sol', label: 'Taxe sur la valeur du terrain nu (LVT / TVTN)', varMeta: 'taxe_valeur_sol', sign: 'levy' },
 
   // 5. Prestations sociales & synthèse
