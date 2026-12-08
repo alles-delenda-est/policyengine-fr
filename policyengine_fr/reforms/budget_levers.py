@@ -436,7 +436,12 @@ def make_d_p6_targeted_pension_underindexation_reform(
     *,
     threshold_annual: float = 24_000.0,
 ) -> type[Reform]:
-    """Under-index gross retirement pensions above ``threshold_annual`` (`day1` D-P6)."""
+    """Under-index only the portion of gross pension exceeding ``threshold_annual`` (`day1` D-P6).
+
+    Computes ``brut - max(brut - threshold_annual, 0) * underindexation_rate``
+    so pensions at or below ``threshold_annual`` remain untouched and the
+    reduction is continuous and strictly monotonic with no cliff or floor kink.
+    """
     if not (0.0 <= underindexation_rate < 1.0):
         raise ValueError("underindexation_rate must be in [0, 1)")
 
@@ -457,10 +462,8 @@ def make_d_p6_targeted_pension_underindexation_reform(
 
                     def formula(individu, period, parameters):
                         brut = individu("pension_retraite", period)
-                        reduit = max_(
-                            brut * (1.0 - underindexation_rate), threshold_annual
-                        )
-                        return where(brut > threshold_annual, reduit, brut)
+                        excedent = max_(brut - threshold_annual, 0)
+                        return brut - excedent * underindexation_rate
 
                 return pension_retraite_effective
 

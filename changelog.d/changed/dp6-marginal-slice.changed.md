@@ -1,0 +1,1 @@
+Changed `make_d_p6_targeted_pension_underindexation_reform` (D-P6) and Studio UI copy so targeted under-indexation applies strictly to the portion of gross individual pension exceeding `threshold_annual` (`brut - max(brut - threshold_annual, 0) * rate`), removing any threshold cliff or clamping kink.

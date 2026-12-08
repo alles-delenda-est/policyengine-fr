@@ -860,9 +860,9 @@ export default function HouseholdPanel({
               <span className="pe-tag">Décision D-P6</span>
             </div>
             <p className="pe-muted-note">
-              Sous-indexe l’intégralité de la pension brute individuelle des retraités dont la
-              pension dépasse un seuil annuel (et non le seul excédent), avec lissage au seuil :
-              aucun retraité juste au-dessus ne passe sous le seuil.
+              Sous-indexe uniquement la fraction de la pension brute individuelle excédant le
+              seuil annuel : la part sous le seuil reste intégralement protégée, sans effet de
+              seuil.
             </p>
 
             <div className="pe-field">

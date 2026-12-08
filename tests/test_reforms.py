@@ -225,7 +225,10 @@ def test_d_p6_targeted_pension_underindexation_matches_day1_clawback_band():
     }
     b_sim = Simulation(situation=high_sit)
     r_sim = Simulation(situation=high_sit, reform=reform)
-    gross_cut = 48_000 * 0.02  # €960 gross pension cut
+    assert float(
+        r_sim.calculate("pension_retraite_effective", "2024")[0]
+    ) == pytest.approx(47_520.0, abs=0.05)
+    gross_cut = (48_000 - 24_000) * 0.02  # €480 gross pension cut on excess above 24k
     net_loss = float(b_sim.calculate("revenu_disponible", "2024")[0]) - float(
         r_sim.calculate("revenu_disponible", "2024")[0]
     )
@@ -233,6 +236,20 @@ def test_d_p6_targeted_pension_underindexation_matches_day1_clawback_band():
     assert 0.34 <= fiscal_clawback_share <= 0.45, (
         f"Expected mechanical fiscal offset in [0.34, 0.45] per day1 D-P6, got {fiscal_clawback_share:.4f}"
     )
+
+    # Just above threshold: marginal slice only (not clamped to 24,000)
+    near_sit = {
+        "individus": {
+            "a1": {"age": {"2024": 68}, "pension_retraite": {"2024": 25_000}}
+        },
+        "foyers_fiscaux": {"ff1": {"declarants": ["a1"]}},
+        "familles": {"fam1": {"parents": ["a1"], "enfants": []}},
+        "menages": {"m1": {"personnes_de_reference": ["a1"]}},
+    }
+    r_near = Simulation(situation=near_sit, reform=reform)
+    assert float(
+        r_near.calculate("pension_retraite_effective", "2024")[0]
+    ) == pytest.approx(24_980.0, abs=0.05)
 
 
 def test_d_p6_updates_rfr_and_csg_tier():
@@ -253,9 +270,10 @@ def test_d_p6_updates_rfr_and_csg_tier():
         b_sim.calculate("revenu_fiscal_de_reference", "2024")[0]
     ) == pytest.approx(24_930.0)
     assert float(b_sim.calculate("taux_csg_pension", "2024")[0]) == pytest.approx(0.083)
+    # 27,700 - (27,700 - 24,000) * 0.05 = 27,515 -> * 0.90 = 24,763.50 < 24,813
     assert float(
         r_sim.calculate("revenu_fiscal_de_reference", "2024")[0]
-    ) == pytest.approx(23_683.50, abs=0.1)
+    ) == pytest.approx(24_763.50, abs=0.1)
     assert float(r_sim.calculate("taux_csg_pension", "2024")[0]) == pytest.approx(0.066)
 
 
@@ -449,10 +467,10 @@ def test_dp6_and_lvt_s3_composition_is_order_independent():
     sim_ab = Simulation(situation=sit, reform=DP6ThenS3)
     sim_ba = Simulation(situation=sit, reform=S3ThenDP6)
 
-    # Effective pension = 36_000 * 0.96 = 34_560 -> 10% = 3_456 -> abated = 31_104; plus 20_000 rent (no 6.8% CSG) = 51_104
+    # Effective pension = 36_000 - (36_000 - 24_000)*0.04 = 35_520 -> *0.90 = 31_968; plus 20_000 rent (no 6.8% CSG) = 51_968
     assert float(
         sim_ab.calculate("revenu_fiscal_de_reference", "2024")[0]
-    ) == pytest.approx(51_104.0, abs=0.1)
+    ) == pytest.approx(51_968.0, abs=0.1)
     for var in (
         "revenu_fiscal_de_reference",
         "revenu_net_imposable",
