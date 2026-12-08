@@ -124,8 +124,11 @@ pass-through at **0.45 (0.2–0.8)** over 3–8 years (Fack 2005 DD with control
 Grislain-Letrémy & Trevien, Collinson & Ganong, Nordic and NZ studies), and
 landlord rental-income-tax pass-through at **0.10 short run, 0.3 at 5 years,
 0.5 long run (0.25–0.75)**, with the land-rent share capitalised into prices.
-Beyond the short run, decile results for these reforms overstate tenants' gains
-or losses, and understate landlords'. Simplification 20 in `docs/coverage.md`
+Beyond the short run, decile results therefore overstate tenants' gains or
+losses from an APL reform (landlords capture part of it), and understate tenants'
+share of a rental-income tax cut or rise, which the model gives wholly to
+landlords. For a land value tax, 0 % pass-through is the expected result (land
+rent is capitalised, not shifted), not a simplification. Simplification 20 in `docs/coverage.md`
 (cross-repo audit 2026-12-04 §3.3).
 
 ## 5. Interactive Studio UI Architecture & Design Assumptions (`feat/ui-studio`, PR #33)

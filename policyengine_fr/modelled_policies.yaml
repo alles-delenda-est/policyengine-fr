@@ -251,16 +251,19 @@ core:
     - >-
       Incidence statutaire de premier tour sur les loyers : le loyer (`loyer`)
       est une donnée d'entrée fixe, qu'aucune réforme ne modifie. Une hausse ou
-      une baisse de l'APL, ou de l'imposition des bailleurs (suppression de l'IR
-      et des prélèvements sociaux sur les loyers en S3/S3_IFI de
-      `policyengine_fr.reforms.lvt_shift`, taxe foncière, taxe sur la valeur du
-      sol), est donc supposée répercutée à 0 % sur les loyers : le gain ou la
+      une baisse de l'APL, ou de l'imposition des revenus locatifs des bailleurs
+      (suppression de l'IR et des prélèvements sociaux sur les loyers en
+      S3/S3_IFI de `policyengine_fr.reforms.lvt_shift`), est donc supposée
+      répercutée à 0 % sur les loyers : le gain ou la
       perte reste entièrement au locataire allocataire ou au bailleur. La note
       de recherche de LVTShift (`lvtshift-fr/docs/research/apl-rent-incidence.md`)
       retient une répercussion de l'APL sur les loyers de 0,45 (fourchette
       0,2–0,8) à 3–8 ans, et pour l'imposition des revenus locatifs de 0,10 à
       court terme, 0,3 à 5 ans et 0,5 à long terme (fourchette 0,25–0,75) ; la
       part de l'impôt qui porte sur la rente foncière se capitalise dans le prix
-      du sol au lieu de passer dans les loyers. Les effets par décile des
-      réformes touchant l'APL ou les bailleurs surestiment donc le gain (ou la
-      perte) des locataires au-delà du court terme.
+      du sol au lieu de passer dans les loyers : pour une taxe sur la valeur du
+      sol, une répercussion nulle est donc le résultat attendu, pas une
+      simplification. Au-delà du court terme, les effets par décile surestiment
+      le gain (ou la perte) des locataires pour une réforme de l'APL, et le
+      sous-estiment pour une baisse (ou une hausse) de l'imposition des revenus
+      locatifs, dont le modèle attribue tout l'effet aux bailleurs.
