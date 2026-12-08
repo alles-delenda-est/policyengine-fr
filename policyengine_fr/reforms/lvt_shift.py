@@ -25,6 +25,11 @@ remaining gap (~8.9 Md€ in S1, ~2.6 Md€ in S3, ~1.9 Md€ in S3_IFI) comes f
 uncalibrated household TFPB/TF annexes vs the 68.8 % household share of
 national property taxes and corporate/household land incidence shift
 (cross-repo audit 2026-12-04 §2.3 & §3.3).
+
+Rents are held fixed (0 % pass-through): the S3 gain on rental income stays with
+landlords, and no LVT or property-tax change reaches tenants' rents. LVTShift's
+research note estimates long-run landlord-tax pass-through at ~0.5 (APL ~0.45);
+see `docs/ASSUMPTIONS.md` §4.8 and simplification 21 in `docs/coverage.md`.
 """
 
 from __future__ import annotations
