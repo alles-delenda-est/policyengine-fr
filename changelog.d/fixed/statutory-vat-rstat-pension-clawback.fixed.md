@@ -1,0 +1,1 @@
+Corrected static `r_stat_meur` and decile incidence in `policyengine_fr.behavioral.aggregator` to include only first-round statutory VAT rate changes (`_statutory_vat_delta`), eliminating ~7.5 pp of phantom induced consumption VAT from non-VAT reforms and bringing the `-1 %` pension indexation static clawback from 38.5 % to ~31.0 % (22.5 % IR+CSG/CRDS/CASA + 8.5 % APL/ASPA/RSA).

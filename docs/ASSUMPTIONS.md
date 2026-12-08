@@ -40,8 +40,8 @@
 1. **Human Review Gate (`REVIEW.md`):**
    - Per `REVIEW.md`, PR #32 remained gated until human confirmation, passed all 6 CI checks, and was squash-merged into `main` at Patrick's instruction (`4b73099`).
    - All subsequent UI & audit-fix work lives on branch `feat/ui-studio` ([PR #33](https://github.com/alles-delenda-est/policyengine-fr/pull/33)) for review.
-2. **External Governance Decisions Left to Maintainer (`STRATEGY.md` S1 & S2):**
-   - **S1 (GitHub org transfer / PyPI name registration):** Outreach drafts (`docs/upstream-proposal.md` and `docs/upstream-proposal-2026-07.md`) remain in `docs/`.
+2. **External Governance Decisions (`STRATEGY.md` S1 & S2):**
+   - **S1 (Stay independent / PyPI registration):** Per Patrick's decision (2026-12-08), `policyengine-fr` will remain independent rather than transferring to the upstream `PolicyEngine` GitHub org. Historical outreach drafts (`docs/upstream-proposal.md` and `docs/upstream-proposal-body.md`) remain archived in `docs/`.
    - **S2 (Version tagging / PyPI release):** Changelog entries are maintained as `towncrier` fragments in `changelog.d/`.
 
 ---
@@ -65,6 +65,7 @@
 - **Statutory RFR Thresholds (CSS art. L136-8 III):** 2024 (`12,230 / 15,988 / 24,813 €` + `3,265 / 4,269 / 6,623 €` per half-part) and 2025 (`12,817 / 16,755 / 26,004 €` + `3,422 / 4,474 / 6,941 €`), rates `0 / 3.8 / 6.6 / 8.3 %` CSG, `0.5 %` CRDS, `0.3 %` CASA.
 - **Known Proxy Limitation:** Evaluated on current-year `revenu_fiscal_de_reference` computed with pre-pension-CSG gross `pension_retraite` (after the floored/capped CGI art. 158-5-a 10 % allowance) to avoid circularity in year N. This slightly overstates RFR (and CEHR by `~3 %` of deductible pension CSG) for very high pensions above `250 k€`.
 - **Population Calibration Target Scope:** `calibration_targets_fr.json` targets `pensions_brutes_meur = 422,000 M€` (2025), aligned with `budget_fr_sim_test` and COR June 2026's all-in system spending (`422.2 Md€` = `14.1 %` GDP, which includes ~`21 Md€` of admin, social action & ASPA/minimum vieillesse vs ~`401 Md€` actual household pensions paid; ASPA is calibrated separately at `3,500 M€`).
+- **Pension Under-Indexation Clawback Decomposition (`-1 %`, `4,220 M€` gross):** Direct tax/contribution offsets sum to `22.5 %` (`14.0 %` IR + `8.5 %` pension CSG/CRDS/CASA, close to IPP's `21.2 %` statutory benchmark), plus `8.5 %` from immediate current-year means-tested benefits (`6.0 %` APL + `2.4 %` ASPA, reflecting year-N resource evaluation, 100 % modelled APL take-up, and `59.7 %` synthetic retiree homeownership vs ~75 % INSEE) for a total static fiscal clawback of ~`31.0 %` (`r_stat ≈ 2,913.5 M€`). Second-round induced VAT changes (`~318.4 M€` under `APC × conso_scale`) are excluded from static `r_stat` and decile incidence (`_statutory_vat_delta` in `behavioral/aggregator.py` is zero unless statutory VAT rates change) because `budget_fr_sim_test` already models demand feedback via `m_effective`.
 
 ### 4.4 Multi-Year Parameterisation (`Spec 0007`: 2024, 2025 & LFSS 2026 Capital Split)
 
