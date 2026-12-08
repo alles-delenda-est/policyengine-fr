@@ -16,9 +16,13 @@ Usage::
     python scripts/check_lvt_yields.py            # compare with LVTShift main
     python scripts/check_lvt_yields.py <ref>      # a branch or a full 40-char SHA
 
-Exit codes: 0 = identical bytes (LF-normalised), 1 = upstream drift or
-changed structure, 2 = usage or fetch error, 3 = the vendored file no longer
-matches its own provenance (a local problem, not upstream drift).
+Exit codes: 0 = identical bytes (LF-normalised); 10 = upstream drift or changed
+structure (deliberately not 1, which Python uses for an uncaught exception, so a
+crash is never mistaken for drift); 2 = usage, fetch or unexpected error; 3 = the
+vendored file no longer matches its own provenance (a local problem).
+
+Refs: a branch name or a full 40-character commit SHA. GitHub does not serve
+abbreviated SHAs to ``git fetch``, so a short hex ref is rejected up front.
 """
 
 from __future__ import annotations
@@ -40,6 +44,11 @@ SOURCE_PATH = DATA_DIR / "lvt_yields.source.json"
 _REPO_RE = re.compile(r"^[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+$")
 _PATH_RE = re.compile(r"^[A-Za-z0-9_./-]+$")
 _REF_RE = re.compile(r"^[A-Za-z0-9_./-]+$")
+_SHORT_SHA_RE = re.compile(r"^[0-9a-f]{4,39}$")
+# Fields of each variant that policyengine_fr.reforms.lvt_shift reads.
+VARIANT_KEYS = ("scenario", "include_ifi", "rate_pct")
+
+EXIT_SAME, EXIT_ERROR, EXIT_LOCAL, EXIT_DRIFT = 0, 2, 3, 10
 
 
 def lf_sha256(raw: bytes) -> str:
@@ -72,6 +81,13 @@ def compare(upstream: bytes, pinned_sha: str) -> tuple[bool, str]:
         return False, f"upstream yields.json is not valid JSON: {exc}"
     if not isinstance(data, dict) or not isinstance(data.get("variants"), list):
         return False, "upstream yields.json has no 'variants' list (structure changed)"
+    for i, v in enumerate(data["variants"]):
+        missing = [k for k in VARIANT_KEYS if not isinstance(v, dict) or k not in v]
+        if missing:
+            return False, (
+                f"upstream variants[{i}] lacks {missing} read by lvt_shift "
+                "(structure changed: do not copy verbatim without updating the reform)"
+            )
     if upstream_sha == pinned_sha:
         return True, f"identical (sha256 {upstream_sha}, as_of {data.get('as_of')})"
     return False, (
@@ -101,18 +117,34 @@ def fetch_upstream(repo: str, ref: str, path: str) -> tuple[bytes, str]:
 
 
 def main(argv: list[str]) -> int:
+    """Run the check; never lets an exception escape (see exit codes)."""
+    try:
+        return _run(argv)
+    except Exception as exc:  # noqa: BLE001 - any crash must not read as drift
+        print(f"check_lvt_yields: unexpected error: {exc!r}", file=sys.stderr)
+        return EXIT_ERROR
+
+
+def _run(argv: list[str]) -> int:
     if len(argv) > 1:
         print("usage: check_lvt_yields.py [ref]", file=sys.stderr)
-        return 2
+        return EXIT_ERROR
+    if argv and _SHORT_SHA_RE.match(argv[0]):
+        print(
+            f"check_lvt_yields: {argv[0]!r} looks like an abbreviated SHA; "
+            "give a branch name or the full 40-character SHA",
+            file=sys.stderr,
+        )
+        return EXIT_ERROR
     try:
         source = json.loads(SOURCE_PATH.read_text(encoding="utf-8"))
         repo = _safe(source["repo"], _REPO_RE, "repo")
         path = _safe(source["path"], _PATH_RE, "path")
         ref = _safe(argv[0] if argv else "main", _REF_RE, "ref")
         pinned_sha = source["sha256"]
-    except (OSError, KeyError, ValueError) as exc:
+    except (OSError, KeyError, TypeError, ValueError) as exc:
         print(f"check_lvt_yields: {exc}", file=sys.stderr)
-        return 2
+        return EXIT_ERROR
 
     # The vendored file must itself still match its provenance.
     local_sha = lf_sha256(YIELDS_PATH.read_bytes())
@@ -122,7 +154,7 @@ def main(argv: list[str]) -> int:
             f"does not match lvt_yields.source.json {pinned_sha}",
             file=sys.stderr,
         )
-        return 3
+        return EXIT_LOCAL
 
     try:
         raw, commit = fetch_upstream(repo, ref, path)
@@ -133,14 +165,15 @@ def main(argv: list[str]) -> int:
             f"{detail.decode(errors='replace').strip()}",
             file=sys.stderr,
         )
-        return 2
+        return EXIT_ERROR
 
     same, message = compare(raw, pinned_sha)
     print(f"LVTShift {repo}@{ref} ({commit[:7]}), {path}: {message}")
     print(
-        f"Pinned: commit {source.get('commit', '?')[:7]} ({source.get('commitDate', '?')})"
+        f"Pinned: commit {str(source.get('commit') or '?')[:7]} "
+        f"({source.get('commitDate') or '?'})"
     )
-    return 0 if same else 1
+    return EXIT_SAME if same else EXIT_DRIFT
 
 
 if __name__ == "__main__":

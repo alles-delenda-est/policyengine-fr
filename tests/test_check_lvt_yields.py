@@ -67,11 +67,41 @@ def test_main_identical_upstream_exits_0(monkeypatch):
     assert check.main([]) == 0
 
 
-def test_main_drift_exits_1(monkeypatch):
+def test_main_drift_exits_10(monkeypatch):
     monkeypatch.setattr(
         check, "fetch_upstream", lambda *a: (b'{"variants": []}', "b" * 40)
     )
-    assert check.main(["main"]) == 1
+    assert check.main(["main"]) == check.EXIT_DRIFT == 10
+
+
+def test_variant_missing_read_keys_is_flagged():
+    data = json.loads(PINNED)
+    del data["variants"][0]["rate_pct"]
+    same, message = check.compare(json.dumps(data).encode(), SOURCE["sha256"])
+    assert not same
+    assert "rate_pct" in message
+
+
+def test_short_sha_rejected_without_fetching(monkeypatch, capsys):
+    monkeypatch.setattr(check, "fetch_upstream", lambda *a: pytest.fail("no fetch"))
+    assert check.main(["de85827"]) == 2
+    assert "full 40-character SHA" in capsys.readouterr().err
+
+
+def test_unexpected_crash_is_not_drift(monkeypatch):
+    def crash(*a):
+        raise RuntimeError("boom")
+
+    monkeypatch.setattr(check, "fetch_upstream", crash)
+    assert check.main([]) == 2
+
+
+def test_null_commit_in_source_does_not_crash(monkeypatch, tmp_path):
+    p = tmp_path / "src.json"
+    p.write_text(json.dumps(dict(SOURCE, commit=None)), encoding="utf-8")
+    monkeypatch.setattr(check, "SOURCE_PATH", p)
+    monkeypatch.setattr(check, "fetch_upstream", lambda *a: (PINNED, "a" * 40))
+    assert check.main([]) == 0
 
 
 def test_main_fetch_failure_exits_2(monkeypatch):
@@ -81,7 +111,7 @@ def test_main_fetch_failure_exits_2(monkeypatch):
         raise subprocess.CalledProcessError(128, ["git"], stderr=b"not found")
 
     monkeypatch.setattr(check, "fetch_upstream", boom)
-    assert check.main(["deadbee"]) == 2
+    assert check.main(["some-branch"]) == 2
 
 
 def test_main_local_provenance_mismatch_exits_3(monkeypatch, tmp_path):
