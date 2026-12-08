@@ -13,7 +13,7 @@ on:
   workflow_dispatch:
     inputs:
       ref:
-        description: 'LVTShift branch or full commit SHA to compare'
+        description: 'LVTShift branch or full 40-character commit SHA (abbreviated SHAs are rejected)'
         required: false
         default: main
 
@@ -48,28 +48,29 @@ jobs:
           set -e
           cat check.txt
           echo "code=$code" >> "$GITHUB_OUTPUT"
-      # Exit 1 = upstream drift: open (at most) one issue. Any other non-zero code
-      # (2 fetch/usage error, 3 local provenance mismatch) just fails the job, so a
-      # transient fetch failure never opens or masks a drift issue.
+      # Exit 10 = upstream drift: open one issue, or comment on the open one. Any
+      # other non-zero code (2 fetch/usage/unexpected error, 3 local provenance
+      # mismatch) just fails the job, so a fetch failure or a crash never opens or
+      # masks a drift issue.
       - name: Fail on fetch or local error
-        if: steps.check.outputs.code != '0' && steps.check.outputs.code != '1'
+        if: steps.check.outputs.code != '0' && steps.check.outputs.code != '10'
         run: |
           echo "::error::check_lvt_yields.py exited ${{ steps.check.outputs.code }} (not drift); see the log above."
           exit 1
       - name: Open an issue if yields.json changed
-        if: steps.check.outputs.code == '1'
+        if: steps.check.outputs.code == '10'
         env:
           GH_TOKEN: ${{ github.token }}
           RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
         run: |
           title="LVTShift: yields.json differs from the pinned copy"
-          open=$(gh issue list --repo "$GITHUB_REPOSITORY" --state open --search "\"$title\" in:title" --json number --jq 'length')
-          if [ "$open" = "0" ]; then
+          first=$(gh issue list --repo "$GITHUB_REPOSITORY" --state open --search "\"$title\" in:title" --json number --jq '.[0].number // empty')
+          if [ -z "$first" ]; then
             {
-              echo "The daily watch found a difference between LVTShift's yields.json and policyengine_fr/data/lvt_yields.json (or a fetch/structure problem)."
+              echo "The daily watch found a difference between LVTShift's yields.json and policyengine_fr/data/lvt_yields.json (or a change in its structure)."
               echo
               echo '````text'
-              sed 's/```/``\\`/g' check.txt
+              tr '`' "'" < check.txt # no backtick can close the fence
               echo '````'
               echo
               echo "Update: copy the new yields.json verbatim, update lvt_yields.source.json (commit, commitDate, fetchedAt, LF-normalised sha256), run the tests, open a PR. Keep budget_fr_sim_test on the same commit (npm run sync:lvt -- <commit>)."
@@ -78,6 +79,17 @@ jobs:
             } > body.md
             gh issue create --repo "$GITHUB_REPOSITORY" --title "$title" --body-file body.md
           else
-            echo "An issue is already open: nothing more to do."
+            # Record each later run on the open issue, so a second upstream change
+            # (new sha / as_of) is visible before anyone updates the pin.
+            {
+              echo "Still differs on $(date -u +%Y-%m-%d). Latest check:"
+              echo
+              echo '````text'
+              tr '`' "'" < check.txt # no backtick can close the fence
+              echo '````'
+              echo
+              echo "Run: $RUN_URL"
+            } > comment.md
+            gh issue comment "$first" --repo "$GITHUB_REPOSITORY" --body-file comment.md
           fi
           exit 1
