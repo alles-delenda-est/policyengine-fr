@@ -16,8 +16,9 @@ Usage::
     python scripts/check_lvt_yields.py            # compare with LVTShift main
     python scripts/check_lvt_yields.py <ref>      # a branch or a full 40-char SHA
 
-Exit codes: 0 = identical bytes (LF-normalised), 1 = drift or unreadable
-upstream file, 2 = usage or fetch error.
+Exit codes: 0 = identical bytes (LF-normalised), 1 = upstream drift or
+changed structure, 2 = usage or fetch error, 3 = the vendored file no longer
+matches its own provenance (a local problem, not upstream drift).
 """
 
 from __future__ import annotations
@@ -121,7 +122,7 @@ def main(argv: list[str]) -> int:
             f"does not match lvt_yields.source.json {pinned_sha}",
             file=sys.stderr,
         )
-        return 1
+        return 3
 
     try:
         raw, commit = fetch_upstream(repo, ref, path)

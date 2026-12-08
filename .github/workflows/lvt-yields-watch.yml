@@ -19,7 +19,6 @@ on:
 
 permissions:
   contents: read
-  issues: write
 
 concurrency:
   group: lvt-yields-watch
@@ -30,6 +29,9 @@ jobs:
     name: Compare yields.json with the pinned copy
     runs-on: ubuntu-latest
     timeout-minutes: 10
+    permissions:
+      contents: read
+      issues: write
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
@@ -46,8 +48,16 @@ jobs:
           set -e
           cat check.txt
           echo "code=$code" >> "$GITHUB_OUTPUT"
+      # Exit 1 = upstream drift: open (at most) one issue. Any other non-zero code
+      # (2 fetch/usage error, 3 local provenance mismatch) just fails the job, so a
+      # transient fetch failure never opens or masks a drift issue.
+      - name: Fail on fetch or local error
+        if: steps.check.outputs.code != '0' && steps.check.outputs.code != '1'
+        run: |
+          echo "::error::check_lvt_yields.py exited ${{ steps.check.outputs.code }} (not drift); see the log above."
+          exit 1
       - name: Open an issue if yields.json changed
-        if: steps.check.outputs.code != '0'
+        if: steps.check.outputs.code == '1'
         env:
           GH_TOKEN: ${{ github.token }}
           RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}

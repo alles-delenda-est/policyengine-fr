@@ -60,3 +60,35 @@ def test_unsafe_refs_rejected(ref):
 def test_main_rejects_bad_ref_without_fetching(capsys):
     assert check.main(["--upload-pack=evil"]) == 2
     assert "invalid ref" in capsys.readouterr().err
+
+
+def test_main_identical_upstream_exits_0(monkeypatch):
+    monkeypatch.setattr(check, "fetch_upstream", lambda *a: (PINNED, "a" * 40))
+    assert check.main([]) == 0
+
+
+def test_main_drift_exits_1(monkeypatch):
+    monkeypatch.setattr(
+        check, "fetch_upstream", lambda *a: (b'{"variants": []}', "b" * 40)
+    )
+    assert check.main(["main"]) == 1
+
+
+def test_main_fetch_failure_exits_2(monkeypatch):
+    import subprocess
+
+    def boom(*a):
+        raise subprocess.CalledProcessError(128, ["git"], stderr=b"not found")
+
+    monkeypatch.setattr(check, "fetch_upstream", boom)
+    assert check.main(["deadbee"]) == 2
+
+
+def test_main_local_provenance_mismatch_exits_3(monkeypatch, tmp_path):
+    bad = tmp_path / "lvt_yields.json"
+    bad.write_bytes(PINNED + b" ")
+    monkeypatch.setattr(check, "YIELDS_PATH", bad)
+    monkeypatch.setattr(
+        check, "fetch_upstream", lambda *a: pytest.fail("must not fetch")
+    )
+    assert check.main([]) == 3
