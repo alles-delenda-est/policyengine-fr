@@ -1,0 +1,1 @@
+Documented that rents are held fixed: APL changes and landlord-tax changes (including LVTShift S3) are read with 0 % pass-through to rents, against LVTShift's research estimate of about 0.45 for APL and 0.1–0.5 for landlord taxes (simplification 20, ASSUMPTIONS §4.8).
