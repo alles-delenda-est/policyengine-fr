@@ -78,9 +78,10 @@ employer `cout_du_travail`.
   entry threshold (CGI art. 964) with progressive brackets from 800 k€, and
   1,3–1,4 M€ décote.
 - **Local & land taxes (`taxe_fonciere`, `taxe_habitation_residence_secondaire`,
-  `taxe_valeur_sol`)** — local bills (`taxe_fonciere_locale`, `thrs_locale`)
-  plus the 3 % State management fee (CGI art. 1641), and land-value tax on
-  `valeur_terrain_imposable`, paired with parameterised reforms in
+  `droits_mutation_annualises`, `taxe_valeur_sol`)** — local bills (`taxe_fonciere_locale`, `thrs_locale`)
+  plus the 3 % State management fee (CGI art. 1641), steady-state annualised DMTO
+  on real-estate stock (`3.1 %/yr` turnover × departmental, State fee & communal rates),
+  and land-value tax on `valeur_terrain_imposable`, paired with parameterised reforms in
   `policyengine_fr.reforms` (`lvt_shift` S1–S3_IFI — where S3 exempts net rents
   from IR and social levies while retaining them in RFR and means-tests — and
   `budget_levers`).
@@ -296,6 +297,14 @@ enumerated below and mirrored 1-for-1 under `simplifications:` in
     roommate/foyer/CROUS, home-ownership accession, DOM, and social-housing RLS
     schedules are omitted ; benefits attach solely to the `personne_de_reference`'s
     family and `zone_apl` values outside `{1, 2, 3}` fall back to Zone 2.
+20. **Annualised DMTO (`droits_mutation_annualises`) approximate transaction taxes
+    as a steady-state annual flow on property stock.** Departmental (4.50 % in
+    2024–2025, 5.00 % from 2026-01-01 under the 1-January convention for LFI 2025
+    art. 116), State collection fee (2.37 % of departmental tax, CGI art. 1647 V),
+    and communal (1.20 %, CGI art. 1584) rates are multiplied by the `3.1 %/yr`
+    average residential turnover rate on `patrimoine_immobilier_residence_principale +
+    patrimoine_immobilier_autre`, omitting actual transaction-year timing,
+    reduced new-build rates, and first-time-buyer exemptions.
 
 ---
 

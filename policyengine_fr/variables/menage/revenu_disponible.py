@@ -23,7 +23,8 @@ class revenu_disponible(Variable):
         "        − csg_retraite − crds_retraite − casa_retraite\n"
         "        − impot_revenu − cehr − pfu_ir − impot_plus_values_immobilieres\n"
         "        − prelevements_sociaux_patrimoine − ifi − pensions_alimentaires_versees\n"
-        "        − taxe_fonciere − taxe_habitation_residence_secondaire − taxe_valeur_sol\n"
+        "        − taxe_fonciere − taxe_habitation_residence_secondaire\n"
+        "        − droits_mutation_annualises − taxe_valeur_sol\n"
         "        + allocations_familiales + allocation_soutien_familial\n"
         "        + rsa + prime_activite + allocation_chomage_nette + aspa + apl"
     )
@@ -84,6 +85,7 @@ class revenu_disponible(Variable):
 
         taxe_fonciere = menage("taxe_fonciere", period)
         thrs = menage("taxe_habitation_residence_secondaire", period)
+        dmto = menage("droits_mutation_annualises", period)
         lvt = menage("taxe_valeur_sol", period)
 
         allocations_familiales = sum_famille_add("allocations_familiales")
@@ -113,6 +115,7 @@ class revenu_disponible(Variable):
             - pensions_versees
             - taxe_fonciere
             - thrs
+            - dmto
             - lvt
             + allocations_familiales
             + allocation_soutien_familial

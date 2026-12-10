@@ -1,0 +1,1 @@
+Modelled steady-state annualised household transfer taxes (`droits_mutation_annualises`, DMTO on `patrimoine_immobilier_residence_principale + patrimoine_immobilier_autre` at 3.1 %/yr turnover) in `revenu_disponible`, Studio, and population aggregates, and neutralized them across all `LVTShift` scenarios (`S1`–`S3_IFI`).

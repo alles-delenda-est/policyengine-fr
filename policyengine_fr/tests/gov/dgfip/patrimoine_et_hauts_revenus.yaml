@@ -285,3 +285,57 @@
     # abattement PS = 28 % + 3 × 9 % = 55 % -> base 45 000 -> 7 740
     plus_values_immobilieres: 0
     prelevements_sociaux_patrimoine: 7_740
+
+- name: DMTO annualisés — propriétaire seul en 2024 (taux 4,50 % × 1,0237 + 1,20 % = 5,80665 % × 3,1 %)
+  absolute_error_margin: 0.1
+  period: 2024
+  input:
+    individus:
+      d1: {}
+    foyers_fiscaux:
+      f1:
+        declarants: [d1]
+        patrimoine_immobilier_residence_principale: 300_000
+    menages:
+      m1:
+        personnes_de_reference: [d1]
+  output:
+    # 300 000 × 0,0580665 × 0,031 = 540,02 €
+    droits_mutation_annualises: 540.02
+
+- name: DMTO annualisés — couple dans un foyer unique (aucun double compte)
+  absolute_error_margin: 0.1
+  period: 2024
+  input:
+    individus:
+      d1: {}
+      d2: {}
+    foyers_fiscaux:
+      f1:
+        declarants: [d1, d2]
+        patrimoine_immobilier_residence_principale: 400_000
+        patrimoine_immobilier_autre: 100_000
+    menages:
+      m1:
+        personnes_de_reference: [d1]
+        conjoints: [d2]
+  output:
+    # 500 000 × 0,0580665 × 0,031 = 900,03 €
+    droits_mutation_annualises: 900.03
+
+- name: DMTO annualisés 2026 — plafond départemental relevé à 5,00 % (LFI 2025 art. 116)
+  absolute_error_margin: 0.1
+  period: 2026
+  input:
+    individus:
+      d1: {}
+    foyers_fiscaux:
+      f1:
+        declarants: [d1]
+        patrimoine_immobilier_residence_principale: 300_000
+    menages:
+      m1:
+        personnes_de_reference: [d1]
+  output:
+    # 300 000 × (0,05 × 1,0237 + 0,012) × 0,031 = 587,62 €
+    droits_mutation_annualises: 587.62

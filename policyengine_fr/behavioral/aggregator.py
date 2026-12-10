@@ -52,6 +52,19 @@ def combine_non_double_counting(theta_dom: float, theta_emig: float) -> float:
     return float(1.0 - (1.0 - td) * (1.0 - te))
 
 
+def _statutory_vat_delta(base_run: MicroSimRun, ref_run: MicroSimRun) -> np.ndarray:
+    """First-round statutory VAT-rate burden change holding consumption at baseline C_0.
+
+    Strictly zero for reforms that leave statutory VAT rates unchanged (IR, CSG,
+    pensions, ARE, LVT, IFI), avoiding double-counting second-round consumption
+    responses via APC * conso_scale in static `r_stat` and decile incidence.
+    """
+    return base_run.consumption.household_consumption_eur * (
+        ref_run.consumption.household_effective_vat_rate
+        - base_run.consumption.household_effective_vat_rate
+    )
+
+
 def _distributional_impacts(
     base_run: MicroSimRun,
     ref_run: MicroSimRun,
@@ -59,15 +72,13 @@ def _distributional_impacts(
 ) -> tuple[list[dict[str, Any]], list[dict[str, Any]]]:
     """Compute D1–D10 and nested Pareto tail static incidence per household & % NDV."""
     w = base_run.weights
-    # Net household gain/loss: change in (revenu_disponible - vat)
-    b_net = (
-        base_run.household_arrays["revenu_disponible"]
-        - base_run.household_arrays["vat"]
+    # Net household gain/loss: change in revenu_disponible minus first-round statutory VAT shift
+    d_ndv = (
+        ref_run.household_arrays["revenu_disponible"]
+        - base_run.household_arrays["revenu_disponible"]
     )
-    r_net = (
-        ref_run.household_arrays["revenu_disponible"] - ref_run.household_arrays["vat"]
-    )
-    delta_hh = r_net - b_net
+    d_vat_stat = _statutory_vat_delta(base_run, ref_run)
+    delta_hh = d_ndv - d_vat_stat
     b_ndv = np.maximum(base_run.household_arrays["revenu_disponible"], 1.0)
 
     def _agg(label: str, mask: np.ndarray) -> dict[str, Any]:
@@ -145,9 +156,9 @@ def evaluate_behavioral_reform(
         ref_run.household_arrays["revenu_disponible"]
         - base_run.household_arrays["revenu_disponible"]
     )
-    d_vat = ref_run.household_arrays["vat"] - base_run.household_arrays["vat"]
-    # Static budget balance impact across direct taxes, benefits & household VAT
-    r_stat = math.fsum((w * (-d_ndv + d_vat)).tolist()) / 1e6
+    d_vat_stat = _statutory_vat_delta(base_run, ref_run)
+    # Static budget balance impact across direct taxes, benefits & statutory VAT rate changes
+    r_stat = math.fsum((w * (-d_ndv + d_vat_stat)).tolist()) / 1e6
 
     m_eff: dict[str, float] = {}
     t_real: dict[str, float] = {}
@@ -168,7 +179,7 @@ def evaluate_behavioral_reform(
         )
         dem = compute_demand_response(
             weights=w,
-            delta_ndv=d_ndv - d_vat,
+            delta_ndv=d_ndv - d_vat_stat,
             mpc_arr=mpc_arr,
         )
         lab = compute_labor_and_eti_offsets(

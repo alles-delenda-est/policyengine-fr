@@ -236,6 +236,9 @@ class SyntheticFrancePopulation:
         apl_hh = np.asarray(sim.calculate_add("apl", y_str), dtype=np.float64)
 
         tf_hh = np.asarray(sim.calculate("taxe_fonciere", y_str), dtype=np.float64)
+        dmto_hh = np.asarray(
+            sim.calculate("droits_mutation_annualises", y_str), dtype=np.float64
+        )
         lvt_hh = np.asarray(sim.calculate("taxe_valeur_sol", y_str), dtype=np.float64)
 
         # CSG fraction of patrimoine PS (9.2% CSG vs 17.2% total, scaling proportionally with parameter)
@@ -283,6 +286,7 @@ class SyntheticFrancePopulation:
             "aspa": aspa_hh,
             "apl": apl_hh,
             "taxe_fonciere": tf_hh,
+            "droits_mutation_annualises": dmto_hh,
             "taxe_valeur_sol": lvt_hh,
             "sol_menages": np.asarray(pop.valeur_terrain_imposable, dtype=np.float64),
         }
@@ -427,6 +431,9 @@ class SyntheticFrancePopulation:
             ),
             "cotisations_salariales_meur": _sum_meur(vecs["cotisations_salariales"]),
             "taxe_fonciere_meur": _sum_meur(vecs["taxe_fonciere"]),
+            "droits_mutation_annualises_meur": _sum_meur(
+                vecs["droits_mutation_annualises"]
+            ),
             "taxe_valeur_sol_meur": _sum_meur(vecs["taxe_valeur_sol"]),
             "sol_menages_meur": _sum_meur(vecs["sol_menages"]),
             "allocations_familiales_meur": _sum_meur(vecs["allocations_familiales"]),

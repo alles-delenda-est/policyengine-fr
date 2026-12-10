@@ -24,6 +24,7 @@ from policyengine_fr.reforms import (
     make_lvt_shift_reform,
     make_pension_indexation_reform,
     make_pfu_delta_reform,
+    make_tva_delta_reform,
 )
 
 
@@ -223,3 +224,69 @@ def test_b3_laffer_continuity_eti_vs_real_and_non_double_counting(pop_2025):
     )
     assert are_ev.m_effective["central"] > ir_ev.m_effective["central"]
     assert pen_ev.m_effective["central"] > ir_ev.m_effective["central"]
+
+
+def test_non_vat_levers_have_zero_statutory_vat_offset(pop_2025):
+    """Non-VAT reforms must not book induced APC*conso_scale VAT changes into static r_stat."""
+    pop_model, base_run, emtr_base = pop_2025
+    w = base_run.weights
+
+    for lever_family, reform in (
+        ("pensions", make_pension_indexation_reform(-0.01)),
+        ("ir", make_ir_proportional_reform(1.10)),
+    ):
+        ref_run = pop_model.evaluate(reform)
+        expected_r_stat = float(
+            -np.sum(
+                w
+                * (
+                    ref_run.household_arrays["revenu_disponible"]
+                    - base_run.household_arrays["revenu_disponible"]
+                )
+            )
+            / 1e6
+        )
+        ev = evaluate_behavioral_reform(
+            pop_model=pop_model,
+            base_run=base_run,
+            reform=reform,
+            lever_family=lever_family,
+            emtr_base=emtr_base,
+            compute_reform_emtr=False,
+        )
+        assert ev.r_stat_meur == pytest.approx(expected_r_stat, abs=0.05)
+
+    pen_ev = evaluate_behavioral_reform(
+        pop_model=pop_model,
+        base_run=base_run,
+        reform=make_pension_indexation_reform(-0.01),
+        lever_family="pensions",
+        emtr_base=emtr_base,
+        compute_reform_emtr=False,
+    )
+    clawback = 1.0 - pen_ev.r_stat_meur / 4220.0
+    assert 0.28 <= clawback <= 0.34
+
+    tva_reform = make_tva_delta_reform(delta_normal=0.01)
+    tva_ref = pop_model.evaluate(tva_reform)
+    expected_tva_stat = float(
+        np.sum(
+            w
+            * base_run.consumption.household_consumption_eur
+            * (
+                tva_ref.consumption.household_effective_vat_rate
+                - base_run.consumption.household_effective_vat_rate
+            )
+        )
+        / 1e6
+    )
+    tva_ev = evaluate_behavioral_reform(
+        pop_model=pop_model,
+        base_run=base_run,
+        reform=tva_reform,
+        lever_family="tva",
+        emtr_base=emtr_base,
+        compute_reform_emtr=False,
+    )
+    assert tva_ev.r_stat_meur > 0.0
+    assert tva_ev.r_stat_meur == pytest.approx(expected_tva_stat, abs=0.05)

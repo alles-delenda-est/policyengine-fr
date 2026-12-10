@@ -19,6 +19,7 @@ class ConsumptionResult:
 
     household_consumption_eur: np.ndarray
     household_vat_eur: np.ndarray
+    household_effective_vat_rate: np.ndarray
     consumption_meur: float
     vat_households_meur: float
     non_household_vat_wedge_meur: float
@@ -115,6 +116,7 @@ def evaluate_consumption_and_vat(
     return ConsumptionResult(
         household_consumption_eur=hh_conso,
         household_vat_eur=hh_vat,
+        household_effective_vat_rate=eff_tva_hh,
         consumption_meur=conso_meur,
         vat_households_meur=vat_hh_meur,
         non_household_vat_wedge_meur=non_hh_wedge,
