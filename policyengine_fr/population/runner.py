@@ -236,6 +236,10 @@ class SyntheticFrancePopulation:
         apl_hh = np.asarray(sim.calculate_add("apl", y_str), dtype=np.float64)
 
         tf_hh = np.asarray(sim.calculate("taxe_fonciere", y_str), dtype=np.float64)
+        thrs_hh = np.asarray(
+            sim.calculate("taxe_habitation_residence_secondaire", y_str),
+            dtype=np.float64,
+        )
         dmto_hh = np.asarray(
             sim.calculate("droits_mutation_annualises", y_str), dtype=np.float64
         )
@@ -286,6 +290,7 @@ class SyntheticFrancePopulation:
             "aspa": aspa_hh,
             "apl": apl_hh,
             "taxe_fonciere": tf_hh,
+            "thrs": thrs_hh,
             "droits_mutation_annualises": dmto_hh,
             "taxe_valeur_sol": lvt_hh,
             "sol_menages": np.asarray(pop.valeur_terrain_imposable, dtype=np.float64),
@@ -431,6 +436,7 @@ class SyntheticFrancePopulation:
             ),
             "cotisations_salariales_meur": _sum_meur(vecs["cotisations_salariales"]),
             "taxe_fonciere_meur": _sum_meur(vecs["taxe_fonciere"]),
+            "thrs_meur": _sum_meur(vecs["thrs"]),
             "droits_mutation_annualises_meur": _sum_meur(
                 vecs["droits_mutation_annualises"]
             ),

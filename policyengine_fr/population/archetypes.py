@@ -487,10 +487,10 @@ def build_population_arrays(
         pv_hh = np.where(autre_hh > 100_000.0, 0.012 * autre_hh, 0.0)
 
         # Local property taxes (3% management fee applied by taxe_fonciere / thrs variable)
-        tf_loc[s0:s1] = np.where(is_owner[s0:s1], 0.0052 * land_vals, 0.0).astype(
+        tf_loc[s0:s1] = np.where(is_owner[s0:s1], 0.00716 * land_vals, 0.0).astype(
             np.float32
         )
-        thrs_loc[s0:s1] = np.where(autre_hh > 50_000.0, 0.0012 * autre_hh, 0.0).astype(
+        thrs_loc[s0:s1] = np.where(autre_hh > 50_000.0, 0.00315 * autre_hh, 0.0).astype(
             np.float32
         )
         # Monthly tenant rent (0 for homeowners) for statutory APL calculation
