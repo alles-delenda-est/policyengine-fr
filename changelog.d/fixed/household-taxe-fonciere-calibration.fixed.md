@@ -1,0 +1,1 @@
++ Calibrated household `taxe_fonciere` (`tf_loc` `0.0052` -> `0.00716`, ~31.13 Md€) and `THRS` (`thrs_loc` `0.0012` -> `0.00315`, ~3.02 Md€), exposed `thrs_meur` in `runner.py`, added `audit_benchmarks` for 2024/2025, and updated LVT S1–S3_IFI docs & `microsim-snapshot.json`.
