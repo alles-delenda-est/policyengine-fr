@@ -824,3 +824,76 @@ def make_broad_wealth_tax_reform(
             self.replace_variable(ifi_broad)
 
     return BroadWealthTaxReform
+
+
+_COTISATIONS_PATRONALES_TARGETS: dict[str, tuple[str, ...]] = {
+    "maladie": ("maladie_taux_reduit", "maladie_taux_plein"),
+    "famille": ("famille_taux_reduit", "famille_taux_plein"),
+    "vieillesse": ("vieillesse_plafonnee", "vieillesse_deplafonnee"),
+    "chomage": ("chomage",),
+    "all": (
+        "maladie_taux_reduit",
+        "maladie_taux_plein",
+        "famille_taux_reduit",
+        "famille_taux_plein",
+        "vieillesse_plafonnee",
+        "vieillesse_deplafonnee",
+        "chomage",
+    ),
+}
+
+
+def make_cotisations_patronales_delta_reform(
+    delta_pp: float,
+    *,
+    target: Literal["all", "maladie", "famille", "vieillesse", "chomage"] = "all",
+) -> type[Reform]:
+    """Shift employer social contribution rates by ``delta_pp`` percentage points.
+
+    ``delta_pp`` is specified in percentage points (e.g. ``+1.0`` adds ``+0.01``
+    to the targeted statutory rates, clamped to ``[0.0, 1.0]``). Multi-year
+    instants ``2024..2033`` are updated while preserving the statutory
+    ``2025-05-01`` step on ``chomage``.
+    """
+    if target not in _COTISATIONS_PATRONALES_TARGETS:
+        raise ValueError(
+            f"Unsupported target {target!r}; expected one of {sorted(_COTISATIONS_PATRONALES_TARGETS)}"
+        )
+
+    delta_rate = delta_pp / 100.0
+    param_names = _COTISATIONS_PATRONALES_TARGETS[target]
+
+    def _modify(parameters):
+        if abs(delta_rate) < 1e-12:
+            return parameters
+
+        cp = parameters.gov.urssaf.cotisations_patronales
+        years = range(2024, 2034)
+        # Snapshot all baseline values before mutating so multi-year updates never bleed.
+        snapshots = {
+            name: {yr: float(getattr(cp, name)(f"{yr}-01-01")) for yr in years}
+            for name in param_names
+        }
+        chomage_may_2025 = (
+            float(cp.chomage("2025-05-01")) if "chomage" in param_names else None
+        )
+
+        for name in param_names:
+            node = getattr(cp, name)
+            for yr in years:
+                new_val = min(max(snapshots[name][yr] + delta_rate, 0.0), 1.0)
+                node.update(period=make_period(f"year:{yr}"), value=new_val)
+            if name == "chomage" and chomage_may_2025 is not None:
+                node.update(
+                    period=make_period("month:2025-05:8"),
+                    value=min(max(chomage_may_2025 + delta_rate, 0.0), 1.0),
+                )
+        return parameters
+
+    class CotisationsPatronalesDeltaReform(Reform):
+        name = f"Employer cotisations delta reform ({delta_pp:+.2f} pp on {target})"
+
+        def apply(self):
+            self.modify_parameters(_modify)
+
+    return CotisationsPatronalesDeltaReform

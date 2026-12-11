@@ -360,12 +360,12 @@ def build_snapshot_dict(
         ),
         "indexation_pensions": (
             "pensions",
-            [-2.0, -1.5, -1.0, -0.5],
+            [-2.0, -1.5, -1.0, -0.5, 0.5, 1.0, 2.0],
             lambda k: make_pension_indexation_reform(k / 100.0),
         ),
         "travail_assurance_chomage": (
             "are",
-            [-15.0, -10.0, -5.0],
+            [-15.0, -10.0, -5.0, 5.0, 10.0],
             lambda k: make_are_delta_reform(k / 100.0),
         ),
     }
