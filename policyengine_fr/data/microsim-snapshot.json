@@ -1,5 +1,5 @@
 {
-  "as_of": "2026-12-03",
+  "as_of": "2026-12-11",
   "baseline": {
     "aggregates_meur": {
       "allocation_soutien_familial_meur": 3145.72,
@@ -9,7 +9,10 @@
       "aspa_meur": 3639.74,
       "cehr_meur": 1320.0,
       "conso_menages_meur": 1545900.0,
+      "cotisations_patronales_meur": 451526.91,
+      "cotisations_patronales_nettes_meur": 373893.27,
       "cotisations_salariales_meur": 138118.1,
+      "cout_du_travail_meur": 1609576.72,
       "csg_activite_meur": 111706.06,
       "csg_chomage_meur": 1933.86,
       "csg_patrimoine_meur": 17590.0,
@@ -22,6 +25,7 @@
       "pfu_ir_meur": 20193.74,
       "pfu_ir_top_0_1_pct_meur": 3730.0,
       "prime_activite_meur": 10677.03,
+      "reduction_generale_meur": 77633.64,
       "revenu_disponible_meur": 1452912.22,
       "rsa_meur": 2566.98,
       "salaires_bruts_meur": 1235683.45,
@@ -3001,6 +3005,534 @@
             "high": 0.0,
             "low": 0.0
           }
+        },
+        {
+          "deciles": [
+            {
+              "eur_mo": 0.84,
+              "eur_yr": 10.09,
+              "households": 2594306.0,
+              "id": "D1",
+              "pct_ndv": 0.057,
+              "total_meur": 26.17
+            },
+            {
+              "eur_mo": 2.89,
+              "eur_yr": 34.69,
+              "households": 3836843.0,
+              "id": "D2",
+              "pct_ndv": 0.17,
+              "total_meur": 133.09
+            },
+            {
+              "eur_mo": 2.75,
+              "eur_yr": 32.96,
+              "households": 3987066.0,
+              "id": "D3",
+              "pct_ndv": 0.115,
+              "total_meur": 131.4
+            },
+            {
+              "eur_mo": 3.19,
+              "eur_yr": 38.33,
+              "households": 3641579.0,
+              "id": "D4",
+              "pct_ndv": 0.118,
+              "total_meur": 139.59
+            },
+            {
+              "eur_mo": 4.39,
+              "eur_yr": 52.64,
+              "households": 3097775.0,
+              "id": "D5",
+              "pct_ndv": 0.142,
+              "total_meur": 163.05
+            },
+            {
+              "eur_mo": 4.32,
+              "eur_yr": 51.83,
+              "households": 2875748.0,
+              "id": "D6",
+              "pct_ndv": 0.128,
+              "total_meur": 149.05
+            },
+            {
+              "eur_mo": 3.53,
+              "eur_yr": 42.38,
+              "households": 2564717.0,
+              "id": "D7",
+              "pct_ndv": 0.096,
+              "total_meur": 108.68
+            },
+            {
+              "eur_mo": 4.19,
+              "eur_yr": 50.34,
+              "households": 2614914.0,
+              "id": "D8",
+              "pct_ndv": 0.091,
+              "total_meur": 131.63
+            },
+            {
+              "eur_mo": 4.82,
+              "eur_yr": 57.78,
+              "households": 2884545.0,
+              "id": "D9",
+              "pct_ndv": 0.089,
+              "total_meur": 166.67
+            },
+            {
+              "eur_mo": 5.8,
+              "eur_yr": 69.59,
+              "households": 3602506.0,
+              "id": "D10",
+              "pct_ndv": 0.06,
+              "total_meur": 250.71
+            }
+          ],
+          "emigration_exits_foyers": {
+            "central": 1.2,
+            "high": 2.8,
+            "low": 0.5
+          },
+          "inequality_delta": {
+            "d9_d1_delta": -0.0028,
+            "gini_delta": -0.00021,
+            "poverty_pp_delta": 0.05
+          },
+          "lever_family": "pensions",
+          "m_effective": {
+            "central": 0.4284,
+            "high": 0.5301,
+            "low": 0.3286
+          },
+          "param": 0.5,
+          "pareto_tail": [
+            {
+              "eur_mo": 5.96,
+              "eur_yr": 71.47,
+              "households": 884520.0,
+              "id": "Top 1%",
+              "pct_ndv": 0.035,
+              "total_meur": 63.22
+            },
+            {
+              "eur_mo": 22.79,
+              "eur_yr": 273.47,
+              "households": 30237.0,
+              "id": "Top 0.1%",
+              "pct_ndv": 0.029,
+              "total_meur": 8.27
+            },
+            {
+              "eur_mo": 57.97,
+              "eur_yr": 695.68,
+              "households": 6378.0,
+              "id": "Top 0.01%",
+              "pct_ndv": 0.037,
+              "total_meur": 4.44
+            },
+            {
+              "eur_mo": 154.31,
+              "eur_yr": 1851.75,
+              "households": 666.0,
+              "id": "Top 0.001%",
+              "pct_ndv": 0.058,
+              "total_meur": 1.23
+            }
+          ],
+          "participation_change_workers": {
+            "central": 0.0,
+            "high": 0.0,
+            "low": 0.0
+          },
+          "participation_delta_revenue_meur": {
+            "central": 0.0,
+            "high": 0.0,
+            "low": 0.0
+          },
+          "r_beh_meur": {
+            "central": -1399.73,
+            "high": -1399.32,
+            "low": -1399.92
+          },
+          "r_stat_meur": -1400.05,
+          "theta_emigration": {
+            "central": 0.0002,
+            "high": 0.0005,
+            "low": 0.0001
+          },
+          "theta_eti_micro": {
+            "central": 0.0,
+            "high": 0.0,
+            "low": 0.0
+          },
+          "theta_participation_micro": {
+            "central": 0.0,
+            "high": 0.0,
+            "low": 0.0
+          },
+          "theta_real_micro": {
+            "central": 0.0,
+            "high": 0.0,
+            "low": 0.0
+          },
+          "theta_total_with_emigration": {
+            "central": 0.0002,
+            "high": 0.0005,
+            "low": 0.0001
+          }
+        },
+        {
+          "deciles": [
+            {
+              "eur_mo": 1.69,
+              "eur_yr": 20.3,
+              "households": 2594306.0,
+              "id": "D1",
+              "pct_ndv": 0.114,
+              "total_meur": 52.66
+            },
+            {
+              "eur_mo": 5.79,
+              "eur_yr": 69.49,
+              "households": 3836843.0,
+              "id": "D2",
+              "pct_ndv": 0.341,
+              "total_meur": 266.64
+            },
+            {
+              "eur_mo": 5.5,
+              "eur_yr": 66.05,
+              "households": 3987066.0,
+              "id": "D3",
+              "pct_ndv": 0.231,
+              "total_meur": 263.36
+            },
+            {
+              "eur_mo": 6.41,
+              "eur_yr": 76.93,
+              "households": 3641579.0,
+              "id": "D4",
+              "pct_ndv": 0.237,
+              "total_meur": 280.14
+            },
+            {
+              "eur_mo": 8.77,
+              "eur_yr": 105.19,
+              "households": 3097775.0,
+              "id": "D5",
+              "pct_ndv": 0.284,
+              "total_meur": 325.86
+            },
+            {
+              "eur_mo": 8.6,
+              "eur_yr": 103.2,
+              "households": 2875748.0,
+              "id": "D6",
+              "pct_ndv": 0.255,
+              "total_meur": 296.78
+            },
+            {
+              "eur_mo": 7.23,
+              "eur_yr": 86.8,
+              "households": 2564717.0,
+              "id": "D7",
+              "pct_ndv": 0.197,
+              "total_meur": 222.63
+            },
+            {
+              "eur_mo": 8.39,
+              "eur_yr": 100.65,
+              "households": 2614914.0,
+              "id": "D8",
+              "pct_ndv": 0.182,
+              "total_meur": 263.19
+            },
+            {
+              "eur_mo": 9.63,
+              "eur_yr": 115.56,
+              "households": 2884545.0,
+              "id": "D9",
+              "pct_ndv": 0.178,
+              "total_meur": 333.35
+            },
+            {
+              "eur_mo": 11.6,
+              "eur_yr": 139.19,
+              "households": 3602506.0,
+              "id": "D10",
+              "pct_ndv": 0.119,
+              "total_meur": 501.42
+            }
+          ],
+          "emigration_exits_foyers": {
+            "central": 2.3,
+            "high": 5.5,
+            "low": 0.9
+          },
+          "inequality_delta": {
+            "d9_d1_delta": -0.0034,
+            "gini_delta": -0.00043,
+            "poverty_pp_delta": 0.056
+          },
+          "lever_family": "pensions",
+          "m_effective": {
+            "central": 0.4281,
+            "high": 0.5296,
+            "low": 0.3284
+          },
+          "param": 1.0,
+          "pareto_tail": [
+            {
+              "eur_mo": 11.91,
+              "eur_yr": 142.95,
+              "households": 884520.0,
+              "id": "Top 1%",
+              "pct_ndv": 0.07,
+              "total_meur": 126.44
+            },
+            {
+              "eur_mo": 45.58,
+              "eur_yr": 546.93,
+              "households": 30237.0,
+              "id": "Top 0.1%",
+              "pct_ndv": 0.058,
+              "total_meur": 16.54
+            },
+            {
+              "eur_mo": 115.95,
+              "eur_yr": 1391.36,
+              "households": 6378.0,
+              "id": "Top 0.01%",
+              "pct_ndv": 0.073,
+              "total_meur": 8.87
+            },
+            {
+              "eur_mo": 308.62,
+              "eur_yr": 3703.5,
+              "households": 666.0,
+              "id": "Top 0.001%",
+              "pct_ndv": 0.115,
+              "total_meur": 2.47
+            }
+          ],
+          "participation_change_workers": {
+            "central": 0.0,
+            "high": 0.0,
+            "low": 0.0
+          },
+          "participation_delta_revenue_meur": {
+            "central": 0.0,
+            "high": 0.0,
+            "low": 0.0
+          },
+          "r_beh_meur": {
+            "central": -2805.36,
+            "high": -2804.53,
+            "low": -2805.75
+          },
+          "r_stat_meur": -2806.02,
+          "theta_emigration": {
+            "central": 0.0002,
+            "high": 0.0005,
+            "low": 0.0001
+          },
+          "theta_eti_micro": {
+            "central": 0.0,
+            "high": 0.0,
+            "low": 0.0
+          },
+          "theta_participation_micro": {
+            "central": 0.0,
+            "high": 0.0,
+            "low": 0.0
+          },
+          "theta_real_micro": {
+            "central": 0.0,
+            "high": 0.0,
+            "low": 0.0
+          },
+          "theta_total_with_emigration": {
+            "central": 0.0002,
+            "high": 0.0005,
+            "low": 0.0001
+          }
+        },
+        {
+          "deciles": [
+            {
+              "eur_mo": 3.41,
+              "eur_yr": 40.96,
+              "households": 2594306.0,
+              "id": "D1",
+              "pct_ndv": 0.23,
+              "total_meur": 106.25
+            },
+            {
+              "eur_mo": 11.74,
+              "eur_yr": 140.84,
+              "households": 3836843.0,
+              "id": "D2",
+              "pct_ndv": 0.692,
+              "total_meur": 540.38
+            },
+            {
+              "eur_mo": 11.29,
+              "eur_yr": 135.5,
+              "households": 3987066.0,
+              "id": "D3",
+              "pct_ndv": 0.475,
+              "total_meur": 540.25
+            },
+            {
+              "eur_mo": 12.94,
+              "eur_yr": 155.34,
+              "households": 3641579.0,
+              "id": "D4",
+              "pct_ndv": 0.478,
+              "total_meur": 565.68
+            },
+            {
+              "eur_mo": 17.51,
+              "eur_yr": 210.08,
+              "households": 3097775.0,
+              "id": "D5",
+              "pct_ndv": 0.567,
+              "total_meur": 650.77
+            },
+            {
+              "eur_mo": 17.05,
+              "eur_yr": 204.59,
+              "households": 2875748.0,
+              "id": "D6",
+              "pct_ndv": 0.506,
+              "total_meur": 588.35
+            },
+            {
+              "eur_mo": 14.3,
+              "eur_yr": 171.59,
+              "households": 2564717.0,
+              "id": "D7",
+              "pct_ndv": 0.389,
+              "total_meur": 440.09
+            },
+            {
+              "eur_mo": 16.77,
+              "eur_yr": 201.2,
+              "households": 2614914.0,
+              "id": "D8",
+              "pct_ndv": 0.363,
+              "total_meur": 526.13
+            },
+            {
+              "eur_mo": 19.26,
+              "eur_yr": 231.13,
+              "households": 2884545.0,
+              "id": "D9",
+              "pct_ndv": 0.357,
+              "total_meur": 666.69
+            },
+            {
+              "eur_mo": 23.19,
+              "eur_yr": 278.25,
+              "households": 3602506.0,
+              "id": "D10",
+              "pct_ndv": 0.238,
+              "total_meur": 1002.39
+            }
+          ],
+          "emigration_exits_foyers": {
+            "central": 4.6,
+            "high": 11.0,
+            "low": 1.8
+          },
+          "inequality_delta": {
+            "d9_d1_delta": -0.0134,
+            "gini_delta": -0.00085,
+            "poverty_pp_delta": 0.141
+          },
+          "lever_family": "pensions",
+          "m_effective": {
+            "central": 0.4282,
+            "high": 0.5293,
+            "low": 0.3285
+          },
+          "param": 2.0,
+          "pareto_tail": [
+            {
+              "eur_mo": 23.82,
+              "eur_yr": 285.87,
+              "households": 884520.0,
+              "id": "Top 1%",
+              "pct_ndv": 0.139,
+              "total_meur": 252.86
+            },
+            {
+              "eur_mo": 91.15,
+              "eur_yr": 1093.78,
+              "households": 30237.0,
+              "id": "Top 0.1%",
+              "pct_ndv": 0.116,
+              "total_meur": 33.07
+            },
+            {
+              "eur_mo": 231.89,
+              "eur_yr": 2782.71,
+              "households": 6378.0,
+              "id": "Top 0.01%",
+              "pct_ndv": 0.147,
+              "total_meur": 17.75
+            },
+            {
+              "eur_mo": 617.25,
+              "eur_yr": 7406.96,
+              "households": 666.0,
+              "id": "Top 0.001%",
+              "pct_ndv": 0.23,
+              "total_meur": 4.93
+            }
+          ],
+          "participation_change_workers": {
+            "central": 0.0,
+            "high": 0.0,
+            "low": 0.0
+          },
+          "participation_delta_revenue_meur": {
+            "central": 0.0,
+            "high": 0.0,
+            "low": 0.0
+          },
+          "r_beh_meur": {
+            "central": -5625.65,
+            "high": -5623.98,
+            "low": -5626.45
+          },
+          "r_stat_meur": -5626.99,
+          "theta_emigration": {
+            "central": 0.0002,
+            "high": 0.0005,
+            "low": 0.0001
+          },
+          "theta_eti_micro": {
+            "central": 0.0,
+            "high": 0.0,
+            "low": 0.0
+          },
+          "theta_participation_micro": {
+            "central": 0.0,
+            "high": 0.0,
+            "low": 0.0
+          },
+          "theta_real_micro": {
+            "central": 0.0,
+            "high": 0.0,
+            "low": 0.0
+          },
+          "theta_total_with_emigration": {
+            "central": 0.0002,
+            "high": 0.0005,
+            "low": 0.0001
+          }
         }
       ],
       "lever_family": "pensions"
@@ -4570,6 +5102,358 @@
             "low": 1344.83
           },
           "r_stat_meur": 1344.83,
+          "theta_emigration": {
+            "central": 0.0,
+            "high": 0.0,
+            "low": 0.0
+          },
+          "theta_eti_micro": {
+            "central": 0.0,
+            "high": 0.0,
+            "low": 0.0
+          },
+          "theta_participation_micro": {
+            "central": 0.0,
+            "high": 0.0,
+            "low": 0.0
+          },
+          "theta_real_micro": {
+            "central": 0.0,
+            "high": 0.0,
+            "low": 0.0
+          },
+          "theta_total_with_emigration": {
+            "central": 0.0,
+            "high": 0.0,
+            "low": 0.0
+          }
+        },
+        {
+          "deciles": [
+            {
+              "eur_mo": 1.62,
+              "eur_yr": 19.44,
+              "households": 2594306.0,
+              "id": "D1",
+              "pct_ndv": 0.109,
+              "total_meur": 50.45
+            },
+            {
+              "eur_mo": 1.96,
+              "eur_yr": 23.51,
+              "households": 3836843.0,
+              "id": "D2",
+              "pct_ndv": 0.115,
+              "total_meur": 90.2
+            },
+            {
+              "eur_mo": 1.77,
+              "eur_yr": 21.19,
+              "households": 3987066.0,
+              "id": "D3",
+              "pct_ndv": 0.074,
+              "total_meur": 84.48
+            },
+            {
+              "eur_mo": 2.54,
+              "eur_yr": 30.45,
+              "households": 3641579.0,
+              "id": "D4",
+              "pct_ndv": 0.094,
+              "total_meur": 110.9
+            },
+            {
+              "eur_mo": 3.36,
+              "eur_yr": 40.3,
+              "households": 3097775.0,
+              "id": "D5",
+              "pct_ndv": 0.109,
+              "total_meur": 124.85
+            },
+            {
+              "eur_mo": 4.06,
+              "eur_yr": 48.73,
+              "households": 2875748.0,
+              "id": "D6",
+              "pct_ndv": 0.12,
+              "total_meur": 140.14
+            },
+            {
+              "eur_mo": 5.32,
+              "eur_yr": 63.79,
+              "households": 2564717.0,
+              "id": "D7",
+              "pct_ndv": 0.145,
+              "total_meur": 163.61
+            },
+            {
+              "eur_mo": 6.25,
+              "eur_yr": 75.02,
+              "households": 2614914.0,
+              "id": "D8",
+              "pct_ndv": 0.136,
+              "total_meur": 196.17
+            },
+            {
+              "eur_mo": 6.26,
+              "eur_yr": 75.07,
+              "households": 2884545.0,
+              "id": "D9",
+              "pct_ndv": 0.116,
+              "total_meur": 216.54
+            },
+            {
+              "eur_mo": 3.99,
+              "eur_yr": 47.85,
+              "households": 3602506.0,
+              "id": "D10",
+              "pct_ndv": 0.041,
+              "total_meur": 172.4
+            }
+          ],
+          "emigration_exits_foyers": {
+            "central": 0.0,
+            "high": 0.0,
+            "low": 0.0
+          },
+          "inequality_delta": {
+            "d9_d1_delta": 0.0029,
+            "gini_delta": -0.00013,
+            "poverty_pp_delta": 0.005
+          },
+          "lever_family": "are",
+          "m_effective": {
+            "central": 0.477,
+            "high": 0.5784,
+            "low": 0.3697
+          },
+          "param": 5.0,
+          "pareto_tail": [
+            {
+              "eur_mo": 6.3,
+              "eur_yr": 75.55,
+              "households": 884520.0,
+              "id": "Top 1%",
+              "pct_ndv": 0.037,
+              "total_meur": 66.82
+            },
+            {
+              "eur_mo": 14.49,
+              "eur_yr": 173.86,
+              "households": 30237.0,
+              "id": "Top 0.1%",
+              "pct_ndv": 0.019,
+              "total_meur": 5.26
+            },
+            {
+              "eur_mo": 2.46,
+              "eur_yr": 29.49,
+              "households": 6378.0,
+              "id": "Top 0.01%",
+              "pct_ndv": 0.002,
+              "total_meur": 0.19
+            },
+            {
+              "eur_mo": 6.16,
+              "eur_yr": 73.89,
+              "households": 666.0,
+              "id": "Top 0.001%",
+              "pct_ndv": 0.002,
+              "total_meur": 0.05
+            }
+          ],
+          "participation_change_workers": {
+            "central": 0.0,
+            "high": 0.0,
+            "low": 0.0
+          },
+          "participation_delta_revenue_meur": {
+            "central": 0.0,
+            "high": 0.0,
+            "low": 0.0
+          },
+          "r_beh_meur": {
+            "central": -1349.74,
+            "high": -1349.74,
+            "low": -1349.74
+          },
+          "r_stat_meur": -1349.74,
+          "theta_emigration": {
+            "central": 0.0,
+            "high": 0.0,
+            "low": 0.0
+          },
+          "theta_eti_micro": {
+            "central": 0.0,
+            "high": 0.0,
+            "low": 0.0
+          },
+          "theta_participation_micro": {
+            "central": 0.0,
+            "high": 0.0,
+            "low": 0.0
+          },
+          "theta_real_micro": {
+            "central": 0.0,
+            "high": 0.0,
+            "low": 0.0
+          },
+          "theta_total_with_emigration": {
+            "central": 0.0,
+            "high": 0.0,
+            "low": 0.0
+          }
+        },
+        {
+          "deciles": [
+            {
+              "eur_mo": 3.27,
+              "eur_yr": 39.28,
+              "households": 2594306.0,
+              "id": "D1",
+              "pct_ndv": 0.221,
+              "total_meur": 101.91
+            },
+            {
+              "eur_mo": 3.92,
+              "eur_yr": 47.05,
+              "households": 3836843.0,
+              "id": "D2",
+              "pct_ndv": 0.231,
+              "total_meur": 180.52
+            },
+            {
+              "eur_mo": 3.57,
+              "eur_yr": 42.87,
+              "households": 3987066.0,
+              "id": "D3",
+              "pct_ndv": 0.15,
+              "total_meur": 170.95
+            },
+            {
+              "eur_mo": 5.08,
+              "eur_yr": 60.91,
+              "households": 3641579.0,
+              "id": "D4",
+              "pct_ndv": 0.187,
+              "total_meur": 221.81
+            },
+            {
+              "eur_mo": 6.72,
+              "eur_yr": 80.6,
+              "households": 3097775.0,
+              "id": "D5",
+              "pct_ndv": 0.218,
+              "total_meur": 249.69
+            },
+            {
+              "eur_mo": 8.12,
+              "eur_yr": 97.46,
+              "households": 2875748.0,
+              "id": "D6",
+              "pct_ndv": 0.241,
+              "total_meur": 280.28
+            },
+            {
+              "eur_mo": 10.63,
+              "eur_yr": 127.59,
+              "households": 2564717.0,
+              "id": "D7",
+              "pct_ndv": 0.29,
+              "total_meur": 327.23
+            },
+            {
+              "eur_mo": 12.11,
+              "eur_yr": 145.31,
+              "households": 2614914.0,
+              "id": "D8",
+              "pct_ndv": 0.263,
+              "total_meur": 379.98
+            },
+            {
+              "eur_mo": 12.51,
+              "eur_yr": 150.14,
+              "households": 2884545.0,
+              "id": "D9",
+              "pct_ndv": 0.232,
+              "total_meur": 433.09
+            },
+            {
+              "eur_mo": 7.96,
+              "eur_yr": 95.5,
+              "households": 3602506.0,
+              "id": "D10",
+              "pct_ndv": 0.082,
+              "total_meur": 344.02
+            }
+          ],
+          "emigration_exits_foyers": {
+            "central": 0.0,
+            "high": 0.0,
+            "low": 0.0
+          },
+          "inequality_delta": {
+            "d9_d1_delta": 0.0008,
+            "gini_delta": -0.00022,
+            "poverty_pp_delta": -0.026
+          },
+          "lever_family": "are",
+          "m_effective": {
+            "central": 0.4783,
+            "high": 0.5796,
+            "low": 0.3707
+          },
+          "param": 10.0,
+          "pareto_tail": [
+            {
+              "eur_mo": 12.52,
+              "eur_yr": 150.23,
+              "households": 884520.0,
+              "id": "Top 1%",
+              "pct_ndv": 0.073,
+              "total_meur": 132.88
+            },
+            {
+              "eur_mo": 28.97,
+              "eur_yr": 347.67,
+              "households": 30237.0,
+              "id": "Top 0.1%",
+              "pct_ndv": 0.037,
+              "total_meur": 10.51
+            },
+            {
+              "eur_mo": 4.9,
+              "eur_yr": 58.77,
+              "households": 6378.0,
+              "id": "Top 0.01%",
+              "pct_ndv": 0.003,
+              "total_meur": 0.37
+            },
+            {
+              "eur_mo": 12.31,
+              "eur_yr": 147.78,
+              "households": 666.0,
+              "id": "Top 0.001%",
+              "pct_ndv": 0.005,
+              "total_meur": 0.1
+            }
+          ],
+          "participation_change_workers": {
+            "central": 0.0,
+            "high": 0.0,
+            "low": 0.0
+          },
+          "participation_delta_revenue_meur": {
+            "central": 0.0,
+            "high": 0.0,
+            "low": 0.0
+          },
+          "r_beh_meur": {
+            "central": -2689.48,
+            "high": -2689.48,
+            "low": -2689.48
+          },
+          "r_stat_meur": -2689.48,
           "theta_emigration": {
             "central": 0.0,
             "high": 0.0,
