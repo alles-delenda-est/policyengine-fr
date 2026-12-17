@@ -1,6 +1,7 @@
-description: Multiple du SMIC annuel au-delà duquel la réduction générale s'annule (1,6 SMIC).
+description: Multiple du SMIC annuel au-delà duquel la réduction générale s'annule (1,6 SMIC jusqu'en 2025 ; 3,0 SMIC avec la RGDU au 1er janv. 2026, Loi n° 2025-199).
 values:
   2003-07-01: 1.6
+  2026-01-01: 3.0
 metadata:
   unit: /1
   label: Seuil d'extinction de la réduction générale (en SMIC)

@@ -2,6 +2,7 @@ description: Plafond annuel de la sécurité sociale (PASS). Sert de borne de tr
 values:
   2024-01-01: 46368
   2025-01-01: 47100
+  2026-01-01: 48060
 metadata:
   unit: currency-EUR
   label: Plafond annuel de la sécurité sociale (PASS)

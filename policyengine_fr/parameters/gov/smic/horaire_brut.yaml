@@ -2,6 +2,7 @@ description: "Salaire minimum interprofessionnel de croissance (SMIC) horaire br
 values:
   2024-01-01: 11.65
   2024-11-01: 11.88
+  2026-01-01: 12.02
 metadata:
   unit: currency-EUR
   label: SMIC horaire brut

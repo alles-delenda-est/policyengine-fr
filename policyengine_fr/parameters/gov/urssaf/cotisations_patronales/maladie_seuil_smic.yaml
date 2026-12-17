@@ -2,6 +2,7 @@ description: Seuil de rémunération (en multiple du SMIC annuel) jusqu'auquel s
 values:
   2024-01-01: 2.5
   2025-01-01: 2.25
+  2026-01-01: 0.0
 metadata:
   unit: /1
   label: Plafond du bandeau maladie patronal (en SMIC)

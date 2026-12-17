@@ -3,6 +3,7 @@ description: Valeur maximale du coefficient T pour les entreprises de moins de 5
 values:
   2024-01-01: 0.3194
   2025-01-01: 0.3194
+  2026-01-01: 0.3981
 metadata:
   unit: /1
   label: Coefficient maximal T (< 50 salariés)

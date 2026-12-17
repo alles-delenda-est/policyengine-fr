@@ -2,6 +2,7 @@ description: Majoration par demi-part supplémentaire du plafond du taux médian
 values:
   2024-01-01: 6623
   2025-01-01: 6941
+  2026-01-01: 7066
 metadata:
   unit: currency-EUR
   label: Majoration demi-part - plafond taux médian

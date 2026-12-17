@@ -3,6 +3,7 @@ values:
   2023-01-01: 5932
   2024-01-01: 6246
   2025-01-01: 6546
+  2026-01-01: 6664
 metadata:
   unit: currency-EUR
   label: Majoration des plafonds de ressources AF par enfant

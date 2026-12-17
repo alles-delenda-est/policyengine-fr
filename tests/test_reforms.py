@@ -493,3 +493,125 @@ def test_studio_pristine_base_system_prevents_parameter_cache_bleed():
     reformed = make_ir_proportional_reform(1.10)(_PRISTINE_BASE_SYSTEM)
     reformed_rate = float(reformed.parameters("2024").gov.dgfip.ir.bareme.rates[1])
     assert reformed_rate == pytest.approx(0.121, rel=1e-6)
+
+
+def test_af_deplafonnement_and_premier_enfant_reforms():
+    """Universal full-rate AF restores full benefit to high-income families; 1st-child AF covers 1-child families."""
+    from policyengine_fr.population import SyntheticFrancePopulation
+    from policyengine_fr.reforms import (
+        make_af_deplafonnement_reform,
+        make_af_premier_enfant_reform,
+    )
+
+    sit_2ch_rich = {
+        "individus": {
+            "p1": {"age": {"2025": 40}, "salaire_brut": {"2025": 160_000}},
+            "e1": {"age": {"2025": 8}},
+            "e2": {"age": {"2025": 10}},
+        },
+        "foyers_fiscaux": {
+            "ff1": {"declarants": ["p1"], "personnes_a_charge": ["e1", "e2"]}
+        },
+        "familles": {"fam1": {"parents": ["p1"], "enfants": ["e1", "e2"]}},
+        "menages": {"m1": {"personnes_de_reference": ["p1"], "enfants": ["e1", "e2"]}},
+    }
+    base_2ch = Simulation(situation=sit_2ch_rich)
+    ref_deplaf = Simulation(
+        situation=sit_2ch_rich, reform=make_af_deplafonnement_reform()
+    )
+    af_base = float(base_2ch.calculate_add("allocations_familiales", "2025")[0])
+    af_full = float(ref_deplaf.calculate_add("allocations_familiales", "2025")[0])
+    assert af_full == pytest.approx(4.0 * af_base, rel=1e-5)
+
+    # Macro sanity check on SyntheticFrancePopulation(2025): ~0.8–1.5 MdEUR/yr
+    pop = SyntheticFrancePopulation(2025)
+    pop_base = pop.evaluate(None).aggregates_meur["allocations_familiales_meur"]
+    pop_deplaf = pop.evaluate(make_af_deplafonnement_reform()).aggregates_meur[
+        "allocations_familiales_meur"
+    ]
+    assert 600.0 <= (pop_deplaf - pop_base) <= 1_800.0
+
+    # First-child AF extends eligibility to 1-child families without breaking 2+ child rate
+    sit_1ch = {
+        "individus": {
+            "p1": {"age": {"2025": 35}, "salaire_brut": {"2025": 35_000}},
+            "e1": {"age": {"2025": 4}},
+        },
+        "foyers_fiscaux": {"ff1": {"declarants": ["p1"], "personnes_a_charge": ["e1"]}},
+        "familles": {"fam1": {"parents": ["p1"], "enfants": ["e1"]}},
+        "menages": {"m1": {"personnes_de_reference": ["p1"], "enfants": ["e1"]}},
+    }
+    base_1ch = Simulation(situation=sit_1ch)
+    assert float(base_1ch.calculate_add("allocations_familiales", "2025")[0]) == 0.0
+    ref_1ch = Simulation(
+        situation=sit_1ch,
+        reform=make_af_premier_enfant_reform(taux_premier_enfant=0.16),
+    )
+    af_1ch = float(ref_1ch.calculate_add("allocations_familiales", "2025")[0])
+    assert af_1ch > 800.0
+    # 2-child rich family remains quarter-modulated under default 1st-child reform
+    ref_1ch_on_2ch = Simulation(
+        situation=sit_2ch_rich,
+        reform=make_af_premier_enfant_reform(taux_premier_enfant=0.16),
+    )
+    assert float(
+        ref_1ch_on_2ch.calculate_add("allocations_familiales", "2025")[0]
+    ) == pytest.approx(af_base, rel=1e-5)
+
+
+def test_ir_plafond_qf_and_rgdu_slope_reforms():
+    """QF ceiling reform lowers IR for high-income families; RGDU slope reform reshapes 2026 relief."""
+    from policyengine_fr.reforms import (
+        make_ir_plafond_qf_reform,
+        make_rgdu_slope_reform,
+    )
+
+    sit_qf = {
+        "individus": {
+            "a1": {"age": {"2025": 42}, "salaire_declare": {"2025": 150_000}},
+            "a2": {"age": {"2025": 40}, "salaire_declare": {"2025": 0}},
+            "e1": {"age": {"2025": 6}},
+            "e2": {"age": {"2025": 9}},
+        },
+        "foyers_fiscaux": {
+            "ff1": {"declarants": ["a1", "a2"], "personnes_a_charge": ["e1", "e2"]}
+        },
+        "familles": {"fam1": {"parents": ["a1", "a2"], "enfants": ["e1", "e2"]}},
+        "menages": {
+            "m1": {
+                "personnes_de_reference": ["a1"],
+                "conjoints": ["a2"],
+                "enfants": ["e1", "e2"],
+            }
+        },
+    }
+    base_qf = Simulation(situation=sit_qf)
+    x2_qf = Simulation(situation=sit_qf, reform=make_ir_plafond_qf_reform(2.0))
+    uncap_qf = Simulation(
+        situation=sit_qf, reform=make_ir_plafond_qf_reform(uncap=True)
+    )
+    ir_base = float(base_qf.calculate("impot_revenu", "2025")[0])
+    ir_x2 = float(x2_qf.calculate("impot_revenu", "2025")[0])
+    ir_uncap = float(uncap_qf.calculate("impot_revenu", "2025")[0])
+    assert ir_uncap <= ir_x2 < ir_base
+
+    # 2026 RGDU slope reform: flattening exponent (1.75 -> 1.0) raises reduction at 2 SMIC
+    sit_rgdu = {
+        "individus": {
+            "a1": {
+                "age": {"2026": 35},
+                "salaire_brut": {"2026": 43_753.76},
+                "effectif_entreprise": {"2026": 10},
+            }
+        },
+        "foyers_fiscaux": {"ff1": {"declarants": ["a1"]}},
+        "familles": {"fam1": {"parents": ["a1"], "enfants": []}},
+        "menages": {"m1": {"personnes_de_reference": ["a1"]}},
+    }
+    base_26 = Simulation(situation=sit_rgdu)
+    flat_26 = Simulation(
+        situation=sit_rgdu, reform=make_rgdu_slope_reform(exposant=1.0, t_min=0.04)
+    )
+    assert float(flat_26.calculate("reduction_generale", "2026")[0]) > float(
+        base_26.calculate("reduction_generale", "2026")[0]
+    )

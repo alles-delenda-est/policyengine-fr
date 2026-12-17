@@ -3,6 +3,7 @@ description: Seuil de RFR (1 part) plafond du taux réduit de CSG (3,8 %) sur le
 values:
   2024-01-01: 15988
   2025-01-01: 16755
+  2026-01-01: 17057
 metadata:
   unit: currency-EUR
   label: Seuil CSG pensions - plafond taux réduit (1 part)

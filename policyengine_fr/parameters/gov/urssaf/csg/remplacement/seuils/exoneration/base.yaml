@@ -3,6 +3,7 @@ description: Seuil de RFR (1 part) sous lequel les pensions de retraite sont exo
 values:
   2024-01-01: 12230
   2025-01-01: 12817
+  2026-01-01: 13048
 metadata:
   unit: currency-EUR
   label: Seuil CSG pensions - exonération (1 part)

@@ -3,6 +3,7 @@ values:
   2023-04-01: 607.75
   2024-04-01: 635.71
   2025-04-01: 646.52
+  2026-04-01: 651.69
 metadata:
   unit: currency-EUR
   label: Montant forfaitaire du RSA (personne seule)

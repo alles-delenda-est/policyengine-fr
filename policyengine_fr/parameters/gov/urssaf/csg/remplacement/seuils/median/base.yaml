@@ -3,6 +3,7 @@ description: Seuil de RFR (1 part) plafond du taux médian de CSG (6,6 %) sur le
 values:
   2024-01-01: 24813
   2025-01-01: 26004
+  2026-01-01: 26472
 metadata:
   unit: currency-EUR
   label: Seuil CSG pensions - plafond taux médian (1 part)

@@ -3,6 +3,7 @@ values:
   2023-04-01: 595.25
   2024-04-01: 622.63
   2025-04-01: 633.21
+  2026-04-01: 638.28
 metadata:
   unit: currency-EUR
   label: Montant forfaitaire de base de la prime d'activité (personne seule)
