@@ -1,0 +1,1 @@
++ Added 2026 RGDU (`seuil_sortie_smic = 3.0`, `exposant = 1.75`, `t_min = 0.02`, removal of maladie/famille bandeaux), enacted 2026 SMIC/PASS/BMAF/AF/RSA/PPA/CSG-pension parameters, and statutory `make_af_deplafonnement_reform`, `make_af_premier_enfant_reform`, `make_ir_plafond_qf_reform`, and `make_rgdu_slope_reform` factories.
