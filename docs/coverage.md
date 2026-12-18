@@ -38,11 +38,12 @@ employer `cout_du_travail`.
   1AJ), and 2,4 % non-deductible CSG + 0,5 % CRDS deducted to form `salaire_net`
   (net perçu avant IR).
 - **Cotisations patronales (`cotisations_patronales`), `reduction_generale` &
-  `cout_du_travail`** — employer maladie and famille (with 2024 and 2025 LFSS
-  SMIC bandeaux), vieillesse, chômage, AGS, FNAL (`< 50` vs `>= 50` employees),
+  `cout_du_travail`** — employer maladie and famille (with 2024–2025 LFSS
+  SMIC bandeaux, abolished in 2026), vieillesse, chômage, AGS, FNAL (`< 50` vs `>= 50` employees),
   AT/MP, AGIRC-ARRCO, CEG, CET, APEC, CSA, dialogue social, net of the degressive
-  *réduction générale* (ex-Fillon up to 1,6 SMIC), yielding super-brut
-  `cout_du_travail`.
+  *réduction générale* (ex-Fillon up to 1,6 SMIC in 2024–2025 ; RGDU up to 3,0 SMIC
+  with `Tmin = 2 %` and exponent `1,75` from 2026 per Loi n° 2025-199 / Décret
+  n° 2026-509), yielding super-brut `cout_du_travail`.
 
 ### Retirement pensions & replacement levies (URSSAF / DGFiP)
 
@@ -89,9 +90,12 @@ employer `cout_du_travail`.
 ### Family & solidarity benefits (CNAF)
 
 - **Allocations familiales (`allocations_familiales`)** — base by child count
-  (2+), income modulation on `salaire_imposable + pensions_imposables` across 3
-  tranches with the statutory **complément dégressif** (CSS art. D521-1, al. 3),
-  and age-14 majoration.
+  (2+ in baseline, or 1+ via `make_af_premier_enfant_reform`), income modulation
+  on `salaire_imposable + pensions_imposables` across 3 tranches with the
+  statutory **complément dégressif** (CSS art. D521-1, al. 3 ; abolished via
+  `make_af_deplafonnement_reform`), and age-14 majoration. Also parameterised
+  in `policyengine_fr.reforms.budget_levers`: `make_ir_plafond_qf_reform` (QF
+  ceiling / uncap) and `make_rgdu_slope_reform` (2026+ RGDU curve).
 - **Allocation de soutien familial (`allocation_soutien_familial`)** — taux
   simple (0,422 BMAF), paid as a *complément différentiel* net of received child
   support for single-parent families.

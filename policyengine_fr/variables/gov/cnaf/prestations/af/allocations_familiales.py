@@ -43,20 +43,21 @@ class allocations_familiales(Variable):
         ouvre_droit = est_enfant & (age >= 0) & (age < af.age_limite)
         nb_enfants = famille.sum(ouvre_droit)
 
-        # Montant de base (en BMAF): 0,32 pour deux enfants,
-        # + 0,41 par enfant au-delà du deuxième.
+        # Montant de base (en BMAF): nul pour 1 enfant en droit en vigueur
+        # (af.taux.enfant_1 = 0), 0,32 pour 2 enfants, + 0,41 par enfant au-delà.
         enfants_au_dela_de_deux = max_(nb_enfants - 2, 0)
-        taux_base = (
+        taux_2_et_plus = (
             af.taux.enfant_2 + af.taux.enfant_supplementaire * enfants_au_dela_de_deux
         )
+        taux_base = where(nb_enfants == 1, af.taux.enfant_1, taux_2_et_plus)
         montant_base = bmaf * taux_base
 
         # Majoration pour âge (0,16 BMAF par enfant ayant atteint 14 ans).
-        # Dans une famille de deux enfants, l'aîné n'ouvre pas droit à la
-        # majoration: on en retire un.
+        # Dans une famille de 2 enfants (ou d'1 seul enfant sous réforme 1er enfant),
+        # l'aîné n'ouvre pas droit à la majoration: on en retire un.
         enfant_majore = ouvre_droit & (age >= af.majoration_age.age)
         nb_majores = famille.sum(enfant_majore)
-        nb_majores = where(nb_enfants == 2, max_(nb_majores - 1, 0), nb_majores)
+        nb_majores = where(nb_enfants <= 2, max_(nb_majores - 1, 0), nb_majores)
         montant_majoration = bmaf * af.majoration_age.taux * nb_majores
 
         montant_plein = montant_base + montant_majoration
@@ -113,7 +114,7 @@ class allocations_familiales(Variable):
             ),
         )
         complement_degressif = where(
-            depassement > 0,
+            (depassement > 0) & (coefficient < af.modulation.tranche_1),
             max_(montant_module - depassement / 12, 0),
             0,
         )
