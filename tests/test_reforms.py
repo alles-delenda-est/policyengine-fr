@@ -493,3 +493,82 @@ def test_studio_pristine_base_system_prevents_parameter_cache_bleed():
     reformed = make_ir_proportional_reform(1.10)(_PRISTINE_BASE_SYSTEM)
     reformed_rate = float(reformed.parameters("2024").gov.dgfip.ir.bareme.rates[1])
     assert reformed_rate == pytest.approx(0.121, rel=1e-6)
+
+
+def test_cotisations_patronales_delta_reform_symmetric_and_targeted():
+    """make_cotisations_patronales_delta_reform shifts cotisations_patronales & cout_du_travail symmetrically."""
+    from policyengine_fr.reforms import make_cotisations_patronales_delta_reform
+
+    with pytest.raises(ValueError, match="Unsupported target"):
+        make_cotisations_patronales_delta_reform(1.0, target="invalid")
+
+    sit = {
+        "individus": {
+            "a1": {
+                "age": {"2025": 35, "2026": 35},
+                "salaire_brut": {"2025": 60_000, "2026": 60_000},
+                "effectif_entreprise": {"2025": 100, "2026": 100},
+            }
+        },
+        "foyers_fiscaux": {"ff1": {"declarants": ["a1"]}},
+        "familles": {"fam1": {"parents": ["a1"], "enfants": []}},
+        "menages": {"m1": {"personnes_de_reference": ["a1"]}},
+    }
+
+    base = Simulation(situation=sit)
+    base_cp_25 = float(base.calculate("cotisations_patronales", "2025")[0])
+    base_ct_25 = float(base.calculate("cout_du_travail", "2025")[0])
+
+    # Specific target ("vieillesse") shifts symmetrically for +1 pp and -1 pp
+    up_v = Simulation(
+        situation=sit,
+        reform=make_cotisations_patronales_delta_reform(1.0, target="vieillesse"),
+    )
+    dn_v = Simulation(
+        situation=sit,
+        reform=make_cotisations_patronales_delta_reform(-1.0, target="vieillesse"),
+    )
+    up_cp = float(up_v.calculate("cotisations_patronales", "2025")[0])
+    dn_cp = float(dn_v.calculate("cotisations_patronales", "2025")[0])
+    up_ct = float(up_v.calculate("cout_du_travail", "2025")[0])
+    dn_ct = float(dn_v.calculate("cout_du_travail", "2025")[0])
+
+    assert up_cp - base_cp_25 == pytest.approx(base_cp_25 - dn_cp, rel=1e-6)
+    assert up_ct - base_ct_25 == pytest.approx(base_ct_25 - dn_ct, rel=1e-6)
+    # 2025 PASS = 47,100 EUR -> +1 pp on vieillesse_plafonnee (471) + vieillesse_deplafonnee (600) = 1,071 EUR
+    assert up_cp - base_cp_25 == pytest.approx(1_071.0, abs=1e-4)
+
+    # Target "all" shifts all 7 rates; chomage preserves the 2025-05-01 step into 2026
+    up_all = Simulation(
+        situation=sit,
+        reform=make_cotisations_patronales_delta_reform(1.0, target="all"),
+    )
+    assert float(up_all.calculate("cotisations_patronales", "2025")[0]) > up_cp
+    p_ch = up_all.tax_benefit_system.parameters
+    assert float(
+        p_ch("2025-01-01").gov.urssaf.cotisations_patronales.chomage
+    ) == pytest.approx(0.0505, abs=1e-6)
+    assert float(
+        p_ch("2026-01-01").gov.urssaf.cotisations_patronales.chomage
+    ) == pytest.approx(0.05, abs=1e-6)
+
+
+def test_runner_exposes_employer_cotisations_and_labor_cost():
+    """SyntheticFrancePopulation(2025).evaluate() exposes positive employer cotisations & labor cost."""
+    from policyengine_fr.population import SyntheticFrancePopulation
+
+    pop = SyntheticFrancePopulation(2025)
+    run = pop.evaluate()
+    aggs = run.aggregates_meur
+    for key in (
+        "cotisations_patronales_meur",
+        "reduction_generale_meur",
+        "cotisations_patronales_nettes_meur",
+        "cout_du_travail_meur",
+    ):
+        assert key in aggs
+        assert aggs[key] > 0.0
+    assert aggs["cout_du_travail_meur"] > aggs["salaires_bruts_meur"]
+    assert (
+        aggs["cotisations_patronales_nettes_meur"] < aggs["cotisations_patronales_meur"]
+    )

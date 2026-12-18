@@ -117,3 +117,25 @@ def test_snapshot_export_sha256_deterministic(tmp_path: Path):
     sha_committed = hashlib.sha256(committed_bytes).hexdigest()
     sha_repro = hashlib.sha256(repro_bytes).hexdigest()
     assert sha_repro == sha_committed
+
+
+def test_snapshot_includes_positive_pension_and_are_knots():
+    """indexation_pensions and travail_assurance_chomage include positive knots with negative r_stat and positive decile gains."""
+    data = json.loads(SNAPSHOT_PATH.read_text(encoding="utf-8"))
+
+    expected_positive = {
+        "indexation_pensions": {0.5, 1.0, 2.0},
+        "travail_assurance_chomage": {5.0, 10.0},
+    }
+    for lid, pos_params in expected_positive.items():
+        knots_by_param = {k["param"]: k for k in data["levers"][lid]["knots"]}
+        for p in pos_params:
+            assert p in knots_by_param, f"Missing positive knot {p} for {lid}"
+            k = knots_by_param[p]
+            assert k["r_stat_meur"] < 0.0, f"{lid} knot {p} should cost revenue"
+            assert any(d["eur_yr"] > 0.0 for d in k["deciles"]), (
+                f"{lid} knot {p} should yield positive decile NDV gains"
+            )
+            assert all(d["eur_yr"] >= -1e-9 for d in k["deciles"]), (
+                f"{lid} knot {p} should not reduce decile NDV"
+            )
