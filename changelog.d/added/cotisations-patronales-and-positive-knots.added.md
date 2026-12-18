@@ -1,0 +1,1 @@
++ Added `make_cotisations_patronales_delta_reform` in `policyengine_fr.reforms.budget_levers`, employer `cotisations_patronales` / `reduction_generale` / `cout_du_travail` extraction in `runner.py`, and positive knots (`0.5, 1.0, 2.0` / `5.0, 10.0`) in `microsim-snapshot.json`.

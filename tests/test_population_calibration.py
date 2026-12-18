@@ -172,3 +172,22 @@ def test_opt_in_apl_proxy_is_non_statutory():
     assert apl_proxy.aggregate_meur == pytest.approx(16_000.0, rel=1e-3)
     assert apl_proxy.beneficiary_households > 1_000_000.0
     assert base.aggregates_meur["apl_meur"] == pytest.approx(13_090.0, rel=0.05)
+
+
+def test_household_taxe_fonciere_thrs_calibration_and_lvt_s1_sign():
+    """Household taxe_fonciere (~31.1 MdEUR) & THRS (~3.0 MdEUR) calibration avoids artificial LVT S1 hike."""
+    from policyengine_fr.reforms import make_lvt_shift_reform
+
+    pop = SyntheticFrancePopulation(year=2025)
+    base = pop.evaluate(None)
+    aggs = base.aggregates_meur
+
+    assert 29_500.0 <= aggs["taxe_fonciere_meur"] <= 32_500.0
+    assert 2_700.0 <= aggs["thrs_meur"] <= 3_300.0
+
+    lvt_s1 = pop.evaluate(make_lvt_shift_reform("S1"))
+    r_stat_meur = (
+        base.aggregates_meur["revenu_disponible_meur"]
+        - lvt_s1.aggregates_meur["revenu_disponible_meur"]
+    )
+    assert r_stat_meur < 0.0

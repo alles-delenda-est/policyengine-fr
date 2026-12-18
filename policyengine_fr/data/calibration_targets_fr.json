@@ -41,7 +41,9 @@
         "apl_meur": 16000.0,
         "rsa_meur": 12000.0,
         "prime_activite_meur": 10000.0,
-        "allocations_familiales_meur": 14000.0
+        "allocations_familiales_meur": 14000.0,
+        "taxe_fonciere_meur": 31000.0,
+        "thrs_meur": 3000.0
       }
     },
     "2025": {
@@ -74,7 +76,9 @@
         "apl_meur": 16000.0,
         "rsa_meur": 12000.0,
         "prime_activite_meur": 10000.0,
-        "allocations_familiales_meur": 14000.0
+        "allocations_familiales_meur": 14000.0,
+        "taxe_fonciere_meur": 31000.0,
+        "thrs_meur": 3000.0
       }
     }
   },
