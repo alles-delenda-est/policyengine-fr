@@ -15,16 +15,15 @@ equal-yield replacement scenarios (spec 0005 of LVTShift and `LVT_MODULE` of
   so means-tested benefits and RFR-assessed levies remain intact) -> 1.30 %
 - ``S3_IFI`` : ``S3`` + IFI -> 1.34 %
 
-Not revenue-neutral for households. The rates are LVTShift's *national*
+Not strictly revenue-neutral for households. The rates are LVTShift's *national*
 equal-yield rates (all landowners, including companies, replacing TFPB, TFPNB,
-the TF annex levies, THRS and DMTO). Here they are applied in full to household
-land (`valeur_terrain_imposable`, ~4 221 Md€ -> ~46 Md€ in S1) while
-modelled household `taxe_fonciere`, `taxe_habitation_residence_secondaire` (~22.6 Md€),
-and annualised `droits_mutation_annualises` (~13.8 Md€) are removed; the
-remaining gap (~8.9 Md€ in S1, ~2.6 Md€ in S3, ~1.9 Md€ in S3_IFI) comes from
-uncalibrated household TFPB/TF annexes vs the 68.8 % household share of
-national property taxes and corporate/household land incidence shift
-(cross-repo audit 2026-12-04 §2.3 & §3.3).
+the TF annex levies, THRS and DMTO). Here they are applied to household
+land (`valeur_terrain_imposable`, 4 221 Md€ -> ~46.4 Md€ in S1) while
+calibrated household `taxe_fonciere` (~31.13 Md€), `taxe_habitation_residence_secondaire`
+(~3.02 Md€), and annualised `droits_mutation_annualises` (~13.76 Md€) are removed,
+yielding a small net household reduction (`S1`: -1.48 Md€, `S2`: -1.97 Md€,
+`S2_IFI`: -2.61 Md€, `S3`: -7.81 Md€, `S3_IFI`: -8.46 Md€) reflecting corporate
+land incidence and the S2/S3 income-tax base exemptions.
 """
 
 from __future__ import annotations
