@@ -24,6 +24,12 @@ calibrated household `taxe_fonciere` (~31.13 Md€), `taxe_habitation_residence_
 yielding a small net household reduction (`S1`: -1.48 Md€, `S2`: -1.97 Md€,
 `S2_IFI`: -2.61 Md€, `S3`: -7.81 Md€, `S3_IFI`: -8.46 Md€) reflecting corporate
 land incidence and the S2/S3 income-tax base exemptions.
+
+Rents are held fixed (0 % pass-through): the S3 gain on rental income stays with
+landlords (so tenants' share of it is understated: LVTShift's research note
+estimates long-run rental-income-tax pass-through at ~0.5), and no LVT or
+property-tax change reaches rents (0 % is the expected result for the LVT itself);
+see `docs/ASSUMPTIONS.md` §4.8 and simplification 21 in `docs/coverage.md`.
 """
 
 from __future__ import annotations
