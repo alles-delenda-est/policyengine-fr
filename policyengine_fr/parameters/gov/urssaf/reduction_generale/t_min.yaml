@@ -7,6 +7,5 @@ metadata:
   label: Coefficient minimal RGDU (Tmin)
   reference:
     - title: Article D241-7 du Code de la sécurité sociale (Décret n° 2026-509 / Loi n° 2025-199)
-      href: https://www.legifrance.gouv.fr/codes/article_lc/LEGIARTI000048770016
     - title: Décret n° 2025-887 du 4 septembre 2025 (plancher Tmin = 0,02 à compter de 2026)
       href: https://www.legifrance.gouv.fr/jorf/id/JORFTEXT000052198225

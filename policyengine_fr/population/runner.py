@@ -219,6 +219,16 @@ class SyntheticFrancePopulation:
         cotis_sal_ind = np.asarray(
             sim.calculate("cotisations_salariales", y_str), dtype=np.float64
         )
+        cotis_pat_ind = np.asarray(
+            sim.calculate("cotisations_patronales", y_str), dtype=np.float64
+        )
+        rg_ind = np.asarray(
+            sim.calculate("reduction_generale", y_str), dtype=np.float64
+        )
+        cotis_pat_net_ind = np.maximum(cotis_pat_ind - rg_ind, 0.0)
+        cout_travail_ind = np.asarray(
+            sim.calculate("cout_du_travail", y_str), dtype=np.float64
+        )
         csg_ret_ind = np.asarray(sim.calculate("csg_retraite", y_str), dtype=np.float64)
         csg_are_ind = np.asarray(sim.calculate("csg_chomage", y_str), dtype=np.float64)
 
@@ -277,6 +287,14 @@ class SyntheticFrancePopulation:
             "cotisations_salariales": _aggregate_to_hh(
                 cotis_sal_ind, pop.ind_to_hh, n_hh
             ),
+            "cotisations_patronales": _aggregate_to_hh(
+                cotis_pat_ind, pop.ind_to_hh, n_hh
+            ),
+            "reduction_generale": _aggregate_to_hh(rg_ind, pop.ind_to_hh, n_hh),
+            "cotisations_patronales_nettes": _aggregate_to_hh(
+                cotis_pat_net_ind, pop.ind_to_hh, n_hh
+            ),
+            "cout_du_travail": _aggregate_to_hh(cout_travail_ind, pop.ind_to_hh, n_hh),
             "csg_retraite": _aggregate_to_hh(csg_ret_ind, pop.ind_to_hh, n_hh),
             "csg_chomage": _aggregate_to_hh(csg_are_ind, pop.ind_to_hh, n_hh),
             "allocations_familiales": af_hh,
@@ -430,6 +448,12 @@ class SyntheticFrancePopulation:
                 + vecs["csg_patrimoine"]
             ),
             "cotisations_salariales_meur": _sum_meur(vecs["cotisations_salariales"]),
+            "cotisations_patronales_meur": _sum_meur(vecs["cotisations_patronales"]),
+            "reduction_generale_meur": _sum_meur(vecs["reduction_generale"]),
+            "cotisations_patronales_nettes_meur": _sum_meur(
+                vecs["cotisations_patronales_nettes"]
+            ),
+            "cout_du_travail_meur": _sum_meur(vecs["cout_du_travail"]),
             "taxe_fonciere_meur": _sum_meur(vecs["taxe_fonciere"]),
             "droits_mutation_annualises_meur": _sum_meur(
                 vecs["droits_mutation_annualises"]
