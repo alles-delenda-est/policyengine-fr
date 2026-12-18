@@ -137,6 +137,17 @@
     cotisations_patronales: 18_208.57
     cout_du_travail: 59_625.88
 
+- name: 2026 RGDU à 2 SMIC (>= 50 salariés, T = 0,4021)
+  absolute_error_margin: 1.0
+  period: 2026
+  input:
+    salaire_brut: 43_753.76
+    effectif_entreprise: 100
+  output:
+    reduction_generale: 2_353.95
+    cotisations_patronales: 18_383.59
+    cout_du_travail: 59_783.40
+
 - name: 2026 RGDU à 2,99 SMIC — plancher Tmin = 2 %
   absolute_error_margin: 1.0
   period: 2026
@@ -147,6 +158,15 @@
     reduction_generale: 1_308.24
     cotisations_patronales: 27_343.55
     cout_du_travail: 91_447.19
+
+- name: 2026 RGDU exactement à 3 SMIC — extinction stricte (< 3 SMIC)
+  absolute_error_margin: 0.01
+  period: 2026
+  input:
+    salaire_brut: 65_630.64
+    effectif_entreprise: 10
+  output:
+    reduction_generale: 0
 
 - name: 2026 RGDU à 3,01 SMIC — extinction exacte au-dessus de 3 SMIC
   absolute_error_margin: 0.01

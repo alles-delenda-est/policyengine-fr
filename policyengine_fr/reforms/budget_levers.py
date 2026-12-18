@@ -850,7 +850,14 @@ def make_af_premier_enfant_reform(
     *,
     bmaf_multiplier: float = 1.0,
 ) -> type[Reform]:
-    """Extend Allocations Familiales to the first child and optionally scale BMAF."""
+    """Extend Allocations Familiales to the first child and optionally scale BMAF.
+
+    Reads the baseline ``allocations_familiales`` variable via ``af.taux.enfant_1``
+    and ``af.nombre_enfants_minimum`` (so an only child aged 14+ receives no
+    age-14 majoration under the ``nb_enfants <= 2`` aîné rule). When
+    ``bmaf_multiplier != 1``, each April uprating is updated over
+    ``[yr-04-01, yr+1-03-31]`` so January–March keeps the prior-year BMAF.
+    """
     if taux_premier_enfant < 0.0:
         raise ValueError("taux_premier_enfant must be non-negative")
     if bmaf_multiplier < 0.0:
@@ -860,12 +867,18 @@ def make_af_premier_enfant_reform(
         span = make_period("year:2024:10")
         af = parameters.gov.cnaf.prestations.af
         af.nombre_enfants_minimum.update(period=span, value=1)
+        af.taux.enfant_1.update(period=span, value=taux_premier_enfant)
         if abs(bmaf_multiplier - 1.0) > 1e-12:
             bmaf = parameters.gov.cnaf.bmaf
-            for yr in range(2024, 2034):
-                base_val = float(bmaf(f"{yr}-04-01"))
+            q1_2024_base = float(bmaf("2024-01-01"))
+            apr_bases = {yr: float(bmaf(f"{yr}-04-01")) for yr in range(2024, 2034)}
+            bmaf.update(
+                period=make_period("month:2024-01:3"),
+                value=q1_2024_base * bmaf_multiplier,
+            )
+            for yr, base_val in apr_bases.items():
                 bmaf.update(
-                    period=make_period(f"year:{yr}"),
+                    period=make_period(f"month:{yr}-04:12"),
                     value=base_val * bmaf_multiplier,
                 )
         return parameters
@@ -875,101 +888,6 @@ def make_af_premier_enfant_reform(
 
         def apply(self):
             self.modify_parameters(_modify)
-
-            class allocations_familiales(Variable):
-                value_type = float
-                entity = Famille
-                label = "Allocations familiales (étendues au 1er enfant)"
-                unit = EUR
-                definition_period = MONTH
-
-                def formula(famille, period, parameters):
-                    af = parameters(period).gov.cnaf.prestations.af
-                    bmaf = parameters(period).gov.cnaf.bmaf
-
-                    age = famille.members("age", period)
-                    est_enfant = famille.members.has_role(Famille.ENFANT)
-                    ouvre_droit = est_enfant & (age >= 0) & (age < af.age_limite)
-                    nb_enfants = famille.sum(ouvre_droit)
-
-                    enfants_au_dela_de_deux = max_(nb_enfants - 2, 0)
-                    taux_2_plus = (
-                        af.taux.enfant_2
-                        + af.taux.enfant_supplementaire * enfants_au_dela_de_deux
-                    )
-                    taux_base = where(nb_enfants == 1, taux_premier_enfant, taux_2_plus)
-                    montant_base = bmaf * taux_base
-
-                    enfant_majore = ouvre_droit & (age >= af.majoration_age.age)
-                    nb_majores = famille.sum(enfant_majore)
-                    nb_majores = where(
-                        nb_enfants <= 2, max_(nb_majores - 1, 0), nb_majores
-                    )
-                    montant_majoration = bmaf * af.majoration_age.taux * nb_majores
-                    montant_plein = montant_base + montant_majoration
-
-                    individus = famille.members
-                    est_parent = individus.has_role(Famille.PARENT)
-                    salaires = famille.sum(
-                        where(
-                            est_parent,
-                            individus("salaire_imposable", period.this_year),
-                            0,
-                        )
-                    )
-                    pensions_foyer = individus.foyer_fiscal(
-                        "pensions_imposables", period.this_year
-                    )
-                    parent_declarant = est_parent & individus.has_role(
-                        FoyerFiscal.DECLARANT
-                    )
-                    nb_parents_declarants = max_(
-                        individus.foyer_fiscal.sum(parent_declarant), 1
-                    )
-                    pensions = famille.sum(
-                        where(
-                            parent_declarant,
-                            pensions_foyer / nb_parents_declarants,
-                            0,
-                        )
-                    )
-                    ressources = salaires + pensions
-                    plafond_1 = (
-                        af.plafonds.tranche_1_base
-                        + af.plafonds.majoration_par_enfant * nb_enfants
-                    )
-                    plafond_2 = (
-                        af.plafonds.tranche_2_base
-                        + af.plafonds.majoration_par_enfant * nb_enfants
-                    )
-                    coefficient = where(
-                        ressources <= plafond_1,
-                        af.modulation.tranche_1,
-                        where(
-                            ressources <= plafond_2,
-                            af.modulation.tranche_2,
-                            af.modulation.tranche_3,
-                        ),
-                    )
-                    montant_module = montant_plein * coefficient
-                    depassement = where(
-                        ressources <= plafond_1,
-                        0,
-                        where(
-                            ressources <= plafond_2,
-                            ressources - plafond_1,
-                            ressources - plafond_2,
-                        ),
-                    )
-                    complement_degressif = where(
-                        depassement > 0,
-                        max_(montant_module - depassement / 12, 0),
-                        0,
-                    )
-                    eligible = nb_enfants >= af.nombre_enfants_minimum
-                    return where(eligible, montant_module + complement_degressif, 0)
-
-            self.replace_variable(allocations_familiales)
 
     return AFPremierEnfantReform
 
@@ -982,6 +900,15 @@ def make_ir_plafond_qf_reform(
     uncap: bool = False,
 ) -> type[Reform]:
     """Raise or uncap the Quotient Familial ceiling (general and single-parent)."""
+    if (
+        not uncap
+        and multiplier is None
+        and general_eur is None
+        and celib_enf_eur is None
+    ):
+        raise ValueError(
+            "Specify at least one of multiplier, general_eur, celib_enf_eur, or uncap=True"
+        )
     if multiplier is not None and multiplier < 0.0:
         raise ValueError("multiplier must be non-negative")
     if general_eur is not None and general_eur < 0.0:

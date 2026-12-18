@@ -523,6 +523,64 @@ def test_af_deplafonnement_and_premier_enfant_reforms():
     af_full = float(ref_deplaf.calculate_add("allocations_familiales", "2025")[0])
     assert af_full == pytest.approx(4.0 * af_base, rel=1e-5)
 
+    # Regression for CSS D521-1 complement_degressif: families just above plafond_1 or
+    # plafond_2 must receive exact full-rate AF (not ~2x full rate via double-counting)
+    # 2025 2-child plafonds: p1 = 65_473 + 2*6_546 = 78_565; p2 = 91_627 + 2*6_546 = 104_719
+    # Full rate in 2025: (3*466.44 + 9*474.37) * 0.32 = 1_813.97 EUR
+    sit_near_p1 = {
+        "individus": {
+            "p1": {"age": {"2025": 40}, "salaire_imposable": {"2025": 78_665}},
+            "e1": {"age": {"2025": 8}},
+            "e2": {"age": {"2025": 10}},
+        },
+        "foyers_fiscaux": {
+            "ff1": {"declarants": ["p1"], "personnes_a_charge": ["e1", "e2"]}
+        },
+        "familles": {"fam1": {"parents": ["p1"], "enfants": ["e1", "e2"]}},
+        "menages": {"m1": {"personnes_de_reference": ["p1"], "enfants": ["e1", "e2"]}},
+    }
+    sit_near_p2 = {
+        "individus": {
+            "p1": {"age": {"2025": 40}, "salaire_imposable": {"2025": 104_819}},
+            "e1": {"age": {"2025": 8}},
+            "e2": {"age": {"2025": 10}},
+        },
+        "foyers_fiscaux": {
+            "ff1": {"declarants": ["p1"], "personnes_a_charge": ["e1", "e2"]}
+        },
+        "familles": {"fam1": {"parents": ["p1"], "enfants": ["e1", "e2"]}},
+        "menages": {"m1": {"personnes_de_reference": ["p1"], "enfants": ["e1", "e2"]}},
+    }
+    for sit_edge in (sit_near_p1, sit_near_p2):
+        af_edge = float(
+            Simulation(
+                situation=sit_edge, reform=make_af_deplafonnement_reform()
+            ).calculate_add("allocations_familiales", "2025")[0]
+        )
+        assert af_edge == pytest.approx(af_full, rel=1e-5)
+
+    # BMAF Q1 vs Q2 preservation under bmaf_multiplier != 1.0:
+    # 2026-02 still reads 2025 BMAF (474.37 * 1.10), whereas 2026-05 reads 2026 BMAF (478.16 * 1.10)
+    ref_bmaf_scaled = make_af_premier_enfant_reform(
+        taux_premier_enfant=0.16, bmaf_multiplier=1.10
+    )
+    sit_q1_q2 = {
+        "individus": {
+            "p1": {"age": {"2026": 35}, "salaire_brut": {"2026": 25_000}},
+            "e1": {"age": {"2026": 4}},
+        },
+        "foyers_fiscaux": {"ff1": {"declarants": ["p1"], "personnes_a_charge": ["e1"]}},
+        "familles": {"fam1": {"parents": ["p1"], "enfants": ["e1"]}},
+        "menages": {"m1": {"personnes_de_reference": ["p1"], "enfants": ["e1"]}},
+    }
+    sim_scaled = Simulation(situation=sit_q1_q2, reform=ref_bmaf_scaled)
+    assert float(
+        sim_scaled.calculate("allocations_familiales", "2026-02")[0]
+    ) == pytest.approx(474.37 * 1.10 * 0.16, rel=1e-4)
+    assert float(
+        sim_scaled.calculate("allocations_familiales", "2026-05")[0]
+    ) == pytest.approx(478.16 * 1.10 * 0.16, rel=1e-4)
+
     # Macro sanity check on SyntheticFrancePopulation(2025): ~0.8–1.5 MdEUR/yr
     pop = SyntheticFrancePopulation(2025)
     pop_base = pop.evaluate(None).aggregates_meur["allocations_familiales_meur"]
@@ -615,3 +673,5 @@ def test_ir_plafond_qf_and_rgdu_slope_reforms():
     assert float(flat_26.calculate("reduction_generale", "2026")[0]) > float(
         base_26.calculate("reduction_generale", "2026")[0]
     )
+    with pytest.raises(ValueError, match="Specify at least one"):
+        make_ir_plafond_qf_reform()
