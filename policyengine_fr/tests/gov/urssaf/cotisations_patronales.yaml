@@ -99,3 +99,80 @@
   output:
     # 29 514,50 au taux de 3,45 % + 1,8 % × 73 800 = 1 328,40 -> 30 842,90
     cotisations_patronales: 30_842.90
+
+# --- 2026 RGDU (Loi n° 2025-199 / Décret n° 2026-509) ---
+# SMIC 2026-01 = 12,02 × 151,67 × 12 = 21 876,88 € ; PASS 2026 = 48 060 €.
+# Bandeaux maladie/famille supprimés (13 % / 5,25 % dès le 1er euro) ; RGDU jusqu'à 3 SMIC (P = 1,75, Tmin = 2 %).
+
+- name: 2026 RGDU au SMIC (< 50 salariés, T = 0,3981)
+  absolute_error_margin: 1.0
+  period: 2026
+  input:
+    salaire_brut: 21_876.88
+    effectif_entreprise: 10
+  output:
+    reduction_generale: 8_709.19
+    cotisations_patronales: 9_104.28
+    cout_du_travail: 22_271.98
+
+- name: 2026 RGDU au SMIC (>= 50 salariés, T = 0,4021)
+  absolute_error_margin: 1.0
+  period: 2026
+  input:
+    salaire_brut: 21_876.88
+    effectif_entreprise: 100
+  output:
+    reduction_generale: 8_796.69
+    cotisations_patronales: 9_191.79
+    cout_du_travail: 22_271.98
+
+- name: 2026 RGDU à 2 SMIC (< 50 salariés, exposant 1,75)
+  absolute_error_margin: 1.0
+  period: 2026
+  input:
+    salaire_brut: 43_753.76
+    effectif_entreprise: 10
+  output:
+    reduction_generale: 2_336.45
+    cotisations_patronales: 18_208.57
+    cout_du_travail: 59_625.88
+
+- name: 2026 RGDU à 2 SMIC (>= 50 salariés, T = 0,4021)
+  absolute_error_margin: 1.0
+  period: 2026
+  input:
+    salaire_brut: 43_753.76
+    effectif_entreprise: 100
+  output:
+    reduction_generale: 2_353.95
+    cotisations_patronales: 18_383.59
+    cout_du_travail: 59_783.40
+
+- name: 2026 RGDU à 2,99 SMIC — plancher Tmin = 2 %
+  absolute_error_margin: 1.0
+  period: 2026
+  input:
+    salaire_brut: 65_411.87
+    effectif_entreprise: 10
+  output:
+    reduction_generale: 1_308.24
+    cotisations_patronales: 27_343.55
+    cout_du_travail: 91_447.19
+
+- name: 2026 RGDU exactement à 3 SMIC — extinction stricte (< 3 SMIC)
+  absolute_error_margin: 0.01
+  period: 2026
+  input:
+    salaire_brut: 65_630.64
+    effectif_entreprise: 10
+  output:
+    reduction_generale: 0
+
+- name: 2026 RGDU à 3,01 SMIC — extinction exacte au-dessus de 3 SMIC
+  absolute_error_margin: 0.01
+  period: 2026
+  input:
+    salaire_brut: 65_849.41
+    effectif_entreprise: 10
+  output:
+    reduction_generale: 0

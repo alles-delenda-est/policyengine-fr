@@ -1,7 +1,8 @@
-description: "Salaire minimum interprofessionnel de croissance (SMIC) horaire brut en métropole (lu au 1er janvier par les variables annuelles cotisations_patronales, reduction_generale et ppa_bonification : 11,65 €/h sur 2024 et 11,88 €/h sur 2025)."
+description: "Salaire minimum interprofessionnel de croissance (SMIC) horaire brut en métropole (lu au 1er janvier par les variables annuelles cotisations_patronales, reduction_generale et ppa_bonification : 11,65 €/h en 2024, 11,88 €/h en 2025, 12,02 €/h au 1er janv. 2026)."
 values:
   2024-01-01: 11.65
   2024-11-01: 11.88
+  2026-01-01: 12.02
 metadata:
   unit: currency-EUR
   label: SMIC horaire brut
@@ -10,3 +11,4 @@ metadata:
       href: https://www.legifrance.gouv.fr/jorf/id/JORFTEXT000048604614
     - title: Décret n° 2024-951 du 23 octobre 2024 portant relèvement anticipé du SMIC au 1er novembre 2024 (11,88 €/h)
       href: https://www.legifrance.gouv.fr/jorf/id/JORFTEXT000050387124
+    - title: Décret n° 2025-1228 du 17 décembre 2025 portant relèvement du SMIC au 1er janvier 2026 (12,02 €/h ; figé pour la RGDU 2026 par Décret n° 2026-509)
