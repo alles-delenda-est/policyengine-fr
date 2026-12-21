@@ -2,7 +2,7 @@
   "as_of": "2026-12-11",
   "baseline": {
     "aggregates_meur": {
-      "allocation_soutien_familial_meur": 3145.72,
+      "allocation_soutien_familial_meur": 3145.73,
       "allocations_familiales_meur": 9045.11,
       "apl_meur": 13000.93,
       "are_brute_meur": 37200.0,
@@ -58,7 +58,7 @@
         "mean_ndv_eur": 20344.42,
         "mean_ndv_uc_eur": 13685.06,
         "total_ndv_meur": 78058.35,
-        "vat_meur": 10458.52
+        "vat_meur": 10458.53
       },
       {
         "households": 3987066.4,
@@ -277,7 +277,7 @@
         "low": 0.004
       },
       "theta_eti_micro": {
-        "central": 0.6366,
+        "central": 0.6367,
         "high": 0.95,
         "low": 0.2746
       },
@@ -1741,7 +1741,7 @@
           "r_beh_meur": {
             "central": -11832.26,
             "high": -8304.17,
-            "low": -14157.29
+            "low": -14157.3
           },
           "r_stat_meur": -14922.41,
           "theta_emigration": {
@@ -1915,8 +1915,8 @@
             "low": -293.67
           },
           "r_beh_meur": {
-            "central": 4869.47,
-            "high": 4202.22,
+            "central": 4869.48,
+            "high": 4202.23,
             "low": 6044.12
           },
           "r_stat_meur": 7459.05,
@@ -2091,9 +2091,9 @@
             "low": -596.91
           },
           "r_beh_meur": {
-            "central": 10334.14,
-            "high": 9068.77,
-            "low": 12462.87
+            "central": 10334.17,
+            "high": 9068.82,
+            "low": 12462.89
           },
           "r_stat_meur": 14919.77,
           "theta_emigration": {
@@ -2267,9 +2267,9 @@
             "low": -1230.37
           },
           "r_beh_meur": {
-            "central": 20905.95,
-            "high": 17348.25,
-            "low": 25432.73
+            "central": 20905.94,
+            "high": 17348.23,
+            "low": 25432.72
           },
           "r_stat_meur": 29839.07,
           "theta_emigration": {
@@ -3685,9 +3685,9 @@
             "low": 269.74
           },
           "r_beh_meur": {
-            "central": -12194.1,
-            "high": -5579.74,
-            "low": -19265.31
+            "central": -12194.08,
+            "high": -5579.71,
+            "low": -19265.3
           },
           "r_stat_meur": -24482.25,
           "theta_emigration": {
@@ -3861,9 +3861,9 @@
             "low": 142.86
           },
           "r_beh_meur": {
-            "central": -5698.07,
-            "high": -2194.65,
-            "low": -9499.34
+            "central": -5698.06,
+            "high": -2194.63,
+            "low": -9499.33
           },
           "r_stat_meur": -12328.62,
           "theta_emigration": {
@@ -4037,9 +4037,9 @@
             "low": -77.21
           },
           "r_beh_meur": {
-            "central": 2361.47,
-            "high": 397.37,
-            "low": 4548.61
+            "central": 2361.49,
+            "high": 397.39,
+            "low": 4548.62
           },
           "r_stat_meur": 6213.24,
           "theta_emigration": {
@@ -4213,9 +4213,9 @@
             "low": -158.09
           },
           "r_beh_meur": {
-            "central": 4478.94,
+            "central": 4478.92,
             "high": 608.62,
-            "low": 8995.24
+            "low": 8995.22
           },
           "r_stat_meur": 12450.7,
           "theta_emigration": {
@@ -4224,7 +4224,7 @@
             "low": 0.004
           },
           "theta_eti_micro": {
-            "central": 0.6366,
+            "central": 0.6367,
             "high": 0.95,
             "low": 0.2746
           },
@@ -4389,9 +4389,9 @@
             "low": -329.76
           },
           "r_beh_meur": {
-            "central": 7833.61,
+            "central": 7833.63,
             "high": 1219.86,
-            "low": 17503.15
+            "low": 17503.16
           },
           "r_stat_meur": 24978.61,
           "theta_emigration": {
@@ -4565,9 +4565,9 @@
             "low": -514.15
           },
           "r_beh_meur": {
-            "central": 10067.02,
+            "central": 10067.04,
             "high": 1832.53,
-            "low": 25493.04
+            "low": 25493.05
           },
           "r_stat_meur": 37559.77,
           "theta_emigration": {
@@ -7928,17 +7928,17 @@
       "participation_change_workers": {
         "central": -107060.0,
         "high": -160181.0,
-        "low": -53213.0
+        "low": -53212.0
       },
       "participation_delta_revenue_meur": {
-        "central": -985.88,
+        "central": -985.89,
         "high": -1483.35,
         "low": -496.7
       },
       "r_beh_meur": {
-        "central": 13327.84,
-        "high": 11869.0,
-        "low": 16124.94
+        "central": 13327.86,
+        "high": 11869.03,
+        "low": 16124.95
       },
       "r_stat_meur": 19549.96,
       "theta_emigration": {
@@ -8292,9 +8292,9 @@
         "low": -966.73
       },
       "r_beh_meur": {
-        "central": 19333.4,
-        "high": 12086.13,
-        "low": 28358.79
+        "central": 19333.44,
+        "high": 12086.19,
+        "low": 28358.8
       },
       "r_stat_meur": 36312.71,
       "theta_emigration": {
