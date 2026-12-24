@@ -148,15 +148,19 @@ Two corrections were made on 24 December 2026:
    Piketty, Saez and Stantcheva (2014) split their 0.5 into real activity (0.2 at most),
    avoidance (0) and pay bargaining (at least 0.3). Bargained pay goes to other
    taxpayers or to profits, so it does not leave the tax base. The avoidance part
-   (0.20, range 0.10-0.35) is our own estimate.
+   (0.20, range 0.10-0.35) is our own estimate. It is close to the French result for the
+   top 10 % (0.31 in total) but below studies of the UK 50 % rate: 0.48 for the tax
+   authority, 0.31 to 0.95 for Browne and Phillips (2017, IFS W17/12), who warn that part
+   of it is timing. With 0.80 for the top 1 %, avoidance would be 36 % of the yield, not 18 %.
 
 | +10 % on all income-tax rates | Before | After |
 |---|---|---|
 | Yield before any response | 12,451 M€ | 12,451 M€ |
 | Share lost, real activity | 33 % | 25 % |
-| Share lost, avoidance and departures | 32 % | 18 % |
+| Share lost, avoidance and departures | 31 % | 18 % |
 
-Workers' participation in employment is included. The part of avoided income that
+Households without wages (pensions, capital income) are given no response: they pay
+2,937 M€ of the 12,451 M€. Workers' participation in employment is included. The part of avoided income that
 later pays other taxes (about 20 %) is **not** deducted here: the budget simulator does it.
 
 ## 5. Interactive Studio UI Architecture & Design Assumptions (`feat/ui-studio`, PR #33)

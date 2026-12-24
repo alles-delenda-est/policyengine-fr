@@ -147,8 +147,9 @@ def compute_labor_and_eti_offsets(
 
     Offsets are shares of ``r_stat_meur`` (full static yield, all households) when it
     is given: the aggregator multiplies that same yield by (1 - theta), so the euros
-    booked equal the euros lost on workers. Without it, they are shares of the static
-    change in labour taxes on working households.
+    booked equal the euros lost on workers. Exception: reforms that combine measures of
+    opposite signs, where the caps on theta (0 to 0.95) can bind and book less. Without
+    ``r_stat_meur``, shares of the static change in labour taxes on working households.
     """
     w = base_run.weights
     arr0 = base_run.household_arrays

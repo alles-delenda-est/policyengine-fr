@@ -22,6 +22,7 @@ from policyengine_fr.population import SyntheticFrancePopulation
 from policyengine_fr.population.runner import _weighted_quantile
 from policyengine_fr.reforms import (
     make_are_delta_reform,
+    make_csg_all_bases_delta_reform,
     make_ir_proportional_reform,
     make_lvt_shift_reform,
     make_pension_indexation_reform,
@@ -318,8 +319,6 @@ def test_ptr_matches_zeroing_one_worker_at_a_time(pop_2025_participation):
 
 def test_offset_booked_equals_participation_revenue_change(pop_2025_participation):
     """11. r_stat x theta_ext equals minus the participation revenue change (CSG +1 pt)."""
-    from policyengine_fr.reforms import make_csg_all_bases_delta_reform
-
     pop_model, base_run, emtr_base, ptr_base = pop_2025_participation
     ev = evaluate_behavioral_reform(
         pop_model=pop_model,
@@ -336,21 +335,30 @@ def test_offset_booked_equals_participation_revenue_change(pop_2025_participatio
     assert ev.participation_change_workers["central"] < -10_000
 
 
-@pytest.mark.parametrize("mult", [1.10, 0.90])
-def test_offset_booked_equals_intensive_revenue_change(pop_2025_participation, mult):
+@pytest.mark.parametrize(
+    ("lever", "make_reform", "size"),
+    [
+        ("ir", make_ir_proportional_reform, 1.10),
+        ("ir", make_ir_proportional_reform, 0.90),
+        ("csg", make_csg_all_bases_delta_reform, 0.01),
+    ],
+)
+def test_offset_booked_equals_intensive_revenue_change(
+    pop_2025_participation, lever, make_reform, size
+):
     """11b. r_stat x theta equals the tax lost on workers, not a share of a larger base.
 
-    Income tax is also paid by pensioners and on capital income, so the full yield
+    These taxes are also paid by pensioners and on capital income, so the full yield
     exceeds the yield on working households. A share measured on the latter and
     applied to the former would overstate the loss by about 30 %.
     """
     pop_model, base_run, emtr_base, _ = pop_2025_participation
-    reform = make_ir_proportional_reform(mult)
+    reform = make_reform(size)
     ev = evaluate_behavioral_reform(
         pop_model=pop_model,
         base_run=base_run,
         reform=reform,
-        lever_family="ir",
+        lever_family=lever,
         emtr_base=emtr_base,
         compute_reform_emtr=True,
         include_participation=False,
@@ -362,7 +370,7 @@ def test_offset_booked_equals_intensive_revenue_change(pop_2025_participation, m
         ref_run=pop_model.evaluate(reform),
         emtr_base=emtr_base,
         emtr_reform=compute_active_emtr(pop_model, reform),
-        lever_family="ir",
+        lever_family=lever,
         band="central",
     )
     assert abs(ev.r_stat_meur) > 1.2 * abs(workers.delta_labor_stat_meur)
@@ -371,7 +379,7 @@ def test_offset_booked_equals_intensive_revenue_change(pop_2025_participation, m
         (ev.theta_eti_micro["central"], workers.theta_eti_micro),
     ):
         lost_meur = lost_share * workers.delta_labor_stat_meur
-        assert abs(lost_meur) > 1_000.0
+        assert abs(lost_meur) > 500.0
         assert ev.r_stat_meur * theta == pytest.approx(lost_meur, rel=0.001)
 
 

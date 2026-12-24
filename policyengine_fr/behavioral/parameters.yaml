@@ -49,7 +49,7 @@ labor_supply:
       # leave the tax base, so it is not counted here. Avoidance is 0.10 / 0.20 / 0.35.
       eti: {low: 0.20, central: 0.35, high: 0.55}
       e_L: {low: 0.10, central: 0.15, high: 0.20}
-      source: "e_L: Piketty, Saez & Stantcheva (2014 AEJ:Policy, e1 = 0.2 at most). Avoidance 0.20 (0.10-0.35): own estimate, total 0.35 between Cabannes, Houdre & Landais (2014, 0.31 for the top 10 %) and the UK 50 % rate evaluation (0.48; Browne & Phillips 2017), inside Saez, Slemrod & Giertz (2012, 0.12-0.40)"
+      source: "e_L: Piketty, Saez & Stantcheva (2014 AEJ:Policy, e1 = 0.2 at most). Avoidance 0.20 (0.10-0.35): own estimate, total 0.35 close to Cabannes, Houdre & Landais (2014, 0.31 for the top 10 %) and inside Saez, Slemrod & Giertz (2012, 0.12-0.40). Higher estimates exist: UK 50 % rate, 0.48 (HMRC 2012), 0.31 to 0.95 (Browne & Phillips 2017, IFS W17/12), partly timing"
   participation:
     note: >
       Extensive (participation) margin, applied to observed workers aged 18-64 via the
