@@ -143,7 +143,13 @@ def compute_labor_and_eti_offsets(
     ptr_reform: ParticipationRates | None = None,
     r_stat_meur: float | None = None,
 ) -> LaborSupplyResponse:
-    """Compute Saez-consistent domestic Laffer offsets (theta_real <= theta_eti)."""
+    """Compute Saez-consistent domestic Laffer offsets (theta_real <= theta_eti).
+
+    Offsets are shares of ``r_stat_meur`` (full static yield, all households) when it
+    is given: the aggregator multiplies that same yield by (1 - theta), so the euros
+    booked equal the euros lost on workers. Without it, they are shares of the static
+    change in labour taxes on working households.
+    """
     w = base_run.weights
     arr0 = base_run.household_arrays
     arr1 = ref_run.household_arrays
@@ -202,19 +208,23 @@ def compute_labor_and_eti_offsets(
     tot_lost_real = math.fsum((w * tax_change_real_lost).tolist()) / 1e6
     tot_lost_eti = math.fsum((w * tax_change_eti_lost).tolist()) / 1e6
 
-    if abs(tot_stat) < 1e-3:
+    # Losses arise on working households only, but the share must refer to the base it
+    # will be applied to (pensioners' and capital-income tax included).
+    denom = float(r_stat_meur) if r_stat_meur is not None else tot_stat
+
+    if abs(denom) < 1e-3:
         theta_real_intensive = 0.0
         theta_eti_intensive = 0.0
     else:
-        # Opposite sign when tax hike shrinks taxable base -> offset = -lost / tot_stat >= 0
+        # Opposite sign when tax hike shrinks taxable base -> offset = -lost / denom >= 0
         theta_real_intensive = (
-            float(max(0.0, min(-tot_lost_real / tot_stat, 0.92)))
-            if np.sign(tot_stat) != np.sign(tot_lost_real)
+            float(max(0.0, min(-tot_lost_real / denom, 0.92)))
+            if np.sign(denom) != np.sign(tot_lost_real)
             else 0.0
         )
         theta_eti_intensive = (
-            float(max(theta_real_intensive, min(-tot_lost_eti / tot_stat, 0.95)))
-            if np.sign(tot_stat) != np.sign(tot_lost_eti)
+            float(max(theta_real_intensive, min(-tot_lost_eti / denom, 0.95)))
+            if np.sign(denom) != np.sign(tot_lost_eti)
             else 0.0
         )
 
@@ -255,7 +265,7 @@ def compute_labor_and_eti_offsets(
         theta_real_micro=theta_real,
         theta_eti_micro=theta_eti,
         delta_labor_stat_meur=tot_stat,
-        delta_labor_beh_meur=tot_stat * (1.0 - theta_eti),
+        delta_labor_beh_meur=tot_stat - denom * theta_eti,
         active_mean_emtr_base=emtr_b_mean,
         active_mean_emtr_reform=emtr_r_mean,
         theta_ext_micro=theta_ext,

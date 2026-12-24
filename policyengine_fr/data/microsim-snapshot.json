@@ -1,5 +1,5 @@
 {
-  "as_of": "2026-12-11",
+  "as_of": "2026-12-24",
   "baseline": {
     "aggregates_meur": {
       "allocation_soutien_familial_meur": 3145.73,
@@ -211,9 +211,9 @@
         "low": 0.0017
       },
       "theta_eti_micro": {
-        "central": 0.3044,
-        "high": 0.3863,
-        "low": 0.1633
+        "central": 0.2278,
+        "high": 0.2973,
+        "low": 0.1266
       },
       "theta_participation_micro": {
         "central": 0.0796,
@@ -221,14 +221,14 @@
         "low": 0.04
       },
       "theta_real_micro": {
-        "central": 0.2499,
-        "high": 0.3674,
-        "low": 0.1366
+        "central": 0.1993,
+        "high": 0.2938,
+        "low": 0.1079
       },
       "theta_total_with_emigration": {
-        "central": 0.3074,
-        "high": 0.3922,
-        "low": 0.1647
+        "central": 0.2311,
+        "high": 0.304,
+        "low": 0.1281
       }
     },
     "indexation_pensions": {
@@ -277,9 +277,9 @@
         "low": 0.004
       },
       "theta_eti_micro": {
-        "central": 0.6367,
-        "high": 0.95,
-        "low": 0.2746
+        "central": 0.431,
+        "high": 0.6842,
+        "low": 0.2128
       },
       "theta_participation_micro": {
         "central": 0.0243,
@@ -287,14 +287,14 @@
         "low": 0.0127
       },
       "theta_real_micro": {
-        "central": 0.3254,
-        "high": 0.5016,
-        "low": 0.1834
+        "central": 0.2544,
+        "high": 0.3921,
+        "low": 0.1431
       },
       "theta_total_with_emigration": {
-        "central": 0.6403,
-        "high": 0.9511,
-        "low": 0.2775
+        "central": 0.4367,
+        "high": 0.6913,
+        "low": 0.216
       }
     },
     "travail_assurance_chomage": {
@@ -1739,9 +1739,9 @@
             "low": 566.32
           },
           "r_beh_meur": {
-            "central": -11832.26,
-            "high": -8304.17,
-            "low": -14157.3
+            "central": -12561.69,
+            "high": -9918.19,
+            "low": -14216.63
           },
           "r_stat_meur": -14922.41,
           "theta_emigration": {
@@ -1750,9 +1750,9 @@
             "low": 0.0
           },
           "theta_eti_micro": {
-            "central": 0.2071,
-            "high": 0.4435,
-            "low": 0.0513
+            "central": 0.1582,
+            "high": 0.3353,
+            "low": 0.0473
           },
           "theta_participation_micro": {
             "central": 0.0755,
@@ -1760,14 +1760,14 @@
             "low": 0.038
           },
           "theta_real_micro": {
-            "central": 0.1197,
-            "high": 0.2423,
-            "low": 0.0458
+            "central": 0.1065,
+            "high": 0.2039,
+            "low": 0.0435
           },
           "theta_total_with_emigration": {
-            "central": 0.2071,
-            "high": 0.4435,
-            "low": 0.0513
+            "central": 0.1582,
+            "high": 0.3353,
+            "low": 0.0473
           }
         },
         {
@@ -1915,9 +1915,9 @@
             "low": -293.67
           },
           "r_beh_meur": {
-            "central": 4869.48,
-            "high": 4202.23,
-            "low": 6044.12
+            "central": 5530.12,
+            "high": 4963.16,
+            "low": 6373.93
           },
           "r_stat_meur": 7459.05,
           "theta_emigration": {
@@ -1926,9 +1926,9 @@
             "low": 0.0017
           },
           "theta_eti_micro": {
-            "central": 0.3444,
-            "high": 0.4312,
-            "low": 0.1883
+            "central": 0.2555,
+            "high": 0.3282,
+            "low": 0.144
           },
           "theta_participation_micro": {
             "central": 0.0783,
@@ -1936,14 +1936,14 @@
             "low": 0.0394
           },
           "theta_real_micro": {
-            "central": 0.2784,
-            "high": 0.4033,
-            "low": 0.1549
+            "central": 0.2189,
+            "high": 0.3184,
+            "low": 0.1205
           },
           "theta_total_with_emigration": {
-            "central": 0.3472,
-            "high": 0.4366,
-            "low": 0.1897
+            "central": 0.2586,
+            "high": 0.3346,
+            "low": 0.1455
           }
         },
         {
@@ -2091,9 +2091,9 @@
             "low": -596.91
           },
           "r_beh_meur": {
-            "central": 10334.17,
-            "high": 9068.82,
-            "low": 12462.89
+            "central": 11472.06,
+            "high": 10383.53,
+            "low": 13008.37
           },
           "r_stat_meur": 14919.77,
           "theta_emigration": {
@@ -2102,9 +2102,9 @@
             "low": 0.0017
           },
           "theta_eti_micro": {
-            "central": 0.3044,
-            "high": 0.3863,
-            "low": 0.1633
+            "central": 0.2278,
+            "high": 0.2973,
+            "low": 0.1266
           },
           "theta_participation_micro": {
             "central": 0.0796,
@@ -2112,14 +2112,14 @@
             "low": 0.04
           },
           "theta_real_micro": {
-            "central": 0.2499,
-            "high": 0.3674,
-            "low": 0.1366
+            "central": 0.1993,
+            "high": 0.2938,
+            "low": 0.1079
           },
           "theta_total_with_emigration": {
-            "central": 0.3074,
-            "high": 0.3922,
-            "low": 0.1647
+            "central": 0.2311,
+            "high": 0.304,
+            "low": 0.1281
           }
         },
         {
@@ -2267,9 +2267,9 @@
             "low": -1230.37
           },
           "r_beh_meur": {
-            "central": 20905.94,
-            "high": 17348.23,
-            "low": 25432.72
+            "central": 23074.37,
+            "high": 20162.33,
+            "low": 26360.1
           },
           "r_stat_meur": 29839.07,
           "theta_emigration": {
@@ -2278,9 +2278,9 @@
             "low": 0.0017
           },
           "theta_eti_micro": {
-            "central": 0.2964,
-            "high": 0.4129,
-            "low": 0.1462
+            "central": 0.2234,
+            "high": 0.3177,
+            "low": 0.1151
           },
           "theta_participation_micro": {
             "central": 0.082,
@@ -2288,14 +2288,14 @@
             "low": 0.0412
           },
           "theta_real_micro": {
-            "central": 0.235,
-            "high": 0.3598,
-            "low": 0.1238
+            "central": 0.1897,
+            "high": 0.2897,
+            "low": 0.0993
           },
           "theta_total_with_emigration": {
-            "central": 0.2994,
-            "high": 0.4186,
-            "low": 0.1477
+            "central": 0.2267,
+            "high": 0.3243,
+            "low": 0.1166
           }
         }
       ],
@@ -3685,9 +3685,9 @@
             "low": 269.74
           },
           "r_beh_meur": {
-            "central": -12194.08,
-            "high": -5579.71,
-            "low": -19265.3
+            "central": -16183.6,
+            "high": -11083.23,
+            "low": -20422.31
           },
           "r_stat_meur": -24482.25,
           "theta_emigration": {
@@ -3696,9 +3696,9 @@
             "low": 0.0
           },
           "theta_eti_micro": {
-            "central": 0.5019,
-            "high": 0.7721,
-            "low": 0.2131
+            "central": 0.339,
+            "high": 0.5473,
+            "low": 0.1658
           },
           "theta_participation_micro": {
             "central": 0.021,
@@ -3706,14 +3706,14 @@
             "low": 0.011
           },
           "theta_real_micro": {
-            "central": 0.2529,
-            "high": 0.3941,
-            "low": 0.1425
+            "central": 0.1987,
+            "high": 0.3095,
+            "low": 0.1117
           },
           "theta_total_with_emigration": {
-            "central": 0.5019,
-            "high": 0.7721,
-            "low": 0.2131
+            "central": 0.339,
+            "high": 0.5473,
+            "low": 0.1658
           }
         },
         {
@@ -3861,9 +3861,9 @@
             "low": 142.86
           },
           "r_beh_meur": {
-            "central": -5698.06,
-            "high": -2194.63,
-            "low": -9499.33
+            "central": -7854.22,
+            "high": -5146.91,
+            "low": -10129.16
           },
           "r_stat_meur": -12328.62,
           "theta_emigration": {
@@ -3872,9 +3872,9 @@
             "low": 0.0
           },
           "theta_eti_micro": {
-            "central": 0.5378,
-            "high": 0.822,
-            "low": 0.2295
+            "central": 0.3629,
+            "high": 0.5825,
+            "low": 0.1784
           },
           "theta_participation_micro": {
             "central": 0.0221,
@@ -3882,14 +3882,14 @@
             "low": 0.0116
           },
           "theta_real_micro": {
-            "central": 0.2707,
-            "high": 0.4195,
-            "low": 0.1528
+            "central": 0.2125,
+            "high": 0.3291,
+            "low": 0.1197
           },
           "theta_total_with_emigration": {
-            "central": 0.5378,
-            "high": 0.822,
-            "low": 0.2295
+            "central": 0.3629,
+            "high": 0.5825,
+            "low": 0.1784
           }
         },
         {
@@ -4037,9 +4037,9 @@
             "low": -77.21
           },
           "r_beh_meur": {
-            "central": 2361.49,
-            "high": 397.39,
-            "low": 4548.62
+            "central": 3584.67,
+            "high": 2040.7,
+            "low": 4916.63
           },
           "r_stat_meur": 6213.24,
           "theta_emigration": {
@@ -4048,9 +4048,9 @@
             "low": 0.0039
           },
           "theta_eti_micro": {
-            "central": 0.6162,
-            "high": 0.9346,
-            "low": 0.265
+            "central": 0.4174,
+            "high": 0.6642,
+            "low": 0.2056
           },
           "theta_participation_micro": {
             "central": 0.0238,
@@ -4058,14 +4058,14 @@
             "low": 0.0124
           },
           "theta_real_micro": {
-            "central": 0.3148,
-            "high": 0.4861,
-            "low": 0.1771
+            "central": 0.2463,
+            "high": 0.3802,
+            "low": 0.1384
           },
           "theta_total_with_emigration": {
-            "central": 0.6199,
-            "high": 0.936,
-            "low": 0.2679
+            "central": 0.4231,
+            "high": 0.6716,
+            "low": 0.2087
           }
         },
         {
@@ -4213,9 +4213,9 @@
             "low": -158.09
           },
           "r_beh_meur": {
-            "central": 4478.92,
-            "high": 608.62,
-            "low": 8995.22
+            "central": 7013.48,
+            "high": 3843.89,
+            "low": 9761.37
           },
           "r_stat_meur": 12450.7,
           "theta_emigration": {
@@ -4224,9 +4224,9 @@
             "low": 0.004
           },
           "theta_eti_micro": {
-            "central": 0.6367,
-            "high": 0.95,
-            "low": 0.2746
+            "central": 0.431,
+            "high": 0.6842,
+            "low": 0.2128
           },
           "theta_participation_micro": {
             "central": 0.0243,
@@ -4234,14 +4234,14 @@
             "low": 0.0127
           },
           "theta_real_micro": {
-            "central": 0.3254,
-            "high": 0.5016,
-            "low": 0.1834
+            "central": 0.2544,
+            "high": 0.3921,
+            "low": 0.1431
           },
           "theta_total_with_emigration": {
-            "central": 0.6403,
-            "high": 0.9511,
-            "low": 0.2775
+            "central": 0.4367,
+            "high": 0.6913,
+            "low": 0.216
           }
         },
         {
@@ -4389,9 +4389,9 @@
             "low": -329.76
           },
           "r_beh_meur": {
-            "central": 7833.63,
-            "high": 1219.86,
-            "low": 17503.16
+            "central": 13285.39,
+            "high": 6538.67,
+            "low": 19170.5
           },
           "r_stat_meur": 24978.61,
           "theta_emigration": {
@@ -4400,9 +4400,9 @@
             "low": 0.0042
           },
           "theta_eti_micro": {
-            "central": 0.6831,
-            "high": 0.95,
-            "low": 0.2963
+            "central": 0.4625,
+            "high": 0.732,
+            "low": 0.2293
           },
           "theta_participation_micro": {
             "central": 0.0253,
@@ -4410,14 +4410,14 @@
             "low": 0.0132
           },
           "theta_real_micro": {
-            "central": 0.3508,
-            "high": 0.5406,
-            "low": 0.1983
+            "central": 0.2737,
+            "high": 0.4218,
+            "low": 0.1545
           },
           "theta_total_with_emigration": {
-            "central": 0.6864,
-            "high": 0.9512,
-            "low": 0.2993
+            "central": 0.4681,
+            "high": 0.7382,
+            "low": 0.2325
           }
         },
         {
@@ -4565,9 +4565,9 @@
             "low": -514.15
           },
           "r_beh_meur": {
-            "central": 10067.04,
-            "high": 1832.53,
-            "low": 25493.05
+            "central": 18812.22,
+            "high": 8142.6,
+            "low": 28198.48
           },
           "r_stat_meur": 37559.77,
           "theta_emigration": {
@@ -4576,9 +4576,9 @@
             "low": 0.0044
           },
           "theta_eti_micro": {
-            "central": 0.729,
-            "high": 0.95,
-            "low": 0.3183
+            "central": 0.4937,
+            "high": 0.7778,
+            "low": 0.2459
           },
           "theta_participation_micro": {
             "central": 0.0262,
@@ -4586,14 +4586,14 @@
             "low": 0.0137
           },
           "theta_real_micro": {
-            "central": 0.3757,
-            "high": 0.5776,
-            "low": 0.213
+            "central": 0.2927,
+            "high": 0.4499,
+            "low": 0.1657
           },
           "theta_total_with_emigration": {
-            "central": 0.732,
-            "high": 0.9512,
-            "low": 0.3213
+            "central": 0.4991,
+            "high": 0.7832,
+            "low": 0.2492
           }
         }
       ],
@@ -7936,9 +7936,9 @@
         "low": -496.7
       },
       "r_beh_meur": {
-        "central": 13327.86,
-        "high": 11869.03,
-        "low": 16124.95
+        "central": 17199.01,
+        "high": 16401.67,
+        "low": 18254.15
       },
       "r_stat_meur": 19549.96,
       "theta_emigration": {
@@ -7947,9 +7947,9 @@
         "low": 0.001
       },
       "theta_eti_micro": {
-        "central": 0.3165,
-        "high": 0.3894,
-        "low": 0.1744
+        "central": 0.118,
+        "high": 0.1562,
+        "low": 0.0653
       },
       "theta_participation_micro": {
         "central": 0.0504,
@@ -7957,14 +7957,14 @@
         "low": 0.0254
       },
       "theta_real_micro": {
-        "central": 0.2506,
-        "high": 0.3615,
-        "low": 0.1409
+        "central": 0.1041,
+        "high": 0.1525,
+        "low": 0.0564
       },
       "theta_total_with_emigration": {
-        "central": 0.3183,
-        "high": 0.3929,
-        "low": 0.1752
+        "central": 0.1203,
+        "high": 0.161,
+        "low": 0.0663
       }
     },
     "previsions_gouv": {
@@ -8292,9 +8292,9 @@
         "low": -966.73
       },
       "r_beh_meur": {
-        "central": 19333.44,
-        "high": 12086.19,
-        "low": 28358.8
+        "central": 27010.74,
+        "high": 22492.75,
+        "low": 31499.74
       },
       "r_stat_meur": 36312.71,
       "theta_emigration": {
@@ -8303,9 +8303,9 @@
         "low": 0.0023
       },
       "theta_eti_micro": {
-        "central": 0.4646,
-        "high": 0.6629,
-        "low": 0.2173
+        "central": 0.252,
+        "high": 0.3727,
+        "low": 0.1306
       },
       "theta_participation_micro": {
         "central": 0.0525,
@@ -8313,14 +8313,14 @@
         "low": 0.0266
       },
       "theta_real_micro": {
-        "central": 0.2863,
-        "high": 0.432,
-        "low": 0.1594
+        "central": 0.18,
+        "high": 0.2716,
+        "low": 0.099
       },
       "theta_total_with_emigration": {
-        "central": 0.4676,
-        "high": 0.6672,
-        "low": 0.219
+        "central": 0.2562,
+        "high": 0.3806,
+        "low": 0.1325
       }
     },
     "reference": {

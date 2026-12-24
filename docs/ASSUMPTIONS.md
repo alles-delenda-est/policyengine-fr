@@ -132,6 +132,33 @@ landlords. For a land value tax, 0 % pass-through is the expected result (land
 rent is capitalised, not shifted), not a simplification. Simplification 21 in `docs/coverage.md`
 (cross-repo audit 2026-12-04 §3.3).
 
+### 4.9 Response of taxable income to income tax and CSG
+
+When income tax rises, part of the expected yield is lost because people work less
+(real activity) or because income leaves the tax base (avoidance).
+`policyengine_fr/behavioral/parameters.yaml` gives both parts for each bracket.
+Two corrections were made on 24 December 2026:
+
+1. **Same base for the loss and for the yield.** The loss was computed as a share of
+   the tax paid by working households, then applied to the tax paid by everyone
+   (pensioners and capital income included). For +10 % on all income-tax rates, the
+   model booked 7,624 M€ of lost revenue although its own calculation gave 5,826 M€.
+   It now books what it calculates.
+2. **Top 1 %: 0.35 instead of 0.50** (range 0.20-0.55 instead of 0.20-0.70).
+   Piketty, Saez and Stantcheva (2014) split their 0.5 into real activity (0.2 at most),
+   avoidance (0) and pay bargaining (at least 0.3). Bargained pay goes to other
+   taxpayers or to profits, so it does not leave the tax base. The avoidance part
+   (0.20, range 0.10-0.35) is our own estimate.
+
+| +10 % on all income-tax rates | Before | After |
+|---|---|---|
+| Yield before any response | 12,451 M€ | 12,451 M€ |
+| Share lost, real activity | 33 % | 25 % |
+| Share lost, avoidance and departures | 32 % | 18 % |
+
+Workers' participation in employment is included. The part of avoided income that
+later pays other taxes (about 20 %) is **not** deducted here: the budget simulator does it.
+
 ## 5. Interactive Studio UI Architecture & Design Assumptions (`feat/ui-studio`, PR #33)
 
 1. **Zero-Extra-Dependency Python Microsimulation Server (`policyengine_fr/studio.py`):**

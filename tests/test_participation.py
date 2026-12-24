@@ -174,21 +174,6 @@ def test_backward_compatibility_without_ptr_base(pop_2025_participation):
     reform = make_ir_proportional_reform(1.10)
     ref_run = pop_model.evaluate(reform)
     emtr_ref = compute_active_emtr(pop_model, reform)
-
-    lab_no_ptr = compute_labor_and_eti_offsets(
-        pop_model=pop_model,
-        base_run=base_run,
-        ref_run=ref_run,
-        emtr_base=emtr_base,
-        emtr_reform=emtr_ref,
-        lever_family="ir",
-        band="central",
-    )
-    assert lab_no_ptr.theta_ext_micro == 0.0
-    assert lab_no_ptr.delta_participation_workers == 0.0
-    assert lab_no_ptr.delta_participation_meur == 0.0
-    assert lab_no_ptr.theta_real_micro == lab_no_ptr.theta_real_intensive_micro
-
     ev_no_part = evaluate_behavioral_reform(
         pop_model=pop_model,
         base_run=base_run,
@@ -198,6 +183,21 @@ def test_backward_compatibility_without_ptr_base(pop_2025_participation):
         compute_reform_emtr=True,
         include_participation=False,
     )
+
+    lab_no_ptr = compute_labor_and_eti_offsets(
+        pop_model=pop_model,
+        base_run=base_run,
+        ref_run=ref_run,
+        emtr_base=emtr_base,
+        emtr_reform=emtr_ref,
+        lever_family="ir",
+        band="central",
+        r_stat_meur=ev_no_part.r_stat_meur,
+    )
+    assert lab_no_ptr.theta_ext_micro == 0.0
+    assert lab_no_ptr.delta_participation_workers == 0.0
+    assert lab_no_ptr.delta_participation_meur == 0.0
+    assert lab_no_ptr.theta_real_micro == lab_no_ptr.theta_real_intensive_micro
     assert ev_no_part.theta_real_micro["central"] == round(
         lab_no_ptr.theta_real_micro, 4
     )
@@ -334,6 +334,54 @@ def test_offset_booked_equals_participation_revenue_change(pop_2025_participatio
     booked = ev.r_stat_meur * ev.theta_participation_micro["central"]
     assert booked == pytest.approx(-d_rev, rel=0.01)
     assert ev.participation_change_workers["central"] < -10_000
+
+
+@pytest.mark.parametrize("mult", [1.10, 0.90])
+def test_offset_booked_equals_intensive_revenue_change(pop_2025_participation, mult):
+    """11b. r_stat x theta equals the tax lost on workers, not a share of a larger base.
+
+    Income tax is also paid by pensioners and on capital income, so the full yield
+    exceeds the yield on working households. A share measured on the latter and
+    applied to the former would overstate the loss by about 30 %.
+    """
+    pop_model, base_run, emtr_base, _ = pop_2025_participation
+    reform = make_ir_proportional_reform(mult)
+    ev = evaluate_behavioral_reform(
+        pop_model=pop_model,
+        base_run=base_run,
+        reform=reform,
+        lever_family="ir",
+        emtr_base=emtr_base,
+        compute_reform_emtr=True,
+        include_participation=False,
+    )
+    # Without r_stat_meur, shares refer to delta_labor_stat_meur: their product is the loss in euros.
+    workers = compute_labor_and_eti_offsets(
+        pop_model=pop_model,
+        base_run=base_run,
+        ref_run=pop_model.evaluate(reform),
+        emtr_base=emtr_base,
+        emtr_reform=compute_active_emtr(pop_model, reform),
+        lever_family="ir",
+        band="central",
+    )
+    assert abs(ev.r_stat_meur) > 1.2 * abs(workers.delta_labor_stat_meur)
+    for theta, lost_share in (
+        (ev.theta_real_micro["central"], workers.theta_real_micro),
+        (ev.theta_eti_micro["central"], workers.theta_eti_micro),
+    ):
+        lost_meur = lost_share * workers.delta_labor_stat_meur
+        assert abs(lost_meur) > 1_000.0
+        assert ev.r_stat_meur * theta == pytest.approx(lost_meur, rel=0.001)
+
+
+def test_top_1pct_elasticities_are_ordered_and_split_real_from_avoidance():
+    """11c. Top 1 %: e_L <= ETI in every band; central avoidance (ETI - e_L) is 0.20."""
+    top = load_behavioral_parameters()["labor_supply"]["brackets"]["top_1pct"]
+    eti, e_l = top["eti"], top["e_L"]
+    assert eti["low"] < eti["central"] < eti["high"]
+    assert all(e_l[band] <= eti[band] for band in ("low", "central", "high"))
+    assert eti["central"] - e_l["central"] == pytest.approx(0.20)
 
 
 def test_vat_wedge_applies_inside_mixed_reforms(pop_2025_participation):
