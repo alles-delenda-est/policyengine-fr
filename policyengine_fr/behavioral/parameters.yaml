@@ -1,9 +1,9 @@
 schema_version: "1.0.0"
-as_of: "2026-12-05"
+as_of: "2026-12-24"
 notes: >
   Empirical behavioral microsimulation parameters (low / central / high) grounded in
   French and international peer-reviewed microeconometrics. Every number has an
-  explicit primary source; no black-box calibrations.
+  explicit source; own estimates are marked as such.
 
 mpc:
   htm_liquid_constrained:
@@ -43,9 +43,13 @@ labor_supply:
       e_L: {low: 0.10, central: 0.18, high: 0.25}
       source: "Cabannes, Houdré & Landais (2014 Tab. 4)"
     top_1pct:
-      eti: {low: 0.20, central: 0.50, high: 0.70}
+      # Income that leaves the tax base = real activity (e_L) + avoidance. Piketty, Saez and
+      # Stantcheva split their 0.5 into 0.2 real activity (at most), 0 avoidance and 0.3 pay
+      # bargaining (at least). Bargained pay goes to other taxpayers or to profits: it does not
+      # leave the tax base, so it is not counted here. Avoidance is 0.10 / 0.20 / 0.35.
+      eti: {low: 0.20, central: 0.35, high: 0.55}
       e_L: {low: 0.10, central: 0.15, high: 0.20}
-      source: "Piketty, Saez & Stantcheva (2014 AEJ:Policy) — separates real labor e_L from total taxable income ETI"
+      source: "e_L: Piketty, Saez & Stantcheva (2014 AEJ:Policy, e1 = 0.2 at most). Avoidance 0.20 (0.10-0.35): own estimate, total 0.35 close to Cabannes, Houdre & Landais (2014, 0.31 for the top 10 %) and inside Saez, Slemrod & Giertz (2012, 0.12-0.40). Higher estimates exist: UK 50 % rate, 0.48 (HMRC 2012), 0.31 to 0.95 (Browne & Phillips 2017, IFS W17/12), partly timing"
   participation:
     note: >
       Extensive (participation) margin, applied to observed workers aged 18-64 via the
