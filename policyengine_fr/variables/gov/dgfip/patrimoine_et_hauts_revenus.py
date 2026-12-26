@@ -174,7 +174,7 @@ class prelevements_sociaux_patrimoine(Variable):
         "(`revenus_capital`), tandis que les revenus fonciers nus et les "
         "plus-values immobilières demeurent à 17,2 % (`taux_immobilier`). Les "
         "produits exonérés d'IR (`revenus_capital_exoneres_ir`) restent aussi à "
-        "17,2 % : c'est la règle pour l'assurance-vie, le PEL et le CEL ; les "
+        "17,2 % (`taux_epargne_exoneree_ir`) : c'est la règle pour l'assurance-vie, le PEL et le CEL ; les "
         "gains de PEA et d'épargne salariale, relevés à 18,6 % en 2026, sont "
         "donc légèrement sous-taxés à partir de cette date."
     )
@@ -190,7 +190,11 @@ class prelevements_sociaux_patrimoine(Variable):
         # Assiette PS propre (abattement pour durée de détention plus lent que l'IR).
         pv = foyer_fiscal("plus_values_immobilieres_base_ps", period)
         p = parameters(period).gov.urssaf.patrimoine
-        return capital * p.taux_global + (exonere_ir + foncier + pv) * p.taux_immobilier
+        return (
+            capital * p.taux_global
+            + exonere_ir * p.taux_epargne_exoneree_ir
+            + (foncier + pv) * p.taux_immobilier
+        )
 
 
 class ifi(Variable):

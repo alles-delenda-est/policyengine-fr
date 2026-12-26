@@ -236,8 +236,11 @@ def make_csg_all_bases_delta_reform(
             # 4. Patrimoine & capital (preserving 2026 LFSS step on taux_global)
             pat = parameters.gov.urssaf.patrimoine
             if include_capital:
-                old_g = float(pat.taux_global(instant))
-                pat.taux_global.update(period=p_yr, value=max(old_g + delta_rate, 0.0))
+                for rate in (pat.taux_global, pat.taux_epargne_exoneree_ir):
+                    rate.update(
+                        period=p_yr,
+                        value=max(float(rate(instant)) + delta_rate, 0.0),
+                    )
             if include_foncier_pv:
                 old_imm = float(pat.taux_immobilier(instant))
                 pat.taux_immobilier.update(

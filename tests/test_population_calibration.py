@@ -51,7 +51,7 @@ def test_p3_weight_and_input_hygiene():
 
 @pytest.mark.parametrize("year", [2024, 2025])
 def test_p4_macro_and_distributional_calibration(year: int):
-    """P4: All 16 hard macro anchors + Gini (0.294), poverty (15.4%), and D9/D1 gates pass."""
+    """P4: All 17 hard macro anchors + Gini (0.294), poverty (15.4%), and D9/D1 gates pass."""
     report = audit_calibration(year=year)
     assert report["raking_converged"] is True
     assert report["raking_iterations"] <= 200
@@ -65,7 +65,8 @@ def test_p4_macro_and_distributional_calibration(year: int):
     assert flat_tax[p >= 0.90].sum() == pytest.approx(7_570.0, rel=0.03)
     assert flat_tax[p >= 0.99].sum() == pytest.approx(6_030.0, rel=0.05)
     # The percentile coordinate must still be one after raking.
-    assert w[p >= 0.99].sum() / w.sum() == pytest.approx(0.01, rel=1e-3)
+    for top in (0.01, 0.001, 0.0001, 0.00001):
+        assert w[p >= 1.0 - top].sum() / w.sum() == pytest.approx(top, rel=1e-3)
 
 
 def test_p4_raking_jitter_stability():

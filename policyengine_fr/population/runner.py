@@ -126,13 +126,16 @@ def _aggregate_to_hh(values: np.ndarray, to_hh: np.ndarray, n_hh: int) -> np.nda
 
 
 # Income groups whose number of households is a calibration constraint: bottom fifth,
-# ninth tenth, next 9 %, next 0.9 %, top 0.1 % (the rest follows from the total).
+# ninth tenth, next 9 %, next 0.9 %, and the top 0.1 % in three parts down to the top
+# 0.001 %, the finest group with its own emigration response. The rest follows from the total.
 RAKED_INCOME_GROUPS = (
     (0.0, 0.2),
     (0.8, 0.9),
     (0.9, 0.99),
     (0.99, 0.999),
-    (0.999, 1.01),
+    (0.999, 0.9999),
+    (0.9999, 0.99999),
+    (0.99999, 1.01),
 )
 
 

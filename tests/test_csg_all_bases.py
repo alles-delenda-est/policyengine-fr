@@ -99,6 +99,29 @@ def test_income_exempt_from_income_tax_in_disposable_income_and_lvt_s3():
     )
 
 
+def test_csg_flags_keep_financial_and_property_income_apart():
+    """1,000 € of exempt savings income and 700 € of net rents: each flag moves its own base."""
+    sit = _mixed_household_situation()
+    sit["individus"]["a1"]["revenus_capital"] = {"2024": 0}
+    sit["individus"]["a1"]["revenus_capital_exoneres_ir"] = {"2024": 1_000}
+    sit["foyers_fiscaux"]["ff1"]["revenus_fonciers_bruts"] = {"2024": 1_000}
+
+    def levies(reform=None):
+        sim = Simulation(situation=sit, reform=reform)
+        return float(sim.calculate("prelevements_sociaux_patrimoine", "2024")[0])
+
+    base = levies()
+    for capital, property_income, expected in (
+        (True, False, 10.0),
+        (False, True, 7.0),
+        (True, True, 17.0),
+    ):
+        reform = make_csg_all_bases_delta_reform(
+            0.01, include_capital=capital, include_foncier_pv=property_income
+        )
+        assert levies(reform) - base == pytest.approx(expected, abs=0.01)
+
+
 def test_csg_all_bases_deductibility_modes():
     sys_prop = CountryTaxBenefitSystem(
         reform=make_csg_all_bases_delta_reform(0.01, deductibility_mode="proportional")
