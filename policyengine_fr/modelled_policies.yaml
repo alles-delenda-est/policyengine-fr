@@ -58,7 +58,7 @@ core:
       de l'année courante et absence de lissage bisannuel : le barème à quatre
       tranches (0 %, 3,8 %, 6,6 %, 8,3 % ; CSS art. L136-8 III) et la CASA
       (0,3 % ; CASF art. L14-10-4) sont évalués sur `revenu_fiscal_de_reference`
-      de l'année N en lieu et place du RFR N-2, sans la condition de
+      de l'année N (corrigé par le `rapport_rfr_n_2` saisi, 1 par défaut) en lieu et place du RFR N-2, sans la condition de
       franchissement sur deux années consécutives (CSS art. L136-8 III bis).
     - >-
       Revenu fiscal de référence (`revenu_fiscal_de_reference`) — proxy non

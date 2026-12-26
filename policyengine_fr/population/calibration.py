@@ -53,12 +53,17 @@ def rake_weights(
     tol: float = 1e-6,
     max_iter: int = 200,
     ridge: float = 1e-8,
+    mobility: np.ndarray | None = None,
 ) -> CalibrationResult:
     """Calibrate sample weights w = w0 * F(X @ lam) toward exact macro targets.
 
     Uses Deville–Särndal (1992) bounded-logit raking so weight multipliers remain
     strictly inside ``(lower, upper)``, solved via damped Newton with adaptive
     Tikhonov regularization and backtracking line search (pure NumPy, float64).
+
+    ``mobility`` (one positive number per record, 1 by default) says how readily a weight
+    moves: the 1/q of Deville and Särndal. Records with very large amounts would otherwise
+    absorb most of any correction of a total.
     """
     if not (0.0 < lower < 1.0 < upper):
         raise ValueError(f"Expected 0 < lower < 1 < upper, got ({lower}, {upper})")
@@ -72,6 +77,10 @@ def rake_weights(
     if np.any(w0_f <= 0.0):
         raise ValueError("Initial weights w0 must be strictly positive")
 
+    q = np.ones_like(w0_f) if mobility is None else np.asarray(mobility, np.float64)
+    if q.shape != w0_f.shape or np.any(q <= 0.0):
+        raise ValueError("mobility must be one positive number per record")
+
     # Normalize each constraint column by max(|target|, 1.0) for conditioning & order invariance
     scales = np.maximum(np.abs(t_f), 1.0)
     Xs = X_f / scales[None, :]
@@ -84,7 +93,7 @@ def rake_weights(
     it = 0
 
     for it in range(1, max_iter + 1):
-        u = Xs @ lam
+        u = q * (Xs @ lam)
         f_u, f_prime = _g_and_deriv(u, lower, upper)
         w = w0_f * f_u
         est_s = Xs.T @ w
@@ -101,7 +110,7 @@ def rake_weights(
             )
 
         # Jacobian J = Xs.T @ diag(w0 * f_prime) @ Xs
-        w_deriv = w0_f * f_prime
+        w_deriv = w0_f * f_prime * q
         jac = (Xs.T * w_deriv[None, :]) @ Xs
         # Scale-invariant Tikhonov ridge
         diag_scale = np.maximum(np.diag(jac), 1e-12)
@@ -113,7 +122,7 @@ def rake_weights(
         accepted = False
         while alpha_ls >= 2.0**-14:
             cand_lam = lam - alpha_ls * step
-            cand_f, _ = _g_and_deriv(Xs @ cand_lam, lower, upper)
+            cand_f, _ = _g_and_deriv(q * (Xs @ cand_lam), lower, upper)
             cand_res = (Xs.T @ (w0_f * cand_f)) - ts
             cand_norm = float(np.dot(cand_res, cand_res))
             if cand_norm < res_norm * (1.0 - 1e-6 * alpha_ls):
@@ -129,7 +138,7 @@ def rake_weights(
             )
             lam = lam - 0.1 * step_fallback
 
-    f_u, _ = _g_and_deriv(Xs @ lam, lower, upper)
+    f_u, _ = _g_and_deriv(q * (Xs @ lam), lower, upper)
     w = w0_f * f_u
     max_rel = float(np.max(np.abs((Xs.T @ w) - ts)))
     converged = max_rel <= tol

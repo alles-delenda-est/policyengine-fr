@@ -9,7 +9,7 @@ from typing import Literal
 import numpy as np
 from policyengine_core.reforms import Reform
 
-from policyengine_fr.population.archetypes import SyntheticPopulationArrays
+from policyengine_fr.population.census import PopulationArrays
 from policyengine_fr.population.runner import (
     MicroSimRun,
     SyntheticFrancePopulation,
@@ -52,7 +52,7 @@ def compute_active_emtr(
 
     Inactive / retired / non-working households have EMTR = 0.0 for the intensive margin.
     """
-    pop: SyntheticPopulationArrays = pop_model.pop
+    pop: PopulationArrays = pop_model.pop
     base_sys = _fresh_base_system()
     if reform is None:
         tbs_base = base_sys

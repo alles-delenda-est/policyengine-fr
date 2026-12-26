@@ -17,14 +17,17 @@ class taux_csg_pension(Variable):
         "versées en 2024) et subordonne le passage du taux réduit aux taux "
         "médian/normal au franchissement du seuil deux années consécutives (CSS "
         "art. L136-8 III bis) ; ce modèle statique mono-période utilise le "
-        "`revenu_fiscal_de_reference` de l'année courante N sans condition de "
-        "lissage bisannuel."
+        "`revenu_fiscal_de_reference` de l'année courante N, corrigé par le "
+        "`rapport_rfr_n_2` saisi (1 par défaut), sans condition de lissage "
+        "bisannuel."
     )
     definition_period = YEAR
     reference = "https://www.legifrance.gouv.fr/codes/article_lc/LEGIARTI000048768785"
 
     def formula(foyer_fiscal, period, parameters):
-        rfr = foyer_fiscal("revenu_fiscal_de_reference", period)
+        rfr = foyer_fiscal("revenu_fiscal_de_reference", period) * foyer_fiscal(
+            "rapport_rfr_n_2", period
+        )
         parts = foyer_fiscal("nombre_parts", period)
         s = parameters(period).gov.urssaf.csg.remplacement.seuils
         t = parameters(period).gov.urssaf.csg.remplacement.taux

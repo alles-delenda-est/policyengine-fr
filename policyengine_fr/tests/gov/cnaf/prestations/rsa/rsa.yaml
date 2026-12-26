@@ -204,3 +204,14 @@
       famille_1: {parents: [adulte_1], enfants: []}
   output:
     rsa: 0
+
+- name: Personne seule sans revenu qui ne demande pas le RSA (recours_rsa = false) — RSA nul
+  absolute_error_margin: 0.01
+  period: 2024-01
+  input:
+    individus:
+      adulte_1: {age: 40}
+    familles:
+      famille_1: {parents: [adulte_1], enfants: [], recours_rsa: false}
+  output:
+    rsa: 0

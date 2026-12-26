@@ -1,9 +1,9 @@
-"""Vectorized Pareto-tail France population runner, calibration & audit engine."""
+"""France household population: runs the law on it, adjusts its weights, audits it."""
 
 from __future__ import annotations
 
 import copy
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 import json
 import math
 from pathlib import Path
@@ -17,9 +17,13 @@ from policyengine_core.taxbenefitsystems import TaxBenefitSystem
 
 from policyengine_fr import CountryTaxBenefitSystem
 
-from .archetypes import ARCHETYPES, SyntheticPopulationArrays, build_population_arrays
-from .benefit_proxies import AplProxyEstimate, estimate_apl_proxy
 from .calibration import CalibrationResult, rake_weights
+from .census import (
+    HOUSEHOLD_TYPES,
+    PopulationArrays,
+    build_population_arrays,
+    weighted_rank,
+)
 from .consumption import ConsumptionResult, evaluate_consumption_and_vat
 
 _DATA_DIR = Path(__file__).resolve().parent.parent / "data"
@@ -38,7 +42,7 @@ def load_calibration_targets() -> dict[str, Any]:
 
 @dataclass(frozen=True)
 class MicroSimRun:
-    """Full microsimulation outputs on the 11,800-household calibrated population."""
+    """Full microsimulation outputs on the calibrated household population."""
 
     year: int
     reform_name: str
@@ -121,31 +125,57 @@ def _aggregate_to_hh(values: np.ndarray, to_hh: np.ndarray, n_hh: int) -> np.nda
     )
 
 
-# Income groups whose number of households is a calibration constraint: bottom fifth,
-# ninth tenth, next 9 %, next 0.9 %, and the top 0.1 % in three parts down to the top
-# 0.001 %, the finest group with its own emigration response. The rest follows from the total.
-RAKED_INCOME_GROUPS = (
-    (0.0, 0.2),
-    (0.8, 0.9),
-    (0.9, 0.99),
-    (0.99, 0.999),
-    (0.999, 0.9999),
-    (0.9999, 0.99999),
-    (0.99999, 1.01),
+# Income groups whose number of households is held: tenths, then the top 1 % in four parts, down
+# to the top 0.001 %, the finest group with its own emigration response.
+INCOME_GROUP_EDGES = (
+    *(d / 10 for d in range(10)),
+    0.99,
+    0.999,
+    0.9999,
+    0.99999,
+)
+
+
+def income_group(p_mid: np.ndarray) -> np.ndarray:
+    """Index of each household's group in ``INCOME_GROUP_EDGES``."""
+    return np.searchsorted(INCOME_GROUP_EDGES, p_mid, side="right") - 1
+
+
+# Yearly totals (M€) and numbers of tax units the weights are adjusted to
+RAKED_AMOUNTS = {
+    "salaires_declares": "salaires_declares_meur",
+    "pensions_brutes": "pensions_brutes_meur",
+    "are_brute": "are_brute_meur",
+    "impot_revenu": "ir_brut_avant_credits_meur",
+    "cehr": "cehr_meur",
+    "pfu_ir": "pfu_ir_meur",
+    "csg_patrimoine": "csg_patrimoine_meur",
+    "sol_menages": "sol_menages_meur",
+    "ifi": "ifi_meur",
+}
+RAKED_TAX_UNITS = (
+    "foyers_tranche_30_plus",
+    "foyers_tranche_41_plus",
+    "foyers_tranche_45",
 )
 
 
 class SyntheticFrancePopulation:
-    """11,800-household Pareto-tail calibrated synthetic France population."""
+    """Simulated households of France, with weights adjusted to published totals."""
 
     def __init__(self, year: int = 2025) -> None:
         self.year = int(year)
         self.targets_doc = load_calibration_targets()
         self.year_targets = self.targets_doc["years"][str(self.year)]
         self.hard_targets = self.year_targets["hard_targets"]
-        self.pop = build_population_arrays(
+        goal = {k: float(v["target"]) for k, v in self.hard_targets.items()}
+        self.pop: PopulationArrays = build_population_arrays(
             year=self.year,
-            menages_total=float(self.hard_targets["menages_total"]["target"]),
+            menages_total=goal["menages_total"],
+            declared_wages_meur=goal["salaires_declares_meur"],
+            pensions_meur=goal["pensions_brutes_meur"],
+            unemployment_benefits_meur=goal["are_brute_meur"],
+            land_meur=goal["sol_menages_meur"],
         )
         self._calibration: CalibrationResult | None = None
         self._weights: np.ndarray | None = None
@@ -170,7 +200,8 @@ class SyntheticFrancePopulation:
         for m in range(1, 13):
             m_str = f"{self.year}-{m:02d}"
             sim.set_input("age", m_str, pop.age)
-            sim.set_input("recours_aspa", m_str, pop.recours_aspa)
+            for name in ("recours_aspa", "recours_rsa", "recours_prime_activite"):
+                sim.set_input(name, m_str, getattr(pop, name))
 
         sim.set_input("salaire_brut", y_str, pop.salaire_brut)
         sim.set_input("pension_retraite", y_str, pop.pension_retraite)
@@ -181,8 +212,12 @@ class SyntheticFrancePopulation:
         sim.set_input(
             "revenus_capital_exoneres_ir", y_str, pop.revenus_capital_exoneres_ir
         )
+        sim.set_input(
+            "pensions_alimentaires_percues", y_str, pop.pensions_alimentaires_percues
+        )
 
-        sim.set_input("parent_isole", y_str, pop.parent_isole)
+        for name in ("parent_isole", "autres_deductions_ir", "rapport_rfr_n_2"):
+            sim.set_input(name, y_str, getattr(pop, name))
         sim.set_input("revenus_fonciers_bruts", y_str, pop.revenus_fonciers_bruts)
         sim.set_input("regime_micro_foncier", y_str, pop.regime_micro_foncier)
         sim.set_input("charges_foncieres_reelles", y_str, pop.charges_foncieres_reelles)
@@ -245,18 +280,8 @@ class SyntheticFrancePopulation:
         csg_ret_ind = np.asarray(sim.calculate("csg_retraite", y_str), dtype=np.float64)
         csg_are_ind = np.asarray(sim.calculate("csg_chomage", y_str), dtype=np.float64)
 
-        af_hh = np.asarray(
-            sim.calculate_add("allocations_familiales", y_str), dtype=np.float64
-        )
-        asf_hh = np.asarray(
-            sim.calculate_add("allocation_soutien_familial", y_str), dtype=np.float64
-        )
-        rsa_hh = np.asarray(sim.calculate_add("rsa", y_str), dtype=np.float64)
-        ppa_hh = np.asarray(
-            sim.calculate_add("prime_activite", y_str), dtype=np.float64
-        )
-        aspa_hh = np.asarray(sim.calculate_add("aspa", y_str), dtype=np.float64)
-        apl_hh = np.asarray(sim.calculate_add("apl", y_str), dtype=np.float64)
+        def by_family(name: str) -> np.ndarray:
+            return _aggregate_to_hh(sim.calculate_add(name, y_str), pop.fam_to_hh, n_hh)
 
         tf_hh = np.asarray(sim.calculate("taxe_fonciere", y_str), dtype=np.float64)
         thrs_hh = np.asarray(
@@ -278,8 +303,17 @@ class SyntheticFrancePopulation:
             minlength=n_hh,
         )
 
-        # For Top 0.1% PFU audit/constraint: aggregate PFU inside the top 0.1% slices (p >= 0.999)
         pfu_hh = _aggregate_to_hh(pfu_ff, pop.ff_to_hh, n_hh)
+
+        # Tax units by marginal rate: taxable income per share against the scale's thresholds
+        scale = tbs.parameters(f"{self.year}-01-01").gov.dgfip.ir.bareme
+        per_share = np.asarray(
+            sim.calculate("revenu_net_imposable", y_str), dtype=np.float64
+        ) / np.asarray(sim.calculate("nombre_parts", y_str), dtype=np.float64)
+        bracket = np.searchsorted(scale.thresholds, per_share, side="right") - 1
+
+        def units_from(first: int) -> np.ndarray:
+            return _aggregate_to_hh(bracket >= first, pop.ff_to_hh, n_hh)
 
         return {
             "revenu_disponible": ndv,
@@ -289,7 +323,9 @@ class SyntheticFrancePopulation:
             "foyers_imposes": foyers_imposes_hh,
             "cehr": _aggregate_to_hh(cehr_ff, pop.ff_to_hh, n_hh),
             "pfu_ir": pfu_hh,
-            "pfu_ir_top_0_1": np.where(pop.p_mid >= 0.999, pfu_hh, 0.0),
+            "foyers_tranche_30_plus": units_from(2),
+            "foyers_tranche_41_plus": units_from(3),
+            "foyers_tranche_45": units_from(4),
             "revenus_capital_exoneres_ir": _aggregate_to_hh(
                 np.asarray(pop.revenus_capital_exoneres_ir, dtype=np.float64),
                 pop.ind_to_hh,
@@ -319,12 +355,12 @@ class SyntheticFrancePopulation:
             "cout_du_travail": _aggregate_to_hh(cout_travail_ind, pop.ind_to_hh, n_hh),
             "csg_retraite": _aggregate_to_hh(csg_ret_ind, pop.ind_to_hh, n_hh),
             "csg_chomage": _aggregate_to_hh(csg_are_ind, pop.ind_to_hh, n_hh),
-            "allocations_familiales": af_hh,
-            "allocation_soutien_familial": asf_hh,
-            "rsa": rsa_hh,
-            "prime_activite": ppa_hh,
-            "aspa": aspa_hh,
-            "apl": apl_hh,
+            "allocations_familiales": by_family("allocations_familiales"),
+            "allocation_soutien_familial": by_family("allocation_soutien_familial"),
+            "rsa": by_family("rsa"),
+            "prime_activite": by_family("prime_activite"),
+            "aspa": by_family("aspa"),
+            "apl": by_family("apl"),
             "taxe_fonciere": tf_hh,
             "thrs": thrs_hh,
             "droits_mutation_annualises": dmto_hh,
@@ -332,69 +368,76 @@ class SyntheticFrancePopulation:
             "sol_menages": np.asarray(pop.valeur_terrain_imposable, dtype=np.float64),
         }
 
+    def _held_counts(self) -> list[np.ndarray]:
+        """Counts taken from the census tables, which the weights must not change."""
+        pop = self.pop
+
+        def people(mask: np.ndarray) -> np.ndarray:
+            return _aggregate_to_hh(mask, pop.ind_to_hh, pop.n_households)
+
+        # One type is left out: it follows from the others and the number of households.
+        types = [pop.household_type == t for t in range(1, len(HOUSEHOLD_TYPES))]
+        return [
+            *(mask.astype(np.float64) for mask in types),
+            people(pop.age < 18),
+            people((pop.age >= 18) & (pop.age < 30)),
+            people(pop.age >= 75),
+            people(pop.is_retired),
+            people(pop.salaire_brut > 0.0),
+            people(pop.allocation_chomage_brute > 0.0),
+            pop.is_owner.astype(np.float64),
+        ]
+
     def _calibrate(self) -> None:
-        """Calibrate household weights against independent macro constraints via bounded-logit raking."""
+        """Adjust the weights to published totals, keeping families and income groups as they are.
+
+        Poverty, the Gini index and D9/D1 are not among the targets: they test the population.
+        """
         tbs = _fresh_base_system()
         sim = self._build_simulation(tbs)
         vecs = self._extract_household_vectors(sim, tbs)
-        ht = self.hard_targets
-        pop = self.pop
-        w0 = pop.prior_weights
+        w0 = self.pop.prior_weights
 
-        # Orthogonal non-redundant raking matrix across household perimeter constraints
-        cols = [
-            np.ones(pop.n_households, dtype=np.float64),
-            vecs["foyers_fiscaux"],
-            vecs["foyers_imposes"],
-            vecs["salaires_declares"] / 1e6,
-            vecs["pensions_brutes"] / 1e6,
-            vecs["csg_retraite"] / 1e6,
-            vecs["are_brute"] / 1e6,
-            vecs["impot_revenu"] / 1e6,
-            vecs["cehr"] / 1e6,
-            vecs["pfu_ir"] / 1e6,
-            vecs["pfu_ir_top_0_1"] / 1e6,
-            vecs["csg_patrimoine"] / 1e6,
-            vecs["sol_menages"] / 1e6,
-            vecs["ifi"] / 1e6,
-        ]
-        # Keep each income group at its own size, so that `p_mid` stays a percentile.
-        group_masks = [
-            (pop.p_mid >= lo) & (pop.p_mid < hi) for lo, hi in RAKED_INCOME_GROUPS
-        ]
-        cols += [mask.astype(np.float64) for mask in group_masks]
-        # Families with three or more children stay at their share in ARCHETYPES, below and
-        # above the median: left free, the weights raise them by half, mostly well-off ones.
-        large = pop.nb_children >= 3
-        large_families = [large & (pop.p_mid < 0.5), large & (pop.p_mid >= 0.5)]
-        cols += [mask.astype(np.float64) for mask in large_families]
-        targets = np.array(
-            [
-                float(ht["menages_total"]["target"]),
-                float(ht["foyers_fiscaux_total"]["target"]),
-                float(ht["foyers_imposes"]["target"]),
-                float(ht["salaires_declares_meur"]["target"]),
-                float(ht["pensions_brutes_meur"]["target"]),
-                float(ht["csg_retraite_meur"]["target"]),
-                float(ht["are_brute_meur"]["target"]),
-                float(ht["ir_brut_avant_credits_meur"]["target"]),
-                float(ht["cehr_meur"]["target"]),
-                float(ht["pfu_ir_meur"]["target"]),
-                float(ht["pfu_ir_top_0_1_pct_meur"]["target"]),
-                float(ht["csg_patrimoine_meur"]["target"]),
-                float(ht["sol_menages_meur"]["target"]),
-                float(ht["ifi_meur"]["target"]),
-                *(float(w0[mask].sum()) for mask in group_masks),
-                *(float(w0[mask].sum()) for mask in large_families),
-            ],
-            dtype=np.float64,
-        )
-        X = np.column_stack(cols)
+        # Income groups are read on living standards (disposable income per consumption unit).
+        group = income_group(weighted_rank(vecs["ndv_uc"], w0))
+        n_groups = len(INCOME_GROUP_EDGES)
+        # Weights of households above the median move less, in proportion to their income.
+        standard = vecs["ndv_uc"]
+        median = _weighted_quantile(standard, w0, 0.5)
+        sizes = np.diff([*INCOME_GROUP_EDGES, 1.0]) * w0.sum()
+        top_0_1 = group >= INCOME_GROUP_EDGES.index(0.999)
+
+        def goal(name: str) -> float:
+            return float(self.hard_targets[name]["target"])
+
+        cols = [(group == g).astype(np.float64) for g in range(n_groups)]
+        targets = [float(x) for x in sizes]
+        for column in self._held_counts():
+            cols.append(column)
+            targets.append(float(np.sum(w0 * column)))
+        for name, target in RAKED_AMOUNTS.items():
+            cols.append(vecs[name] / 1e6)
+            targets.append(goal(target))
+        cols.append(np.where(top_0_1, vecs["pfu_ir"], 0.0) / 1e6)
+        targets.append(goal("pfu_ir_top_0_1_pct_meur"))
+        for name in RAKED_TAX_UNITS:
+            cols.append(vecs[name])
+            targets.append(goal(name))
+
         res = rake_weights(
-            w0, X, targets, lower=0.25, upper=4.0, tol=1e-6, max_iter=200
+            w0,
+            np.column_stack(cols),
+            np.array(targets),
+            lower=0.25,
+            upper=4.0,
+            tol=1e-6,
+            max_iter=200,
+            mobility=1.0 / np.maximum(standard / median, 1.0),
         )
         self._calibration = res
         self._weights = res.weights
+        # The groups keep their size, so this only settles ranks inside each group.
+        self.pop = replace(self.pop, p_mid=weighted_rank(vecs["ndv_uc"], res.weights))
 
         # Fix baseline Insee CN consumption perimeter scaling factor
         conso_base = evaluate_consumption_and_vat(
@@ -402,8 +445,8 @@ class SyntheticFrancePopulation:
             year=self.year,
             weights=res.weights,
             revenu_disponible=vecs["revenu_disponible"],
-            p_mid=pop.p_mid,
-            macro_targets=ht,
+            p_mid=self.pop.p_mid,
+            macro_targets=self.hard_targets,
             conso_scale=None,
         )
         self._baseline_conso_scale = conso_base.conso_scale
@@ -472,7 +515,9 @@ class SyntheticFrancePopulation:
             "ir_brut_avant_credits_meur": _sum_meur(vecs["impot_revenu"]),
             "cehr_meur": _sum_meur(vecs["cehr"]),
             "pfu_ir_meur": _sum_meur(vecs["pfu_ir"]),
-            "pfu_ir_top_0_1_pct_meur": _sum_meur(vecs["pfu_ir_top_0_1"]),
+            "pfu_ir_top_0_1_pct_meur": _sum_meur(
+                np.where(pop.p_mid >= 0.999, vecs["pfu_ir"], 0.0)
+            ),
             "ifi_meur": _sum_meur(vecs["ifi"]),
             "csg_activite_meur": _sum_meur(vecs["csg_activite"]),
             "csg_retraite_meur": _sum_meur(vecs["csg_retraite"]),
@@ -513,11 +558,11 @@ class SyntheticFrancePopulation:
             "menages_total": math.fsum(w.tolist()),
             "foyers_fiscaux_total": math.fsum((w * vecs["foyers_fiscaux"]).tolist()),
             "foyers_imposes": math.fsum((w * vecs["foyers_imposes"]).tolist()),
+            **{k: math.fsum((w * vecs[k]).tolist()) for k in RAKED_TAX_UNITS},
         }
+        # As Insee: students living alone are left out
         ineq = _compute_inequality_metrics(
-            vecs["ndv_uc"],
-            w,
-            np.bincount(pop.ind_to_hh, minlength=pop.n_households),
+            vecs["ndv_uc"], w * ~pop.is_student, pop.persons
         )
 
         # Build D1..D10 deciles and Top 1% / 0.1% / 0.01% / 0.001% nested Pareto tail
@@ -581,30 +626,47 @@ class SyntheticFrancePopulation:
             consumption=conso,
         )
 
-    def estimate_opt_in_apl_proxy(
-        self, run: MicroSimRun | None = None
-    ) -> AplProxyEstimate:
-        """Return explicit non-statutory APL proxy (never modifies statutory revenu_disponible)."""
-        base_run = run if run is not None else self.evaluate(None)
-        return estimate_apl_proxy(
-            weights=base_run.weights,
-            revenu_disponible=base_run.household_arrays["revenu_disponible"],
-            uc=self.pop.uc,
-            is_owner=self.pop.is_owner,
-            nb_children=self.pop.nb_children,
-            has_partner=self.pop.has_partner,
+    def insee_measures(self, run: MicroSimRun) -> dict[str, Any]:
+        """Inequality as Insee publishes it: living standards before property taxes, students
+        living alone left out. ``MicroSimRun.inequality`` counts property taxes, so that reforms
+        of them show."""
+        pop, arrays = self.pop, run.household_arrays
+        property_taxes = (
+            arrays["taxe_fonciere"]
+            + arrays["thrs"]
+            + arrays["droits_mutation_annualises"]
+            + arrays["taxe_valeur_sol"]
+            + arrays["ifi"]
         )
+        standard = arrays["ndv_uc"] + property_taxes / pop.uc
+        w = run.weights * ~pop.is_student
+        out: dict[str, Any] = _compute_inequality_metrics(standard, w, pop.persons)
+        poor = standard < out["poverty_line_60pct_eur"]
+        people = w * pop.persons
+        by_group = {
+            name: (pop.household_type == t, people)
+            for t, name in enumerate(HOUSEHOLD_TYPES)
+        }
+        rates = {k: _share(m & poor, m, weight) for k, (m, weight) in by_group.items()}
+        w_ind, poor_ind = w[pop.ind_to_hh], poor[pop.ind_to_hh]
+        rates["retraites"] = _share(pop.is_retired & poor_ind, pop.is_retired, w_ind)
+        child = pop.age < 18
+        rates["moins_de_18_ans"] = _share(child & poor_ind, child, w_ind)
+        out["poverty_by_group"] = rates
+        return out
+
+
+def _share(part: np.ndarray, whole: np.ndarray, w: np.ndarray) -> float:
+    return float(np.sum(w[part]) / np.sum(w[whole]))
 
 
 def audit_calibration(year: int = 2025) -> dict[str, Any]:
-    """Run full baseline evaluation and audit every target, gate, weight bound, and wedge.
+    """Baseline against published figures.
 
-    Interpretation: ``hard_checks`` are the aggregates the weights are *raked to*
-    (IR, CSG, CEHR, IFI, PFU top tail, land…), so near-zero error there only shows
-    the raking converged — it is not out-of-sample validation. The
-    ``distributional_checks`` (Gini, poverty, D9/D1) are not raked to, but three
-    settings of the population were chosen to approach them (docs/ASSUMPTIONS.md
-    §4.11). Only the other aggregates test the model against independent data.
+    ``hard_checks``: most are totals the weights are adjusted to, so a small error there only
+    shows that the adjustment converged. ``distributional_checks`` (Gini, poverty, D9/D1,
+    measured as Insee does) and ``comparisons`` were not used to set anything: they test the
+    population (docs/ASSUMPTIONS.md §4.11).
     """
     pop_model = SyntheticFrancePopulation(year=year)
     run = pop_model.evaluate(None)
@@ -629,9 +691,10 @@ def audit_calibration(year: int = 2025) -> dict[str, Any]:
             }
         )
 
+    insee = pop_model.insee_measures(run)
     dist_checks = []
     for key, spec in dg.items():
-        actual = run.inequality[key]
+        actual = insee[key]
         target = float(spec["target"])
         tol_abs = float(spec["tolerance_abs"])
         abs_err = abs(actual - target)
@@ -654,8 +717,6 @@ def audit_calibration(year: int = 2025) -> dict[str, Any]:
     )
     return {
         "year": year,
-        "n_slices": pop_model.pop.grid.n_slices,
-        "n_archetypes": len(ARCHETYPES),
         "n_households": pop_model.pop.n_households,
         "n_individus": pop_model.pop.n_individus,
         "raking_converged": cal.converged,
@@ -666,20 +727,16 @@ def audit_calibration(year: int = 2025) -> dict[str, Any]:
         "elapsed_ms": round(run.elapsed_ms, 2),
         "hard_checks": checks,
         "distributional_checks": dist_checks,
-        "soft_benefits_meur": {
-            "allocations_familiales": round(
-                run.aggregates_meur["allocations_familiales_meur"], 1
-            ),
-            "allocation_soutien_familial": round(
-                run.aggregates_meur["allocation_soutien_familial_meur"], 1
-            ),
-            "rsa": round(run.aggregates_meur["rsa_meur"], 1),
-            "prime_activite": round(run.aggregates_meur["prime_activite_meur"], 1),
-            "aspa": round(run.aggregates_meur["aspa_meur"], 1),
-            "apl_statutory": round(run.aggregates_meur["apl_meur"], 1),
-            "apl_proxy_non_statutory": round(
-                pop_model.estimate_opt_in_apl_proxy(run).aggregate_meur, 1
-            ),
+        "comparisons": {
+            "poverty_by_group": {
+                k: {"model": round(insee["poverty_by_group"][k], 3), "published": v}
+                for k, v in pop_model.year_targets["poverty_by_group"].items()
+            },
+            "amounts_meur": {
+                k: {"model": round(run.aggregates_meur[k], 1), "published": v}
+                for k, v in pop_model.year_targets["audit_benchmarks"].items()
+                if k in run.aggregates_meur
+            },
         },
         "wedges_meur": run.wedges_meur,
         "all_passed": all_passed,

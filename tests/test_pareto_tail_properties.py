@@ -1,47 +1,11 @@
-"""Property tests for the 1,180-slice Pareto-tail quantile grid (P1, P2, P6)."""
+"""Property tests for income groups and the top of the distribution (P6)."""
 
 from __future__ import annotations
 
 import math
 import numpy as np
-import pytest
 
-from policyengine_fr.population import (
-    SyntheticFrancePopulation,
-    build_quantile_grid,
-    slice_conditional_mean_living_standard,
-)
-
-
-def test_p1_quantile_grid_exact_partition():
-    """P1: Exact (990, 90, 100) = 1,180 slices, zero gap/overlap, mass == 1.0."""
-    grid = build_quantile_grid()
-    assert grid.n_slices == 1180
-    assert int(np.sum(grid.tier == 0)) == 990
-    assert int(np.sum(grid.tier == 1)) == 90
-    assert int(np.sum(grid.tier == 2)) == 100
-
-    assert grid.p_lo[0] == 0.0
-    assert grid.p_hi[-1] == 1.0
-    assert np.all(grid.mass > 0.0)
-    assert np.all(grid.p_hi > grid.p_lo)
-    assert np.allclose(grid.p_lo[1:], grid.p_hi[:-1], atol=1e-15)
-    assert np.allclose(grid.mass, grid.p_hi - grid.p_lo, atol=1e-15)
-    assert abs(math.fsum(grid.mass.tolist()) - 1.0) <= 1e-12
-
-
-def test_p2_pareto_tail_monotonicity_and_finite_means():
-    """P2: Conditional means strictly increasing through P99.999-P100; alpha <= 1 rejected."""
-    grid = build_quantile_grid()
-    means = slice_conditional_mean_living_standard(grid)
-    assert means.shape == (1180,)
-    assert np.all(np.isfinite(means))
-    assert np.all(means > 0.0)
-    # Strictly increasing everywhere across body, P99-P99.9, and P99.9-P100
-    assert np.all(np.diff(means) > 0.0)
-
-    with pytest.raises(ValueError, match="alpha must exceed 1.0"):
-        slice_conditional_mean_living_standard(grid, alpha=1.0)
+from policyengine_fr.population import SyntheticFrancePopulation
 
 
 def test_p6_tail_aggregation_float64_and_lorenz_nesting():

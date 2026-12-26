@@ -10,7 +10,7 @@ import numpy as np
 from policyengine_core.reforms import Reform
 from policyengine_core.taxbenefitsystems import TaxBenefitSystem
 
-from policyengine_fr.population.archetypes import SyntheticPopulationArrays
+from policyengine_fr.population.census import PopulationArrays
 from policyengine_fr.population.runner import (
     MicroSimRun,
     SyntheticFrancePopulation,
@@ -102,7 +102,7 @@ def compute_participation_tax_rates(
     ParticipationRates
         Individual PTR array, eligibility mask, and gross earnings array.
     """
-    pop: SyntheticPopulationArrays = pop_model.pop
+    pop: PopulationArrays = pop_model.pop
     y_str = str(pop_model.year)
 
     earnings = np.asarray(pop.salaire_brut, dtype=np.float64)

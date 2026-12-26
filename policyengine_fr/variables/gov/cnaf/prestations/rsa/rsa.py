@@ -39,4 +39,4 @@ class rsa(Variable):
         )
         eligible = parent_age_ok | a_enfant_charge
 
-        return where(eligible, montant, 0)
+        return where(eligible & famille("recours_rsa", period), montant, 0)

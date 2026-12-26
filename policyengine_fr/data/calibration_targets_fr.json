@@ -6,30 +6,29 @@
     "menages_total": 31700000,
     "menages_tolerance": 0.005,
     "foyers_fiscaux_total": 42100000,
-    "foyers_fiscaux_tolerance": 0.01,
     "foyers_imposes": 20100000,
-    "foyers_imposes_tolerance": 0.02
+    "note": "Les 42,1 M de foyers fiscaux et les 20,1 M imposés (après crédits d'impôt) sont donnés pour comparaison. La population en compte moins : elle laisse de côté environ 4 % des personnes (résidences étudiantes, Ehpad, personnes hébergées)."
   },
   "years": {
     "2024": {
       "hard_targets": {
         "menages_total": {"target": 31700000.0, "unit": "count", "tolerance": 0.005},
-        "foyers_fiscaux_total": {"target": 42100000.0, "unit": "count", "tolerance": 0.01},
-        "foyers_imposes": {"target": 20100000.0, "unit": "count", "tolerance": 0.02},
         "salaires_declares_meur": {"target": 985000.0, "unit": "MEUR", "tolerance": 0.01},
-        "pensions_brutes_meur": {"target": 414000.0, "unit": "MEUR", "tolerance": 0.015},
-        "ir_brut_avant_credits_meur": {"target": 97500.0, "unit": "MEUR", "tolerance": 0.01},
+        "pensions_brutes_meur": {"target": 382500.0, "unit": "MEUR", "tolerance": 0.015},
+        "ir_brut_avant_credits_meur": {"target": 98800.0, "unit": "MEUR", "tolerance": 0.01},
         "cehr_meur": {"target": 1890.0, "unit": "MEUR", "tolerance": 0.05},
         "pfu_ir_meur": {"target": 10240.0, "unit": "MEUR", "tolerance": 0.02},
         "pfu_ir_top_0_1_pct_meur": {"target": 5600.0, "unit": "MEUR", "tolerance": 0.05},
         "csg_activite_meur": {"target": 107900.0, "unit": "MEUR", "tolerance": 0.015},
-        "csg_retraite_meur": {"target": 24800.0, "unit": "MEUR", "tolerance": 0.02},
         "csg_patrimoine_meur": {"target": 17627.0, "unit": "MEUR", "tolerance": 0.025},
         "sol_menages_meur": {"target": 4180000.0, "unit": "MEUR", "tolerance": 0.01},
         "ifi_meur": {"target": 2280.0, "unit": "MEUR", "tolerance": 0.03},
         "are_brute_meur": {"target": 36500.0, "unit": "MEUR", "tolerance": 0.03},
         "conso_menages_meur": {"target": 1515000.0, "unit": "MEUR", "tolerance": 0.02},
-        "tva_menages_meur": {"target": 147000.0, "unit": "MEUR", "tolerance": 0.02}
+        "tva_menages_meur": {"target": 147000.0, "unit": "MEUR", "tolerance": 0.02},
+        "foyers_tranche_30_plus": {"target": 7390000.0, "unit": "count", "tolerance": 0.02},
+        "foyers_tranche_41_plus": {"target": 490000.0, "unit": "count", "tolerance": 0.02},
+        "foyers_tranche_45": {"target": 60000.0, "unit": "count", "tolerance": 0.02}
       },
       "distributional_gates": {
         "gini_ndv": {"target": 0.302, "tolerance_abs": 0.015},
@@ -44,28 +43,39 @@
         "prime_activite_meur": 10000.0,
         "allocations_familiales_meur": 14000.0,
         "taxe_fonciere_meur": 31000.0,
-        "thrs_meur": 3000.0
+        "thrs_meur": 3000.0,
+        "csg_retraite_meur": 24800.0,
+        "allocation_soutien_familial_meur": 3300.0
+      },
+      "poverty_by_group": {
+        "personne_seule_moins_65": 0.202,
+        "famille_monoparentale": 0.34,
+        "couple_sans_enfant_moins_65": 0.069,
+        "personne_seule_65_plus": 0.17,
+        "couple_65_plus": 0.067,
+        "retraites": 0.104,
+        "moins_de_18_ans": 0.224
       }
     },
     "2025": {
       "hard_targets": {
         "menages_total": {"target": 31700000.0, "unit": "count", "tolerance": 0.005},
-        "foyers_fiscaux_total": {"target": 42100000.0, "unit": "count", "tolerance": 0.01},
-        "foyers_imposes": {"target": 20100000.0, "unit": "count", "tolerance": 0.02},
         "salaires_declares_meur": {"target": 1015000.0, "unit": "MEUR", "tolerance": 0.01},
-        "pensions_brutes_meur": {"target": 422000.0, "unit": "MEUR", "tolerance": 0.015},
-        "ir_brut_avant_credits_meur": {"target": 100000.0, "unit": "MEUR", "tolerance": 0.01},
+        "pensions_brutes_meur": {"target": 390000.0, "unit": "MEUR", "tolerance": 0.015},
+        "ir_brut_avant_credits_meur": {"target": 101700.0, "unit": "MEUR", "tolerance": 0.01},
         "cehr_meur": {"target": 1320.0, "unit": "MEUR", "tolerance": 0.05},
         "pfu_ir_meur": {"target": 8430.0, "unit": "MEUR", "tolerance": 0.02},
         "pfu_ir_top_0_1_pct_meur": {"target": 3730.0, "unit": "MEUR", "tolerance": 0.05},
         "csg_activite_meur": {"target": 110670.0, "unit": "MEUR", "tolerance": 0.015},
-        "csg_retraite_meur": {"target": 25440.0, "unit": "MEUR", "tolerance": 0.02},
         "csg_patrimoine_meur": {"target": 17590.0, "unit": "MEUR", "tolerance": 0.025},
         "sol_menages_meur": {"target": 4221000.0, "unit": "MEUR", "tolerance": 0.01},
         "ifi_meur": {"target": 2332.0, "unit": "MEUR", "tolerance": 0.03},
         "are_brute_meur": {"target": 37200.0, "unit": "MEUR", "tolerance": 0.03},
         "conso_menages_meur": {"target": 1545900.0, "unit": "MEUR", "tolerance": 0.02},
-        "tva_menages_meur": {"target": 150000.0, "unit": "MEUR", "tolerance": 0.02}
+        "tva_menages_meur": {"target": 150000.0, "unit": "MEUR", "tolerance": 0.02},
+        "foyers_tranche_30_plus": {"target": 7390000.0, "unit": "count", "tolerance": 0.02},
+        "foyers_tranche_41_plus": {"target": 490000.0, "unit": "count", "tolerance": 0.02},
+        "foyers_tranche_45": {"target": 60000.0, "unit": "count", "tolerance": 0.02}
       },
       "distributional_gates": {
         "gini_ndv": {"target": 0.302, "tolerance_abs": 0.015},
@@ -80,7 +90,18 @@
         "prime_activite_meur": 10000.0,
         "allocations_familiales_meur": 14000.0,
         "taxe_fonciere_meur": 31000.0,
-        "thrs_meur": 3000.0
+        "thrs_meur": 3000.0,
+        "csg_retraite_meur": 25440.0,
+        "allocation_soutien_familial_meur": 3300.0
+      },
+      "poverty_by_group": {
+        "personne_seule_moins_65": 0.202,
+        "famille_monoparentale": 0.34,
+        "couple_sans_enfant_moins_65": 0.069,
+        "personne_seule_65_plus": 0.17,
+        "couple_65_plus": 0.067,
+        "retraites": 0.104,
+        "moins_de_18_ans": 0.224
       }
     }
   },

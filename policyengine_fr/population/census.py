@@ -1,0 +1,424 @@
+"""Household population drawn from Insee's census tables, as inputs for the model.
+
+``data/census-households.csv.gz`` is produced by ``france-2040-sim`` (its origin is in
+``census-households.source.json``): 10,500 simulated households, more of them at the top. This
+module turns it into individuals, tax units, families and households, brings amounts to the year of
+the law and shares out capital income. The weights are then adjusted in ``runner.py``.
+"""
+
+from __future__ import annotations
+
+from dataclasses import dataclass
+from functools import lru_cache
+import gzip
+from pathlib import Path
+
+import numpy as np
+
+HOUSEHOLDS_FILE = (
+    Path(__file__).resolve().parent.parent / "data" / "census-households.csv.gz"
+)
+MAX_CHILDREN = 5
+# Totals of the file, M€ of 2026, against which each year's targets are read
+FILE_DECLARED_WAGES_MEUR = 1_045_000.0
+OWN_TAX_UNIT_AGE = (
+    20  # children at home file their own return from this age if they work,
+)
+ATTACHED_UNTIL = (
+    25  # and from this one in any case (CGI art. 6, 3°: students stay attached)
+)
+OWN_FAMILY_AGE = 25  # and count as a family of their own for RSA and in-work benefit
+
+# Property: other property earns 3.6 % rent; land is taxed at the present average rate; second
+# homes at a rate that gives the known yield (docs/ASSUMPTIONS.md §4.2)
+RENT_YIELD = 0.036
+PROPERTY_TAX_ON_LAND = 0.00716
+SECOND_HOME_TAX = 0.0055
+CAPITAL_GAINS_ON_OTHER_PROPERTY = 0.012  # a year, above 100,000 €
+# The file gives property net of loans; local taxes and transfer duties apply to gross values.
+# About 1,300 Md€ of home loans are added back to owners, relative to their main home by age
+# (assumed profile), except those near the wealth tax, which is assessed net of loans.
+HOME_LOANS_MEUR = 1_300_000.0
+LOAN_AGES = (18, 40, 50, 60, 70)
+LOAN_WEIGHTS = np.array([1.0, 0.6, 0.25, 0.08, 0.02])
+WEALTH_TAX_FLOOR_EUR = 1_300_000.0
+EXECUTIVE_WAGE_EUR = 46_000.0
+
+# Shares of eligible families that claim. RSA: 33 to 37 % do not (DREES, ER n° 1370, end of 2021).
+# In-work benefit: 48 to 52 % do not; single mothers are 16 % of claimants and 6 % of the others
+# (ER n° 1379). ASPA: half of single people do not (DREES, 2016).
+CLAIM_RSA = 0.65
+CLAIM_PPA_SINGLE_PARENT = 0.73
+CLAIM_PPA_OTHERS = 0.47
+CLAIM_ASPA = 0.50
+# Single parents: 46 % receive the family support allowance (Caf du Nord, 2023); the others are
+# given child support just above it, so that the law pays them none
+SUPPORT_ALLOWANCE_SHARE = 0.46
+CHILD_SUPPORT_EUR_PER_CHILD = 2_400.0
+
+# Pay that bears social levies but is not on tax returns, or is offset by actual work expenses:
+# this share of declared wages brings reference incomes to 1,356 Md€ in 2025, as on tax returns
+# (IRCOM, 1,375 Md€ in 2024, +0.7 %, less incomes left out here)
+UNTAXED_PAY = 0.055
+# The CSG rate of a pension follows reference income two years earlier: pensions rose by about
+# 7.6 % in between, and the model leaves about 5 % of deductible CSG in reference income
+RFR_TWO_YEARS_EARLIER = 0.883
+
+# Capital income by group of households ranked by income per consumption unit (bottom 90 %, next
+# 9 %, next 0.9 %, top 0.1 %) and by year, M€, before the weights are adjusted.
+CAPITAL_GROUP_BOUNDS = (0.9, 0.99, 0.999)
+CAPITAL_INCOME_BY_GROUP_MEUR: dict[int, dict[str, tuple[float, ...]]] = {
+    2025: {
+        # Tax outside the scale (DGFiP Statistiques n° 53, Nov. 2026, table 2: 8.43 Md€ in
+        # all, 7.57 for the top tenth, 6.03 for the top 1 %, 3.73 for the top 0.1 %) ÷ 12.8 %.
+        "revenus_capital": tuple(t / 0.128 for t in (860.0, 1_540.0, 2_300.0, 3_730.0)),
+        # Total: CSG on capital 17.59 Md€ ÷ 9.2 % = 191.2 Md€, less rents, property gains and
+        # 65.9 of flat-tax base. Top tenth: half (estimate, plausible range 36-60 %, see
+        # docs/ASSUMPTIONS.md §4.10). Split inside the top tenth: assumed.
+        "revenus_capital_exoneres_ir": (46_000.0, 31_200.0, 11_000.0, 3_700.0),
+    },
+    2024: {
+        # Same sources for 2024 income: 10.24 Md€ in all; 92 % for the top tenth and 54.7 %
+        # for the top 0.1 % (n° 41); 8.05 for the top 1 % (iFRAP, from n° 41 and n° 53).
+        "revenus_capital": tuple(t / 0.128 for t in (820.0, 1_370.0, 2_450.0, 5_600.0)),
+        # 17.63 Md€ of CSG on capital ÷ 9.2 %, less rents, gains and flat-tax base: about 83,
+        # shared out as in 2025.
+        "revenus_capital_exoneres_ir": (41_500.0, 28_200.0, 9_900.0, 3_400.0),
+    },
+}
+
+
+@dataclass(frozen=True)
+class PopulationArrays:
+    """Contiguous arrays for every household, family, tax unit and individual."""
+
+    year: int
+    n_households: int
+    n_foyers: int
+    n_familles: int
+    n_individus: int
+
+    # Households
+    prior_weights: np.ndarray
+    p_mid: np.ndarray  # share of households with a lower living standard
+    uc: np.ndarray  # OECD-modified consumption units
+    foyers_per_hh: np.ndarray
+    is_owner: np.ndarray
+    nb_children: np.ndarray  # children at home, any age
+    has_partner: np.ndarray
+    household_type: np.ndarray  # index in HOUSEHOLD_TYPES
+    persons: np.ndarray
+    is_student: np.ndarray  # lives alone, under 25, no earnings: left out by Insee
+
+    # Who belongs to what
+    ind_to_hh: np.ndarray
+    ind_to_ff: np.ndarray
+    ind_to_fam: np.ndarray
+    ind_to_men: np.ndarray
+    ff_to_hh: np.ndarray
+    fam_to_hh: np.ndarray
+    role_ff: np.ndarray
+    role_fam: np.ndarray
+    role_men: np.ndarray
+    is_retired: np.ndarray  # individuals drawing a pension of their own
+
+    # Model inputs: individuals
+    age: np.ndarray
+    salaire_brut: np.ndarray
+    pension_retraite: np.ndarray
+    allocation_chomage_brute: np.ndarray
+    mois_chomage: np.ndarray
+    cadre: np.ndarray
+    revenus_capital: np.ndarray
+    revenus_capital_exoneres_ir: np.ndarray
+    pensions_alimentaires_percues: np.ndarray
+    # Tax units
+    parent_isole: np.ndarray
+    autres_deductions_ir: np.ndarray
+    rapport_rfr_n_2: np.ndarray
+    revenus_fonciers_bruts: np.ndarray
+    regime_micro_foncier: np.ndarray
+    charges_foncieres_reelles: np.ndarray
+    plus_values_immobilieres: np.ndarray
+    patrimoine_immobilier_rp: np.ndarray
+    patrimoine_immobilier_autre: np.ndarray
+    # Families
+    recours_aspa: np.ndarray
+    recours_rsa: np.ndarray
+    recours_prime_activite: np.ndarray
+    # Households
+    taxe_fonciere_locale: np.ndarray
+    thrs_locale: np.ndarray
+    valeur_terrain_imposable: np.ndarray
+    loyer: np.ndarray  # monthly, 0 for owners
+    zone_apl: np.ndarray
+
+
+# Insee's types (Insee Première n° 2117, poverty by type of household), reference person's age
+HOUSEHOLD_TYPES = (
+    "personne_seule_moins_65",
+    "famille_monoparentale",
+    "couple_sans_enfant_moins_65",
+    "couple_1_ou_2_enfants",
+    "couple_3_enfants_ou_plus",
+    "autre_menage",
+    "personne_seule_65_plus",
+    "couple_65_plus",
+)
+
+
+@lru_cache(maxsize=1)
+def load_households() -> dict[str, np.ndarray]:
+    """The columns of the file (2026 euros a year). Do not modify them in place."""
+    with gzip.open(HOUSEHOLDS_FILE, "rt", encoding="ascii") as fh:
+        names = fh.readline().strip().split(",")
+        values = np.loadtxt(fh, delimiter=",", ndmin=2)
+    out = {name: values[:, j] for j, name in enumerate(names)}
+    for column in out.values():
+        column.setflags(write=False)
+    return out
+
+
+def weighted_rank(x: np.ndarray, w: np.ndarray) -> np.ndarray:
+    """Share of the total weight below each value, its own weight counted half."""
+    order = np.argsort(x, kind="stable")
+    cum = np.cumsum(w[order])
+    out = np.empty(x.size, dtype=np.float64)
+    out[order] = (cum - 0.5 * w[order]) / cum[-1]
+    return out
+
+
+def _share_out(
+    total_by_group: tuple[float, ...], key: np.ndarray, p: np.ndarray, w: np.ndarray
+) -> np.ndarray:
+    """Euros per household: each group's total (M€) shared in proportion to ``key``."""
+    group = np.searchsorted(CAPITAL_GROUP_BOUNDS, p, side="right")
+    mass = np.bincount(group, weights=w * key, minlength=len(total_by_group))
+    return key * (np.asarray(total_by_group) * 1e6 / mass)[group]
+
+
+def _household_types(
+    partner: np.ndarray, unrelated: np.ndarray, n_children: np.ndarray, age: np.ndarray
+) -> np.ndarray:
+    couple, old = partner & ~unrelated, age >= 65
+    return np.select(
+        [
+            unrelated,
+            ~partner & (n_children > 0),
+            ~partner & old,
+            ~partner,
+            couple & (n_children >= 3),
+            couple & (n_children > 0),
+            couple & old,
+        ],
+        [5, 1, 6, 0, 4, 3, 7],
+        default=2,
+    ).astype(np.int32)
+
+
+def build_population_arrays(
+    year: int = 2025,
+    *,
+    menages_total: float,
+    declared_wages_meur: float,
+    pensions_meur: float,
+    unemployment_benefits_meur: float,
+    land_meur: float,
+) -> PopulationArrays:
+    """The population for the law of ``year``. The arguments are that year's published totals."""
+    c = load_households()
+    n = c["weight"].size
+    hh = np.arange(n)
+    w = c["weight"] * (menages_total / c["weight"].sum())
+
+    def total(x: np.ndarray) -> float:
+        return float(np.sum(w * x)) / 1e6
+
+    kids_age = np.column_stack([c[f"child_age_{j + 1}"] for j in range(MAX_CHILDREN)])
+    kids_wage = np.column_stack([c[f"child_wage_{j + 1}"] for j in range(MAX_CHILDREN)])
+    child = kids_age >= 0
+    n_children = child.sum(axis=1)
+    partner = c["age_b"] >= 0
+    unrelated = c["unrelated"] > 0
+    own_unit = (kids_age >= ATTACHED_UNTIL) | (
+        (kids_age >= OWN_TAX_UNIT_AGE) & (kids_wage > 0.0)
+    )
+    own_family = kids_age >= OWN_FAMILY_AGE
+    apart = partner & (unrelated | (c["unmarried"] > 0))  # two returns in the couple
+
+    # Individuals: reference persons, partners, children
+    b = np.flatnonzero(partner)
+    row, col = np.nonzero(child)
+    ind_hh = np.concatenate([hh, b, row]).astype(np.int32)
+
+    def person(a: np.ndarray, second: np.ndarray, kids: np.ndarray | None = None):
+        k = np.zeros(row.size) if kids is None else kids[row, col]
+        return np.concatenate([a, second[b], k])
+
+    def numbered(first: int, mask: np.ndarray, default: np.ndarray) -> np.ndarray:
+        out = default.copy()
+        out[mask] = first + np.arange(int(mask.sum()))
+        return out
+
+    ff_b = numbered(n, apart, hh)
+    n_ff = n + int(apart.sum())
+    kid_unit = own_unit[row, col]
+    ff_kid = numbered(n_ff, kid_unit, row)
+    n_ff += int(kid_unit.sum())
+    fam_b = numbered(n, unrelated & partner, hh)
+    n_fam = n + int((unrelated & partner).sum())
+    kid_family = own_family[row, col]
+    fam_kid = numbered(n_fam, kid_family, row)
+    n_fam += int(kid_family.sum())
+    ff_hh = np.concatenate([hh, np.flatnonzero(apart), row[kid_unit]])
+    fam_hh = np.concatenate([hh, np.flatnonzero(unrelated & partner), row[kid_family]])
+
+    def main_unit(x: np.ndarray, size: int = 0) -> np.ndarray:
+        out = np.zeros(size or n_ff, dtype=np.float32)
+        out[:n] = x
+        return out
+
+    # Amounts, brought to the year's totals
+    wage_scale = declared_wages_meur / FILE_DECLARED_WAGES_MEUR
+    pension = c["pension_a"] + c["pension_b"]
+    pension_scale = pensions_meur / total(pension)
+    jobless = c["jobless_a"] + c["jobless_b"]
+    jobless_scale = unemployment_benefits_meur / total(jobless)
+    wage = wage_scale * person(c["wage_a"], c["wage_b"], kids_wage)
+    other = np.minimum(c["rents"] / RENT_YIELD, 0.9 * c["property"])
+    main_home = np.maximum(c["property"] - other, 0.0)
+    loan = (
+        main_home
+        * LOAN_WEIGHTS[np.searchsorted(LOAN_AGES, c["age_a"], side="right") - 1]
+        * (c["property"] < WEALTH_TAX_FLOOR_EUR)
+    )
+    main_home = main_home + loan * (HOME_LOANS_MEUR / total(loan))
+    land = main_home + other
+    land = land * (land_meur / total(land))
+
+    young = np.sum(child & (kids_age < 14), axis=1)
+    persons = 1 + partner + n_children
+    uc = 0.5 + 0.5 * (persons - young) + 0.3 * young
+
+    # Capital income: published totals by income group, shared inside each group in proportion to
+    # financial wealth; for the flat tax in the top tenth, to the file's taxed capital income
+    income = (
+        wage_scale * (c["wage_a"] + c["wage_b"] + kids_wage.sum(axis=1))
+        + pension_scale * pension
+        + jobless_scale * jobless
+        + c["capital_income"]
+        + c["rents"]
+    )
+    p = weighted_rank(income / uc, w)
+    groups = CAPITAL_INCOME_BY_GROUP_MEUR[2024 if year <= 2024 else 2025]
+    share_b = np.where(partner, 0.35, 0.0)
+    savings = c["financial_wealth"]
+    taxed = np.where(p < CAPITAL_GROUP_BOUNDS[0], savings, c["capital_income"])
+    capital = {
+        "revenus_capital": _share_out(groups["revenus_capital"], taxed, p, w),
+        "revenus_capital_exoneres_ir": _share_out(
+            groups["revenus_capital_exoneres_ir"], savings, p, w
+        ),
+    }
+    capital_by_person = {
+        k: person((1.0 - share_b) * x, share_b * x).astype(np.float32)
+        for k, x in capital.items()
+    }
+
+    # Monthly rent (provisional): about 330 € plus 80 a person in social housing, 480 elsewhere
+    rent = np.where(c["social_tenant"] > 0, 330.0, 480.0) + 80.0 * persons
+    owner = c["owner"] > 0
+
+    single_parent = ~partner & (n_children > 0)
+    minors = np.sum(child & (kids_age < OWN_TAX_UNIT_AGE), axis=1)
+    attached = np.any(child & ~own_unit, axis=1)
+    support = np.where(
+        single_parent & (c["draw_support"] >= SUPPORT_ALLOWANCE_SHARE),
+        CHILD_SUPPORT_EUR_PER_CHILD * minors,
+        0.0,
+    )
+    claims_ppa = c["draw_ppa"] < np.where(
+        single_parent, CLAIM_PPA_SINGLE_PARENT, CLAIM_PPA_OTHERS
+    )
+    role = np.repeat(
+        ["personne_de_reference", "conjoint", "enfant"], [n, b.size, row.size]
+    )
+    works = wage > 0.0
+    ind_ff = np.concatenate([hh, ff_b[b], ff_kid]).astype(np.int32)
+    unit_wages = np.bincount(ind_ff, weights=wage, minlength=n_ff)
+    ind_wages_meur = float(np.sum(w[ind_hh] * wage)) / 1e6
+    wage_gross_up = ind_wages_meur / declared_wages_meur
+    benefit = jobless_scale * person(c["jobless_a"], c["jobless_b"])
+    return PopulationArrays(
+        year=year,
+        n_households=n,
+        n_foyers=n_ff,
+        n_familles=n_fam,
+        n_individus=ind_hh.size,
+        prior_weights=w,
+        p_mid=p,
+        uc=uc,
+        foyers_per_hh=np.bincount(ff_hh, minlength=n).astype(np.int32),
+        is_owner=owner,
+        nb_children=n_children.astype(np.int32),
+        has_partner=partner,
+        household_type=_household_types(partner, unrelated, n_children, c["age_a"]),
+        persons=persons.astype(np.int32),
+        is_student=~partner
+        & (n_children == 0)
+        & (c["age_a"] < 25)
+        & (c["wage_a"] == 0),
+        ind_to_hh=ind_hh,
+        ind_to_ff=ind_ff,
+        ind_to_fam=np.concatenate([hh, fam_b[b], fam_kid]).astype(np.int32),
+        ind_to_men=ind_hh,
+        ff_to_hh=ff_hh.astype(np.int32),
+        fam_to_hh=fam_hh.astype(np.int32),
+        role_ff=np.where(
+            np.concatenate([np.ones(n + b.size, dtype=bool), kid_unit]),
+            "declarant",
+            "personne_a_charge",
+        ),
+        role_fam=np.where(
+            np.concatenate([np.ones(n + b.size, dtype=bool), kid_family]),
+            "parent",
+            "enfant",
+        ),
+        role_men=role,
+        is_retired=person(c["retired_a"], c["retired_b"]) > 0,
+        age=person(c["age_a"], c["age_b"], kids_age).astype(np.int32),
+        salaire_brut=wage.astype(np.float32),
+        pension_retraite=(
+            pension_scale * person(c["pension_a"], c["pension_b"])
+        ).astype(np.float32),
+        allocation_chomage_brute=benefit.astype(np.float32),
+        # On benefit all year without a wage, half the year with one
+        mois_chomage=np.where((benefit > 0.0) & works, 6.0, 12.0).astype(np.float32),
+        cadre=wage >= EXECUTIVE_WAGE_EUR,
+        **capital_by_person,
+        pensions_alimentaires_percues=person(support, np.zeros(n)).astype(np.float32),
+        parent_isole=main_unit(~partner & attached).astype(bool),
+        autres_deductions_ir=(UNTAXED_PAY * unit_wages / wage_gross_up).astype(
+            np.float32
+        ),
+        rapport_rfr_n_2=np.full(n_ff, RFR_TWO_YEARS_EARLIER, dtype=np.float32),
+        # Rents in the file are declared income, costs already taken off
+        revenus_fonciers_bruts=main_unit(c["rents"]),
+        regime_micro_foncier=np.zeros(n_ff, dtype=bool),
+        charges_foncieres_reelles=np.zeros(n_ff, dtype=np.float32),
+        plus_values_immobilieres=main_unit(
+            np.where(other > 100_000.0, CAPITAL_GAINS_ON_OTHER_PROPERTY * other, 0.0)
+        ),
+        patrimoine_immobilier_rp=main_unit(main_home),
+        patrimoine_immobilier_autre=main_unit(other),
+        recours_aspa=(c["draw_aspa"] < CLAIM_ASPA)[fam_hh],
+        recours_rsa=(c["draw_rsa"] < CLAIM_RSA)[fam_hh],
+        recours_prime_activite=claims_ppa[fam_hh],
+        taxe_fonciere_locale=(PROPERTY_TAX_ON_LAND * land).astype(np.float32),
+        thrs_locale=np.where(other > 50_000.0, SECOND_HOME_TAX * other, 0.0).astype(
+            np.float32
+        ),
+        valeur_terrain_imposable=land.astype(np.float32),
+        loyer=np.where(owner, 0.0, rent).astype(np.float32),
+        zone_apl=c["zone"].astype(np.int32),
+    )

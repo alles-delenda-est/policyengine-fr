@@ -153,7 +153,8 @@ enumerated below and mirrored 1-for-1 under `simplifications:` in
 3. **Pension CSG/CRDS/CASA uses current-year RFR instead of N-2.** The four-tier
    replacement CSG schedule (0 % / 3,8 % / 6,6 % / 8,3 %; CSS art. L136-8 III)
    and 0,3 % CASA (CASF art. L14-10-4) read current-year
-   `revenu_fiscal_de_reference` rather than N-2 RFR and do not model the
+   `revenu_fiscal_de_reference` rather than N-2 RFR (the input `rapport_rfr_n_2`,
+   1 by default, corrects for the difference) and do not model the
    two-consecutive-year upward-crossing smoothing rule (CSS art. L136-8 III bis).
 4. **`revenu_fiscal_de_reference` uses pre-pension-CSG gross pensions to avoid
    same-year circularity and spans modelled incomes only.** RFR (CGI art. 1417,

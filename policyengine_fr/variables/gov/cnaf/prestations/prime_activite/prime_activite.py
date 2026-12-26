@@ -62,4 +62,5 @@ class prime_activite(Variable):
         age = famille.members("age", period)
         est_parent = famille.members.has_role(Famille.PARENT)
         eligible = famille.sum(est_parent & (age >= ppa.age_minimum)) >= 1
-        return where(eligible, montant, 0)
+        recours = famille("recours_prime_activite", period)
+        return where(eligible & recours, montant, 0)

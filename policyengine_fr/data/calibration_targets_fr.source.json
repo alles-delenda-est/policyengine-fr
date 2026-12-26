@@ -55,6 +55,31 @@
       "id": "unedic_2026",
       "label": "Unédic (juin 2026) & DREES — ARE brute (~37,2 Md€), ASPA (~3,5 Md€), RSA, Prime d'activité, APL (~16 Md€)",
       "url": "https://www.unedic.org/"
+    },
+    {
+      "id": "dgfip_ir_avant_credits",
+      "label": "DGFiP Statistiques n° 53 (nov. 2026), repris par Tout sur mes finances — impôt sur le revenu 2025 avant réductions et crédits : 101,7 Md€ (+2,9 %, d'où 98,8 Md€ en 2024) ; RFR moyen par part et par dixième",
+      "url": "https://www.toutsurmesfinances.com/actualites/a/impot-sur-le-revenu-qui-paie-qui-ne-paie-pas-et-pour-combien"
+    },
+    {
+      "id": "dgfip_taux_marginal",
+      "label": "DGFiP — nombre de foyers par taux marginal, revenus 2024 (mise à jour du 7 avril 2026) : 6,9 M à 30 %, 0,43 M à 41 %, 0,06 M à 45 %. Valeurs de 2024 reprises pour 2025",
+      "url": "https://www.impots.gouv.fr/node/28082"
+    },
+    {
+      "id": "cor_juin_2026",
+      "label": "COR (juin 2026) — dépenses de retraite 2025 : 422 Md€, dont environ 401 Md€ versés aux ménages ; moins environ 11 Md€ pour les personnes hors des ménages décrits (estimation) = 390 Md€. 2024 : même rapport",
+      "url": "https://www.cor-retraites.fr"
+    },
+    {
+      "id": "insee_pauvrete_2024",
+      "label": "Insee Première n° 2117 — taux de pauvreté 2024 par type de ménage et par statut d'activité",
+      "url": "https://www.insee.fr/fr/statistiques/fichier/9019316/ip2117.pdf"
+    },
+    {
+      "id": "drees_asf_2024",
+      "label": "DREES, Comptes de la protection sociale 2025, fiche 08, et étude de juin 2025 — ASF : 3 Md€ en 2023, +8,3 % en 2024 (environ 3,3 Md€)",
+      "url": "https://www.drees.solidarites-sante.gouv.fr/sites/default/files/2026-05/CPS2025%20-%20Fiche%2008%20-%20Le%20risque%20famille.pdf"
     }
   ]
 }

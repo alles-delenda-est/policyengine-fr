@@ -71,3 +71,28 @@
         declarants: [individu_1, individu_2]
   output:
     revenu_net_imposable: 54_000
+
+- name: Frais réels et rémunérations exonérées saisis — hors revenu imposable et hors RFR
+  absolute_error_margin: 0.01
+  period: 2024
+  input:
+    individus:
+      d1: {salaire_declare: 30_000}
+    foyers_fiscaux:
+      f: {declarants: [d1], autres_deductions_ir: 1_000}
+  output:
+    # 30 000 × 0,9 − 1 000
+    revenu_net_imposable: 26_000
+    revenu_fiscal_de_reference: 26_000
+
+- name: Déductions supérieures au revenu — revenu imposable borné à zéro
+  absolute_error_margin: 0.01
+  period: 2024
+  input:
+    individus:
+      d1: {salaire_declare: 10_000}
+    foyers_fiscaux:
+      f: {declarants: [d1], autres_deductions_ir: 20_000}
+  output:
+    revenu_net_imposable: 0
+    revenu_fiscal_de_reference: 0

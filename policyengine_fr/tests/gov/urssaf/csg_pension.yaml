@@ -81,3 +81,17 @@
     csg_retraite: [0, 0]
     casa_retraite: [0, 0]
     pension_retraite_nette: [20_000, 0]
+
+- name: RFR N-2 inférieur à celui de l'année — exonération au lieu du taux réduit
+  absolute_error_margin: 0.01
+  period: 2024
+  input:
+    individus:
+      d1: {pension_retraite: 15_000}
+    foyers_fiscaux:
+      f: {declarants: [d1], rapport_rfr_n_2: 0.9}
+  output:
+    # RFR N = 13 500 ; N-2 = 12 150 <= 12 230
+    revenu_fiscal_de_reference: 13_500
+    taux_csg_pension: 0
+    csg_retraite: 0

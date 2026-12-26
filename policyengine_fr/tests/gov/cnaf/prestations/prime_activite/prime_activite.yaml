@@ -182,3 +182,14 @@
   output:
     # forfaitaire déjà revalorisé à 633,21 au 1er avril (décret 2025-294) -> même montant qu'en décembre
     prime_activite: 168.83
+
+- name: Personne seule éligible qui ne demande pas la prime (recours_prime_activite = false) — prime nulle
+  absolute_error_margin: 0.01
+  period: 2024-01
+  input:
+    individus:
+      adulte_1: {age: 30, salaire_brut: 6_000}
+    familles:
+      famille_1: {parents: [adulte_1], enfants: [], recours_prime_activite: false}
+  output:
+    prime_activite: 0
