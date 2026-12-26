@@ -188,9 +188,20 @@ formula of its own. DGFiP's figure below includes it, so the calibration counts 
 
 **Source.** DGFiP Statistiques n° 53 (November 2026), table 2, "impôt hors barème". It is
 mostly the flat tax, with a few other proportional taxes. Capital income taxed on the
-progressive scale by choice is not in it. 2025 is a low year: the same tax was about
-10.2 Md€ on 2024 income, when payments were brought forward. The model uses the 2025 value
-for both years, as it already did for the CEHR and the top 0.1 %.
+progressive scale by choice is not in it. The two years differ, and each uses its own figures:
+2024 was swollen by payments brought forward.
+
+| Md€ | 2024 | 2025 |
+|---|---|---|
+| Flat tax, income-tax part | 10.24 | 8.43 |
+| of which top 0.1 % | 5.60 | 3.73 |
+| CEHR (top 0.1 %) | 1.89 | 1.32 |
+| CSG on capital | 17.63 | 17.59 |
+
+The 2024 total comes from the 17.7 % fall that n° 53 gives for 2025. The share of the top 0.1 %
+(54.7 %) and its CEHR come from n° 41 (November 2025), CSG from the social security accounts
+commission (June 2025). Part of the CSG collected in a year is due on the income of the year before,
+which these figures do not correct.
 
 **What is estimated.** The exempt income is what remains: CSG on capital ÷ 9.2 %, less rents,
 property gains and the flat-tax base. We put in 92 Md€; the calibrated population holds 97 Md€. As a check, the 1.4-point rise in

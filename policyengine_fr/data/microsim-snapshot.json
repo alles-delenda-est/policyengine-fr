@@ -192,7 +192,7 @@
       "land_note": "lvt_yields.json / Insee patrimoine non financier des ménages vs sociétés (31,2 % détenu par les sociétés / personnes morales, 4 221 Md€ sol ménages).",
       "non_household_vat_meur": 58800.0,
       "non_household_vat_share": 0.2816,
-      "pfu_note": "DGFiP Statistiques n° 53 (nov. 2026), tableau 2, revenus 2025 : impôt hors barème 8,43 Md€, dont 3,73 Md€ pour le dernier millième. Les revenus 2024 (environ 10,2 Md€, année gonflée par des versements anticipés) gardent ici la valeur 2025, comme la CEHR et le dernier millième.",
+      "pfu_note": "Impôt hors barème. Revenus 2025 : 8,43 Md€, dont 3,73 pour le dernier millième (DGFiP Statistiques n° 53, nov. 2026, tableau 2). Revenus 2024 : 10,24 Md€ (n° 53 : baisse de 17,7 % en 2025), dont 54,7 % pour le dernier millième, et CEHR de 1,89 Md€ (45 k€ en moyenne pour chacun de ces foyers ; n° 41, nov. 2025). CSG sur le capital 2024 : 17,627 Md€ (CCSS, juin 2025). 2024 est gonflée par des versements anticipés.",
       "self_employed_note": "~3,5 M d'indépendants représentés en équivalent salarial dans `salaire_brut` (revenus BNC/BIC non modélisés séparément).",
       "self_employed_salaried_proxy_count": 3500000,
       "vat_note": "Insee Comptes Nationaux 2025 & BdF : ~208,8 Md€ TVA totale moins ~150 Md€ TVA des ménages = ~58,8 Md€ (~28,2 %) portée par APU, FBCF, B2B exonérés et tourisme."
@@ -593,7 +593,7 @@
       "land_note": "lvt_yields.json / Insee patrimoine non financier des ménages vs sociétés (31,2 % détenu par les sociétés / personnes morales, 4 221 Md€ sol ménages).",
       "non_household_vat_meur": 58800.0,
       "non_household_vat_share": 0.2816,
-      "pfu_note": "DGFiP Statistiques n° 53 (nov. 2026), tableau 2, revenus 2025 : impôt hors barème 8,43 Md€, dont 3,73 Md€ pour le dernier millième. Les revenus 2024 (environ 10,2 Md€, année gonflée par des versements anticipés) gardent ici la valeur 2025, comme la CEHR et le dernier millième.",
+      "pfu_note": "Impôt hors barème. Revenus 2025 : 8,43 Md€, dont 3,73 pour le dernier millième (DGFiP Statistiques n° 53, nov. 2026, tableau 2). Revenus 2024 : 10,24 Md€ (n° 53 : baisse de 17,7 % en 2025), dont 54,7 % pour le dernier millième, et CEHR de 1,89 Md€ (45 k€ en moyenne pour chacun de ces foyers ; n° 41, nov. 2025). CSG sur le capital 2024 : 17,627 Md€ (CCSS, juin 2025). 2024 est gonflée par des versements anticipés.",
       "self_employed_note": "~3,5 M d'indépendants représentés en équivalent salarial dans `salaire_brut` (revenus BNC/BIC non modélisés séparément).",
       "self_employed_salaried_proxy_count": 3500000,
       "vat_note": "Insee Comptes Nationaux 2025 & BdF : ~208,8 Md€ TVA totale moins ~150 Md€ TVA des ménages = ~58,8 Md€ (~28,2 %) portée par APU, FBCF, B2B exonérés et tourisme."

@@ -57,13 +57,14 @@ def test_p4_macro_and_distributional_calibration(year: int):
     assert report["raking_iterations"] <= 200
     assert report["all_passed"] is True, f"Audit failed for {year}: {report}"
 
-    # Not raking targets: flat tax of the top 10 % and top 1 % (DGFiP n° 53: 7.57 and 6.03 Md€).
+    # Not raking targets: flat tax of the top 10 % and top 1 % (DGFiP n° 41 and n° 53).
+    top_10_pct, top_1_pct = {2024: (9_420.0, 8_050.0), 2025: (7_570.0, 6_030.0)}[year]
     pop = SyntheticFrancePopulation(year=year)
     run = pop.evaluate(None)
     p, w = pop.pop.p_mid, run.weights
     flat_tax = w * run.household_arrays["pfu_ir"] / 1e6
-    assert flat_tax[p >= 0.90].sum() == pytest.approx(7_570.0, rel=0.03)
-    assert flat_tax[p >= 0.99].sum() == pytest.approx(6_030.0, rel=0.05)
+    assert flat_tax[p >= 0.90].sum() == pytest.approx(top_10_pct, rel=0.03)
+    assert flat_tax[p >= 0.99].sum() == pytest.approx(top_1_pct, rel=0.05)
     # The percentile coordinate must still be one after raking.
     for top in (0.01, 0.001, 0.0001, 0.00001):
         assert w[p >= 1.0 - top].sum() / w.sum() == pytest.approx(top, rel=1e-3)

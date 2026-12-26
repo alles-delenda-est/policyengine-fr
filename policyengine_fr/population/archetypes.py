@@ -259,17 +259,27 @@ class SyntheticPopulationArrays:
     zone_apl: np.ndarray  # (N_hh,) int32 geographic zone (1, 2, or 3)
 
 
-# Capital income by group of households (bottom 90 %, next 9 %, next 0.9 %, top 0.1 %),
-# 2025, M€, before the weights are raked.
+# Capital income by group of households (bottom 90 %, next 9 %, next 0.9 %, top 0.1 %)
+# and by year, M€, before the weights are raked.
 _CAPITAL_GROUP_BOUNDS = (0.9, 0.99, 0.999)
-CAPITAL_INCOME_BY_GROUP_MEUR: dict[str, tuple[float, ...]] = {
-    # Tax outside the scale (DGFiP Statistiques n° 53, Nov. 2026, table 2: 8.43 Md€ in
-    # all, 7.57 for the top tenth, 6.03 for the top 1 %, 3.73 for the top 0.1 %) ÷ 12.8 %.
-    "revenus_capital": tuple(t / 0.128 for t in (860.0, 1_540.0, 2_300.0, 3_730.0)),
-    # Total: CSG on capital 17.59 Md€ ÷ 9.2 % = 191.2 Md€, less about 33.4 (28.7 once recalibrated) of rents and
-    # property gains and 65.9 of flat-tax base. Top tenth: half (estimate, plausible
-    # range 36-60 %, see docs/ASSUMPTIONS.md §4.10). Split inside the top tenth: assumed.
-    "revenus_capital_exoneres_ir": (46_000.0, 31_200.0, 11_000.0, 3_700.0),
+CAPITAL_INCOME_BY_GROUP_MEUR: dict[int, dict[str, tuple[float, ...]]] = {
+    2025: {
+        # Tax outside the scale (DGFiP Statistiques n° 53, Nov. 2026, table 2: 8.43 Md€ in
+        # all, 7.57 for the top tenth, 6.03 for the top 1 %, 3.73 for the top 0.1 %) ÷ 12.8 %.
+        "revenus_capital": tuple(t / 0.128 for t in (860.0, 1_540.0, 2_300.0, 3_730.0)),
+        # Total: CSG on capital 17.59 Md€ ÷ 9.2 % = 191.2 Md€, less about 33.4 (28.7 once recalibrated) of rents and
+        # property gains and 65.9 of flat-tax base. Top tenth: half (estimate, plausible
+        # range 36-60 %, see docs/ASSUMPTIONS.md §4.10). Split inside the top tenth: assumed.
+        "revenus_capital_exoneres_ir": (46_000.0, 31_200.0, 11_000.0, 3_700.0),
+    },
+    2024: {
+        # Same sources for 2024 income: 10.24 Md€ in all; 92 % for the top tenth and 54.7 %
+        # for the top 0.1 % (n° 41); 8.05 for the top 1 % (iFRAP, from n° 41 and n° 53).
+        "revenus_capital": tuple(t / 0.128 for t in (820.0, 1_370.0, 2_450.0, 5_600.0)),
+        # 17.63 Md€ of CSG on capital ÷ 9.2 %, less rents, gains and flat-tax base: about 83,
+        # shared out as in 2025.
+        "revenus_capital_exoneres_ir": (41_500.0, 28_200.0, 9_900.0, 3_400.0),
+    },
 }
 # Shape inside the bottom 90 %, tenth by tenth (only relative values matter).
 _TENTH_MIDPOINTS = np.arange(9) / 10 + 0.05
@@ -294,6 +304,8 @@ def build_population_arrays(
 
     # Nominal indexation factor relative to 2025 base (consistent with Insee CPI +0.94% + real wage drift)
     nominal_idx = 1.0 if year >= 2025 else 0.985
+
+    capital_by_group = CAPITAL_INCOME_BY_GROUP_MEUR[2024 if year <= 2024 else 2025]
 
     y_uc = (
         slice_conditional_mean_living_standard(grid, alpha=PARETO_ALPHA) * nominal_idx
@@ -330,7 +342,7 @@ def build_population_arrays(
     ind_mch_chunks: list[np.ndarray] = []
     ind_cadre_chunks: list[np.ndarray] = []
     ind_cap_chunks: dict[str, list[np.ndarray]] = {
-        kind: [] for kind in CAPITAL_INCOME_BY_GROUP_MEUR
+        kind: [] for kind in capital_by_group
     }
     ind_hh_chunks: list[np.ndarray] = []
     ind_ff_chunks: list[np.ndarray] = []
@@ -633,12 +645,12 @@ def build_population_arrays(
     ind_to_hh = np.concatenate(ind_hh_chunks)
     group_ind = np.searchsorted(_CAPITAL_GROUP_BOUNDS, p_mid[ind_to_hh], side="right")
     capital = {}
-    for kind, amounts_meur in CAPITAL_INCOME_BY_GROUP_MEUR.items():
+    for kind, amounts_meur in capital_by_group.items():
         shape = np.concatenate(ind_cap_chunks[kind])
         shape_total = np.bincount(
             group_ind, weights=prior_w[ind_to_hh] * shape, minlength=len(amounts_meur)
         )
-        scale = np.asarray(amounts_meur) * 1e6 * nominal_idx / shape_total
+        scale = np.asarray(amounts_meur) * 1e6 / shape_total
         capital[kind] = (shape * scale[group_ind]).astype(np.float32)
     return SyntheticPopulationArrays(
         year=year,
