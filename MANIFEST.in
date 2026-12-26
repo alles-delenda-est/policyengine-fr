@@ -1,1 +1,1 @@
-recursive-include policyengine_fr *.yaml *.json
+recursive-include policyengine_fr *.yaml *.json *.csv.gz
