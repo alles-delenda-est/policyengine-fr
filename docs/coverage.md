@@ -243,7 +243,9 @@ enumerated below and mirrored 1-for-1 under `simplifications:` in
     exceptional-income smoothing, and IFI models the 30 % principal-residence
     abatement, strict `> 1 300 000 €` threshold (CGI art. 964), and 1,3–1,4 M€
     décote without charitable-gift reductions (CGI art. 978) or the 75 % income
-    cap (*plafonnement*, CGI art. 979).
+    cap (*plafonnement*, CGI art. 979). Property debt entered in
+    `dettes_immobilieres` is deducted in full, without the limits of CGI art. 974
+    (interest-only and family loans, half of the excess above 60 % beyond 5 M€).
 15. **Local property taxes take household local tax bills as direct inputs.**
     `taxe_fonciere` and `taxe_habitation_residence_secondaire` add the 3 % State
     management fee (CGI art. 1641) to input `taxe_fonciere_locale` and

@@ -1,7 +1,7 @@
 # Revenus du capital soumis aux seuls prélèvements sociaux dans l'année
 # (`revenus_capital_exoneres_ir` : PEA, PEL et CEL d'avant 2018, fonds en euros
 # d'assurance-vie). Ni PFU, ni RFR, ni CEHR ; comptés par le RSA et l'ASPA,
-# pas par la prime d'activité (CSS art. L842-4, 5°) ni par l'APL.
+# pas par la prime d'activité (CSS art. L842-4) ni par l'APL.
 
 - name: Couple dont les deux membres en perçoivent — PS sur la somme, PFU, RFR et CEHR inchangés
   absolute_error_margin: 0.1

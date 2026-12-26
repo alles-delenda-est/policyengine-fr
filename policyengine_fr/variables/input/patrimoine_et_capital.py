@@ -164,7 +164,8 @@ class dettes_immobilieres(Variable):
         "Capital restant dû au 1er janvier sur les emprunts qui ont financé les "
         "biens immobiliers du foyer, déductible de l'assiette de l'IFI (CGI art. "
         "974). À saisir seulement si les valeurs de patrimoine immobilier sont "
-        "brutes de ces emprunts. Vaut 0 par défaut ; les impôts locaux et les "
+        "brutes de ces emprunts. Les limites de l'art. 974 (prêts in fine, prêts "
+        "familiaux, patrimoines de plus de 5 M€) ne sont pas appliquées. Vaut 0 par défaut ; les impôts locaux et les "
         "droits de mutation, assis sur la valeur brute, n'en dépendent pas."
     )
     definition_period = YEAR

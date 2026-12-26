@@ -175,6 +175,9 @@ core:
       `> 1 300 000 €` (CGI art. 964) et la décote (1,3–1,4 M€), mais n'applique
       pas la réduction pour dons (CGI art. 978) ni le plafonnement à 75 % des
       revenus (CGI art. 979).
+      Les `dettes_immobilieres` saisies sont déduites en entier : les limites de l'art. 974
+      (prêts in fine, prêts familiaux, moitié de l'excédent au-delà de 60 % pour un
+      patrimoine supérieur à 5 M€) ne sont pas appliquées.
     - >-
       Fiscalité locale (`taxe_fonciere`, `taxe_habitation_residence_secondaire`,
       `taxe_valeur_sol`) — montants locaux saisis directement hors calcul de

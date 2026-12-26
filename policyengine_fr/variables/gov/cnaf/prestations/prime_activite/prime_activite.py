@@ -25,7 +25,7 @@ class prime_activite(Variable):
         "(`revenus_capital`) et revenus fonciers nets (`revenus_fonciers_nets`) "
         "via `rsa_base_ressources`, moins `revenus_capital_exoneres_ir` : "
         "la prime d'activité ne compte que les revenus soumis à l'impôt sur le "
-        "revenu (CSS art. L842-4, 5°) (hors taxation forfaitaire de 3 % de "
+        "revenu (CSS art. L842-4) (hors taxation forfaitaire de 3 % de "
         "l'épargne non productrice) ; forfait logement toujours appliqué ; "
         "exclusion étudiants/apprentis sous seuil de 0,78 SMIC non modélisée ; "
         "RSA déduit implicitement via `ppa_non_bonifiee` ; métropole uniquement."
