@@ -22,19 +22,12 @@ def _g_and_deriv(
 ) -> tuple[np.ndarray, np.ndarray]:
     """Bounded-logit link F(u) in (lower, upper) and derivative F'(u)."""
     span = upper - lower
-    alpha = (upper - 1.0) / (1.0 - lower)
-    exp_clip = np.clip(
-        -u * span / ((upper - 1.0) * (1.0 - lower)) * span * 0.25, -40.0, 40.0
-    )
     # Standard Deville–Särndal Case 4 (1992) logit parameterization:
     # A = (upper - lower) / ((1 - lower) * (upper - 1)) so F(0) = 1 and F'(0) = 1.
     a = span / ((1.0 - lower) * (upper - 1.0))
     z = np.clip(a * u, -40.0, 40.0)
-    ez = np.exp(z)
-    denom = 1.0 + ez / alpha
     # Rewrite cleanly: F(u) = (lower*(upper-1) + upper*(1-lower)*exp(a*u)) / ((upper-1) + (1-lower)*exp(a*u))
     # Numerator/denominator form that avoids overflow at large positive/negative z:
-    _ = exp_clip
     sig = np.where(z >= 0.0, 1.0 / (1.0 + np.exp(-z)), np.exp(z) / (1.0 + np.exp(z)))
     num = lower * (upper - 1.0) * (1.0 - sig) + upper * (1.0 - lower) * sig
     den = (upper - 1.0) * (1.0 - sig) + (1.0 - lower) * sig

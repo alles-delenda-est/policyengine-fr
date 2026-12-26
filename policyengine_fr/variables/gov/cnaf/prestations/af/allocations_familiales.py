@@ -82,7 +82,15 @@ class allocations_familiales(Variable):
         pensions = famille.sum(
             where(parent_declarant, pensions_foyer / nb_parents_declarants, 0)
         )
-        ressources = salaires + pensions
+        autres_deductions = famille.sum(
+            where(
+                parent_declarant,
+                individus.foyer_fiscal("autres_deductions_ir", period.this_year)
+                / nb_parents_declarants,
+                0,
+            )
+        )
+        ressources = max_(salaires + pensions - autres_deductions, 0)
         plafond_1 = (
             af.plafonds.tranche_1_base + af.plafonds.majoration_par_enfant * nb_enfants
         )

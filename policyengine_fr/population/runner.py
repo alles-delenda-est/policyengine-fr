@@ -153,6 +153,10 @@ RAKED_AMOUNTS = {
     "sol_menages": "sol_menages_meur",
     "ifi": "ifi_meur",
 }
+FLAT_TAX_AT_THE_TOP = (
+    (0.99, "pfu_ir_top_1_pct_meur"),
+    (0.999, "pfu_ir_top_0_1_pct_meur"),
+)
 RAKED_TAX_UNITS = (
     "foyers_tranche_30_plus",
     "foyers_tranche_41_plus",
@@ -405,7 +409,6 @@ class SyntheticFrancePopulation:
         standard = vecs["ndv_uc"]
         median = _weighted_quantile(standard, w0, 0.5)
         sizes = np.diff([*INCOME_GROUP_EDGES, 1.0]) * w0.sum()
-        top_0_1 = group >= INCOME_GROUP_EDGES.index(0.999)
 
         def goal(name: str) -> float:
             return float(self.hard_targets[name]["target"])
@@ -418,8 +421,10 @@ class SyntheticFrancePopulation:
         for name, target in RAKED_AMOUNTS.items():
             cols.append(vecs[name] / 1e6)
             targets.append(goal(target))
-        cols.append(np.where(top_0_1, vecs["pfu_ir"], 0.0) / 1e6)
-        targets.append(goal("pfu_ir_top_0_1_pct_meur"))
+        for edge, name in FLAT_TAX_AT_THE_TOP:
+            top = group >= INCOME_GROUP_EDGES.index(edge)
+            cols.append(np.where(top, vecs["pfu_ir"], 0.0) / 1e6)
+            targets.append(goal(name))
         for name in RAKED_TAX_UNITS:
             cols.append(vecs[name])
             targets.append(goal(name))
@@ -515,9 +520,10 @@ class SyntheticFrancePopulation:
             "ir_brut_avant_credits_meur": _sum_meur(vecs["impot_revenu"]),
             "cehr_meur": _sum_meur(vecs["cehr"]),
             "pfu_ir_meur": _sum_meur(vecs["pfu_ir"]),
-            "pfu_ir_top_0_1_pct_meur": _sum_meur(
-                np.where(pop.p_mid >= 0.999, vecs["pfu_ir"], 0.0)
-            ),
+            **{
+                name: _sum_meur(np.where(pop.p_mid >= edge, vecs["pfu_ir"], 0.0))
+                for edge, name in FLAT_TAX_AT_THE_TOP
+            },
             "ifi_meur": _sum_meur(vecs["ifi"]),
             "csg_activite_meur": _sum_meur(vecs["csg_activite"]),
             "csg_retraite_meur": _sum_meur(vecs["csg_retraite"]),
@@ -665,8 +671,9 @@ def audit_calibration(year: int = 2025) -> dict[str, Any]:
 
     ``hard_checks``: most are totals the weights are adjusted to, so a small error there only
     shows that the adjustment converged. ``distributional_checks`` (Gini, poverty, D9/D1,
-    measured as Insee does) and ``comparisons`` were not used to set anything: they test the
-    population (docs/ASSUMPTIONS.md §4.11).
+    measured as Insee does) and most ``comparisons`` are not targets: they test the population.
+    Exceptions: property tax and second-home tax, whose rates were set on their yield
+    (docs/ASSUMPTIONS.md §4.7).
     """
     pop_model = SyntheticFrancePopulation(year=year)
     run = pop_model.evaluate(None)

@@ -101,8 +101,9 @@ def test_poverty_falls_on_the_right_households():
 
 
 def test_income_by_tenth_matches_tax_returns():
-    """Not fitted: mean reference income per share by tenth (DGFiP Statistiques n° 53, table 2),
-    among all 42.1 million tax units; those left out here are counted at the bottom."""
+    """Mean reference income per share by tenth (DGFiP Statistiques n° 53, table 2), among all
+    42.1 million tax units; those left out here are counted at the bottom. The total of these
+    incomes and the number of units at 30 % and more were set, the rest of the shape was not."""
     pop = SyntheticFrancePopulation(year=2025)
     sim = pop._build_simulation(_fresh_base_system())
     per_share = np.asarray(
@@ -132,20 +133,19 @@ def test_mobility_spares_large_records():
 
 @pytest.mark.parametrize("year", [2024, 2025])
 def test_p4_macro_and_distributional_calibration(year: int):
-    """P4: All 17 hard macro anchors + Gini (0.302), poverty (15.4%), and D9/D1 gates pass."""
+    """P4: All hard macro anchors + Gini (0.302), poverty (15.4%), and D9/D1 gates pass."""
     report = audit_calibration(year=year)
     assert report["raking_converged"] is True
     assert report["raking_iterations"] <= 200
     assert report["all_passed"] is True, f"Audit failed for {year}: {report}"
 
-    # Not raking targets: flat tax of the top 10 % and top 1 % (DGFiP n° 41 and n° 53).
-    top_10_pct, top_1_pct = {2024: (9_420.0, 8_050.0), 2025: (7_570.0, 6_030.0)}[year]
+    # Not a raking target: flat tax of the top 10 % (DGFiP n° 41 and n° 53).
+    top_10_pct = {2024: 9_420.0, 2025: 7_570.0}[year]
     pop = SyntheticFrancePopulation(year=year)
     run = pop.evaluate(None)
     p, w = pop.pop.p_mid, run.weights
     flat_tax = w * run.household_arrays["pfu_ir"] / 1e6
     assert flat_tax[p >= 0.90].sum() == pytest.approx(top_10_pct, rel=0.03)
-    assert flat_tax[p >= 0.99].sum() == pytest.approx(top_1_pct, rel=0.10)
 
 
 def test_inequality_is_measured_between_persons():

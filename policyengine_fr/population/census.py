@@ -2,8 +2,9 @@
 
 ``data/census-households.csv.gz`` is produced by ``france-2040-sim`` (its origin is in
 ``census-households.source.json``): 10,500 simulated households, more of them at the top. This
-module turns it into individuals, tax units, families and households, brings amounts to the year of
-the law and shares out capital income. The weights are then adjusted in ``runner.py``.
+module turns it into individuals, tax units, families and households, brings pay, pensions,
+unemployment benefit and land to the totals of the year of the law (rents and property values stay
+those of the file) and shares out capital income. The weights are then adjusted in ``runner.py``.
 """
 
 from __future__ import annotations
@@ -60,9 +61,11 @@ CHILD_SUPPORT_EUR_PER_CHILD = 2_400.0
 # this share of declared wages brings reference incomes to 1,356 Md€ in 2025, as on tax returns
 # (IRCOM, 1,375 Md€ in 2024, +0.7 %, less incomes left out here)
 UNTAXED_PAY = 0.055
-# The CSG rate of a pension follows reference income two years earlier: pensions rose by about
-# 7.6 % in between, and the model leaves about 5 % of deductible CSG in reference income
-RFR_TWO_YEARS_EARLIER = 0.883
+# The CSG rate of a pension follows reference income two years earlier. Pensions rose by 7.6 %
+# from 2023 to 2025 and 8.2 % from 2022 to 2024, and the model leaves about 5 % of deductible CSG
+# in reference income. Tax units without a pension keep 1: a jobseeker's income two years
+# earlier is not known, and may have been higher.
+RFR_TWO_YEARS_EARLIER = {2024: 0.878, 2025: 0.883}
 
 # Capital income by group of households ranked by income per consumption unit (bottom 90 %, next
 # 9 %, next 0.9 %, top 0.1 %) and by year, M€, before the weights are adjusted.
@@ -164,6 +167,7 @@ HOUSEHOLD_TYPES = (
     "autre_menage",
     "personne_seule_65_plus",
     "couple_65_plus",
+    "autre_menage_65_plus",  # with children at home, mostly adult
 )
 
 
@@ -204,6 +208,7 @@ def _household_types(
     return np.select(
         [
             unrelated,
+            old & (n_children > 0),
             ~partner & (n_children > 0),
             ~partner & old,
             ~partner,
@@ -211,7 +216,7 @@ def _household_types(
             couple & (n_children > 0),
             couple & old,
         ],
-        [5, 1, 6, 0, 4, 3, 7],
+        [5, 8, 1, 6, 0, 4, 3, 7],
         default=2,
     ).astype(np.int32)
 
@@ -236,6 +241,9 @@ def build_population_arrays(
 
     kids_age = np.column_stack([c[f"child_age_{j + 1}"] for j in range(MAX_CHILDREN)])
     kids_wage = np.column_stack([c[f"child_wage_{j + 1}"] for j in range(MAX_CHILDREN)])
+    kids_pension = np.column_stack(
+        [c[f"child_pension_{j + 1}"] for j in range(MAX_CHILDREN)]
+    )
     child = kids_age >= 0
     n_children = child.sum(axis=1)
     partner = c["age_b"] >= 0
@@ -280,7 +288,7 @@ def build_population_arrays(
 
     # Amounts, brought to the year's totals
     wage_scale = declared_wages_meur / FILE_DECLARED_WAGES_MEUR
-    pension = c["pension_a"] + c["pension_b"]
+    pension = c["pension_a"] + c["pension_b"] + kids_pension.sum(axis=1)
     pension_scale = pensions_meur / total(pension)
     jobless = c["jobless_a"] + c["jobless_b"]
     jobless_scale = unemployment_benefits_meur / total(jobless)
@@ -345,6 +353,8 @@ def build_population_arrays(
     )
     works = wage > 0.0
     ind_ff = np.concatenate([hh, ff_b[b], ff_kid]).astype(np.int32)
+    ind_pension = pension_scale * person(c["pension_a"], c["pension_b"], kids_pension)
+    unit_pensions = np.bincount(ind_ff, weights=ind_pension, minlength=n_ff)
     unit_wages = np.bincount(ind_ff, weights=wage, minlength=n_ff)
     ind_wages_meur = float(np.sum(w[ind_hh] * wage)) / 1e6
     wage_gross_up = ind_wages_meur / declared_wages_meur
@@ -385,12 +395,10 @@ def build_population_arrays(
             "enfant",
         ),
         role_men=role,
-        is_retired=person(c["retired_a"], c["retired_b"]) > 0,
+        is_retired=person(c["retired_a"], c["retired_b"], kids_pension) > 0,
         age=person(c["age_a"], c["age_b"], kids_age).astype(np.int32),
         salaire_brut=wage.astype(np.float32),
-        pension_retraite=(
-            pension_scale * person(c["pension_a"], c["pension_b"])
-        ).astype(np.float32),
+        pension_retraite=ind_pension.astype(np.float32),
         allocation_chomage_brute=benefit.astype(np.float32),
         # On benefit all year without a wage, half the year with one
         mois_chomage=np.where((benefit > 0.0) & works, 6.0, 12.0).astype(np.float32),
@@ -401,7 +409,11 @@ def build_population_arrays(
         autres_deductions_ir=(UNTAXED_PAY * unit_wages / wage_gross_up).astype(
             np.float32
         ),
-        rapport_rfr_n_2=np.full(n_ff, RFR_TWO_YEARS_EARLIER, dtype=np.float32),
+        rapport_rfr_n_2=np.where(
+            unit_pensions > 0.0,
+            RFR_TWO_YEARS_EARLIER[2024 if year <= 2024 else 2025],
+            1.0,
+        ).astype(np.float32),
         # Rents in the file are declared income, costs already taken off
         revenus_fonciers_bruts=main_unit(c["rents"]),
         regime_micro_foncier=np.zeros(n_ff, dtype=bool),

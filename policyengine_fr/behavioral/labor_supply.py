@@ -42,13 +42,24 @@ class LaborSupplyResponse:
     delta_participation_meur: float = 0.0
 
 
+def main_earners(pop: PopulationArrays) -> np.ndarray:
+    """The person with the highest wage in each household that has one (first on ties)."""
+    wage = np.asarray(pop.salaire_brut, dtype=np.float64)
+    order = np.lexsort((-wage, pop.ind_to_hh))
+    hh = pop.ind_to_hh[order]
+    first = order[np.concatenate([[True], hh[1:] != hh[:-1]])]
+    out = np.zeros(wage.size, dtype=bool)
+    out[first[wage[first] > 0.0]] = True
+    return out
+
+
 def compute_active_emtr(
     pop_model: SyntheticFrancePopulation,
     reform: type[Reform] | tuple[type[Reform], ...] | None = None,
     *,
     delta_wage: float = 500.0,
 ) -> np.ndarray:
-    """Compute exact finite-difference statutory EMTR on active earners (salaire_brut > 0).
+    """Compute exact finite-difference statutory EMTR on each household's main earner.
 
     Inactive / retired / non-working households have EMTR = 0.0 for the intensive margin.
     """
@@ -79,10 +90,9 @@ def compute_active_emtr(
         tbs_pert = reform(base_sys2)
 
     sim1 = pop_model._build_simulation(tbs_pert)
-    # Perturb Adult 1 salary only where Adult 1 has positive wages
     sal_pert = pop.salaire_brut.copy()
-    is_a1_worker = (pop.role_men == "personne_de_reference") & (sal_pert > 0.0)
-    sal_pert[is_a1_worker] += float(delta_wage)
+    is_main_earner = main_earners(pop)
+    sal_pert[is_main_earner] += float(delta_wage)
     sim1.set_input("salaire_brut", y_str, sal_pert.astype(np.float32))
     ndv1 = np.asarray(sim1.calculate("revenu_disponible", y_str), dtype=np.float64)
 
@@ -90,7 +100,7 @@ def compute_active_emtr(
     hh_has_worker = (
         np.bincount(
             pop.ind_to_hh,
-            weights=is_a1_worker.astype(np.int32),
+            weights=is_main_earner.astype(np.int32),
             minlength=pop.n_households,
         )
         > 0

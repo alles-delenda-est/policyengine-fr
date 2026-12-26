@@ -365,3 +365,25 @@
     # sans `foyers_fiscaux`, le moteur crée un foyer unique où chacun est « déclarant » :
     # la pension doit rester attribuée aux seuls parents -> même demi-taux que le cas contrôle
     allocations_familiales: 74.6304
+
+- name: Couple, frais réels et rémunérations exonérées saisis — ressources sous le premier plafond (taux plein)
+  absolute_error_margin: 0.01
+  period: 2024-01
+  input:
+    individus:
+      parent_1: {salaire_declare: 100_000}
+      parent_2: {}
+      enfant_1: {age: 8}
+      enfant_2: {age: 10}
+    foyers_fiscaux:
+      foyer_1:
+        declarants: [parent_1, parent_2]
+        personnes_a_charge: [enfant_1, enfant_2]
+        autres_deductions_ir: 20_000
+    familles:
+      famille_1:
+        parents: [parent_1, parent_2]
+        enfants: [enfant_1, enfant_2]
+  output:
+    # sans déduction : tranche 2 (71,35) ; 100 000 - abattement plafonné - 20 000 < 74 966
+    allocations_familiales: 142.6976

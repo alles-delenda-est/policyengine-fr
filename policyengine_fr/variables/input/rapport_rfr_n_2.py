@@ -8,8 +8,8 @@ class rapport_rfr_n_2(Variable):
     label = "Rapport entre le RFR de l'année N-2 et celui de l'année N"
     unit = "/1"
     documentation = (
-        "Le taux de CSG d'une pension dépend du revenu fiscal de référence de "
-        "l'année N-2 (CSS art. L136-8 III). Le modèle ne connaît que celui de "
+        "Le taux de CSG d'une pension ou d'une allocation chômage dépend du revenu "
+        "fiscal de référence de l'année N-2 (CSS art. L136-8 III). Le modèle ne connaît que celui de "
         "l'année N ; ce rapport le ramène au niveau de N-2. Vaut 1 par défaut "
         "(revenu stable) ; inférieur à 1 dans la population, car les pensions ont "
         "augmenté entre-temps."
