@@ -385,5 +385,5 @@
         parents: [parent_1, parent_2]
         enfants: [enfant_1, enfant_2]
   output:
-    # sans déduction : tranche 2 (71,35) ; 100 000 - abattement plafonné - 20 000 < 74 966
+    # sans déduction : tranche 2 (71,35) ; 100 000 - 10 000 - 20 000 = 70 000 < 74 966
     allocations_familiales: 142.6976

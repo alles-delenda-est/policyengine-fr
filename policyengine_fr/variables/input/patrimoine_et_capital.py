@@ -155,6 +155,22 @@ class patrimoine_immobilier_autre(Variable):
     definition_period = YEAR
 
 
+class dettes_immobilieres(Variable):
+    value_type = float
+    entity = FoyerFiscal
+    label = "Dettes immobilières déductibles de l'IFI"
+    unit = EUR
+    documentation = (
+        "Capital restant dû au 1er janvier sur les emprunts qui ont financé les "
+        "biens immobiliers du foyer, déductible de l'assiette de l'IFI (CGI art. "
+        "974). À saisir seulement si les valeurs de patrimoine immobilier sont "
+        "brutes de ces emprunts. Vaut 0 par défaut ; les impôts locaux et les "
+        "droits de mutation, assis sur la valeur brute, n'en dépendent pas."
+    )
+    definition_period = YEAR
+    reference = "https://www.legifrance.gouv.fr/codes/id/LEGISCTA000036385052/"
+
+
 class taxe_fonciere_locale(Variable):
     value_type = float
     entity = Menage

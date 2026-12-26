@@ -38,11 +38,10 @@ SECOND_HOME_TAX = 0.0055
 CAPITAL_GAINS_ON_OTHER_PROPERTY = 0.012  # a year, above 100,000 €
 # The file gives property net of loans; local taxes and transfer duties apply to gross values.
 # About 1,300 Md€ of home loans are added back to owners, relative to their main home by age
-# (assumed profile), except those near the wealth tax, which is assessed net of loans.
+# (assumed profile). The wealth tax deducts them.
 HOME_LOANS_MEUR = 1_300_000.0
 LOAN_AGES = (18, 40, 50, 60, 70)
 LOAN_WEIGHTS = np.array([1.0, 0.6, 0.25, 0.08, 0.02])
-WEALTH_TAX_FLOOR_EUR = 1_300_000.0
 EXECUTIVE_WAGE_EUR = 46_000.0
 
 # Shares of eligible families that claim. RSA: 33 to 37 % do not (DREES, ER n° 1370, end of 2021).
@@ -145,6 +144,7 @@ class PopulationArrays:
     plus_values_immobilieres: np.ndarray
     patrimoine_immobilier_rp: np.ndarray
     patrimoine_immobilier_autre: np.ndarray
+    dettes_immobilieres: np.ndarray
     # Families
     recours_aspa: np.ndarray
     recours_rsa: np.ndarray
@@ -295,12 +295,10 @@ def build_population_arrays(
     wage = wage_scale * person(c["wage_a"], c["wage_b"], kids_wage)
     other = np.minimum(c["rents"] / RENT_YIELD, 0.9 * c["property"])
     main_home = np.maximum(c["property"] - other, 0.0)
-    loan = (
-        main_home
-        * LOAN_WEIGHTS[np.searchsorted(LOAN_AGES, c["age_a"], side="right") - 1]
-        * (c["property"] < WEALTH_TAX_FLOOR_EUR)
-    )
-    main_home = main_home + loan * (HOME_LOANS_MEUR / total(loan))
+    age_weight = LOAN_WEIGHTS[np.searchsorted(LOAN_AGES, c["age_a"], side="right") - 1]
+    loan = main_home * age_weight
+    loan = loan * (HOME_LOANS_MEUR / total(loan))
+    main_home = main_home + loan
     land = main_home + other
     land = land * (land_meur / total(land))
 
@@ -345,8 +343,20 @@ def build_population_arrays(
         CHILD_SUPPORT_EUR_PER_CHILD * minors,
         0.0,
     )
-    claims_ppa = c["draw_ppa"] < np.where(
-        single_parent, CLAIM_PPA_SINGLE_PARENT, CLAIM_PPA_OTHERS
+
+    # Each family decides for itself: the file has one number per household, and the others are
+    # spread from it (golden ratio)
+    order = np.arange(n_fam)
+    rank_in_household = np.zeros(n_fam)
+    by_household = np.argsort(fam_hh, kind="stable")
+    first = np.searchsorted(fam_hh[by_household], fam_hh[by_household], side="left")
+    rank_in_household[by_household] = order - first
+
+    def family_draw(name: str) -> np.ndarray:
+        return np.mod(c[f"draw_{name}"][fam_hh] + 0.6180339887 * rank_in_household, 1.0)
+
+    claim_ppa = np.where(
+        single_parent[fam_hh] & (order < n), CLAIM_PPA_SINGLE_PARENT, CLAIM_PPA_OTHERS
     )
     role = np.repeat(
         ["personne_de_reference", "conjoint", "enfant"], [n, b.size, row.size]
@@ -423,9 +433,10 @@ def build_population_arrays(
         ),
         patrimoine_immobilier_rp=main_unit(main_home),
         patrimoine_immobilier_autre=main_unit(other),
-        recours_aspa=(c["draw_aspa"] < CLAIM_ASPA)[fam_hh],
-        recours_rsa=(c["draw_rsa"] < CLAIM_RSA)[fam_hh],
-        recours_prime_activite=claims_ppa[fam_hh],
+        dettes_immobilieres=main_unit(loan),
+        recours_aspa=family_draw("aspa") < CLAIM_ASPA,
+        recours_rsa=family_draw("rsa") < CLAIM_RSA,
+        recours_prime_activite=family_draw("ppa") < claim_ppa,
         taxe_fonciere_locale=(PROPERTY_TAX_ON_LAND * land).astype(np.float32),
         thrs_locale=np.where(other > 50_000.0, SECOND_HOME_TAX * other, 0.0).astype(
             np.float32

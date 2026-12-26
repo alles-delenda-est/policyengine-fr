@@ -65,7 +65,7 @@
 - **Statutory RFR Thresholds (CSS art. L136-8 III):** 2024 (`12,230 / 15,988 / 24,813 €` + `3,265 / 4,269 / 6,623 €` per half-part) and 2025 (`12,817 / 16,755 / 26,004 €` + `3,422 / 4,474 / 6,941 €`), rates `0 / 3.8 / 6.6 / 8.3 %` CSG, `0.5 %` CRDS, `0.3 %` CASA.
 - **Known Proxy Limitation:** Evaluated on current-year `revenu_fiscal_de_reference` computed with pre-pension-CSG gross `pension_retraite` (after the floored/capped CGI art. 158-5-a 10 % allowance) to avoid circularity in year N. This slightly overstates RFR (and CEHR by `~3 %` of deductible pension CSG) for very high pensions above `250 k€`.
 - **Population pension total:** `calibration_targets_fr.json` holds `pensions_brutes_meur = 390,000 M€` (2025). COR June 2026 puts all-in system spending at `422.2 Md€` (`14.1 %` GDP), of which ~`401 Md€` is paid to households. About `11 Md€` of that (estimate) goes to people outside the households simulated, mostly care-home residents. Until 26 December 2026 the target was the whole `422 Md€` (§4.11).
-- **Pension under-indexation (`-1 %`, `3,900 M€` gross):** income tax falls by `580 M€`, pension CSG/CRDS/CASA by about `435 M€`, ASPA and housing benefit rise by `68 M€`: static saving `r_stat = 2,816 M€`, i.e. a clawback of `28 %`. Second-round VAT (about `0.3 Md€`) is excluded from `r_stat` and from the results by tenth (`_statutory_vat_delta` in `behavioral/aggregator.py`) because `budget_fr_sim_test` already models demand feedback via `m_effective`.
+- **Pension under-indexation (`-1 %`, `3,900 M€` gross):** income tax falls by `580 M€`, pension CSG/CRDS/CASA by about `435 M€`, ASPA and housing benefit rise by `66 M€`: static saving `r_stat = 2,817 M€`, i.e. a clawback of `28 %`. Second-round VAT (about `0.3 Md€`) is excluded from `r_stat` and from the results by tenth (`_statutory_vat_delta` in `behavioral/aggregator.py`) because `budget_fr_sim_test` already models demand feedback via `m_effective`.
 
 ### 4.4 Multi-Year Parameterisation (`Spec 0007`: 2024, 2025 & LFSS 2026 Capital Split)
 
@@ -78,7 +78,7 @@
 | Source Repo & Ref | Actual Source File(s) Reused | Integrated Target in `policyengine-fr` | Notes & Assumptions |
 |---|---|---|---|
 | `LVTShift` (`de85827`) | `lvtshift-fr/yields.py`, `lvtshift-fr/estimate.py`, `lvtshift-fr/export_web.py`, `lvtshift-fr/METHODOLOGIE.md` | `variables/gov/dgfip/patrimoine_et_hauts_revenus.py` (`ifi`, `impot_plus_values_immobilieres`), `variables/gov/dgfip/fiscalite_locale.py` (`taxe_fonciere`, `taxe_habitation_residence_secondaire`, `droits_mutation_annualises`, `taxe_valeur_sol`) | Exact statutory CGI art. 964–977 IFI (`assiette > 1,300,000 €`, 30 % RP abatement, `1.3–1.4 M€` décote), 3 % State management fee on local TFPB/THRS bills (CGI art. 1641), and steady-state annualised DMTO (`3.1 %/yr` turnover × CGI art. 1594 D / 1584 / 1647 V rates, ~`13.8 Md€` baseline 2025). |
-| `LVTShift` (`de85827`) | `lvtshift-fr/site/public/data/yields.json` | `policyengine_fr/data/lvt_yields.json` + `lvt_yields.source.json` (LF-normalized SHA-256) + `policyengine_fr/reforms/lvt_shift.py` (`S1`–`S3_IFI`) | Pinned equal-yield LVT rates (`1.10 %` in `S1` to `1.34 %` in `S3_IFI`). Under `S3`/`S3_IFI`, rental income is removed inside `revenu_net_imposable` and `prelevements_sociaux_patrimoine` without suppressing `rsa_base_ressources` or RFR. All scenarios neutralize `taxe_fonciere`, `taxe_habitation_residence_secondaire`, and `droits_mutation_annualises`. **Not strictly household-revenue-neutral:** the national equal-yield rate is applied to household land while calibrated household `taxe_fonciere` (~`31.13 Md€`), `THRS` (~`2.91 Md€`), and annualised `DMTO` (~`13.32 Md€`) are removed, changing household taxes by `-0.92 Md€` in `S1`, `+0.06 Md€` in `S2`, `-0.58 Md€` in `S2_IFI`, `-4.52 Md€` in `S3` and `-5.16 Md€` in `S3_IFI`, from corporate/household land incidence and S2/S3 base exemptions. |
+| `LVTShift` (`de85827`) | `lvtshift-fr/site/public/data/yields.json` | `policyengine_fr/data/lvt_yields.json` + `lvt_yields.source.json` (LF-normalized SHA-256) + `policyengine_fr/reforms/lvt_shift.py` (`S1`–`S3_IFI`) | Pinned equal-yield LVT rates (`1.10 %` in `S1` to `1.34 %` in `S3_IFI`). Under `S3`/`S3_IFI`, rental income is removed inside `revenu_net_imposable` and `prelevements_sociaux_patrimoine` without suppressing `rsa_base_ressources` or RFR. All scenarios neutralize `taxe_fonciere`, `taxe_habitation_residence_secondaire`, and `droits_mutation_annualises`. **Not strictly household-revenue-neutral:** the national equal-yield rate is applied to household land while calibrated household `taxe_fonciere` (~`31.13 Md€`), `THRS` (~`2.96 Md€`), and annualised `DMTO` (~`13.32 Md€`) are removed, changing household taxes by `-0.97 Md€` in `S1`, `-0.03 Md€` in `S2`, `-0.68 Md€` in `S2_IFI`, `-4.86 Md€` in `S3` and `-5.50 Md€` in `S3_IFI`, from corporate/household land incidence and S2/S3 base exemptions. |
 | `budget_fr_sim_test` (`review/day0`, `day1`) | `app/src/engine/ir-tranches.js`, `app/src/engine/levers.js`, `app/src/engine/params.js` | `cehr`, `pfu_ir`, `prelevements_sociaux_patrimoine`, `revenus_fonciers_nets`, `reforms/budget_levers.py` | CEHR (`3 % / 4 %`), PFU (`12.8 %` IR + `17.2 % / 18.6 %` PS), micro-foncier/réel + `6.8 %` deductible CSG, plus `ir_rate_change`, `ir_freeze_brackets`, and `csg_delta` reforms. |
 | `budget_fr_sim_test` (`day1`) | `app/docs/policyengine-fr-linkage.md`, `app/src/engine/params.js` (**Decision D-P6**) | `reforms/budget_levers.py` (`make_d_p6_targeted_pension_underindexation_reform`) + `tests/test_reforms.py` | Under-indexes strictly the excess `max(pension - threshold, 0)` above `threshold_annual` (`24 k€` default) and propagates `pension_retraite_effective` through CSG, CRDS, CASA, IR, RFR, and `revenu_disponible`; confirms mechanical clawback sits in `[0.35, 0.45]` at `48 k€`. |
 
@@ -137,7 +137,7 @@ When income tax rises, part of the expected yield is lost because people work le
 (real activity) or because income leaves the tax base (avoidance).
 `policyengine_fr/behavioral/parameters.yaml` gives both parts for each bracket.
 Two corrections were made on 24 December 2026 (figures from the population of that date; the
-yield before any response is 12,152 M€ since §4.11):
+yield before any response is 12,154 M€ since §4.11):
 
 1. **Same base for the loss and for the yield.** The loss was computed as a share of
    the tax paid by working households, then applied to the tax paid by everyone
@@ -277,16 +277,16 @@ in unemployment benefit, single parents' jobs and pay, and pensions, each then c
 | 2025 | Insee, 2024 | Now | Former |
 |---|---|---|---|
 | Gini | 0.302 | 0.300 | 0.288 |
-| Poverty rate | 15.4 % | 16.0 % | 14.9 % |
-| D9/D1 | 3.48 | 3.43 | 3.43 |
+| Poverty rate | 15.4 % | 15.9 % | 14.9 % |
+| D9/D1 | 3.48 | 3.42 | 3.43 |
 | Share of the bottom 20 % / top 20 % | 8.4 / 38.8 % | 8.6 / 38.7 % | 9.3 / 38.2 % |
-| Median living standard, € a year | 26,740 | 27,250 | 24,710 |
-| Poverty: retired people | 10.4 % | 10.8 % | about 35 % |
-| Poverty: single-parent families, parent under 65 | 34.0 % | 29.6 % | 2 % |
-| Poverty: people under 18 | 22.4 % | 19.3 % | |
+| Median living standard, € a year | 26,740 | 27,280 | 24,710 |
+| Poverty: retired people | 10.4 % | 10.7 % | about 35 % |
+| Poverty: single-parent families, parent under 65 | 34.0 % | 29.7 % | 2 % |
+| Poverty: people under 18 | 22.4 % | 19.2 % | |
 | Poverty: living alone, under 65 | 20.2 % | 26.2 % | |
 | Poverty: couples without children, under 65 | 6.9 % | 13.0 % | |
-| Poverty: living alone / couples, 65 or over | 17.0 / 6.7 % | 19.1 / 4.7 % | |
+| Poverty: living alone / couples, 65 or over | 17.0 / 6.7 % | 19.3 / 4.7 % | |
 | People, millions | about 66 | 66.3 | 79 |
 
 "Now" follows Insee's definition: by person, before property taxes, students living alone left
@@ -294,9 +294,9 @@ out. The figures in `MicroSimRun.inequality` are after property taxes, so that a
 shows. Mean reference income per tax share is within 10 % of DGFiP's figures (Statistiques n° 53)
 for each tenth from the fifth to the top.
 
-**Four details of the law were missing**, and the former population hid them by distorting the weights:
+**Some details of the law were missing**, and the former population hid them by distorting the weights:
 
-- *Take-up.* New inputs `recours_rsa` and `recours_prime_activite`, true by default. In the
+- *Take-up.* Each family of a household decides for itself. New inputs `recours_rsa` and `recours_prime_activite`, true by default. In the
   population 65 % of eligible families claim the RSA, 47 % the prime d'activité (73 % of single
   parents) and 50 % the ASPA (DREES, Études et Résultats n° 1370 and 1379).
 - *CSG on pensions* depends on reference income two years earlier. New input `rapport_rfr_n_2`,
@@ -312,7 +312,8 @@ for each tenth from the fifth to the top.
   alimony paid.
 
 **Property.** The file gives property net of loans. About 1,300 Md€ of home loans are added back, by
-age of the owner (assumed profile), since local taxes apply to gross values.
+age of the owner (assumed profile), since local taxes apply to gross values. The wealth tax deducts
+them (CGI art. 974, new input `dettes_immobilieres`, 0 by default).
 
 **Effects on published results** (2025, static, Md€)
 
@@ -321,10 +322,10 @@ age of the owner (assumed profile), since local taxes apply to gross values.
 | Income tax +10 % | 12.32 | 12.15 |
 | CSG +1 point | 14.73 | 15.00 |
 | Pensions -1 % | 2.90 | 2.82 |
-| Land value tax S1 / S2 / S3, household taxes | -1.54 / -1.41 / -5.64 | -0.92 / +0.06 / -4.52 |
+| Land value tax S1 / S2 / S3, household taxes | -1.54 / -1.41 / -5.64 | -0.97 / -0.03 / -4.86 |
 | Family allowances from the first child | 8.6 | 3.8 |
-| Broad wealth tax at 1 % | 13.9 | 22.4 |
-| Share spent of a change in pensions / unemployment benefit / VAT | 0.40 / 0.46 / 0.45 | 0.43 / 0.51 / 0.41 |
+| Broad wealth tax at 1 % | 13.9 | 21.1 |
+| Share spent of a change in pensions / unemployment benefit / VAT | 0.40 / 0.46 / 0.45 | 0.43 / 0.52 / 0.41 |
 | Share lost to behaviour: income tax +10 % / CSG +1 point | 43 % / 23 % | 45 % / 14 % (14 to 20 %) |
 
 The wealth tax yields more because savings now sit with fewer, wealthier households instead of
@@ -337,25 +338,25 @@ households would otherwise have had none.
 | | Four draws |
 |---|---|
 | Income tax +10 %, Md€ | 12.13 to 12.17 |
-| CSG +1 point, Md€ | 14.98 to 15.00 |
+| CSG +1 point, Md€ | 14.99 to 15.00 |
 | Pensions -1 %, Md€ | 2.78 to 2.82 |
-| Land value tax S1 / S3, household taxes, Md€ | -1.48 to -0.67 / -5.35 to -3.92 |
+| Land value tax S1 / S3, household taxes, Md€ | -1.53 to -0.72 / -5.68 to -4.26 |
 | Share lost to behaviour, income tax +10 % / CSG +1 point | 45 to 45.5 % / 14 to 20 % |
-| Poverty rate | 15.1 to 16.0 % |
-| Effect on poverty, points: pensions -1 % | -0.13, -0.07, +0.02, +0.03 |
-| CSG +1 point | -0.46, -0.34, -0.26, -0.26 |
-| Income tax +10 % | -0.47, -0.32, -0.31, -0.22 |
-| Land value tax S1 | +0.02, +0.04, +0.05, +0.05 |
-| Land value tax S3 | +0.02, +0.17, +0.17, +0.21 |
+| Poverty rate | 15.1 to 15.9 % |
+| Effect on poverty, points: pensions -1 % | -0.11, -0.05, -0.01, +0.01 |
+| CSG +1 point | -0.46, -0.36, -0.33, -0.32 |
+| Income tax +10 % | -0.30, -0.28, -0.28, -0.25 |
+| Land value tax S1 | -0.01, +0.02, +0.05, +0.07 |
+| Land value tax S3 | +0.04, +0.17, +0.18, +0.31 |
 
-**Do not publish the effect of a small reform on the poverty rate:** for pensions even the sign is
+**Do not publish the effect of a small reform on the poverty rate:** for pensions and S1 even the sign is
 noise. The poverty line moves with the median, so taxes on the middle lower it. Yields of
 income tax, CSG and pensions are stable; the household side of a land value tax is known only
 to about half a billion.
 
 **Known errors.**
 
-- RSA 4.8 Md€ against 12, ASPA 0.7 against 3.5, housing benefit 12.4 against 16, prime d'activité 7.5
+- RSA 5.2 Md€ against 12, ASPA 0.7 against 3.5, housing benefit 12.4 against 16, prime d'activité 7.3
   against 10, family allowances 11.8 against 14. The model reads a whole year's income where the law reads a
   quarter's, and has no disability benefit (AAH) or disability pensions.
 - Too many poor among people living alone and childless couples under 65, too few among single

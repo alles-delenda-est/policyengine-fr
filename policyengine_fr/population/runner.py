@@ -235,6 +235,7 @@ class SyntheticFrancePopulation:
             "patrimoine_immobilier_autre", y_str, pop.patrimoine_immobilier_autre
         )
 
+        sim.set_input("dettes_immobilieres", y_str, pop.dettes_immobilieres)
         sim.set_input("taxe_fonciere_locale", y_str, pop.taxe_fonciere_locale)
         sim.set_input("thrs_locale", y_str, pop.thrs_locale)
         sim.set_input("valeur_terrain_imposable", y_str, pop.valeur_terrain_imposable)

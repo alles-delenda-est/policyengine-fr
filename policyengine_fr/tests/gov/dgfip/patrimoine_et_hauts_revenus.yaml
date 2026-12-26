@@ -339,3 +339,18 @@
   output:
     # 300 000 × (0,05 × 1,0237 + 0,012) × 0,031 = 587,62 €
     droits_mutation_annualises: 587.62
+
+- name: IFI — dettes immobilières déduites de l'assiette (CGI art. 974), sans effet sous le seuil
+  absolute_error_margin: 0.05
+  period: 2024
+  input:
+    individus:
+      d1: {}
+    foyers_fiscaux:
+      f1:
+        declarants: [d1]
+        patrimoine_immobilier_residence_principale: 2_000_000
+        dettes_immobilieres: 150_000
+  output:
+    # 2 000 000 × 0,70 − 150 000 = 1 250 000 < 1 300 000 (sans dette : 1 400 000, imposable)
+    ifi: 0

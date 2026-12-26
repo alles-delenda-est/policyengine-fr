@@ -290,3 +290,11 @@ core:
       pas calculé ; les prélèvements sociaux des PEA, de l'épargne salariale et
       des unités de compte, dus au retrait, sont traités comme un flux annuel
       (approximation en régime permanent).
+    - >-
+      Rémunérations hors déclaration et frais réels (`autres_deductions_ir`) — montant
+      saisi, non calculé : frais professionnels réels au-delà de 10 % (CGI art. 83, 3°)
+      et rémunérations exonérées comme l'intéressement placé (CGI art. 81, 18° bis),
+      retranchés après l'abattement de 10 % du revenu imposable, du RFR et des
+      ressources des allocations familiales et de l'APL. Nul par défaut ; dans la
+      population, 5,5 % des salaires déclarés de chaque foyer, un montant d'équilibre
+      qui ramène le total des RFR à celui des déclarations.

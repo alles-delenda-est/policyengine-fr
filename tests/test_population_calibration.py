@@ -88,6 +88,28 @@ def test_weights_keep_families_and_income_groups():
     assert np.sum(pop.pop.p_mid >= 0.9999) > 300
 
 
+def test_home_loans_do_not_raise_the_wealth_tax_base():
+    """Loans are added to property for local taxes, and deducted for the wealth tax."""
+    pop = SyntheticFrancePopulation(year=2025).pop
+    home, other = pop.patrimoine_immobilier_rp, pop.patrimoine_immobilier_autre
+    loan = pop.dettes_immobilieres
+    w = pop.prior_weights[pop.ff_to_hh]
+    assert np.sum(w * loan) / 1e6 == pytest.approx(1_300_000.0, rel=1e-3)
+    assert np.all(loan <= home + 1.0)
+    with_loan = 0.7 * home + other - loan
+    without = 0.7 * (home - loan) + other
+    assert np.all(with_loan <= without + 1.0)
+
+
+def test_families_of_one_household_claim_separately():
+    pop = SyntheticFrancePopulation(year=2025).pop
+    second = np.arange(pop.n_familles) >= pop.n_households
+    assert second.any()
+    for claims in (pop.recours_rsa, pop.recours_prime_activite, pop.recours_aspa):
+        same = claims[second] == claims[pop.fam_to_hh[second]]
+        assert 0.1 < np.mean(same) < 0.9
+
+
 def test_poverty_falls_on_the_right_households():
     """Not fitted: poverty by type of household against Insee Première n° 2117 (2024)."""
     for year in (2024, 2025):
