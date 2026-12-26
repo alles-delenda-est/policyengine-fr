@@ -289,7 +289,8 @@ At 0.288 it is close to the edge of the accepted range (0.287-0.317).
 shares of the bottom and top 20 % were looked at too.
 
 **Effects on published results.** Budget yields move little. The effect of reforms on poverty does
-not hold: it changes sign for pensions and for the land value tax.
+not hold: it often doubles, and it changes sign for pensions, for the land value tax and for two
+other results.
 
 | 2025 | Before | Now |
 |---|---|---|
@@ -301,8 +302,24 @@ not hold: it changes sign for pensions and for the land value tax.
 | Share spent of a change in pensions / unemployment benefit / CSG | 0.42 / 0.43 / 0.35 | 0.40 / 0.46 / 0.36 |
 | Family allowances from the first child, Md€ | 7.2 | 8.6 |
 
-A pension cut that raises poverty is the more plausible sign. We have not found why the sign changes
-for the land value tax.
+| Effect on the poverty rate, points | Before | Now |
+|---|---|---|
+| CSG +1 point | -0.18 | -0.44 |
+| Income tax +30 % | -0.24 | -0.52 |
+| Unemployment benefit +5 % | -0.02 | +0.03 |
+| Preset "dépenses" | -0.03 | +0.40 |
+| Preset "recettes" | -0.31 | -0.59 |
+| Preset "équilibre" | -0.14 | -0.02 |
+
+A pension cut that raises poverty is the more plausible sign.
+
+**Why the sign changes for the land value tax.** The lower pension setting is the cause (explanation
+proposed in the review of PR 69, then tested). It puts many retired households close to the poverty
+line: the retired people within 1 % of it go from 0.2 % to 0.8 % of the population. Many own their home,
+and near the line a retired couple loses about 130 € a year under S3. Putting back only the
+former pension setting gives -0.08 point again; putting back only one of the two others leaves the
+effect positive (+0.17 or +0.09). The result therefore comes from where this population places
+retired households, which is known to be wrong (below).
 
 **Known errors, not solved.** Who is poor is wrong, even though the total is right:
 
@@ -315,7 +332,8 @@ for the land value tax.
 The mix of households is wrong too: 79 million people instead of about 66 million, and 1 million
 single parents instead of about 2 million with a child under 18. Benefits move away from their
 references: family allowances 8.4 Md€ (9.9 before; reference 14), prime d'activité 11.9 (10.4;
-reference 10), ASPA 3.0 (3.6; reference 3.5). Starting from Insee's real mix
+reference 10), ASPA 3.0 (3.6; reference 3.5), family support allowance 2.4 (2.7). CSG on unemployment
+benefit falls from 2.0 to 1.7 Md€. Starting from Insee's real mix
 was tried: with ten types of household, the calibration no longer converges. **Do not use this
 population to say how a reform affects retired people, single parents, the unemployed or the poverty
 rate.** The household population of `france-2040-sim`, built from the census, is meant to replace it.
