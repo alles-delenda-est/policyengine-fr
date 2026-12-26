@@ -20,9 +20,9 @@ equal-yield rates (all landowners, including companies, replacing TFPB, TFPNB,
 the TF annex levies, THRS and DMTO). Here they are applied to household
 land (`valeur_terrain_imposable`, 4 221 Md€ -> ~46.4 Md€ in S1) while
 calibrated household `taxe_fonciere` (~31.13 Md€), `taxe_habitation_residence_secondaire`
-(~2.99 Md€), and annualised `droits_mutation_annualises` (~13.77 Md€) are removed,
-yielding a small net household reduction (`S1`: -1.45 Md€, `S2`: -1.31 Md€,
-`S2_IFI`: -1.96 Md€, `S3`: -5.52 Md€, `S3_IFI`: -6.17 Md€) reflecting corporate
+(~3.08 Md€), and annualised `droits_mutation_annualises` (~13.76 Md€) are removed,
+yielding a small net household reduction (`S1`: -1.54 Md€, `S2`: -1.41 Md€,
+`S2_IFI`: -2.06 Md€, `S3`: -5.64 Md€, `S3_IFI`: -6.29 Md€) reflecting corporate
 land incidence and the S2/S3 income-tax base exemptions.
 
 Rents are held fixed (0 % pass-through): the S3 gain on rental income stays with

@@ -1,0 +1,1 @@
+Inequality targets of the synthetic population updated to Insee's 2024 figures (Gini 0.302, poverty 15.4 %, D9/D1 3.48) and measured per person as Insee does. Pensions, unemployed households' income and wages adjusted to match; the number of large families is now a calibration constraint.

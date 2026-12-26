@@ -65,7 +65,7 @@
 - **Statutory RFR Thresholds (CSS art. L136-8 III):** 2024 (`12,230 / 15,988 / 24,813 €` + `3,265 / 4,269 / 6,623 €` per half-part) and 2025 (`12,817 / 16,755 / 26,004 €` + `3,422 / 4,474 / 6,941 €`), rates `0 / 3.8 / 6.6 / 8.3 %` CSG, `0.5 %` CRDS, `0.3 %` CASA.
 - **Known Proxy Limitation:** Evaluated on current-year `revenu_fiscal_de_reference` computed with pre-pension-CSG gross `pension_retraite` (after the floored/capped CGI art. 158-5-a 10 % allowance) to avoid circularity in year N. This slightly overstates RFR (and CEHR by `~3 %` of deductible pension CSG) for very high pensions above `250 k€`.
 - **Population Calibration Target Scope:** `calibration_targets_fr.json` targets `pensions_brutes_meur = 422,000 M€` (2025), aligned with `budget_fr_sim_test` and COR June 2026's all-in system spending (`422.2 Md€` = `14.1 %` GDP, which includes ~`21 Md€` of admin, social action & ASPA/minimum vieillesse vs ~`401 Md€` actual household pensions paid; ASPA is calibrated separately at `3,500 M€`).
-- **Pension Under-Indexation Clawback Decomposition (`-1 %`, `4,220 M€` gross):** Direct tax/contribution offsets sum to `23.6 %` (`15.6 %` IR + `8.0 %` pension CSG/CRDS/CASA, close to IPP's `21.2 %` statutory benchmark), plus `9.2 %` from immediate current-year means-tested benefits (`6.7 %` APL + `2.5 %` ASPA, reflecting year-N resource evaluation, 100 % modelled APL take-up, and `55 %` synthetic retiree homeownership vs ~75 % INSEE) for a total static fiscal clawback of ~`32.8 %` (`r_stat ≈ 2,834.6 M€`). Second-round induced VAT changes (about `0.3 Md€` under `APC × conso_scale`) are excluded from static `r_stat` and decile incidence (`_statutory_vat_delta` in `behavioral/aggregator.py` is zero unless statutory VAT rates change) because `budget_fr_sim_test` already models demand feedback via `m_effective`.
+- **Pension Under-Indexation Clawback Decomposition (`-1 %`, `4,220 M€` gross):** Direct tax/contribution offsets sum to `23.6 %` (`15.4 %` IR + `8.2 %` pension CSG/CRDS/CASA, close to IPP's `21.2 %` statutory benchmark), plus `7.6 %` from immediate current-year means-tested benefits (`5.4 %` APL + `2.1 %` ASPA, reflecting year-N resource evaluation, 100 % modelled APL take-up, and `62 %` synthetic retiree homeownership vs ~75 % INSEE) for a total static fiscal clawback of ~`31.2 %` (`r_stat ≈ 2,902.2 M€`). Second-round induced VAT changes (about `0.3 Md€` under `APC × conso_scale`) are excluded from static `r_stat` and decile incidence (`_statutory_vat_delta` in `behavioral/aggregator.py` is zero unless statutory VAT rates change) because `budget_fr_sim_test` already models demand feedback via `m_effective`.
 
 ### 4.4 Multi-Year Parameterisation (`Spec 0007`: 2024, 2025 & LFSS 2026 Capital Split)
 
@@ -78,7 +78,7 @@
 | Source Repo & Ref | Actual Source File(s) Reused | Integrated Target in `policyengine-fr` | Notes & Assumptions |
 |---|---|---|---|
 | `LVTShift` (`de85827`) | `lvtshift-fr/yields.py`, `lvtshift-fr/estimate.py`, `lvtshift-fr/export_web.py`, `lvtshift-fr/METHODOLOGIE.md` | `variables/gov/dgfip/patrimoine_et_hauts_revenus.py` (`ifi`, `impot_plus_values_immobilieres`), `variables/gov/dgfip/fiscalite_locale.py` (`taxe_fonciere`, `taxe_habitation_residence_secondaire`, `droits_mutation_annualises`, `taxe_valeur_sol`) | Exact statutory CGI art. 964–977 IFI (`assiette > 1,300,000 €`, 30 % RP abatement, `1.3–1.4 M€` décote), 3 % State management fee on local TFPB/THRS bills (CGI art. 1641), and steady-state annualised DMTO (`3.1 %/yr` turnover × CGI art. 1594 D / 1584 / 1647 V rates, ~`13.8 Md€` baseline 2025). |
-| `LVTShift` (`de85827`) | `lvtshift-fr/site/public/data/yields.json` | `policyengine_fr/data/lvt_yields.json` + `lvt_yields.source.json` (LF-normalized SHA-256) + `policyengine_fr/reforms/lvt_shift.py` (`S1`–`S3_IFI`) | Pinned equal-yield LVT rates (`1.10 %` in `S1` to `1.34 %` in `S3_IFI`). Under `S3`/`S3_IFI`, rental income is removed inside `revenu_net_imposable` and `prelevements_sociaux_patrimoine` without suppressing `rsa_base_ressources` or RFR. All scenarios neutralize `taxe_fonciere`, `taxe_habitation_residence_secondaire`, and `droits_mutation_annualises`. **Not strictly household-revenue-neutral:** the national equal-yield rate is applied to household land while calibrated household `taxe_fonciere` (~`31.13 Md€`), `THRS` (~`2.99 Md€`), and annualised `DMTO` (~`13.77 Md€`) are removed, yielding a net household reduction (`-1.45 Md€` in `S1`, `-1.31 Md€` in `S2`, `-1.96 Md€` in `S2_IFI`, `-5.52 Md€` in `S3`, `-6.17 Md€` in `S3_IFI`) from corporate/household land incidence and S2/S3 base exemptions. |
+| `LVTShift` (`de85827`) | `lvtshift-fr/site/public/data/yields.json` | `policyengine_fr/data/lvt_yields.json` + `lvt_yields.source.json` (LF-normalized SHA-256) + `policyengine_fr/reforms/lvt_shift.py` (`S1`–`S3_IFI`) | Pinned equal-yield LVT rates (`1.10 %` in `S1` to `1.34 %` in `S3_IFI`). Under `S3`/`S3_IFI`, rental income is removed inside `revenu_net_imposable` and `prelevements_sociaux_patrimoine` without suppressing `rsa_base_ressources` or RFR. All scenarios neutralize `taxe_fonciere`, `taxe_habitation_residence_secondaire`, and `droits_mutation_annualises`. **Not strictly household-revenue-neutral:** the national equal-yield rate is applied to household land while calibrated household `taxe_fonciere` (~`31.13 Md€`), `THRS` (~`3.08 Md€`), and annualised `DMTO` (~`13.76 Md€`) are removed, yielding a net household reduction (`-1.54 Md€` in `S1`, `-1.41 Md€` in `S2`, `-2.06 Md€` in `S2_IFI`, `-5.64 Md€` in `S3`, `-6.29 Md€` in `S3_IFI`) from corporate/household land incidence and S2/S3 base exemptions. |
 | `budget_fr_sim_test` (`review/day0`, `day1`) | `app/src/engine/ir-tranches.js`, `app/src/engine/levers.js`, `app/src/engine/params.js` | `cehr`, `pfu_ir`, `prelevements_sociaux_patrimoine`, `revenus_fonciers_nets`, `reforms/budget_levers.py` | CEHR (`3 % / 4 %`), PFU (`12.8 %` IR + `17.2 % / 18.6 %` PS), micro-foncier/réel + `6.8 %` deductible CSG, plus `ir_rate_change`, `ir_freeze_brackets`, and `csg_delta` reforms. |
 | `budget_fr_sim_test` (`day1`) | `app/docs/policyengine-fr-linkage.md`, `app/src/engine/params.js` (**Decision D-P6**) | `reforms/budget_levers.py` (`make_d_p6_targeted_pension_underindexation_reform`) + `tests/test_reforms.py` | Under-indexes strictly the excess `max(pension - threshold, 0)` above `threshold_annual` (`24 k€` default) and propagates `pension_retraite_effective` through CSG, CRDS, CASA, IR, RFR, and `revenu_disponible`; confirms mechanical clawback sits in `[0.35, 0.45]` at `48 k€`. |
 
@@ -108,8 +108,10 @@ All 25 rows in `tests/fixtures/oracle_values.yaml` have `official != null` (`0` 
   validation. In particular, wealth, capital income, rents and gains are
   generated as stylised multiples of income, so IFI/CEHR yields match through the
   weights rather than through a realistic wealth distribution.
-- **`distributional_checks`** (Gini, poverty rate, D9/D1) and any aggregate that
-  is not a raking target — these are the genuine tests against independent data.
+- **`distributional_checks`** (Gini, poverty rate, D9/D1) — not raked to, but three
+  settings of the population were chosen to approach them (§4.11), so they are no longer
+  independent tests either. The genuine tests are the aggregates that are neither a raking
+  target nor used in §4.11.
 
 Report population results with that distinction in mind.
 
@@ -138,7 +140,7 @@ When income tax rises, part of the expected yield is lost because people work le
 (real activity) or because income leaves the tax base (avoidance).
 `policyengine_fr/behavioral/parameters.yaml` gives both parts for each bracket.
 Two corrections were made on 24 December 2026 (figures from the population of that date; the
-yield before any response is 12,398 M€ since §4.10):
+yield before any response is 12,323 M€ since §4.11):
 
 1. **Same base for the loss and for the yield.** The loss was computed as a share of
    the tax paid by working households, then applied to the tax paid by everyone
@@ -165,6 +167,8 @@ Households without wages (pensions, capital income) are given no response: they 
 later pays other taxes (about 20 %) is **not** deducted here: the budget simulator does it.
 
 ### 4.10 Which capital income pays the flat tax
+
+Figures in this section are those of the change it describes; §4.11 moved some of them slightly.
 
 Not all capital income that pays social levies pays income tax that year. Gains in a PEA held
 for more than five years and housing savings plans opened before 2018 are exempt. Life-insurance
@@ -228,9 +232,8 @@ updated, but not adopted here.
 
 **Side effects.** Poverty rate 15.3 % instead of 14.1 %. The target was 14.4 %, Insee's figure for
 2022; it is now 15.4 %, the figure for 2023 and 2024 (Insee Première n° 2117; decided by Patrick
-on 26 December 2026). Gini index 0.284 instead of 0.296. **The Gini target (0.294) is also from
-2022 and has not been changed:** Insee gives 0.302 for 2024, which the 2025 population would miss
-(accepted gap 0.015). The former Gini was close partly because of the extra weight at the top.
+on 26 December 2026). Gini index 0.284 instead of 0.296. The Gini target was
+also a 2022 figure; §4.11 updates it. The former Gini was close partly because of the extra weight at the top.
 
 With the richest groups at their real size, several results at the top move:
 
@@ -248,6 +251,56 @@ from 0.315 to 0.360 %, to keep its yield at about 3.0 Md€.
 
 **Benefits.** The RSA and the ASPA count exempt income; the prime d'activité does not (it
 counts income subject to income tax, CSS art. L842-4), and nor does housing benefit.
+
+### 4.11 Inequality: Insee's 2024 figures
+
+Updated on 26 December 2026 at Patrick's request. All three targets now come from Insee Première
+n° 2117 (2024): Gini 0.302 (was 0.294), poverty 15.4 %, D9/D1 3.48 (was 3.40).
+
+**Measured per person.** Insee counts persons. The model weighted households by consumption units,
+which count children less. Measured per person, the population of §4.10 had a Gini of 0.276 in 2025,
+not 0.284.
+
+**Three settings of the population changed** to widen the distribution:
+
+- pensions of the lower three quarters of retired households (above the lowest fifth): 0.74 of the
+  reference income instead of 0.84;
+- income of unemployed households: 0.55 instead of 0.68;
+- earnings of working households above the lowest quarter: 1.18 instead of 1.13.
+
+**Large families.** The weights had raised the number of families with three or more children from
+2.6 to 4.3 million. Together with higher wages, that made universal family allowances look too
+costly (2.1 Md€ in a trial version). Their number is now a constraint, below and above the median,
+and the reform costs 1.3 Md€ (1.4 before). Insee counts 1.7 million such families.
+
+| | Insee 2024 | 2024 | 2025 | 2025 before |
+|---|---|---|---|---|
+| Gini, per person | 0.302 | 0.297 | 0.288 | 0.276 |
+| Poverty rate | 15.4 % | 16.3 % | 14.9 % | 14.4 % |
+| D9/D1 | 3.48 | 3.47 | 3.43 | 3.31 |
+| Share of the bottom 20 % | 8.4 % | 9.1 % | 9.3 % | 9.5 % |
+| Share of the top 20 % | 38.8 % | 38.8 % | 38.2 % | 37.2 % |
+
+Insee has not published 2025. Lower capital income that year (§4.10) explains part of its lower Gini.
+At 0.288 it is close to the edge of the accepted range (0.287-0.317).
+
+**These three indicators no longer test the model:** the settings were chosen to approach them. The
+shares of the bottom and top 20 % were looked at too.
+
+**Known errors, not solved.** Who is poor is wrong, even though the total is right:
+
+| Poverty rate | Model, 2025 | Insee, 2024 |
+|---|---|---|
+| Retired households | about 35 % | 10.4 % |
+| Single parents | 2 % | 34 % |
+| Unemployed | 18 % | 36 % |
+
+The mix of households is wrong too: 79 million people instead of about 66 million, and 1 million
+single parents instead of 3.3. Family allowances come out at 8.4 Md€ (9.9 before; about 14 in the
+accounts) and the prime d'activité at 11.9 (10.4 before; about 10). Starting from Insee's real mix
+was tried: with ten types of household, the calibration no longer converges. **Do not use this
+population to say how a reform affects retired people, single parents or the unemployed.** The
+household population of `france-2040-sim`, built from the census, is meant to replace it.
 
 ## 5. Interactive Studio UI Architecture & Design Assumptions (`feat/ui-studio`, PR #33)
 

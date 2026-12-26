@@ -409,7 +409,7 @@ def build_population_arrays(
         # Bottom P0-P16 dips cleanly below 60% poverty (~14.4k/UC) for unemployment, single parents & low pensions.
         arch_disp_factor = 1.0
         if spec.is_unemployed:
-            arch_disp_factor = 0.68
+            arch_disp_factor = 0.55
         elif spec.name == "single_parent_1child":
             arch_disp_factor = 0.78
         elif spec.name == "single_retiree":
@@ -434,7 +434,7 @@ def build_population_arrays(
             ret_scale = np.where(
                 p < 0.20,
                 0.66,
-                np.where(p < 0.74, 0.84, 1.46),
+                np.where(p < 0.74, 0.74, 1.46),
             )
             total_pen_gross = np.maximum(hh_scale_income * ret_scale, 5_600.0 * spec.uc)
             if spec.n_adults == 1:
@@ -458,7 +458,7 @@ def build_population_arrays(
             wage_ratio = np.where(
                 p < 0.04,
                 0.08,
-                np.where(p < 0.165, 0.56, np.where(p < 0.26, 0.95, 1.13)),
+                np.where(p < 0.165, 0.56, np.where(p < 0.26, 0.95, 1.18)),
             )
             if spec.is_patrimonial:
                 wage_ratio = np.where(p >= 0.99, 0.30, 0.62)
