@@ -17,7 +17,8 @@ class revenu_disponible(Variable):
         "RSA et prime d'activité) :\n\n"
         "    revenu_disponible =\n"
         "        salaire_brut + pension_retraite + pensions_alimentaires_percues\n"
-        "        + revenus_capital + max(revenus_fonciers_bruts − charges_foncieres_reelles, 0)\n"
+        "        + revenus_capital + revenus_capital_exoneres_ir\n"
+        "        + max(revenus_fonciers_bruts − charges_foncieres_reelles, 0)\n"
         "        + plus_value_immobiliere_realisee\n"
         "        − cotisations_salariales − csg − crds\n"
         "        − csg_retraite − crds_retraite − casa_retraite\n"
@@ -42,7 +43,10 @@ class revenu_disponible(Variable):
         pensions_percues = menage.sum(
             menage.members("pensions_alimentaires_percues", period)
         )
-        revenus_capital = menage.sum(menage.members("revenus_capital", period))
+        revenus_capital = menage.sum(
+            menage.members("revenus_capital", period)
+            + menage.members("revenus_capital_exoneres_ir", period)
+        )
 
         cotisations_salariales = menage.sum(
             menage.members("cotisations_salariales", period)

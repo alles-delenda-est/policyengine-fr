@@ -37,6 +37,29 @@ def _mixed_household_situation() -> dict:
 def test_csg_all_bases_shifts_wages_pensions_and_preserves_lfss_2026_step():
     sit = _mixed_household_situation()
     base = Simulation(situation=sit)
+
+    # 0. Income exempt from income tax: 17.2 % social levies, in disposable income,
+    # but neither flat tax nor reference income; 17.2 % is kept in 2026.
+    exempt_sit = _mixed_household_situation()
+    exempt_sit["individus"]["a1"]["revenus_capital_exoneres_ir"] = {
+        "2024": 1_000,
+        "2026": 1_000,
+    }
+    exempt = Simulation(situation=exempt_sit)
+    for year in ("2024", "2026"):
+        change = {
+            name: float(exempt.calculate(name, year)[0] - base.calculate(name, year)[0])
+            for name in (
+                "pfu_ir",
+                "revenu_fiscal_de_reference",
+                "prelevements_sociaux_patrimoine",
+                "revenu_disponible",
+            )
+        }
+        assert change["pfu_ir"] == 0.0
+        assert change["revenu_fiscal_de_reference"] == 0.0
+        assert change["prelevements_sociaux_patrimoine"] == pytest.approx(172, abs=0.05)
+        assert change["revenu_disponible"] == pytest.approx(828, abs=0.05)
     ref = Simulation(situation=sit, reform=make_csg_all_bases_delta_reform(0.01))
 
     # 1. Wages (+1 pp on 98.25% of 60k = +589.50 €)

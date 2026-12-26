@@ -784,6 +784,7 @@ def make_broad_wealth_tax_reform(
 
     Adds ``rate * max(net_financial_wealth + net_real_estate - threshold_eur, 0)``
     where financial wealth is capitalised conservatively from ``revenus_capital``
+    and ``revenus_capital_exoneres_ir``
     in diagnostic population runs, replacing `ifi` variable cleanly.
     """
     if not (0.0 <= rate <= 0.20):
@@ -809,6 +810,7 @@ def make_broad_wealth_tax_reform(
                     autre = foyer_fiscal("patrimoine_immobilier_autre", period)
                     cap = foyer_fiscal.sum(
                         foyer_fiscal.members("revenus_capital", period)
+                        + foyer_fiscal.members("revenus_capital_exoneres_ir", period)
                     )
                     # Conservative 4% capitalization proxy on declared financial yield.
                     cap_stock_proxy = cap * 25.0

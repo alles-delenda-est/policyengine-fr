@@ -203,7 +203,7 @@ enumerated below and mirrored 1-for-1 under `simplifications:` in
 11. **RSA smooths annual incomes (`/ 12`), applies *forfait logement*
     unconditionally, and simplifies eligibility.** `rsa_base_ressources` divides
     annual `salaire_net`, `pension_retraite_nette`, `pensions_alimentaires_percues`,
-    `revenus_capital`, and `revenus_fonciers_nets` by 12 instead of quarterly CAF
+    `revenus_capital`, `revenus_capital_exoneres_ir`, and `revenus_fonciers_nets` by 12 instead of quarterly CAF
     declarations (CASF art. R262-7) and counts AF at its unmodulated Tranche-1
     base; *forfait logement* is deducted for every eligible household; every
     `ENFANT` under 25 is treated as *à charge* (art. R262-3); single-parent *RSA
@@ -223,7 +223,11 @@ enumerated below and mirrored 1-for-1 under `simplifications:` in
     taxed at the 12,8 % PFU (no progressive-barème election or 40 % dividend
     allowance) plus 17,2 % social levies in 2024–2025 and 18,6 % from
     `2026-01-01` (*produits de placement* effective date under LFSS 2026 art. 12
-    II, whereas roll-assessed securities gains shifted on 2025 income); *régime
+    II, whereas roll-assessed securities gains shifted on 2025 income); income
+    exempt from income tax (`revenus_capital_exoneres_ir`: life insurance, PEA,
+    PEL…) bears social levies only, all at 17,2 % even after 2025 (exact for life
+    insurance and housing savings, 1,4 point too low for PEA and employee
+    savings); *régime
     réel* rental losses do not offset global income (10 700 € cap, CGI art. 156,
     I, 3°); real-estate gains entered as `plus_value_immobiliere_brute` +
     `duree_detention_plus_value` get separate IR and social-levy bases (CGI art.

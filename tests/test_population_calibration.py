@@ -33,6 +33,7 @@ def test_p3_weight_and_input_hygiene():
         "pension_retraite",
         "allocation_chomage_brute",
         "revenus_capital",
+        "revenus_capital_exoneres_ir",
         "revenus_fonciers_bruts",
         "patrimoine_immobilier_rp",
         "patrimoine_immobilier_autre",
@@ -55,6 +56,16 @@ def test_p4_macro_and_distributional_calibration(year: int):
     assert report["raking_converged"] is True
     assert report["raking_iterations"] <= 200
     assert report["all_passed"] is True, f"Audit failed for {year}: {report}"
+
+    # Not raking targets: flat tax of the top 10 % and top 1 % (DGFiP n° 53: 7.57 and 6.03 Md€).
+    pop = SyntheticFrancePopulation(year=year)
+    run = pop.evaluate(None)
+    p, w = pop.pop.p_mid, run.weights
+    flat_tax = w * run.household_arrays["pfu_ir"] / 1e6
+    assert flat_tax[p >= 0.90].sum() == pytest.approx(7_570.0, rel=0.03)
+    assert flat_tax[p >= 0.99].sum() == pytest.approx(6_030.0, rel=0.05)
+    # The percentile coordinate must still be one after raking.
+    assert w[p >= 0.99].sum() / w.sum() == pytest.approx(0.01, rel=1e-3)
 
 
 def test_p4_raking_jitter_stability():

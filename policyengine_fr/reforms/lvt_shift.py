@@ -210,9 +210,13 @@ def make_lvt_shift_reform(
                                 "plus_values_immobilieres_base_ps", period
                             )
                         )
+                        exonere_ir = foyer_fiscal.sum(
+                            foyer_fiscal.members("revenus_capital_exoneres_ir", period)
+                        )
                         p = parameters(period).gov.urssaf.patrimoine
                         return (
-                            capital * p.taux_global + (foncier + pv) * p.taux_immobilier
+                            capital * p.taux_global
+                            + (exonere_ir + foncier + pv) * p.taux_immobilier
                         )
 
                 prelevements_sociaux_patrimoine_lvt.__name__ = (

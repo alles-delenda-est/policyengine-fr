@@ -163,6 +163,58 @@ Households without wages (pensions, capital income) are given no response: they 
 2,937 M€ of the 12,451 M€. Workers' participation in employment is included. The part of avoided income that
 later pays other taxes (about 20 %) is **not** deducted here: the budget simulator does it.
 
+### 4.10 Which capital income pays the flat tax
+
+Not all capital income that pays social levies pays income tax. Life-insurance interest
+credited each year, gains in a PEA held for more than five years and older housing savings
+plans pay the social levies only. Until 26 December 2026 the population had one type of
+capital income, set so that CSG on capital reached 17.59 Md€. It then paid the flat tax on
+all of it: 20.2 Md€, against 8.43 Md€ in the tax statistics for 2025 income.
+
+There are now two inputs: `revenus_capital` (flat tax and social levies) and
+`revenus_capital_exoneres_ir` (social levies only).
+
+| 2025, Md€ | Before | Now | Tax statistics |
+|---|---|---|---|
+| Flat tax, income-tax part (12.8 %) | 20.2 | 8.43 | 8.43 (target) |
+| of which top 0.1 % | 3.73 | 3.73 | 3.73 (target) |
+| of which top 1 % | 12.2 | 5.9 | 6.03 (not a target) |
+| of which top 10 % | 16.0 | 7.5 | 7.57 (not a target) |
+| CSG on capital | 17.59 | 17.59 | 17.59 (target) |
+| Yield of one more point | 1.58 | 0.66 | |
+
+**Source.** DGFiP Statistiques n° 53 (November 2026), table 2, "impôt hors barème". It is
+mostly the flat tax, with a few other proportional taxes. Capital income taxed on the
+progressive scale by choice is not in it. 2025 is a low year: the same tax was about
+10.2 Md€ on 2024 income, when payments were brought forward. The model uses the 2025 value
+for both years, as it already did for the CEHR and the top 0.1 %.
+
+**What is estimated.** The exempt income (about 92 Md€) is what remains: CSG on capital
+÷ 9.2 %, less rents, property gains and the flat-tax base. As a check, the 1.4-point rise in
+CSG of 2026, which leaves out life insurance and housing savings, was expected to yield about
+1.5 Md€, so its base is about 107 Md€: the 66 Md€ that pay the flat tax plus about 40 Md€ of
+exempt income.
+Its split between households is less certain. Insee gives the top tenth 58 % of household
+financial income in 2023; after removing the flat-tax base, that leaves the top tenth about
+36 % of exempt income. This is too low, because Insee also counts regulated savings accounts,
+which pay no levy and are spread more evenly. We use half (range 36-60 %). The split inside
+the top tenth is an assumption.
+
+**Effect on the weights.** The former calibration gave the 0.9 % of households below the top
+0.1 % three times their number, partly to reach the wealth-tax yield: its "top 1 %" held
+885,000 households instead of 317,000. The size of five income groups is now a constraint,
+and the property wealth of households between P99 and P99.9 is 1.8 times higher, so that the
+wealth-tax yield no longer depends on extra weight. The tenths below P80 are still uneven
+(about 2.7 to 4.1 million households instead of 3.17). Holding every tenth at its size also
+converges, but the poverty rate then reaches 16.0-16.3 %, above the accepted range.
+
+**Side effects.** Gini index 0.284 instead of 0.296 (Insee 0.294); poverty rate 15.3 %
+instead of 14.1 % (target 14.4 %). The former Gini was close to the target partly because of
+the extra weight at the top.
+
+**Benefits.** The RSA and the ASPA count exempt income; the prime d'activité does not (it
+counts income subject to income tax, CSS art. L842-4), and nor does housing benefit.
+
 ## 5. Interactive Studio UI Architecture & Design Assumptions (`feat/ui-studio`, PR #33)
 
 1. **Zero-Extra-Dependency Python Microsimulation Server (`policyengine_fr/studio.py`):**

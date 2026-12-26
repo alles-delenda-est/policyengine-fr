@@ -108,7 +108,8 @@ def compute_emigration_response(
         a0["salaires_bruts"]
         + a0["pensions_brutes"]
         + a0["are_brute"]
-        + a0["pfu_ir"] / 0.128,
+        + a0["pfu_ir"] / 0.128
+        + a0["revenus_capital_exoneres_ir"],
         1.0,
     )
     tax0 = _total_tax_hh(base_run)

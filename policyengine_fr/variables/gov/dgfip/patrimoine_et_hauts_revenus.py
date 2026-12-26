@@ -37,7 +37,9 @@ class pfu_ir(Variable):
     documentation = (
         "Part impôt sur le revenu (12,8 %, CGI art. 200 A) du prélèvement "
         "forfaitaire unique sur les revenus de capitaux mobiliers et "
-        "plus-values mobilières (`revenus_capital`). Les prélèvements sociaux "
+        "plus-values mobilières (`revenus_capital`). Les produits exonérés "
+        "d'impôt sur le revenu (`revenus_capital_exoneres_ir`) n'entrent pas "
+        "dans cette assiette. Les prélèvements sociaux "
         "de 17,2 % sont comptabilisés dans `prelevements_sociaux_patrimoine`."
     )
     definition_period = YEAR
@@ -170,18 +172,25 @@ class prelevements_sociaux_patrimoine(Variable):
         "compter du 1er janvier 2026 (LFSS 2026, loi n° 2025-1403 art. 12), "
         "porté à 18,6 % (CSG 10,6 %) sur les produits de placement financier "
         "(`revenus_capital`), tandis que les revenus fonciers nus et les "
-        "plus-values immobilières demeurent à 17,2 % (`taux_immobilier`)."
+        "plus-values immobilières demeurent à 17,2 % (`taux_immobilier`). Les "
+        "produits exonérés d'IR (`revenus_capital_exoneres_ir`) restent aussi à "
+        "17,2 % : c'est la règle pour l'assurance-vie, le PEL et le CEL ; les "
+        "gains de PEA et d'épargne salariale, relevés à 18,6 % en 2026, sont "
+        "donc légèrement sous-taxés à partir de cette date."
     )
     definition_period = YEAR
     reference = "https://www.legifrance.gouv.fr/codes/article_lc/LEGIARTI000053265282"
 
     def formula(foyer_fiscal, period, parameters):
         capital = foyer_fiscal.sum(foyer_fiscal.members("revenus_capital", period))
+        exonere_ir = foyer_fiscal.sum(
+            foyer_fiscal.members("revenus_capital_exoneres_ir", period)
+        )
         foncier = foyer_fiscal("revenus_fonciers_nets", period)
         # Assiette PS propre (abattement pour durée de détention plus lent que l'IR).
         pv = foyer_fiscal("plus_values_immobilieres_base_ps", period)
         p = parameters(period).gov.urssaf.patrimoine
-        return capital * p.taux_global + (foncier + pv) * p.taux_immobilier
+        return capital * p.taux_global + (exonere_ir + foncier + pv) * p.taux_immobilier
 
 
 class ifi(Variable):

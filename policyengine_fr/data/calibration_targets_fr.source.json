@@ -1,6 +1,6 @@
 {
   "artifact": "calibration_targets_fr.json",
-  "as_of": "2026-12-02",
+  "as_of": "2026-12-26",
   "aligned_with": [
     "budget_fr_sim_test/app/src/engine/params.js",
     "policyengine_fr/data/lvt_yields.json"
@@ -13,8 +13,8 @@
     },
     {
       "id": "dgfip_stat_53",
-      "label": "DGFiP Statistiques n° 53 (nov. 2026) — IRPP 42,1 M foyers, 20,1 M imposés, CEHR 1,32 Md€, Top 0,1 % PFU 3,73 Md€, IFI 2,332 Md€",
-      "url": "https://www.impots.gouv.fr/statistiques"
+      "label": "DGFiP Statistiques n° 53 (nov. 2026) — IRPP 42,1 M foyers, 20,1 M imposés, CEHR 1,32 Md€, impôt hors barème (PFU) 8,43 Md€ dont Top 0,1 % 3,73 Md€, IFI 2,332 Md€",
+      "url": "https://www.impots.gouv.fr/sites/default/files/media/9_statistiques/0_etudes_et_stats/0_publications/dgfip_statistiques/2026/num53_11/dgfip_stat_53_ir_2025.pdf"
     },
     {
       "id": "dgfip_nid_25519",
@@ -35,6 +35,11 @@
       "id": "insee_cn_2025",
       "label": "Insee Comptes Nationaux 2025 & Banque de France — Consommation effective des ménages (1 545,9 Md€) et TVA (~208,8 Md€ tot., ~150 Md€ ménages)",
       "url": "https://www.insee.fr/fr/statistiques/8068592"
+    },
+    {
+      "id": "insee_analyses_119",
+      "label": "Insee Analyses n° 119 (2026) — Compte des ménages par catégories en 2023 : revenus financiers par unité de consommation et par dixième (profil des 90 % du bas)",
+      "url": "https://www.insee.fr/fr/statistiques/8973957"
     },
     {
       "id": "unedic_2026",

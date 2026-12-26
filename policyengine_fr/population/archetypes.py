@@ -242,7 +242,8 @@ class SyntheticPopulationArrays:
     allocation_chomage_brute: np.ndarray  # (N_ind,) float32
     mois_chomage: np.ndarray  # (N_ind,) float32
     cadre: np.ndarray  # (N_ind,) bool
-    revenus_capital: np.ndarray  # (N_ind,) float32
+    revenus_capital: np.ndarray  # (N_ind,) float32, flat-tax base
+    revenus_capital_exoneres_ir: np.ndarray  # (N_ind,) float32, social levies only
     parent_isole: np.ndarray  # (N_ff,) bool
     revenus_fonciers_bruts: np.ndarray  # (N_ff,) float32
     regime_micro_foncier: np.ndarray  # (N_ff,) bool
@@ -256,6 +257,28 @@ class SyntheticPopulationArrays:
     valeur_terrain_imposable: np.ndarray  # (N_hh,) float32
     loyer: np.ndarray  # (N_hh,) float32 monthly tenant rent excl. charges
     zone_apl: np.ndarray  # (N_hh,) int32 geographic zone (1, 2, or 3)
+
+
+# Capital income by group of households (bottom 90 %, next 9 %, next 0.9 %, top 0.1 %),
+# 2025, M€, before the weights are raked.
+_CAPITAL_GROUP_BOUNDS = (0.9, 0.99, 0.999)
+CAPITAL_INCOME_BY_GROUP_MEUR: dict[str, tuple[float, ...]] = {
+    # Tax outside the scale (DGFiP Statistiques n° 53, Nov. 2026, table 2: 8.43 Md€ in
+    # all, 7.57 for the top tenth, 6.03 for the top 1 %, 3.73 for the top 0.1 %) ÷ 12.8 %.
+    "revenus_capital": tuple(t / 0.128 for t in (860.0, 1_540.0, 2_300.0, 3_730.0)),
+    # Total: CSG on capital 17.59 Md€ ÷ 9.2 % = 191.2 Md€, less about 33.4 of rents and
+    # property gains and 65.9 of flat-tax base. Top tenth: half (estimate, plausible
+    # range 36-60 %, see docs/ASSUMPTIONS.md §4.10). Split inside the top tenth: assumed.
+    "revenus_capital_exoneres_ir": (46_000.0, 31_200.0, 11_000.0, 3_700.0),
+}
+# Shape inside the bottom 90 %, tenth by tenth (only relative values matter).
+_TENTH_MIDPOINTS = np.arange(9) / 10 + 0.05
+_CAPITAL_PROFILE_BY_TENTH: dict[str, tuple[float, ...]] = {
+    # Mean tax outside the scale per tax unit, € (same DGFiP table).
+    "revenus_capital": (3, 7, 9, 12, 14, 20, 27, 40, 74),
+    # Financial income per consumption unit in 2023, € (Insee Analyses n° 119, 2026).
+    "revenus_capital_exoneres_ir": (400, 500, 600, 800, 900, 1200, 1600, 2200, 3700),
+}
 
 
 def build_population_arrays(
@@ -306,7 +329,9 @@ def build_population_arrays(
     ind_are_chunks: list[np.ndarray] = []
     ind_mch_chunks: list[np.ndarray] = []
     ind_cadre_chunks: list[np.ndarray] = []
-    ind_cap_chunks: list[np.ndarray] = []
+    ind_cap_chunks: dict[str, list[np.ndarray]] = {
+        kind: [] for kind in CAPITAL_INCOME_BY_GROUP_MEUR
+    }
     ind_hh_chunks: list[np.ndarray] = []
     ind_ff_chunks: list[np.ndarray] = []
     ind_fam_chunks: list[np.ndarray] = []
@@ -436,24 +461,19 @@ def build_population_arrays(
                 sal_a1 = (0.60 * total_sal_gross).astype(np.float32)
                 sal_a2 = (0.40 * total_sal_gross).astype(np.float32)
 
-        # Capital income (PFU 12.8% + 17.2% PS): concentrated strongly in upper deciles & Pareto tail
-        # Calibrated so Top 0.1% PFU ≈ 3.73 Md€ and total CSG patrimoine ≈ 17.59 Md€.
-        cap_share_factor = np.where(
-            p >= 0.999,
-            1.10,
-            np.where(
-                p >= 0.99, 0.38, np.where(p >= 0.60, 0.11 * ((p - 0.55) / 0.45), 0.008)
-            ),
-        )
-        if spec.is_patrimonial:
-            cap_share_factor = cap_share_factor * 1.75
-        elif spec.is_retiree:
-            cap_share_factor = cap_share_factor * 1.10
-        cap_hh = (hh_scale_income * cap_share_factor * nominal_idx).astype(np.float64)
-        cap_a1 = (cap_hh * (0.65 if spec.n_adults >= 2 else 1.0)).astype(np.float32)
-        cap_a2 = (cap_hh * 0.35 if spec.n_adults >= 2 else np.zeros(n_s)).astype(
-            np.float32
-        )
+        # Capital income, before scaling to CAPITAL_INCOME_BY_GROUP_MEUR (end of function):
+        # published profile by tenth for the bottom 90 %, proportional to income above.
+        cap_tilt = 1.75 if spec.is_patrimonial else (1.10 if spec.is_retiree else 1.0)
+        share_a2 = 0.35 if spec.n_adults >= 2 else 0.0
+        cap_shape = {
+            kind: cap_tilt
+            * np.where(
+                p >= 0.9,
+                hh_scale_income,
+                spec.uc * np.interp(p, _TENTH_MIDPOINTS, profile),
+            )
+            for kind, profile in _CAPITAL_PROFILE_BY_TENTH.items()
+        }
 
         # Real estate wealth, land value (4,221 Md€ aggregate), rental income, and IFI (~2.332 Md€):
         land_mult = np.where(p >= 0.999, 5.2, np.where(p >= 0.99, 3.6, 2.3 + 1.5 * p))
@@ -468,10 +488,12 @@ def build_population_arrays(
         )
         if spec.is_patrimonial:
             rp_hh = np.maximum(rp_hh, 300_000.0 * nominal_idx * (0.75 + 2.2 * p))
+        # P99-P99.9 multiple set so the wealth tax is close to its yield without
+        # over-weighting this group (see docs/ASSUMPTIONS.md §4.10).
         autre_hh = np.where(
             (spec.is_patrimonial | (p >= 0.80)),
             hh_scale_income
-            * np.where(p >= 0.999, 5.4, np.where(p >= 0.99, 2.8, 1.15))
+            * np.where(p >= 0.999, 5.4, np.where(p >= 0.99, 5.04, 1.15))
             * (1.45 if spec.is_patrimonial else 0.78),
             0.0,
         )
@@ -490,7 +512,7 @@ def build_population_arrays(
         tf_loc[s0:s1] = np.where(is_owner[s0:s1], 0.00716 * land_vals, 0.0).astype(
             np.float32
         )
-        thrs_loc[s0:s1] = np.where(autre_hh > 50_000.0, 0.00315 * autre_hh, 0.0).astype(
+        thrs_loc[s0:s1] = np.where(autre_hh > 50_000.0, 0.00360 * autre_hh, 0.0).astype(
             np.float32
         )
         # Monthly tenant rent (0 for homeowners) for statutory APL calculation
@@ -534,7 +556,7 @@ def build_population_arrays(
             pen: np.ndarray,
             are: np.ndarray,
             mch: np.ndarray,
-            cap: np.ndarray,
+            cap_share: float,
             ff_ref: np.ndarray,
             r_ff: str,
             r_fam: str,
@@ -548,7 +570,8 @@ def build_population_arrays(
             ind_cadre_chunks.append(
                 (sal >= 46_000.0) if not spec.is_retiree else np.zeros(n_s, dtype=bool)
             )
-            ind_cap_chunks.append(cap.astype(np.float32))
+            for kind, shape in cap_shape.items():
+                ind_cap_chunks[kind].append(cap_share * shape)
             ind_hh_chunks.append(hh_ids)
             ind_ff_chunks.append(ff_ref)
             ind_fam_chunks.append(hh_ids)
@@ -562,7 +585,7 @@ def build_population_arrays(
             pen_a1,
             are_a1,
             mch_a1,
-            cap_a1,
+            1.0 - share_a2,
             ff1_ids,
             "declarant",
             "parent",
@@ -576,7 +599,7 @@ def build_population_arrays(
                 pen_a2,
                 np.zeros(n_s, dtype=np.float32),
                 np.full(n_s, 12.0, dtype=np.float32),
-                cap_a2,
+                share_a2,
                 a2_ff,
                 "declarant",
                 "parent",
@@ -599,7 +622,7 @@ def build_population_arrays(
                 np.zeros(n_s, dtype=np.float32),
                 np.zeros(n_s, dtype=np.float32),
                 np.full(n_s, 12.0, dtype=np.float32),
-                np.zeros(n_s, dtype=np.float32),
+                0.0,
                 c_ff,
                 c_role_ff,
                 "enfant",
@@ -607,6 +630,15 @@ def build_population_arrays(
             )
 
     ind_to_hh = np.concatenate(ind_hh_chunks)
+    group_ind = np.searchsorted(_CAPITAL_GROUP_BOUNDS, p_mid[ind_to_hh], side="right")
+    capital = {}
+    for kind, amounts_meur in CAPITAL_INCOME_BY_GROUP_MEUR.items():
+        shape = np.concatenate(ind_cap_chunks[kind])
+        shape_total = np.bincount(
+            group_ind, weights=prior_w[ind_to_hh] * shape, minlength=len(amounts_meur)
+        )
+        scale = np.asarray(amounts_meur) * 1e6 * nominal_idx / shape_total
+        capital[kind] = (shape * scale[group_ind]).astype(np.float32)
     return SyntheticPopulationArrays(
         year=year,
         grid=grid,
@@ -638,7 +670,8 @@ def build_population_arrays(
         allocation_chomage_brute=np.concatenate(ind_are_chunks),
         mois_chomage=np.concatenate(ind_mch_chunks),
         cadre=np.concatenate(ind_cadre_chunks),
-        revenus_capital=np.concatenate(ind_cap_chunks),
+        revenus_capital=capital["revenus_capital"],
+        revenus_capital_exoneres_ir=capital["revenus_capital_exoneres_ir"],
         parent_isole=np.concatenate(ff_iso_chunks),
         revenus_fonciers_bruts=np.concatenate(ff_fonc_chunks),
         regime_micro_foncier=np.concatenate(ff_micro_chunks),
