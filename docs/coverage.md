@@ -214,7 +214,7 @@ enumerated below and mirrored 1-for-1 under `simplifications:` in
     bonification, applies *forfait logement* unconditionally, and omits the
     student/apprentice floor.** Monthly activity income (`salaire_net / 12`) and
     other resources from `rsa_base_ressources` (including `revenus_capital` and
-    `revenus_fonciers_nets`) are annual figures divided by 12; `ppa_bonification`
+    `revenus_fonciers_nets`, but not `revenus_capital_exoneres_ir`) are annual figures divided by 12; `ppa_bonification`
     evaluates the hourly SMIC as of 1 January (`period.this_year`); *forfait
     logement* is applied unconditionally; and the ~0,78 SMIC net activity-income
     floor for working students and apprentices (CSS art. L842-2) is not enforced.

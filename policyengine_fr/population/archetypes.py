@@ -266,7 +266,7 @@ CAPITAL_INCOME_BY_GROUP_MEUR: dict[str, tuple[float, ...]] = {
     # Tax outside the scale (DGFiP Statistiques n° 53, Nov. 2026, table 2: 8.43 Md€ in
     # all, 7.57 for the top tenth, 6.03 for the top 1 %, 3.73 for the top 0.1 %) ÷ 12.8 %.
     "revenus_capital": tuple(t / 0.128 for t in (860.0, 1_540.0, 2_300.0, 3_730.0)),
-    # Total: CSG on capital 17.59 Md€ ÷ 9.2 % = 191.2 Md€, less about 33.4 of rents and
+    # Total: CSG on capital 17.59 Md€ ÷ 9.2 % = 191.2 Md€, less about 33.4 (28.6 once recalibrated) of rents and
     # property gains and 65.9 of flat-tax base. Top tenth: half (estimate, plausible
     # range 36-60 %, see docs/ASSUMPTIONS.md §4.10). Split inside the top tenth: assumed.
     "revenus_capital_exoneres_ir": (46_000.0, 31_200.0, 11_000.0, 3_700.0),
@@ -512,6 +512,7 @@ def build_population_arrays(
         tf_loc[s0:s1] = np.where(is_owner[s0:s1], 0.00716 * land_vals, 0.0).astype(
             np.float32
         )
+        # Second-home rate set for a yield of about 3.0 Md€
         thrs_loc[s0:s1] = np.where(autre_hh > 50_000.0, 0.00360 * autre_hh, 0.0).astype(
             np.float32
         )

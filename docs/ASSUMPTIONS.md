@@ -65,7 +65,7 @@
 - **Statutory RFR Thresholds (CSS art. L136-8 III):** 2024 (`12,230 / 15,988 / 24,813 €` + `3,265 / 4,269 / 6,623 €` per half-part) and 2025 (`12,817 / 16,755 / 26,004 €` + `3,422 / 4,474 / 6,941 €`), rates `0 / 3.8 / 6.6 / 8.3 %` CSG, `0.5 %` CRDS, `0.3 %` CASA.
 - **Known Proxy Limitation:** Evaluated on current-year `revenu_fiscal_de_reference` computed with pre-pension-CSG gross `pension_retraite` (after the floored/capped CGI art. 158-5-a 10 % allowance) to avoid circularity in year N. This slightly overstates RFR (and CEHR by `~3 %` of deductible pension CSG) for very high pensions above `250 k€`.
 - **Population Calibration Target Scope:** `calibration_targets_fr.json` targets `pensions_brutes_meur = 422,000 M€` (2025), aligned with `budget_fr_sim_test` and COR June 2026's all-in system spending (`422.2 Md€` = `14.1 %` GDP, which includes ~`21 Md€` of admin, social action & ASPA/minimum vieillesse vs ~`401 Md€` actual household pensions paid; ASPA is calibrated separately at `3,500 M€`).
-- **Pension Under-Indexation Clawback Decomposition (`-1 %`, `4,220 M€` gross):** Direct tax/contribution offsets sum to `22.5 %` (`14.0 %` IR + `8.5 %` pension CSG/CRDS/CASA, close to IPP's `21.2 %` statutory benchmark), plus `8.5 %` from immediate current-year means-tested benefits (`6.0 %` APL + `2.4 %` ASPA, reflecting year-N resource evaluation, 100 % modelled APL take-up, and `59.7 %` synthetic retiree homeownership vs ~75 % INSEE) for a total static fiscal clawback of ~`31.0 %` (`r_stat ≈ 2,913.5 M€`). Second-round induced VAT changes (`~318.4 M€` under `APC × conso_scale`) are excluded from static `r_stat` and decile incidence (`_statutory_vat_delta` in `behavioral/aggregator.py` is zero unless statutory VAT rates change) because `budget_fr_sim_test` already models demand feedback via `m_effective`.
+- **Pension Under-Indexation Clawback Decomposition (`-1 %`, `4,220 M€` gross):** Direct tax/contribution offsets sum to `23.5 %` (`15.5 %` IR + `8.0 %` pension CSG/CRDS/CASA, close to IPP's `21.2 %` statutory benchmark), plus `9.2 %` from immediate current-year means-tested benefits (`6.6 %` APL + `2.5 %` ASPA, reflecting year-N resource evaluation, 100 % modelled APL take-up, and `56 %` synthetic retiree homeownership vs ~75 % INSEE) for a total static fiscal clawback of ~`32.7 %` (`r_stat ≈ 2,839.9 M€`). Second-round induced VAT changes (about `0.3 Md€` under `APC × conso_scale`) are excluded from static `r_stat` and decile incidence (`_statutory_vat_delta` in `behavioral/aggregator.py` is zero unless statutory VAT rates change) because `budget_fr_sim_test` already models demand feedback via `m_effective`.
 
 ### 4.4 Multi-Year Parameterisation (`Spec 0007`: 2024, 2025 & LFSS 2026 Capital Split)
 
@@ -78,7 +78,7 @@
 | Source Repo & Ref | Actual Source File(s) Reused | Integrated Target in `policyengine-fr` | Notes & Assumptions |
 |---|---|---|---|
 | `LVTShift` (`de85827`) | `lvtshift-fr/yields.py`, `lvtshift-fr/estimate.py`, `lvtshift-fr/export_web.py`, `lvtshift-fr/METHODOLOGIE.md` | `variables/gov/dgfip/patrimoine_et_hauts_revenus.py` (`ifi`, `impot_plus_values_immobilieres`), `variables/gov/dgfip/fiscalite_locale.py` (`taxe_fonciere`, `taxe_habitation_residence_secondaire`, `droits_mutation_annualises`, `taxe_valeur_sol`) | Exact statutory CGI art. 964–977 IFI (`assiette > 1,300,000 €`, 30 % RP abatement, `1.3–1.4 M€` décote), 3 % State management fee on local TFPB/THRS bills (CGI art. 1641), and steady-state annualised DMTO (`3.1 %/yr` turnover × CGI art. 1594 D / 1584 / 1647 V rates, ~`13.8 Md€` baseline 2025). |
-| `LVTShift` (`de85827`) | `lvtshift-fr/site/public/data/yields.json` | `policyengine_fr/data/lvt_yields.json` + `lvt_yields.source.json` (LF-normalized SHA-256) + `policyengine_fr/reforms/lvt_shift.py` (`S1`–`S3_IFI`) | Pinned equal-yield LVT rates (`1.10 %` in `S1` to `1.34 %` in `S3_IFI`). Under `S3`/`S3_IFI`, rental income is removed inside `revenu_net_imposable` and `prelevements_sociaux_patrimoine` without suppressing `rsa_base_ressources` or RFR. All scenarios neutralize `taxe_fonciere`, `taxe_habitation_residence_secondaire`, and `droits_mutation_annualises`. **Not strictly household-revenue-neutral:** the national equal-yield rate is applied to household land while calibrated household `taxe_fonciere` (~`31.13 Md€`), `THRS` (~`3.02 Md€`), and annualised `DMTO` (~`13.76 Md€`) are removed, yielding a net household reduction (`-1.48 Md€` in `S1`, `-1.97 Md€` in `S2`, `-2.61 Md€` in `S2_IFI`, `-7.81 Md€` in `S3`, `-8.46 Md€` in `S3_IFI`) from corporate/household land incidence and S2/S3 base exemptions. |
+| `LVTShift` (`de85827`) | `lvtshift-fr/site/public/data/yields.json` | `policyengine_fr/data/lvt_yields.json` + `lvt_yields.source.json` (LF-normalized SHA-256) + `policyengine_fr/reforms/lvt_shift.py` (`S1`–`S3_IFI`) | Pinned equal-yield LVT rates (`1.10 %` in `S1` to `1.34 %` in `S3_IFI`). Under `S3`/`S3_IFI`, rental income is removed inside `revenu_net_imposable` and `prelevements_sociaux_patrimoine` without suppressing `rsa_base_ressources` or RFR. All scenarios neutralize `taxe_fonciere`, `taxe_habitation_residence_secondaire`, and `droits_mutation_annualises`. **Not strictly household-revenue-neutral:** the national equal-yield rate is applied to household land while calibrated household `taxe_fonciere` (~`31.13 Md€`), `THRS` (~`2.98 Md€`), and annualised `DMTO` (~`13.77 Md€`) are removed, yielding a net household reduction (`-1.44 Md€` in `S1`, `-1.30 Md€` in `S2`, `-1.94 Md€` in `S2_IFI`, `-5.49 Md€` in `S3`, `-6.13 Md€` in `S3_IFI`) from corporate/household land incidence and S2/S3 base exemptions. |
 | `budget_fr_sim_test` (`review/day0`, `day1`) | `app/src/engine/ir-tranches.js`, `app/src/engine/levers.js`, `app/src/engine/params.js` | `cehr`, `pfu_ir`, `prelevements_sociaux_patrimoine`, `revenus_fonciers_nets`, `reforms/budget_levers.py` | CEHR (`3 % / 4 %`), PFU (`12.8 %` IR + `17.2 % / 18.6 %` PS), micro-foncier/réel + `6.8 %` deductible CSG, plus `ir_rate_change`, `ir_freeze_brackets`, and `csg_delta` reforms. |
 | `budget_fr_sim_test` (`day1`) | `app/docs/policyengine-fr-linkage.md`, `app/src/engine/params.js` (**Decision D-P6**) | `reforms/budget_levers.py` (`make_d_p6_targeted_pension_underindexation_reform`) + `tests/test_reforms.py` | Under-indexes strictly the excess `max(pension - threshold, 0)` above `threshold_annual` (`24 k€` default) and propagates `pension_retraite_effective` through CSG, CRDS, CASA, IR, RFR, and `revenu_disponible`; confirms mechanical clawback sits in `[0.35, 0.45]` at `48 k€`. |
 
@@ -137,7 +137,8 @@ rent is capitalised, not shifted), not a simplification. Simplification 21 in `d
 When income tax rises, part of the expected yield is lost because people work less
 (real activity) or because income leaves the tax base (avoidance).
 `policyengine_fr/behavioral/parameters.yaml` gives both parts for each bracket.
-Two corrections were made on 24 December 2026:
+Two corrections were made on 24 December 2026 (figures from the population of that date; the
+yield before any response is 12,404 M€ since §4.10):
 
 1. **Same base for the loss and for the yield.** The loss was computed as a share of
    the tax paid by working households, then applied to the tax paid by everyone
@@ -178,7 +179,7 @@ There are now two inputs: `revenus_capital` (flat tax and social levies) and
 |---|---|---|---|
 | Flat tax, income-tax part (12.8 %) | 20.2 | 8.43 | 8.43 (target) |
 | of which top 0.1 % | 3.73 | 3.73 | 3.73 (target) |
-| of which top 1 % | 12.2 | 5.9 | 6.03 (not a target) |
+| of which top 1 % | 12.3 | 5.9 | 6.03 (not a target) |
 | of which top 10 % | 16.0 | 7.5 | 7.57 (not a target) |
 | CSG on capital | 17.59 | 17.59 | 17.59 (target) |
 | Yield of one more point | 1.58 | 0.66 | |
@@ -189,28 +190,32 @@ progressive scale by choice is not in it. 2025 is a low year: the same tax was a
 10.2 Md€ on 2024 income, when payments were brought forward. The model uses the 2025 value
 for both years, as it already did for the CEHR and the top 0.1 %.
 
-**What is estimated.** The exempt income (about 92 Md€) is what remains: CSG on capital
-÷ 9.2 %, less rents, property gains and the flat-tax base. As a check, the 1.4-point rise in
+**What is estimated.** The exempt income is what remains: CSG on capital ÷ 9.2 %, less rents,
+property gains and the flat-tax base. We put in 92 Md€; the calibrated population holds 97 Md€. As a check, the 1.4-point rise in
 CSG of 2026, which leaves out life insurance and housing savings, was expected to yield about
 1.5 Md€, so its base is about 107 Md€: the 66 Md€ that pay the flat tax plus about 40 Md€ of
 exempt income.
 Its split between households is less certain. Insee gives the top tenth 58 % of household
 financial income in 2023; after removing the flat-tax base, that leaves the top tenth about
 36 % of exempt income. This is too low, because Insee also counts regulated savings accounts,
-which pay no levy and are spread more evenly. We use half (range 36-60 %). The split inside
+which pay no levy and are spread more evenly. We put in half (range 36-60 %; 47 % after calibration). The split inside
 the top tenth is an assumption.
 
 **Effect on the weights.** The former calibration gave the 0.9 % of households below the top
 0.1 % three times their number, partly to reach the wealth-tax yield: its "top 1 %" held
 885,000 households instead of 317,000. The size of five income groups is now a constraint,
-and the property wealth of households between P99 and P99.9 is 1.8 times higher, so that the
+and property other than the main home is 1.8 times higher between P99 and P99.9, so that the
 wealth-tax yield no longer depends on extra weight. The tenths below P80 are still uneven
 (about 2.7 to 4.1 million households instead of 3.17). Holding every tenth at its size also
 converges, but the poverty rate then reaches 16.0-16.3 %, above the accepted range.
 
 **Side effects.** Gini index 0.284 instead of 0.296 (Insee 0.294); poverty rate 15.3 %
 instead of 14.1 % (target 14.4 %). The former Gini was close to the target partly because of
-the extra weight at the top.
+the extra weight at the top. With fewer households there, rents and property gains subject to
+social levies fall from 33.4 to 28.6 Md€. So the net tax cut for households is smaller in
+the land-value-tax scenarios that replace taxes on them: -5.49 Md€ instead of -7.81 for S3, -1.30 instead of -1.97 for S2; S1 hardly moves
+(-1.44 instead of -1.48). The rate that turns second-home wealth into the second-home tax rises
+from 0.315 to 0.360 %, to keep its yield at about 3.0 Md€.
 
 **Benefits.** The RSA and the ASPA count exempt income; the prime d'activité does not (it
 counts income subject to income tax, CSS art. L842-4), and nor does housing benefit.

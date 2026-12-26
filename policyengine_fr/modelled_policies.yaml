@@ -121,8 +121,8 @@ core:
       Revenu de solidarité active (`rsa`) — lissage annuel (`/ 12`), forfait
       logement systématique (même sans aide au logement) et éligibilité simplifiée :
       `rsa_base_ressources` lisse sur 12 mois `salaire_net`, `pension_retraite_nette`,
-      `pensions_alimentaires_percues`, `revenus_capital` et `revenus_fonciers_nets`
-      au lieu d'une déclaration trimestrielle (CASF art. R262-7) et retient les
+      `pensions_alimentaires_percues`, `revenus_capital`,
+      `revenus_capital_exoneres_ir` et `revenus_fonciers_nets` au lieu d'une déclaration trimestrielle (CASF art. R262-7) et retient les
       AF à leur base non modulée de tranche 1 ; le forfait logement reste appliqué
       systématiquement à toute famille éligible même locataire sans APL (écart par
       rapport aux art. R262-9 et R262-10) ; tout membre `ENFANT` de moins de 25 ans est
@@ -136,7 +136,8 @@ core:
       bonification au 1er janvier, forfait logement systématique (même sans APL)
       et plancher étudiant/apprenti non modélisé : les revenus professionnels nets
       (`salaire_net / 12`) et les autres ressources issues de `rsa_base_ressources`
-      (dont `revenus_capital` et `revenus_fonciers_nets`) sont lissés sur 12
+      (dont `revenus_capital` et `revenus_fonciers_nets`, mais sans
+      `revenus_capital_exoneres_ir`) sont lissés sur 12
       mois ; `ppa_bonification` lit le SMIC horaire au 1er janvier de l'année
       (`period.this_year`) ; le forfait logement est appliqué systématiquement
       même sans perception d'APL (CSS art. R844-4) ; le plancher
