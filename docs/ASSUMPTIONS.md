@@ -64,8 +64,8 @@
 
 - **Statutory RFR Thresholds (CSS art. L136-8 III):** 2024 (`12,230 / 15,988 / 24,813 €` + `3,265 / 4,269 / 6,623 €` per half-part) and 2025 (`12,817 / 16,755 / 26,004 €` + `3,422 / 4,474 / 6,941 €`), rates `0 / 3.8 / 6.6 / 8.3 %` CSG, `0.5 %` CRDS, `0.3 %` CASA.
 - **Known Proxy Limitation:** Evaluated on current-year `revenu_fiscal_de_reference` computed with pre-pension-CSG gross `pension_retraite` (after the floored/capped CGI art. 158-5-a 10 % allowance) to avoid circularity in year N. This slightly overstates RFR (and CEHR by `~3 %` of deductible pension CSG) for very high pensions above `250 k€`.
-- **Population Calibration Target Scope:** `calibration_targets_fr.json` targets `pensions_brutes_meur = 422,000 M€` (2025), aligned with `budget_fr_sim_test` and COR June 2026's all-in system spending (`422.2 Md€` = `14.1 %` GDP, which includes ~`21 Md€` of admin, social action & ASPA/minimum vieillesse vs ~`401 Md€` actual household pensions paid; ASPA is calibrated separately at `3,500 M€`).
-- **Pension Under-Indexation Clawback Decomposition (`-1 %`, `4,220 M€` gross):** Direct tax/contribution offsets sum to `23.6 %` (`15.4 %` IR + `8.2 %` pension CSG/CRDS/CASA, close to IPP's `21.2 %` statutory benchmark), plus `7.6 %` from immediate current-year means-tested benefits (`5.4 %` APL + `2.1 %` ASPA, reflecting year-N resource evaluation, 100 % modelled APL take-up, and `62 %` synthetic retiree homeownership vs ~75 % INSEE) for a total static fiscal clawback of ~`31.2 %` (`r_stat ≈ 2,902.2 M€`). Second-round induced VAT changes (about `0.3 Md€` under `APC × conso_scale`) are excluded from static `r_stat` and decile incidence (`_statutory_vat_delta` in `behavioral/aggregator.py` is zero unless statutory VAT rates change) because `budget_fr_sim_test` already models demand feedback via `m_effective`.
+- **Population Calibration Target Scope:** `calibration_targets_fr.json` targets `pensions_brutes_meur = 422,000 M€` (2025), aligned with `budget_fr_sim_test` and COR June 2026's all-in system spending (`422.2 Md€` = `14.1 %` GDP, which includes ~`21 Md€` of admin, social action & ASPA/minimum vieillesse vs ~`401 Md€` actual household pensions paid; ASPA has a reference of `3,500 M€` but is not held to it: `2,956 M€` in 2025).
+- **Pension Under-Indexation Clawback Decomposition (`-1 %`, `4,220 M€` gross):** Direct tax/contribution offsets sum to `23.7 %` (`15.4 %` IR + `8.3 %` pension CSG/CRDS/CASA, close to IPP's `21.2 %` statutory benchmark), plus `7.5 %` from immediate current-year means-tested benefits (`5.4 %` APL + `2.1 %` ASPA, reflecting year-N resource evaluation, 100 % modelled APL take-up, and `62 %` synthetic retiree homeownership vs ~75 % INSEE) for a total static fiscal clawback of ~`31.2 %` (`r_stat ≈ 2,902.2 M€`). Second-round induced VAT changes (about `0.3 Md€` under `APC × conso_scale`) are excluded from static `r_stat` and decile incidence (`_statutory_vat_delta` in `behavioral/aggregator.py` is zero unless statutory VAT rates change) because `budget_fr_sim_test` already models demand feedback via `m_effective`.
 
 ### 4.4 Multi-Year Parameterisation (`Spec 0007`: 2024, 2025 & LFSS 2026 Capital Split)
 
@@ -259,7 +259,8 @@ n° 2117 (2024): Gini 0.302 (was 0.294), poverty 15.4 %, D9/D1 3.48 (was 3.40).
 
 **Measured per person.** Insee counts persons. The model weighted households by consumption units,
 which count children less. Measured per person, the population of §4.10 had a Gini of 0.276 in 2025,
-not 0.284.
+not 0.284. The former weighting would give the new population 0.295 in 2025, closer to the target, but it
+is not what Insee measures.
 
 **Three settings of the population changed** to widen the distribution:
 
@@ -287,6 +288,22 @@ At 0.288 it is close to the edge of the accepted range (0.287-0.317).
 **These three indicators no longer test the model:** the settings were chosen to approach them. The
 shares of the bottom and top 20 % were looked at too.
 
+**Effects on published results.** Budget yields move little. The effect of reforms on poverty does
+not hold: it changes sign for pensions and for the land value tax.
+
+| 2025 | Before | Now |
+|---|---|---|
+| Pensions -1 %: poverty rate, points | -0.06 | +0.23 |
+| Land value tax S1 / S3: poverty rate, points | -0.01 / -0.08 | +0.05 / +0.20 |
+| Pensions -1 %: saving after taxes and benefits, Md€ | 2.83 | 2.90 |
+| Pensions -1 %: loss per household, third / eighth tenth, € a year | 90 / 78 | 68 / 107 |
+| CSG +1 point: share lost to behaviour | 23.7 % | 22.9 % |
+| Share spent of a change in pensions / unemployment benefit / CSG | 0.42 / 0.43 / 0.35 | 0.40 / 0.46 / 0.36 |
+| Family allowances from the first child, Md€ | 7.2 | 8.6 |
+
+A pension cut that raises poverty is the more plausible sign. We have not found why the sign changes
+for the land value tax.
+
 **Known errors, not solved.** Who is poor is wrong, even though the total is right:
 
 | Poverty rate | Model, 2025 | Insee, 2024 |
@@ -296,11 +313,12 @@ shares of the bottom and top 20 % were looked at too.
 | Unemployed | 18 % | 36 % |
 
 The mix of households is wrong too: 79 million people instead of about 66 million, and 1 million
-single parents instead of 3.3. Family allowances come out at 8.4 Md€ (9.9 before; about 14 in the
-accounts) and the prime d'activité at 11.9 (10.4 before; about 10). Starting from Insee's real mix
+single parents instead of about 2 million with a child under 18. Benefits move away from their
+references: family allowances 8.4 Md€ (9.9 before; reference 14), prime d'activité 11.9 (10.4;
+reference 10), ASPA 3.0 (3.6; reference 3.5). Starting from Insee's real mix
 was tried: with ten types of household, the calibration no longer converges. **Do not use this
-population to say how a reform affects retired people, single parents or the unemployed.** The
-household population of `france-2040-sim`, built from the census, is meant to replace it.
+population to say how a reform affects retired people, single parents, the unemployed or the poverty
+rate.** The household population of `france-2040-sim`, built from the census, is meant to replace it.
 
 ## 5. Interactive Studio UI Architecture & Design Assumptions (`feat/ui-studio`, PR #33)
 
