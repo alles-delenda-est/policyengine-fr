@@ -154,7 +154,7 @@ core:
       17,2 % en 2024–2025 puis 18,6 % au 2026-01-01 (date des produits de
       placement de l'art. 12 II de la LFSS 2026, alors que les plus-values
       mobilières imposées par voie de rôle basculent dès les revenus 2025) ; les produits exonérés
-      d'IR (`revenus_capital_exoneres_ir` : assurance-vie, PEA, PEL…) ne
+      d'IR (`revenus_capital_exoneres_ir` : PEA, PEL ; assurance-vie, dont l'IR est différé) ne
       supportent que les prélèvements sociaux, tous à 17,2 % même après 2025
       (exact pour l'assurance-vie et l'épargne logement, trop bas de 1,4 point
       pour le PEA et l'épargne salariale) ; le
@@ -283,3 +283,10 @@ core:
       le gain (ou la perte) des locataires pour une réforme de l'APL, et le
       sous-estiment pour une baisse (ou une hausse) de l'imposition des revenus
       locatifs, dont le modèle attribue tout l'effet aux bailleurs.
+    - >-
+      Assurance-vie, PEA et épargne salariale (`revenus_capital_exoneres_ir`) —
+      l'impôt sur le revenu dû au retrait d'une assurance-vie (CGI art. 125-0 A :
+      abattement de 4 600 / 9 200 € après huit ans, puis 7,5 % ou 12,8 %) n'est
+      pas calculé ; les prélèvements sociaux des PEA, de l'épargne salariale et
+      des unités de compte, dus au retrait, sont traités comme un flux annuel
+      (approximation en régime permanent).

@@ -20,14 +20,15 @@ class revenus_capital(Variable):
 class revenus_capital_exoneres_ir(Variable):
     value_type = float
     entity = Individu
-    label = "Revenus du capital soumis aux prélèvements sociaux mais exonérés d'IR"
+    label = "Revenus du capital soumis aux seuls prélèvements sociaux dans l'année"
     unit = EUR
     documentation = (
         "Produits financiers annuels qui supportent les prélèvements sociaux "
-        "mais ni le PFU ni le barème : intérêts des fonds en euros "
-        "d'assurance-vie (prélevés chaque année à l'inscription en compte), "
-        "gains des PEA de plus de cinq ans (CGI art. 157, 5° bis), PEL et CEL "
-        "exonérés, épargne salariale. Les livrets réglementés (livret A, LDDS, "
+        "mais, l'année où ils sont perçus, ni le PFU ni le barème. Exonérés "
+        "d'IR : gains des PEA de plus de cinq ans (CGI art. 157, 5° bis), PEL "
+        "et CEL ouverts avant 2018, épargne salariale. IR différé jusqu'au "
+        "retrait : intérêts des fonds en euros d'assurance-vie (CGI art. "
+        "125-0 A), dont l'impôt au retrait n'est pas modélisé. Les livrets réglementés (livret A, LDDS, "
         "LEP), exonérés de tout prélèvement, n'y figurent pas. Ces revenus "
         "n'entrent ni dans `pfu_ir`, ni dans le revenu fiscal de référence."
     )

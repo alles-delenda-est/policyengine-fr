@@ -54,12 +54,13 @@ def test_csg_all_bases_shifts_wages_pensions_and_preserves_lfss_2026_step():
             name: float(exempt.calculate(name, year)[0] - base.calculate(name, year)[0])
             for name in (
                 "pfu_ir",
+                "cehr",
                 "revenu_fiscal_de_reference",
                 "prelevements_sociaux_patrimoine",
                 "revenu_disponible",
             )
         }
-        assert change["pfu_ir"] == 0.0
+        assert change["pfu_ir"] == change["cehr"] == 0.0
         assert change["revenu_fiscal_de_reference"] == 0.0
         assert change["prelevements_sociaux_patrimoine"] == pytest.approx(172, abs=0.05)
         assert change["revenu_disponible"] == pytest.approx(828, abs=0.05)

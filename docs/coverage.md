@@ -224,8 +224,8 @@ enumerated below and mirrored 1-for-1 under `simplifications:` in
     allowance) plus 17,2 % social levies in 2024–2025 and 18,6 % from
     `2026-01-01` (*produits de placement* effective date under LFSS 2026 art. 12
     II, whereas roll-assessed securities gains shifted on 2025 income); income
-    exempt from income tax (`revenus_capital_exoneres_ir`: life insurance, PEA,
-    PEL…) bears social levies only, all at 17,2 % even after 2025 (exact for life
+    exempt from income tax (`revenus_capital_exoneres_ir`: PEA, PEL; life
+    insurance, whose income tax is deferred) bears social levies only, all at 17,2 % even after 2025 (exact for life
     insurance and housing savings, 1,4 point too low for PEA and employee
     savings); *régime
     réel* rental losses do not offset global income (10 700 € cap, CGI art. 156,
@@ -328,6 +328,12 @@ enumerated below and mirrored 1-for-1 under `simplifications:` in
     run, decile results overstate tenants' gains (or losses) from an APL reform,
     and understate them for a cut (or rise) in rental-income taxation, whose
     whole effect the model gives to landlords.
+22. **Life insurance, PEA and employee savings are a yearly flow bearing social
+    levies only (`revenus_capital_exoneres_ir`).** The income tax due when life
+    insurance is withdrawn (CGI art. 125-0 A: 4 600 / 9 200 € allowance after
+    eight years, then 7,5 % or 12,8 %) is not computed. Social levies on PEA,
+    employee savings and unit-linked life insurance fall due at withdrawal; here
+    they are paid every year (steady-state approximation).
 
 ---
 

@@ -166,14 +166,16 @@ later pays other taxes (about 20 %) is **not** deducted here: the budget simulat
 
 ### 4.10 Which capital income pays the flat tax
 
-Not all capital income that pays social levies pays income tax. Life-insurance interest
-credited each year, gains in a PEA held for more than five years and older housing savings
-plans pay the social levies only. Until 26 December 2026 the population had one type of
+Not all capital income that pays social levies pays income tax that year. Gains in a PEA held
+for more than five years and housing savings plans opened before 2018 are exempt. Life-insurance
+interest pays the social levies each year, but income tax only on withdrawal (CGI art. 125-0 A). Until 26 December 2026 the population had one type of
 capital income, set so that CSG on capital reached 17.59 Md€. It then paid the flat tax on
 all of it: 20.2 Md€, against 8.43 Md€ in the tax statistics for 2025 income.
 
 There are now two inputs: `revenus_capital` (flat tax and social levies) and
-`revenus_capital_exoneres_ir` (social levies only).
+`revenus_capital_exoneres_ir` (social levies only). Income tax on life-insurance withdrawals has no
+formula of its own. DGFiP's figure below includes it, so the calibration counts it as flat tax on
+`revenus_capital`.
 
 | 2025, Md€ | Before | Now | Tax statistics |
 |---|---|---|---|
