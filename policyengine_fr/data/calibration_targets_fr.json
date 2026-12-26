@@ -33,7 +33,7 @@
       },
       "distributional_gates": {
         "gini_ndv": {"target": 0.294, "tolerance_abs": 0.015},
-        "poverty_rate_60pct": {"target": 0.144, "tolerance_abs": 0.015},
+        "poverty_rate_60pct": {"target": 0.154, "tolerance_abs": 0.015},
         "d9_d1_ratio": {"target": 3.40, "tolerance_abs": 0.45}
       },
       "audit_benchmarks": {
@@ -69,7 +69,7 @@
       },
       "distributional_gates": {
         "gini_ndv": {"target": 0.294, "tolerance_abs": 0.015},
-        "poverty_rate_60pct": {"target": 0.144, "tolerance_abs": 0.015},
+        "poverty_rate_60pct": {"target": 0.154, "tolerance_abs": 0.015},
         "d9_d1_ratio": {"target": 3.40, "tolerance_abs": 0.45}
       },
       "audit_benchmarks": {

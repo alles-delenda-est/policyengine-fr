@@ -28,8 +28,8 @@
     },
     {
       "id": "insee_filosofi",
-      "label": "Insee Filosofi / ERFS — Gini (0,294), taux de pauvreté à 60 % (14,4 %), rapport interdécile D9/D1 (~3,4)",
-      "url": "https://www.insee.fr/fr/metadonnees/source/serie/s1172"
+      "label": "Insee, ERFS — taux de pauvreté à 60 % en 2024 (15,4 %, Insee Première n° 2117) ; Gini (0,294) et rapport interdécile D9/D1 (~3,4) de 2022, à actualiser (0,302 et 3,48 en 2024)",
+      "url": "https://www.insee.fr/fr/statistiques/9019316"
     },
     {
       "id": "insee_cn_2025",

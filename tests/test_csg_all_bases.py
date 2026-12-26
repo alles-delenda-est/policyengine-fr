@@ -40,74 +40,6 @@ def _mixed_household_situation() -> dict:
 def test_csg_all_bases_shifts_wages_pensions_and_preserves_lfss_2026_step():
     sit = _mixed_household_situation()
     base = Simulation(situation=sit)
-
-    # 0. Income exempt from income tax: 17.2 % social levies, in disposable income,
-    # but neither flat tax nor reference income; 17.2 % is kept in 2026.
-    exempt_sit = _mixed_household_situation()
-    exempt_sit["individus"]["a1"]["revenus_capital_exoneres_ir"] = {
-        "2024": 1_000,
-        "2026": 1_000,
-    }
-    exempt = Simulation(situation=exempt_sit)
-    for year in ("2024", "2026"):
-        change = {
-            name: float(exempt.calculate(name, year)[0] - base.calculate(name, year)[0])
-            for name in (
-                "pfu_ir",
-                "cehr",
-                "revenu_fiscal_de_reference",
-                "prelevements_sociaux_patrimoine",
-                "revenu_disponible",
-            )
-        }
-        assert change["pfu_ir"] == change["cehr"] == 0.0
-        assert change["revenu_fiscal_de_reference"] == 0.0
-        assert change["prelevements_sociaux_patrimoine"] == pytest.approx(172, abs=0.05)
-        assert change["revenu_disponible"] == pytest.approx(828, abs=0.05)
-    s3 = make_lvt_shift_reform("S3")
-    levies = [
-        float(sim.calculate("prelevements_sociaux_patrimoine", "2024")[0])
-        for sim in (
-            Simulation(situation=exempt_sit, reform=s3),
-            Simulation(situation=sit, reform=s3),
-        )
-    ]
-    assert levies[0] - levies[1] == pytest.approx(172, abs=0.05)
-
-    # RSA and ASPA count this income; prime d'activité and APL do not.
-    def single(age, exempt_income, **income):
-        return Simulation(
-            situation={
-                "individus": {
-                    "a1": {
-                        "age": {"2024": age},
-                        "revenus_capital_exoneres_ir": {"2024": exempt_income},
-                        **{name: {"2024": value} for name, value in income.items()},
-                    }
-                },
-                "foyers_fiscaux": {"ff1": {"declarants": ["a1"]}},
-                "familles": {
-                    "fam1": {
-                        "parents": ["a1"],
-                        "enfants": [],
-                        "recours_aspa": {"2024-06": True},
-                    }
-                },
-                "menages": {"m1": {"personnes_de_reference": ["a1"]}},
-            }
-        )
-
-    for name, age, income, expected in (
-        ("rsa", 40, {}, -100.0),
-        ("aspa", 70, {"pension_retraite": 6_000}, -100.0),
-        ("prime_activite", 40, {"salaire_brut": 15_000}, 0.0),
-    ):
-        without, with_exempt = (
-            float(single(age, x, **income).calculate(name, "2024-06")[0])
-            for x in (0, 1_200)
-        )
-        assert without > 100.0, name
-        assert with_exempt - without == pytest.approx(expected, abs=0.05), name
     ref = Simulation(situation=sit, reform=make_csg_all_bases_delta_reform(0.01))
 
     # 1. Wages (+1 pp on 98.25% of 60k = +589.50 €)
@@ -140,6 +72,31 @@ def test_csg_all_bases_shifts_wages_pensions_and_preserves_lfss_2026_step():
         ref.calculate("prelevements_sociaux_patrimoine", "2026")[0]
     ) - float(base.calculate("prelevements_sociaux_patrimoine", "2026")[0])
     assert delta_pat_26 == pytest.approx(18_400 * 0.01, abs=0.05)
+
+
+def test_income_exempt_from_income_tax_in_disposable_income_and_lvt_s3():
+    """Levies, benefits and reference income are tested in revenus_capital_exoneres_ir.yaml."""
+    sit = _mixed_household_situation()
+    exempt_sit = _mixed_household_situation()
+    exempt_sit["individus"]["a1"]["revenus_capital_exoneres_ir"] = {
+        "2024": 1_000,
+        "2026": 1_000,
+    }
+
+    def change(name, year, reform=None):
+        with_it, without = (
+            float(Simulation(situation=x, reform=reform).calculate(name, year)[0])
+            for x in (exempt_sit, sit)
+        )
+        return with_it - without
+
+    for year in ("2024", "2026"):
+        # 1,000 € less 17.2 % of social levies
+        assert change("revenu_disponible", year) == pytest.approx(828, abs=0.05)
+    s3 = make_lvt_shift_reform("S3")
+    assert change("prelevements_sociaux_patrimoine", "2024", s3) == pytest.approx(
+        172, abs=0.05
+    )
 
 
 def test_csg_all_bases_deductibility_modes():

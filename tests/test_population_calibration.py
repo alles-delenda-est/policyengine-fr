@@ -51,7 +51,7 @@ def test_p3_weight_and_input_hygiene():
 
 @pytest.mark.parametrize("year", [2024, 2025])
 def test_p4_macro_and_distributional_calibration(year: int):
-    """P4: All 16 hard macro anchors + Gini (0.294), poverty (14.4%), and D9/D1 gates pass."""
+    """P4: All 16 hard macro anchors + Gini (0.294), poverty (15.4%), and D9/D1 gates pass."""
     report = audit_calibration(year=year)
     assert report["raking_converged"] is True
     assert report["raking_iterations"] <= 200

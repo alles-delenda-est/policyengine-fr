@@ -410,11 +410,11 @@
         "tol_abs": 0.015
       },
       {
-        "abs_err": 0.0091,
+        "abs_err": 0.0009,
         "actual": 0.1531,
         "metric": "poverty_rate_60pct",
         "passed": true,
-        "target": 0.144,
+        "target": 0.154,
         "tol_abs": 0.015
       },
       {

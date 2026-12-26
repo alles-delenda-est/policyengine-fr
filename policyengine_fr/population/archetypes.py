@@ -442,7 +442,7 @@ def build_population_arrays(
             )
         else:
             # Working households calibrated toward ~1,015 Md€ salaires déclarés & ~20.1M taxpaying foyers:
-            # P0-P0.04 captures RSA / min-resource households; P0.04-P0.165 captures working poor post-APL (~14.4% poverty).
+            # P0-P0.04 captures RSA / min-resource households; P0.04-P0.165 captures working poor post-APL (~15% poverty).
             wage_ratio = np.where(
                 p < 0.04,
                 0.08,

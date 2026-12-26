@@ -209,11 +209,14 @@ the top tenth is an assumption.
 and property other than the main home is 1.8 times higher between P99 and P99.9, so that the
 wealth-tax yield no longer depends on extra weight. The tenths below P80 are still uneven
 (about 2.7 to 4.1 million households instead of 3.17). Holding every tenth at its size also
-converges, but the poverty rate then reaches 16.0-16.3 %, above the accepted range.
+converges, with a poverty rate of 16.0-16.3 %: within the accepted range since the target was
+updated, but not adopted here.
 
-**Side effects.** Gini index 0.284 instead of 0.296 (Insee 0.294); poverty rate 15.3 %
-instead of 14.1 % (target 14.4 %). The former Gini was close to the target partly because of
-the extra weight at the top. With fewer households there, rents and property gains subject to
+**Side effects.** Poverty rate 15.3 % instead of 14.1 %. The target was 14.4 %, Insee's figure for
+2022; it is now 15.4 %, the figure for 2023 and 2024 (Insee Première n° 2117; decided by Patrick
+on 26 December 2026). Gini index 0.284 instead of 0.296. **The Gini target (0.294) is also from
+2022 and has not been changed:** Insee gives 0.302 for 2024, which the 2025 population would miss
+(accepted gap 0.015). The former Gini was close partly because of the extra weight at the top. With fewer households there, rents and property gains subject to
 social levies fall from 33.4 to 28.6 Md€. So the net tax cut for households is smaller in
 the land-value-tax scenarios that replace taxes on them: -5.49 Md€ instead of -7.81 for S3, -1.30 instead of -1.97 for S2; S1 hardly moves
 (-1.44 instead of -1.48). The rate that turns second-home wealth into the second-home tax rises
