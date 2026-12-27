@@ -19,6 +19,7 @@ from policyengine_fr import CountryTaxBenefitSystem
 
 from .calibration import CalibrationResult, rake_weights
 from .census import (
+    RFR_TWO_YEARS_EARLIER,
     HOUSEHOLD_TYPES,
     PopulationArrays,
     build_population_arrays,
@@ -432,6 +433,9 @@ class SyntheticFrancePopulation:
             # The home feeds and houses them: no RSA on top of what is left of the AAH
             sim.set_input("recours_rsa", month, np.zeros(n, dtype=bool))
         sim.set_input("pension_retraite", y, r.pension.astype(np.float32))
+        # As for other pensioners, CSG on pensions follows income two years earlier
+        earlier = RFR_TWO_YEARS_EARLIER[2024 if self.year <= 2024 else 2025]
+        sim.set_input("rapport_rfr_n_2", y, np.where(r.pension > 0.0, earlier, 1.0))
         sim.set_input("handicap_aah", y, r.disabled)
         sim.set_input("en_etablissement_60_jours", y, r.reduced_benefit)
 

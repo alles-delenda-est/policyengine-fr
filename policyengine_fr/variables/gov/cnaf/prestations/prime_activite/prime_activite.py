@@ -44,12 +44,8 @@ class prime_activite(Variable):
         )
         ressources = famille("rsa_base_ressources", period) - capital_exonere_ir / 12
 
-        # From 29 hours at the minimum wage, the AAH counts as earned income (CSS D843-4)
-        salaires = famille.members("salaire_net_mensuel", period)
-        smic_horaire = parameters(period.this_year).gov.smic.horaire_brut
-        aah = famille.members("aah", period)
         revenus_activite = famille.sum(
-            salaires + where(salaires >= ppa.seuil_aah_activite * smic_horaire, aah, 0)
+            famille.members("ppa_revenu_activite_individuel", period)
         )
         bonifications = famille.sum(famille.members("ppa_bonification", period))
 

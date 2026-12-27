@@ -85,12 +85,19 @@ def draw_pay_deductions(
         rng.random(w.size), _between(pay, PLACED_SAVINGS_PAY_EUR), w, PLACED_SAVINGS[0]
     )
     placed = np.where(who, pay * _spread(rng, n, 0.8), 0.0)
-    placed = to_total(placed, w, scale * PLACED_SAVINGS[1])
+    cap = 0.3 * pay
+    k = solve(
+        lambda x: float(np.sum(w * np.minimum(x * placed, cap))) / 1e6,
+        scale * PLACED_SAVINGS[1],
+        1e-6,
+        10,
+    )
+    placed = np.minimum(k * placed, cap)
     who = choose(
         rng.random(w.size), _between(pay, SHARING_BONUS_PAY_EUR), w, SHARING_BONUS[0]
     )
     bonus = to_total(np.where(who, pay, 0.0), w, scale * SHARING_BONUS[1])
-    untaxed = np.minimum(placed, 0.3 * pay) + bonus + OTHER_UNTAXED_SHARE * pay
+    untaxed = placed + bonus + OTHER_UNTAXED_SHARE * pay
 
     # People claim their actual expenses when they exceed the standard deduction. Expenses do not
     # depend on pay; their median and spread give the published number of claimants and total.

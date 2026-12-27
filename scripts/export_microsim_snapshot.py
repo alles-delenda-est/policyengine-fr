@@ -1,6 +1,6 @@
 """Deterministic Day 2b microsimulation snapshot exporter (`microsim-snapshot.json`).
 
-Produces byte-identical JSON across repeated invocations (no wall-clock timings or
+Produces byte-identical JSON across repeated invocations on one machine (no wall-clock timings or
 ephemeral metadata inside the snapshot) so downstream SHA-256 verification holds cleanly.
 """
 

@@ -108,9 +108,10 @@
       m: {personnes_de_reference: [a1], conjoints: [a2]}
   output:
     # AAH : 971,37 − 0,2 × 500 ; prime d'un couple : 892,875 + 0,61 × 1 371,37 − 1 371,37
-    # − 142,86. Si l'AAH n'était pas un revenu d'activité, la prime serait nulle
+    # − 142,86 = 215,18, plus la bonification sur le salaire et l'AAH :
+    # 0,29101 × 595,25 × (1 371,37 − 687,35) / (1 398 − 687,35) = 166,74
     aah: [871.37, 0]
-    prime_activite: 215.18
+    prime_activite: 381.91
 
 - name: Prime d'activité — l'AAH n'est pas un revenu d'activité en deçà
   absolute_error_margin: 0.01

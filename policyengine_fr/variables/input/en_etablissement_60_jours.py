@@ -6,7 +6,7 @@ class en_etablissement_60_jours(Variable):
     entity = Individu
     label = "Accueilli depuis plus de 60 jours dans un établissement qui réduit l'AAH"
     documentation = (
-        "Vrai pour une personne sans enfant à charge accueillie depuis plus de 60 jours "
+        "Vrai pour une personne sans enfant ni conjoint à charge accueillie depuis plus de 60 jours "
         "en maison d'accueil spécialisée, à l'hôpital ou en prison : l'AAH est ramenée à "
         "30 % (CSS art. R821-8). Faux par défaut."
     )

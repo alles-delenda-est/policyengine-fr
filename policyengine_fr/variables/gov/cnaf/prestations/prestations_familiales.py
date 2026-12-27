@@ -59,7 +59,8 @@ class parent_isole_ou_biactif(Variable):
     documentation = (
         "Vrai pour un parent seul, ou pour un couple dont chaque membre a un revenu "
         "professionnel net imposable d'au moins 13,6 % du plafond annuel de la sécurité "
-        "sociale (CSS art. R522-2). Relève les plafonds de ressources."
+        "sociale (CSS art. R522-2 ; le seuil de 12 fois la BMAF ne vaut plus depuis novembre "
+        "2011). L'allocation chômage est comptée. Relève les plafonds de ressources."
     )
     definition_period = YEAR
     reference = "https://www.legifrance.gouv.fr/codes/article_lc/LEGIARTI000046499019"
@@ -114,7 +115,7 @@ class complement_familial_non_majore(Variable):
         eligible = (
             _enfants(famille, period, cf.age_minimum, cf.age_limite)
             >= cf.nombre_enfants_minimum
-        )
+        ) & (_enfants(famille, period, 0, cf.age_minimum) == 0)
         plafond = _plafond(
             famille,
             period,
@@ -126,10 +127,7 @@ class complement_familial_non_majore(Variable):
         montant = p.bmaf * cf.taux
         ressources = famille("ressources_prestations_familiales", period.this_year)
         montant = montant - max_(ressources - plafond, 0) / 12
-        # Pas de cumul avec l'allocation de base de la PAJE
-        return where(
-            eligible & (famille("paje_base", period) == 0), max_(montant, 0), 0
-        )
+        return where(eligible, max_(montant, 0), 0)
 
 
 class complement_familial(Variable):
@@ -212,8 +210,9 @@ class allocation_rentree_scolaire(Variable):
     documentation = (
         "Allocation versée chaque année en août pour chaque enfant scolarisé de 6 à 17 "
         "ans, sous un plafond de ressources, avec un montant différentiel juste au-dessus "
-        "(CSS art. L543-1, R543-2 et D543-1). Âges au 31 décembre. Tous les enfants de "
-        "ces âges sont pris comme scolarisés."
+        "(CSS art. L543-1, R543-2 et D543-1). Âges au 31 décembre, sauf la limite de 18 ans, "
+        "appréciée en septembre. Tous les enfants de ces âges sont pris comme scolarisés ; "
+        "ceux qui ont 6 ans en janvier suivant ne sont pas comptés."
     )
     definition_period = YEAR
     reference = "https://www.legifrance.gouv.fr/codes/article_lc/LEGIARTI000026087214"
@@ -223,13 +222,20 @@ class allocation_rentree_scolaire(Variable):
         decembre = period.first_month.offset(11, "month")
         p = parameters(rentree).gov.cnaf
         ars = p.prestations.ars
+        # Due until 18, reached after 15 September
+        septembre = period.first_month.offset(8, "month")
+        membres = famille.members
+        lyceens = famille.sum(
+            membres.has_role(Famille.ENFANT)
+            & (membres("age", decembre) >= ars.age_lycee)
+            & (membres("age", septembre) < ars.age_limite)
+        )
         montant = p.bmaf * (
             ars.taux_primaire
             * _enfants(famille, decembre, ars.age_primaire, ars.age_college)
             + ars.taux_college
             * _enfants(famille, decembre, ars.age_college, ars.age_lycee)
-            + ars.taux_lycee
-            * _enfants(famille, decembre, ars.age_lycee, ars.age_limite)
+            + ars.taux_lycee * lyceens
         )
         enfants = _enfants(famille, decembre, 0, p.prestations.af.age_limite)
         plafond = ars.plafond * (1 + ars.majoration_enfant * enfants)

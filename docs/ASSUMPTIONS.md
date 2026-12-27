@@ -396,7 +396,7 @@ with a disability pension, around the published mean of 53; spread of their amou
 | Allocations familiales | 13.8 | 11.8 | 11.8 |
 | Complément familial / PAJE basic / back to school | 2.6 / 2.9 / 2.2 | 0 | 1.6 / 1.9 / 1.6 |
 | RSA | 12.3 | 5.2 | 5.3 |
-| Prime d'activité | 10.6 | 7.3 | 5.8 |
+| Prime d'activité | 10.6 | 7.3 | 5.9 |
 | Housing benefit | 16.4 | 12.4 | 14.0 |
 | ASPA | 4.9 | 0.7 | 0.7 |
 
@@ -471,7 +471,7 @@ the total of 2024 for that of 2025.
 
 **The residents.** 602,900 people in care homes, by sex and age (DREES, EHPA 2023), at the mean pension of the
 widowed, 1,920 € a month at the end of 2024 (the survey does not know their pensions; spread assumed), and 140,000 adults in homes for disabled people.
-They receive 14.1 Md€ of pensions in 2025 and pay 0.6 of income tax and 0.9 of CSG.
+They receive 14.1 Md€ of pensions in 2025 and pay 0.6 of income tax and 0.8 of CSG.
 
 **How they count.** In every national total, and in the yield of reforms. Not in poverty, inequality or results
 by tenth, like Insee. The household weights are adjusted to the national totals less the residents' part.
@@ -486,10 +486,10 @@ the largest households; residents' savings income; housing benefit in homes (abo
 | 2025, measured as Insee does, never fitted | Insee, 2024 | 26 Dec. | Now | Four draws |
 |---|---|---|---|---|
 | Gini | 0.302 | 0.300 | 0.303 | 0.303 to 0.305 |
-| Poverty rate | 15.4 % | 15.9 % | 14.9 % | 14.8 to 15.4 % |
+| Poverty rate | 15.4 % | 15.9 % | 15.0 % | 14.8 to 15.4 % |
 | D9/D1 | 3.48 | 3.42 | 3.44 | 3.44 to 3.50 |
 | Poverty: retired people | 10.4 % | 10.7 % | 8.8 % | 8.6 to 9.5 % |
-| Poverty: single-parent families, parent under 65 | 34.0 % | 29.7 % | 26.5 % | 25.9 to 28.7 % |
+| Poverty: single-parent families, parent under 65 | 34.0 % | 29.7 % | 26.5 % | 26.0 to 28.7 % |
 | Poverty: people under 18 | 22.4 % | 19.2 % | 16.7 % | |
 | Poverty: living alone, under 65 | 20.2 % | 26.2 % | 29.9 % | |
 | Poverty: couples without children, under 65 | 6.9 % | 13.0 % | 13.4 % | |
@@ -503,13 +503,13 @@ families. The total is right partly by compensation.
 | 2025, Md€ | 26 Dec. | Now | Four draws |
 |---|---|---|---|
 | Income tax +10 % | 12.15 | 12.01 | 11.99 to 12.02 |
-| CSG +1 point | 15.00 | 15.18 | 15.16 to 15.19 |
-| Pensions -1 % | 2.82 | 2.91 | 2.91 to 2.92 |
-| Land value tax S1 / S2 / S3, household taxes | -0.97 / -0.03 / -4.86 | -1.60 / -0.76 / -5.75 | S1 -1.60 to -1.07, S3 -5.75 to -4.69 |
+| CSG +1 point | 15.00 | 15.16 | 15.15 to 15.18 |
+| Pensions -1 % | 2.82 | 2.94 | 2.93 to 2.94 |
+| Land value tax S1 / S2 / S3, household taxes | -0.97 / -0.03 / -4.86 | -1.60 / -0.76 / -5.75 | S1 -1.60 to -1.08, S3 -5.75 to -4.69 |
 | Broad wealth tax at 1 % | 21.1 | 21.0 | |
-| Share lost to behaviour: income tax +10 % / CSG +1 point | 45 / 14 % | 46 / 19 % | 46 / 19 to 26 % |
+| Share lost to behaviour: income tax +10 % / CSG +1 point | 45 / 14 % | 45 / 19 % | 45 to 46 / 19 to 27 % |
 
-CSG on pensions is 28.2 Md€ against 25.4 (CCSS): too few small pensions, as before.
+CSG on pensions is 28.1 Md€ against 25.4 (CCSS): too few small pensions, as before.
 
 ## 5. Interactive Studio UI Architecture & Design Assumptions (`feat/ui-studio`, PR #33)
 

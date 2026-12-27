@@ -147,7 +147,8 @@ core:
       même sans perception d'APL (CSS art. R844-4) ; le plancher
       de revenus d'activité (~0,78 SMIC net, CSS art. L842-2) applicable aux
       étudiants salariés et apprentis ainsi que l'isolement temporaire hors
-      `nb_parents == 1` ne sont pas modélisés.
+      `nb_parents == 1` ne sont pas modélisés. Les pensions d'invalidité comptent comme
+      d'autres ressources et non comme un revenu d'activité (CSS art. L842-8).
     - >-
       Fiscalité du capital, revenus fonciers et plus-values immobilières
       (`pfu_ir`, `prelevements_sociaux_patrimoine`, `revenus_fonciers_nets`,
@@ -312,12 +313,14 @@ core:
       trois derniers mois (CSS art. R821-4 et R821-4-1). La reconnaissance du handicap
       est une donnée (`handicap_aah`). Les abattements des travailleurs en ESAT et
       l'ancien calcul avec les revenus du conjoint, conservé pour certains depuis octobre
-      2023, ne sont pas modélisés ; l'AAH d'une personne âgée exclut l'ASPA.
+      2023, ne sont pas modélisés. L'AAH s'arrête en droit à l'âge de la retraite pour une
+      incapacité de 50 à 79 % (CSS art. L821-2) et complète l'ASPA pour les autres ; ici
+      elle est versée à tout âge et exclut l'ASPA.
     - >-
       Complément familial, PAJE et rentrée scolaire — revenus de l'année en cours au lieu
       de l'avant-dernière (salaires, pensions, revenus du capital et fonciers des parents,
       moins les pensions alimentaires versées ; revenus des enfants et plus-values non
-      comptés), plafonds des enfants nés depuis avril 2018, enfants de 6 à 17
+      comptés), allocation chômage comptée pour la double activité, plafonds des enfants nés depuis avril 2018, enfants de 6 à 17
       ans tous scolarisés, prime à la naissance, majorations d'outre-mer et cumul de
       plusieurs allocations de base (naissances multiples) non modélisés ; montants bruts
       de CRDS (0,5 %).

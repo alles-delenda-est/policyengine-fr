@@ -225,7 +225,8 @@ enumerated below and mirrored 1-for-1 under `simplifications:` in
     other resources from `rsa_base_ressources` (including `revenus_capital` and
     `revenus_fonciers_nets`, but not `revenus_capital_exoneres_ir`) are annual figures divided by 12; `ppa_bonification`
     evaluates the hourly SMIC as of 1 January (`period.this_year`); *forfait
-    logement* is applied unconditionally; and the ~0,78 SMIC net activity-income
+    logement* is applied unconditionally; disability pensions count as other income, not as
+    earned income (CSS art. L842-8); and the ~0,78 SMIC net activity-income
     floor for working students and apprentices (CSS art. L842-2) is not enforced.
 13. **Capital, rental, and real-estate CGT apply flat regimes without the
     progressive-barème option or holding-period tapers.** `revenus_capital` is
@@ -354,12 +355,14 @@ enumerated below and mirrored 1-for-1 under `simplifications:` in
 24. **AAH reads the current year's income.** Annual income divided by 12 replaces the year
     before last or the last three months (CSS art. R821-4 and R821-4-1). Recognition of the
     disability is an input (`handicap_aah`). Allowances for sheltered work and the former
-    calculation with the partner's income, kept by some since October 2023, are not modelled;
-    an older person on AAH receives no ASPA.
+    calculation with the partner's income, kept by some since October 2023, are not modelled.
+    By law the AAH stops at retirement age for an incapacity of 50 to 79 % (CSS art. L821-2) and
+    tops up the ASPA for others; here it is paid at any age and excludes the ASPA.
 25. **Complément familial, PAJE and back-to-school grant read the current year's income**, not
     the year before last, with the ceilings for children born since April 2018. Income is
     that of the parents: taxed wages and pensions, capital income and net rents, less alimony
-    paid; children's income and property gains are not counted. All children of
+    paid; children's income and property gains are not counted. Unemployment benefit counts
+    towards the test for two earners. All children of
     6 to 17 count as at school. The birth grant, overseas rules and several basic allowances
     after multiple births are not modelled; amounts are gross of 0,5 % CRDS.
 

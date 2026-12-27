@@ -17,7 +17,7 @@ class aah(Variable):
         "entier. Exonérée d'impôt sur le revenu et de CSG.\n\n"
         "Simplifications : revenus de l'année en cours ÷ 12, au lieu de l'avant-dernière "
         "année ou des trois derniers mois ; ni majoration pour la vie autonome, ni "
-        "complément de ressources ; abattements propres aux ESAT et ancien calcul avec les revenus du conjoint non modélisés."
+        "complément de ressources ; fin de l'AAH à l'âge de la retraite pour une incapacité de 50 à 79 % non modélisée ; abattements propres aux ESAT et ancien calcul avec les revenus du conjoint non modélisés."
     )
     definition_period = MONTH
     reference = [

@@ -81,7 +81,7 @@ function HeadlineStrip({ result, periodMode }) {
         <strong className="pe-kpi-value pe-text-emerald">
           {fmtEur(scalePeriod(active.prestations_totales, periodMode))}
         </strong>
-        <span className="pe-kpi-sub">Prestations familiales, RSA et Prime d’activité cumulés</span>
+        <span className="pe-kpi-sub">Prestations familiales, ASPA, RSA et prime d’activité cumulés</span>
         {deltas && <DeltaBadge deltaAnnual={deltas.prestations_totales} periodMode={periodMode} />}
       </article>
 

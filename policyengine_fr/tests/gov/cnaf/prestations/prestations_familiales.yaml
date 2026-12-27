@@ -239,3 +239,52 @@
     # 18 000 + 15 000 − 1 000 ; plafond d'un parent isolé 29 120 + 9 363
     ressources_prestations_familiales: {2024: 32_000}
     paje_base: 185.7298
+
+- name: Complément familial — un enfant de moins de 3 ans l'exclut, même sans PAJE
+  absolute_error_margin: 0.01
+  period: 2024-01
+  input:
+    individus:
+      a1: {age: 40, salaire_declare: {2024: 48_000}}
+      a2: {age: 40}
+      e1: {age: 1}
+      e2: {age: 20}
+      e3: {age: 20}
+      e4: {age: 20}
+    foyers_fiscaux:
+      f: {declarants: [a1, a2], personnes_a_charge: [e1, e2, e3, e4]}
+    familles:
+      fam: {parents: [a1, a2], enfants: [e1, e2, e3, e4]}
+  output:
+    # Ressources 43 200 : au-dessus du plafond partiel de la PAJE pour un enfant (27 833 × 1,25)
+    paje_base: 0
+    complement_familial: 0
+
+- name: Rentrée scolaire — 18 ans en octobre, encore due
+  absolute_error_margin: 0.01
+  period: 2024
+  input:
+    individus:
+      a1: {age: 40}
+      e1: {age: {2024-09: 17, 2024-12: 18}}
+    foyers_fiscaux:
+      f: {declarants: [a1], personnes_a_charge: [e1]}
+    familles:
+      fam: {parents: [a1], enfants: [e1]}
+  output:
+    # 97,95 % de 466,44, avant CRDS (454,60 nets versés)
+    allocation_rentree_scolaire: 456.88
+
+- name: Rentrée scolaire — 18 ans avant la rentrée, rien
+  absolute_error_margin: 0.01
+  period: 2024
+  input:
+    individus:
+      a1: {age: 40}
+      e1: {age: {2024-09: 18, 2024-12: 18}}
+    foyers_fiscaux:
+      f: {declarants: [a1], personnes_a_charge: [e1]}
+    familles:
+      fam: {parents: [a1], enfants: [e1]}
+  output:
+    allocation_rentree_scolaire: 0
