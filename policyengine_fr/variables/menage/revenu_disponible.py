@@ -16,7 +16,7 @@ class revenu_disponible(Variable):
         "LVTShift), et ajoute les prestations sociales annualisées (AF, ASF, "
         "RSA et prime d'activité) :\n\n"
         "    revenu_disponible =\n"
-        "        salaire_brut + pension_retraite + pensions_alimentaires_percues\n"
+        "        salaire_brut + pensions_brutes + pensions_alimentaires_percues\n"
         "        + revenus_capital + revenus_capital_exoneres_ir\n"
         "        + max(revenus_fonciers_bruts − charges_foncieres_reelles, 0)\n"
         "        + plus_value_immobiliere_realisee\n"
@@ -27,7 +27,8 @@ class revenu_disponible(Variable):
         "        − taxe_fonciere − taxe_habitation_residence_secondaire\n"
         "        − droits_mutation_annualises − taxe_valeur_sol\n"
         "        + allocations_familiales + allocation_soutien_familial\n"
-        "        + rsa + prime_activite + allocation_chomage_nette + aspa + apl"
+        "        + complement_familial + paje_base + allocation_rentree_scolaire\n"
+        "        + rsa + prime_activite + allocation_chomage_nette + aspa + aah + apl"
     )
     definition_period = YEAR
     reference = "https://www.insee.fr/fr/metadonnees/definition/c1352"
@@ -94,9 +95,16 @@ class revenu_disponible(Variable):
 
         allocations_familiales = sum_famille_add("allocations_familiales")
         allocation_soutien_familial = sum_famille_add("allocation_soutien_familial")
+        complement_familial = sum_famille_add("complement_familial")
+        paje_base = sum_famille_add("paje_base")
+        ars = menage.sum(
+            menage.members.famille("allocation_rentree_scolaire", period)
+            / membres_famille
+        )
         rsa = sum_famille_add("rsa")
         prime_activite = sum_famille_add("prime_activite")
         aspa = sum_famille_add("aspa")
+        aah = menage.sum(menage.members("aah", period, options=[ADD]))
         apl = sum_famille_add("apl")
 
         return (
@@ -123,8 +131,12 @@ class revenu_disponible(Variable):
             - lvt
             + allocations_familiales
             + allocation_soutien_familial
+            + complement_familial
+            + paje_base
+            + ars
             + rsa
             + prime_activite
             + aspa
+            + aah
             + apl
         )

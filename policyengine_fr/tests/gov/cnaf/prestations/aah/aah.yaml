@@ -1,0 +1,264 @@
+# AAH de janvier 2024 : 971,37 € ; SMIC mensuel 11,65 × 151,67 = 1 766,96, dont 0,3 = 530,09
+- name: AAH — sans ressources, montant maximal
+  absolute_error_margin: 0.01
+  period: 2024-01
+  input:
+    individus:
+      a1: {age: 40, handicap_aah: true}
+    foyers_fiscaux:
+      f: {declarants: [a1]}
+    familles:
+      fam: {parents: [a1]}
+    menages:
+      m: {personnes_de_reference: [a1]}
+  output:
+    aah: 971.37
+    # le RSA compte l'AAH
+    rsa: 0
+
+- name: AAH — sans handicap reconnu, rien
+  absolute_error_margin: 0.01
+  period: 2024-01
+  input:
+    individus:
+      a1: {age: 40}
+    foyers_fiscaux:
+      f: {declarants: [a1]}
+    familles:
+      fam: {parents: [a1]}
+    menages:
+      m: {personnes_de_reference: [a1]}
+  output:
+    aah: 0
+
+- name: AAH — avant 20 ans, rien
+  absolute_error_margin: 0.01
+  period: 2024-01
+  input:
+    individus:
+      a1: {age: 19, handicap_aah: true}
+    foyers_fiscaux:
+      f: {declarants: [a1]}
+    familles:
+      fam: {parents: [a1]}
+    menages:
+      m: {personnes_de_reference: [a1]}
+  output:
+    aah: 0
+
+- name: AAH — 1 000 € de salaire mensuel, 20 % puis 60 % retenus
+  absolute_error_margin: 0.01
+  period: 2024-01
+  input:
+    individus:
+      a1: {age: 40, handicap_aah: true, salaire_declare: 12_000}
+    foyers_fiscaux:
+      f: {declarants: [a1]}
+    familles:
+      fam: {parents: [a1]}
+    menages:
+      m: {personnes_de_reference: [a1]}
+  output:
+    # 971,37 − (0,2 × 530,09 + 0,6 × 469,91)
+    aah: 583.40
+
+- name: AAH — pension d'invalidité de 500 € par mois, déduite en entier
+  absolute_error_margin: 0.01
+  period: 2024-01
+  input:
+    individus:
+      a1: {age: 40, handicap_aah: true, pension_invalidite: 6_000}
+    foyers_fiscaux:
+      f: {declarants: [a1]}
+    familles:
+      fam: {parents: [a1]}
+    menages:
+      m: {personnes_de_reference: [a1]}
+  output:
+    aah: 471.37
+
+- name: AAH — les revenus du conjoint ne comptent pas depuis octobre 2023
+  absolute_error_margin: 0.01
+  period: 2024-01
+  input:
+    individus:
+      a1: {age: 40, handicap_aah: true}
+      a2: {age: 42, salaire_declare: 60_000}
+    foyers_fiscaux:
+      f: {declarants: [a1, a2]}
+    familles:
+      fam: {parents: [a1, a2]}
+    menages:
+      m: {personnes_de_reference: [a1], conjoints: [a2]}
+  output:
+    aah: [971.37, 0]
+
+- name: Prime d'activité — l'AAH est un revenu d'activité au-delà de 29 SMIC horaires
+  absolute_error_margin: 0.01
+  period: 2024-01
+  input:
+    individus:
+      a1: {age: 40, handicap_aah: true, salaire_declare: 6_000, salaire_net: 6_000}
+      a2: {age: 42}
+    foyers_fiscaux:
+      f: {declarants: [a1, a2]}
+    familles:
+      fam: {parents: [a1, a2]}
+    menages:
+      m: {personnes_de_reference: [a1], conjoints: [a2]}
+  output:
+    # AAH : 971,37 − 0,2 × 500 ; prime d'un couple : 892,875 + 0,61 × 1 371,37 − 1 371,37
+    # − 142,86 = 215,18, plus la bonification sur le salaire et l'AAH :
+    # 0,29101 × 595,25 × (1 371,37 − 687,35) / (1 398 − 687,35) = 166,74
+    aah: [871.37, 0]
+    prime_activite: 381.91
+
+- name: Prime d'activité — l'AAH n'est pas un revenu d'activité en deçà
+  absolute_error_margin: 0.01
+  period: 2024-01
+  input:
+    individus:
+      a1: {age: 40, handicap_aah: true, salaire_declare: 3_000, salaire_net: 3_000}
+      a2: {age: 42}
+    foyers_fiscaux:
+      f: {declarants: [a1, a2]}
+    familles:
+      fam: {parents: [a1, a2]}
+    menages:
+      m: {personnes_de_reference: [a1], conjoints: [a2]}
+  output:
+    aah: [921.37, 0]
+    prime_activite: 0
+
+- name: Revenu disponible — l'AAH s'ajoute, sans impôt ni CSG
+  absolute_error_margin: 0.01
+  period: 2024
+  input:
+    individus:
+      a1: {age: 40, handicap_aah: true}
+    foyers_fiscaux:
+      f: {declarants: [a1]}
+    familles:
+      fam: {parents: [a1]}
+    menages:
+      m: {personnes_de_reference: [a1]}
+  output:
+    # 3 × 971,37 + 9 × 1 016,05
+    aah: 12_058.56
+    impot_revenu: 0
+    csg_retraite: 0
+    revenu_disponible: 12_058.56
+
+- name: AAH — deux enfants, plafond doublé, montant maximal malgré 1 500 € de salaire
+  absolute_error_margin: 0.01
+  period: 2024-01
+  input:
+    individus:
+      a1: {age: 40, handicap_aah: true, salaire_declare: 18_000}
+      e1: {age: 8}
+      e2: {age: 10}
+    foyers_fiscaux:
+      f: {declarants: [a1], personnes_a_charge: [e1, e2]}
+    familles:
+      fam: {parents: [a1], enfants: [e1, e2]}
+  output:
+    # ressources 0,2 × 530,09 + 0,6 × 969,91 = 687,97 ; plafond 971,37 × 2 = 1 942,74.
+    # Sans enfant : 283,40
+    aah: [971.37, 0, 0]
+
+- name: AAH — deux enfants et 3 000 € de salaire, montant réduit
+  absolute_error_margin: 0.01
+  period: 2024-01
+  input:
+    individus:
+      a1: {age: 40, handicap_aah: true, salaire_declare: 36_000}
+      e1: {age: 8}
+      e2: {age: 10}
+    foyers_fiscaux:
+      f: {declarants: [a1], personnes_a_charge: [e1, e2]}
+    familles:
+      fam: {parents: [a1], enfants: [e1, e2]}
+  output:
+    # 1 942,74 − (106,02 + 0,6 × 2 469,91)
+    aah: [354.77, 0, 0]
+
+- name: AAH — un enfant et une pension d'invalidité, déduite du montant maximal
+  absolute_error_margin: 0.01
+  period: 2024-01
+  input:
+    individus:
+      a1: {age: 40, handicap_aah: true, pension_invalidite: 6_000}
+      e1: {age: 8}
+    foyers_fiscaux:
+      f: {declarants: [a1], personnes_a_charge: [e1]}
+    familles:
+      fam: {parents: [a1], enfants: [e1]}
+  output:
+    aah: [471.37, 0]
+
+- name: AAH — plus de 60 jours en établissement, 30 %
+  absolute_error_margin: 0.01
+  period: 2024-01
+  input:
+    individus:
+      a1: {age: 40, handicap_aah: true, en_etablissement_60_jours: true}
+    foyers_fiscaux:
+      f: {declarants: [a1]}
+    familles:
+      fam: {parents: [a1]}
+  output:
+    aah: 291.41
+
+- name: AAH — allocation chômage de 900 € par mois, comptée en entier
+  absolute_error_margin: 0.01
+  period: 2024-01
+  input:
+    individus:
+      a1: {age: 40, handicap_aah: true, allocation_chomage_declaree: 10_800}
+    foyers_fiscaux:
+      f: {declarants: [a1]}
+    familles:
+      fam: {parents: [a1]}
+  output:
+    aah: 71.37
+
+- name: AAH — pension de 500 € par mois, moins 100 € de pension alimentaire versée
+  absolute_error_margin: 0.01
+  period: 2024-01
+  input:
+    individus:
+      a1: {age: 40, handicap_aah: true, pension_retraite_declaree: 6_000}
+    foyers_fiscaux:
+      f: {declarants: [a1], pensions_alimentaires_versees: 1_200}
+    familles:
+      fam: {parents: [a1]}
+  output:
+    aah: 571.37
+
+- name: AAH — les heures supplémentaires exonérées ne comptent pas
+  absolute_error_margin: 0.01
+  period: 2024-01
+  input:
+    individus:
+      a1: {age: 40, handicap_aah: true, salaire_declare: 6_000, heures_supplementaires: 1_000}
+    foyers_fiscaux:
+      f: {declarants: [a1]}
+    familles:
+      fam: {parents: [a1]}
+  output:
+    # 971,37 − 0,2 × 5 000 / 12
+    aah: 888.04
+
+- name: AAH — en établissement avec 500 € de pension d'invalidité, plafond de 30 % du montant maximal
+  absolute_error_margin: 0.01
+  period: 2025-06
+  input:
+    individus:
+      a1: {age: 40, handicap_aah: {2025: true}, en_etablissement_60_jours: {2025: true}, pension_invalidite: {2025: 6_000}}
+    foyers_fiscaux:
+      f: {declarants: [a1]}
+    familles:
+      fam: {parents: [a1]}
+  output:
+    # min(1 033,32 − 500 ; 0,3 × 1 033,32)
+    aah: 310.00

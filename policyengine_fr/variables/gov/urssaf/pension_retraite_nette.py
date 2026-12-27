@@ -18,7 +18,7 @@ class pension_retraite_nette(Variable):
     reference = "https://www.service-public.fr/particuliers/vosdroits/F2971"
 
     def formula(individu, period, parameters):
-        pension = individu("pension_retraite", period)
+        pension = individu("pensions_brutes", period)
         csg = individu("csg_retraite", period)
         crds = individu("crds_retraite", period)
         casa = individu("casa_retraite", period)

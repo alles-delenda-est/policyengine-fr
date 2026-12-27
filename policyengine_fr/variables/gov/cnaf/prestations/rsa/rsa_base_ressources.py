@@ -9,9 +9,10 @@ class rsa_base_ressources(Variable):
     documentation = (
         "Ressources mensuelles prises en compte pour le RSA (CASF art. R262-6 "
         "et s.). Somme, au niveau de la famille :\n"
-        "- salaire net annuel des membres (`salaire_net`) ÷ 12 ;\n"
+        "- salaire net du mois des membres (`salaire_net_mensuel`) ;\n"
         "- pension de retraite nette (`pension_retraite_nette`) ÷ 12 ;\n"
-        "- allocation chômage nette (`allocation_chomage_nette`) ÷ 12 et ASPA (`aspa`, subsidiarité CASF L262-10) ;\n"
+        "- allocation chômage nette du mois (`allocation_chomage_nette_mensuelle`) et ASPA (`aspa`, subsidiarité CASF L262-10) ;\n"
+        "- AAH (`aah`, CASF art. R262-6) ;\n"
         "- pensions alimentaires perçues ÷ 12 ;\n"
         "- revenus de capitaux mobiliers perçus (`revenus_capital`, "
         "et `revenus_capital_exoneres_ir` car le RSA compte les ressources de "
@@ -27,9 +28,11 @@ class rsa_base_ressources(Variable):
         "LEGIARTI000029006452 en vigueur au 2014-06-01) : `min(asf, "
         "0,225 × BMAF × nb_enfants)`, qui forfaitise l'ASF à taux plein et "
         "borne l'ASF différentielle afin de neutraliser son effet sur le RSA.\n\n"
-        "Simplifications MVP : moyenne trimestrielle remplacée par le revenu "
-        "annuel ÷ 12 ; taxation forfaitaire de 3 % de l'épargne non productrice "
-        "de revenus (CASF art. R132-1), plus-values immobilières exceptionnelles, "
+        "- complément familial sans sa majoration et allocation de base de la PAJE (CASF "
+        "art. R262-11 ; l'allocation de rentrée scolaire n'est pas comptée).\n\n"
+        "Simplifications MVP : moyenne des trois derniers mois remplacée par le revenu "
+        "du mois pour les salaires et le chômage, annuel ÷ 12 pour le reste ; taxation "
+        "forfaitaire de 3 % de l'épargne non productrice de revenus (CASF art. R132-1), plus-values immobilières exceptionnelles, "
         "neutralisation des revenus d'activité des 3 premiers mois (art. R262-7) "
         "et déduction des pensions versées non modélisées. Métropole uniquement."
     )
@@ -45,14 +48,13 @@ class rsa_base_ressources(Variable):
         bmaf = parameters(period).gov.cnaf.bmaf
 
         individus = famille.members
-        salaire = famille.sum(individus("salaire_net", period.this_year)) / 12
+        salaire = famille.sum(individus("salaire_net_mensuel", period))
         retraite = (
             famille.sum(individus("pension_retraite_nette", period.this_year)) / 12
         )
-        chomage = (
-            famille.sum(individus("allocation_chomage_nette", period.this_year)) / 12
-        )
+        chomage = famille.sum(individus("allocation_chomage_nette_mensuelle", period))
         aspa = famille("aspa", period)
+        aah = famille.sum(individus("aah", period))
         pensions = (
             famille.sum(individus("pensions_alimentaires_percues", period.this_year))
             / 12
@@ -93,9 +95,12 @@ class rsa_base_ressources(Variable):
             + retraite
             + chomage
             + aspa
+            + aah
             + pensions
             + capital
             + foncier
             + af_base
+            + famille("complement_familial_non_majore", period)
+            + famille("paje_base", period)
             + asf_retenue
         )

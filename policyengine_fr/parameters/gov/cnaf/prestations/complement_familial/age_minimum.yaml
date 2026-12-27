@@ -1,0 +1,9 @@
+description: Âge à partir duquel un enfant compte parmi les trois qui ouvrent droit au complément familial.
+values:
+  1986-07-01: 3
+metadata:
+  unit: year
+  label: Âge minimum des enfants
+  reference:
+    - title: Article R522-1 du Code de la sécurité sociale
+      href: https://www.legifrance.gouv.fr/codes/article_lc/LEGIARTI000006750615

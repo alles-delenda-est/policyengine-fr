@@ -1,0 +1,9 @@
+description: Majoration de ces plafonds pour chacun des deux premiers enfants, en part du plafond de base.
+values:
+  1986-01-01: 0.25
+metadata:
+  unit: /1
+  label: Majoration par enfant, deux premiers
+  reference:
+    - title: Article R522-2 du Code de la sécurité sociale
+      href: https://www.legifrance.gouv.fr/codes/article_lc/LEGIARTI000046499019

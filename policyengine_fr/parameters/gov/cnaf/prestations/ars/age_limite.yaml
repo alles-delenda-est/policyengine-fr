@@ -1,0 +1,9 @@
+description: Âge à partir duquel l'allocation de rentrée scolaire n'est plus due.
+values:
+  1990-09-05: 18
+metadata:
+  unit: year
+  label: Âge limite de l'ARS
+  reference:
+    - title: Article R543-2 du Code de la sécurité sociale
+      href: https://www.legifrance.gouv.fr/codes/article_lc/LEGIARTI000019281627/1990-09-05/

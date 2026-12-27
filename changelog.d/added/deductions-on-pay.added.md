@@ -1,0 +1,1 @@
+Inputs for pay exempt from income tax and deductions: `heures_supplementaires` (exempt up to 7,500 €, still in the RFR), `remunerations_exonerees_ir`, `frais_reels` (used when better than the 10 % allowance) and `versements_epargne_retraite`. The household population uses the totals of 2024 tax returns, box by box, in place of a balancing figure of 5.5 % of pay.

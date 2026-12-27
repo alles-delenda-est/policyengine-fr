@@ -64,7 +64,7 @@
 
 - **Statutory RFR Thresholds (CSS art. L136-8 III):** 2024 (`12,230 / 15,988 / 24,813 €` + `3,265 / 4,269 / 6,623 €` per half-part) and 2025 (`12,817 / 16,755 / 26,004 €` + `3,422 / 4,474 / 6,941 €`), rates `0 / 3.8 / 6.6 / 8.3 %` CSG, `0.5 %` CRDS, `0.3 %` CASA.
 - **Known Proxy Limitation:** Evaluated on current-year `revenu_fiscal_de_reference` computed with pre-pension-CSG gross `pension_retraite` (after the floored/capped CGI art. 158-5-a 10 % allowance) to avoid circularity in year N. This slightly overstates RFR (and CEHR by `~3 %` of deductible pension CSG) for very high pensions above `250 k€`.
-- **Population pension total:** `calibration_targets_fr.json` holds `pensions_brutes_meur = 390,000 M€` (2025). COR June 2026 puts all-in system spending at `422.2 Md€` (`14.1 %` GDP), of which ~`401 Md€` is paid to households. About `11 Md€` of that (estimate) goes to people outside the households simulated, mostly care-home residents. Until 26 December 2026 the target was the whole `422 Md€` (§4.11).
+- **Population pension total:** `pensions_brutes_meur` is 408,000 M€ in 2025 and 395,000 in 2024: all pensions paid to residents of France, those in care homes included (§4.14). COR's 422 Md€ (June 2026) also counts administration and other spending.
 - **Pension under-indexation (`-1 %`, `3,900 M€` gross):** income tax falls by `580 M€`, pension CSG/CRDS/CASA by about `435 M€`, ASPA and housing benefit rise by `66 M€`: static saving `r_stat = 2,817 M€`, i.e. a clawback of `28 %`. Second-round VAT (about `0.3 Md€`) is excluded from `r_stat` and from the results by tenth (`_statutory_vat_delta` in `behavioral/aggregator.py`) because `budget_fr_sim_test` already models demand feedback via `m_effective`.
 
 ### 4.4 Multi-Year Parameterisation (`Spec 0007`: 2024, 2025 & LFSS 2026 Capital Split)
@@ -304,9 +304,7 @@ for each tenth from the fifth to the top.
   in between, and the model leaves deductible CSG in reference income. It applies to CSG on
   unemployment benefit too, but jobseekers without a pension keep 1: their income two years
   earlier is not known.
-- *Untaxed pay.* Profit-sharing, actual work expenses and similar items bear CSG but are not on tax
-  returns. New input `autres_deductions_ir` (also deducted for housing benefit and family allowances), 0 by default, 5.5 % of declared pay in the population: this
-  brings reference incomes to the total of tax returns. **It is a balancing figure, not an observed one.**
+- *Untaxed pay.* Replaced on 27 December 2026 by the amounts of tax returns (§4.13).
 - *Income tax before credits* is 101.7 Md€ (DGFiP n° 53, as reported by toutsurmesfinances.com), not 100. On the file's own weights the
   model gives about 11 % more; the weights absorb the rest. Not modelled: retirement savings, extra half-shares,
   alimony paid.
@@ -369,6 +367,149 @@ to about half a billion.
 - Housing-benefit zones and rents are still drawn at random or by simple rules.
 
 **Data.** Insee's targets are those of Insee Première n° 2117 (2024).
+
+**Superseded in part.** The figures of this section are those of 26 December 2026. Sections 4.12 to 4.14
+replace the population file, the benefits, the deductions and the pension total.
+
+### 4.12 Benefits, and who has no work
+
+Added on 27 December 2026. The RSA was less than half its official amount. Two causes came first:
+
+- **Benefits were missing**: disability benefit (AAH), disability pensions, complément familial, the
+  basic PAJE allowance and the back-to-school grant. Together 34.6 Md€ in 2025 (DREES).
+- **Almost nobody was out of work all year** in the household file: 1.5 million people aged 25-64 with
+  neither work nor a retirement pension, now 3.9 (0.65 of them receive a disability pension). Corrected in `france-2040-sim`, where months worked now average to
+  Insee's employment rates.
+
+The RSA and the prime d'activité now follow the pay of the month (`mois_travailles`), not of the year.
+
+**Who receives disability benefits.** AAH: Caf's counts by age (June 2025), brought to all schemes
+(DREES), less 140,000 people in institutions; 22 % live in a couple (Caf). Disability pensions: 915,000
+people (boxes 1AZ to 1DZ, 2024), 12.4 Md€ in 2025 with those of insurers; 27 % at work, the share of the
+first category (DREES, EIR 2020). *Assumed:* 17 % of AAH recipients work, for low pay; ages of people
+with a disability pension, around the published mean of 53; spread of their amounts.
+
+| Md€, 2025 | Official (DREES) | Before | Now |
+|---|---|---|---|
+| AAH | 14.5 | 0 | 14.9 |
+| Disability pensions (held) | 12.4 | 0 | 12.4 |
+| Allocations familiales | 13.8 | 11.8 | 11.8 |
+| Complément familial / PAJE basic / back to school | 2.6 / 2.9 / 2.2 | 0 | 1.6 / 1.9 / 1.6 |
+| RSA | 12.3 | 5.2 | 5.3 |
+| Prime d'activité | 10.6 | 7.3 | 5.9 |
+| Housing benefit | 16.4 | 12.4 | 14.0 |
+| ASPA | 4.9 | 0.7 | 0.7 |
+
+Disability pensions are fitted: set on the published total, then held there by the weights. No other amount in
+this table is a target. Over four draws of the population, the AAH ranges from 13.9 to 15.2 and the RSA from 5.3 to 6.1.
+
+The AAH income ceiling rises by half for each dependent child (CSS art. D821-2), the amount does not. Family
+benefits count wages, pensions, taxed capital income and net rents, less alimony paid.
+
+**Still wrong.** The RSA and the prime d'activité remain about half the official amounts. The RSA reaches
+about 590,000 people without a partner or child, against 1.05 million (Caf). Two leads, not tested:
+recipients living in someone else's home, who are few here, and the overseas departments, described with the
+rates of the whole country. For the prime d'activité: too few people on full-time low pay, and take-up shares
+that are the same for all but single parents. The ASPA needs small pensions, which are also too few.
+
+### 4.13 Deductions as tax returns show them
+
+Added on 27 December 2026. It replaces the balancing figure of 5.5 % of pay, taken off reference income
+for everyone. DGFiP publishes the total and the number of people for each box of the tax return
+([« L'impôt sur le revenu : les déclarations nationales »](https://data.economie.gouv.fr/explore/dataset/ir-declarations-2042-nat/),
+2024 incomes, file of 7 April 2026).
+
+**Pay that bears CSG but is not taxed, 2024, Md€**
+
+| | |
+|---|---|
+| Declared pay in the model (base of CSG on earnings, less the rest) | 985.0 |
+| On tax returns: wages (1AJ to 1DJ, 1AA to 1DA) | 802.1 |
+| Company managers (1GB to 1JB) | 30.7 |
+| Self-employed profits (DGFiP Statistiques n° 41) | 85.2 |
+| **Gap** | **67.0** |
+| of which exempt overtime (1GH to 1JH) | 21.8 |
+| Exempt value-sharing bonus (1AD to 1DD) | 2.3 |
+| Profit-sharing and top-ups placed (Dares, June 2026) | about 15.3 |
+| Unexplained | 27.6 |
+
+The unexplained 2.8 % of pay, plus 4.3 Md€ of allowances for childminders and journalists, is
+treated as untaxed for everyone, in the same proportion.
+
+**Deductions, 2024:** actual work expenses 35.3 Md€ for 5.9 million people (instead of the 10 %
+allowance), retirement savings 8.1, alimony paid 9.1. Not included: deductible CSG on savings, past
+deficits and other charges (about 7 Md€).
+
+**So the 5.5 % was about right for total reference income, for the wrong reasons.** Exempt overtime and
+retirement savings count in reference income but not in taxable income: taxable income was overstated.
+
+**Who gets them.** The file gives totals only. Rules, all assumed: overtime among people declaring
+6,000 to 60,000 €; placed savings for 6 million people, in proportion to pay; work expenses do not depend on pay, and people claim them
+when they exceed the 10 % allowance (their median and spread are set to give both published figures);
+retirement savings more often as income rises; alimony by men living alone (minor children) and people of
+45 to 67 (adult children).
+
+**Fitted totals.** Overtime, work expenses, retirement savings and alimony are set on the published totals, and
+the weights hold them there.
+
+**Test.** On weights not yet adjusted, income tax before credits is 111 Md€ in 2025, 9 % above the
+published 101.7. With the former 5.5 %, the same households give 119. On the former population file, the
+same change brought it from 107 to 99.5 in 2024, against 98.8 published. Still missing: extra half-shares
+(1.4 million people who raised a child alone, 1.6 million with a disability card), which would lower it further.
+
+### 4.14 Care homes, and the pension total
+
+Decided after a question from Patrick on 26 December 2026: people outside ordinary households must be
+counted somewhere.
+
+**The total.** Pensions paid, own and survivors': 401.1 Md€ in 2024 and 414.2 in 2025 (DREES, social
+protection accounts, items E11-21.1 and E11-22.1, supplementary schemes included), less about 6 paid abroad
+(general scheme 4.1 at the end of 2024, supplementary schemes about 2) = **395 and 408 Md€**. The 390 Md€ used on 26 December took
+the total of 2024 for that of 2025.
+
+*Check:* tax returns show 374.4 Md€ of retirement pensions in 2024, net of deductible CSG (about 18): 392.
+
+**The residents.** 602,900 people in care homes, by sex and age (DREES, EHPA 2023), at the mean pension of the
+widowed, 1,920 € a month at the end of 2024 (the survey does not know their pensions; spread assumed), and 140,000 adults in homes for disabled people.
+They receive 14.1 Md€ of pensions in 2025 and pay 0.6 of income tax and 0.8 of CSG.
+
+**How they count.** In every national total, and in the yield of reforms. Not in poverty, inequality or results
+by tenth, like Insee. The household weights are adjusted to the national totals less the residents' part.
+
+*Assumed:* half of the residents entitled to the ASPA claim it, as for other people living alone; none receives the RSA.
+
+**Left out:** students in residences, workers' hostels, prisons, barracks and religious communities, about 1.5 million people with
+the largest households; residents' savings income; housing benefit in homes (about 1 Md€).
+
+### 4.15 Results after sections 4.12 to 4.14
+
+| 2025, measured as Insee does, never fitted | Insee, 2024 | 26 Dec. | Now | Four draws |
+|---|---|---|---|---|
+| Gini | 0.302 | 0.300 | 0.303 | 0.303 to 0.305 |
+| Poverty rate | 15.4 % | 15.9 % | 15.0 % | 14.8 to 15.4 % |
+| D9/D1 | 3.48 | 3.42 | 3.44 | 3.44 to 3.50 |
+| Poverty: retired people | 10.4 % | 10.7 % | 8.8 % | 8.6 to 9.5 % |
+| Poverty: single-parent families, parent under 65 | 34.0 % | 29.7 % | 26.5 % | 26.0 to 28.7 % |
+| Poverty: people under 18 | 22.4 % | 19.2 % | 16.7 % | |
+| Poverty: living alone, under 65 | 20.2 % | 26.2 % | 29.9 % | |
+| Poverty: couples without children, under 65 | 6.9 % | 13.0 % | 13.4 % | |
+
+Insee starts from tax returns, so pay that is not on them (§4.13) is now left out of this measure. With it, the
+Gini index is 0.307 and the poverty rate 16.2 %.
+
+**Poverty by type of household has not improved, and is worse for families**: too many poor among people living alone, too few among
+families. The total is right partly by compensation.
+
+| 2025, Md€ | 26 Dec. | Now | Four draws |
+|---|---|---|---|
+| Income tax +10 % | 12.15 | 12.01 | 11.99 to 12.02 |
+| CSG +1 point | 15.00 | 15.16 | 15.15 to 15.18 |
+| Pensions -1 % | 2.82 | 2.94 | 2.93 to 2.94 |
+| Land value tax S1 / S2 / S3, household taxes | -0.97 / -0.03 / -4.86 | -1.60 / -0.76 / -5.75 | S1 -1.60 to -1.08, S3 -5.75 to -4.69 |
+| Broad wealth tax at 1 % | 21.1 | 21.0 | |
+| Share lost to behaviour: income tax +10 % / CSG +1 point | 45 / 14 % | 45 / 19 % | 45 to 46 / 19 to 27 % |
+
+CSG on pensions is 28.1 Md€ against 25.4 (CCSS): too few small pensions, as before.
 
 ## 5. Interactive Studio UI Architecture & Design Assumptions (`feat/ui-studio`, PR #33)
 

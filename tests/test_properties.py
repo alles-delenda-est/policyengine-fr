@@ -185,10 +185,11 @@ def test_assiette_identity():
 
 
 def test_asf_and_rsa_in_revenu_disponible_single_parent():
-    # Single parent (age 40), 1 child (age 8), 0 income: receives ASF (2336.09) + RSA (9861.37).
+    # Single parent (age 40), 1 child (age 8), 0 income: receives ASF (2336.09) + RSA (9861.37)
+    # + the back-to-school grant (466.44 x 0.8972 = 418.49).
     sim = build_household([0], [8], parent_isole=True, adult_age=40)
     rd = float(sim.calculate("revenu_disponible", "2024").sum())
-    assert abs(rd - (2336.09 + 9861.37)) < 0.5
+    assert abs(rd - (2336.09 + 9861.37 + 418.49)) < 0.5
 
 
 @pytest.mark.parametrize("child_ages", [[], [8], [4, 9], [1, 7, 12]])
@@ -264,7 +265,7 @@ def test_rsa_invariants():
             .calculate("rsa", _RSA_PERIOD)
             .sum()
         )
-        > 700
+        > 600  # the basic PAJE allowance (185.73) counts as income
     )
 
 

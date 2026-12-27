@@ -1,0 +1,1 @@
+RSA and prime d'activité follow the pay and unemployment benefit of the month instead of the yearly average: new input `mois_travailles` (12 by default, which changes nothing). The household population now has people out of work all year or part of it, as Insee's employment rates imply.

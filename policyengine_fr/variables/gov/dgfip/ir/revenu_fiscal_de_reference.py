@@ -3,6 +3,7 @@ from policyengine_fr.model_api import *
 
 from policyengine_fr.variables.gov.dgfip.ir.salaire_imposable import (
     compute_salaire_imposable_from_declare,
+    compute_salaire_taxable,
 )
 
 
@@ -11,7 +12,7 @@ def compute_revenu_fiscal_de_reference(
     period,
     parameters,
     *,
-    pension_var: str = "pension_retraite",
+    pension_var: str = "pensions_brutes",
     chomage_var: str = "allocation_chomage_brute",
     deduct_foncier_csg: bool = True,
 ):
@@ -22,10 +23,17 @@ def compute_revenu_fiscal_de_reference(
     cycle-free within year N.
     """
     p_sal = parameters(period).gov.dgfip.ir.abattement_salaires
-    sal_decl = foyer_fiscal.members("salaire_declare", period) + foyer_fiscal.members(
+    individus = foyer_fiscal.members
+    sal_decl = compute_salaire_taxable(individus, period) + individus(
         chomage_var, period
     )
-    salaires = foyer_fiscal.sum(compute_salaire_imposable_from_declare(sal_decl, p_sal))
+    # Exempt overtime is added back in full (CGI art. 1417 IV)
+    salaires = foyer_fiscal.sum(
+        compute_salaire_imposable_from_declare(
+            sal_decl, p_sal, individus("frais_reels", period)
+        )
+        + individus("heures_supplementaires_exonerees", period)
+    )
     p = parameters(period).gov.dgfip.ir.abattement_pensions
     pension_i = foyer_fiscal.members(pension_var, period) + foyer_fiscal.members(
         "pensions_alimentaires_percues", period
@@ -57,8 +65,7 @@ def compute_revenu_fiscal_de_reference(
         - csg_ded_foncier
         + capital
         + plus_values
-        - versees
-        - foyer_fiscal("autres_deductions_ir", period),
+        - versees,
         0,
     )
 
@@ -85,8 +92,9 @@ class revenu_fiscal_de_reference(Variable):
         "revenus financiers soumis au PFU (`revenus_capital`) et les "
         "plus-values immobilières imposées à taux forfaitaire "
         "(`plus_values_immobilieres`), réintégrés au RFR en application du CGI "
-        "art. 1417 IV, 1° c, sous déduction des `pensions_alimentaires_versees` "
-        "et des `autres_deductions_ir`."
+        "art. 1417 IV, 1° c, sous déduction des `pensions_alimentaires_versees`. "
+        "Les heures supplémentaires exonérées et les `versements_epargne_retraite` "
+        "y restent comptés ; les `remunerations_exonerees_ir` n'y entrent pas."
     )
     definition_period = YEAR
     reference = "https://www.legifrance.gouv.fr/codes/article_lc/LEGIARTI000048769395"

@@ -150,7 +150,7 @@ def make_lvt_shift_reform(
                 pension_var_name = (
                     "pension_retraite_effective"
                     if "pension_retraite_effective" in self.variables
-                    else "pension_retraite"
+                    else "pensions_brutes"
                 )
                 chomage_var_name = (
                     "allocation_chomage_brute_effective"

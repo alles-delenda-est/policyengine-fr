@@ -1,0 +1,1 @@
+People in care homes and in homes for disabled adults now count in national totals (`MicroSimRun.outside_households_meur`), but not in poverty or inequality figures. The pension total is 408 Md€ in 2025 and 395 in 2024, all residents of France included (DREES accounts).

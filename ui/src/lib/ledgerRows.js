@@ -42,6 +42,10 @@ export const LEDGER_ROWS = [
   // 5. Prestations sociales & synthèse
   { section: '5. Prestations sociales (CNAF) & revenu disponible', key: 'allocations_familiales', label: 'Allocations familiales (modulées, complément dégressif inclus)', varMeta: 'allocations_familiales', sign: 'benefit' },
   { section: '5. Prestations sociales (CNAF) & revenu disponible', key: 'allocation_soutien_familial', label: 'Allocation de soutien familial (ASF différentielle)', varMeta: 'allocation_soutien_familial', sign: 'benefit' },
+  { section: '5. Prestations sociales (CNAF) & revenu disponible', key: 'complement_familial', label: 'Complément familial (trois enfants ou plus)', varMeta: 'complement_familial', sign: 'benefit' },
+  { section: '5. Prestations sociales (CNAF) & revenu disponible', key: 'paje_base', label: 'Allocation de base de la PAJE (enfant de moins de 3 ans)', varMeta: 'paje_base', sign: 'benefit' },
+  { section: '5. Prestations sociales (CNAF) & revenu disponible', key: 'allocation_rentree_scolaire', label: 'Allocation de rentrée scolaire', varMeta: 'allocation_rentree_scolaire', sign: 'benefit' },
+  { section: '5. Prestations sociales (CNAF) & revenu disponible', key: 'aspa', label: 'Allocation de solidarité aux personnes âgées (ASPA)', varMeta: 'aspa', sign: 'benefit' },
   { section: '5. Prestations sociales (CNAF) & revenu disponible', key: 'rsa', label: 'Revenu de solidarité active (RSA)', varMeta: 'rsa', sign: 'benefit' },
   { section: '5. Prestations sociales (CNAF) & revenu disponible', key: 'prime_activite', label: 'Prime d’activité (PPA)', varMeta: 'prime_activite', sign: 'benefit' },
   { section: '5. Prestations sociales (CNAF) & revenu disponible', key: 'apl', label: 'Aide personnalisée au logement (APL)', varMeta: 'apl', sign: 'benefit' },

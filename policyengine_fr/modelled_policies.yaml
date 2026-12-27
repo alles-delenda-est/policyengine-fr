@@ -11,7 +11,9 @@ core:
     - Pensions alimentaires — déduction du revenu global (versées) et imposition après abattement commun de 10 % (perçues)
     - Allocations familiales — base par nombre d'enfants (2+ en droit en vigueur, ou 1er enfant via `make_af_premier_enfant_reform`), modulation sur salaires et pensions imposables avec complément dégressif (CSS art. D521-1 ; supprimé via `make_af_deplafonnement_reform`), majoration pour âge ; réformes complémentaires `make_ir_plafond_qf_reform` et `make_rgdu_slope_reform` dans `policyengine_fr.reforms.budget_levers`
     - Allocation de soutien familial (ASF) — taux simple, en complément différentiel de la pension alimentaire perçue (famille monoparentale)
-    - Revenu de solidarité active (RSA) — montant forfaitaire (socle + majoration parent isolé), forfait logement, base ressources nette (salaires, retraites, allocations chômage nettes, ASPA, pensions alimentaires, revenus du capital et fonciers nets, AF hors majoration d'âge et forfait ASF), condition d'âge/parentalité et seuil de versement de 6 €/mois
+    - Complément familial (`complement_familial`, taux de base, majoré et différentiel), allocation de base de la PAJE (`paje_base`, taux plein et partiel) et allocation de rentrée scolaire (`allocation_rentree_scolaire`)
+    - Allocation aux adultes handicapés (`aah`) — individuelle, abattements de 80 % et 40 % sur les revenus d'activité ; pensions d'invalidité (`pension_invalidite`), imposées et soumises à la CSG comme les retraites
+    - Revenu de solidarité active (RSA) — montant forfaitaire (socle + majoration parent isolé), forfait logement, base ressources nette (salaires, retraites, allocations chômage nettes, ASPA, AAH, pensions alimentaires, revenus du capital et fonciers nets, complément familial non majoré, PAJE de base, AF hors majoration d'âge et forfait ASF), condition d'âge/parentalité et seuil de versement de 6 €/mois
     - Allocation de solidarité aux personnes âgées (ASPA) — minimum vieillesse différentiel dès 65 ans (plafonds personne seule / couple, plafonnement individuel si un seul conjoint éligible, abattement d'activité de 0,3 / 0,5 SMIC mensuel) et interrupteur `recours_aspa`
     - Allocations chômage (ARE — chaîne prélèvements sociaux et IR) — `allocation_chomage_brute` → CSG (0 % / 3,8 % / 6,2 %) et CRDS (0,5 %) avec écrêtement SMIC (CRDS écrêtée en premier, puis CSG déductible, puis CSG imposable), inclusion au barème IR avec abattement de 10 % et intégration à la base ressources RSA/ASPA
     - Prime d'activité (PPA) — montant forfaitaire familial, bonification individuelle (59 à 120 SMIC horaires), pente de 61 % (59,85 % depuis le 1er avril 2025) sur les revenus professionnels nets, forfait logement et seuil de versement de 15 €/mois
@@ -24,7 +26,7 @@ core:
     - Contribution différentielle sur les hauts revenus (CDHR, CGI art. 224, applicable aux revenus 2025)
     - Réductions et crédits d'impôt sur le revenu (emploi à domicile, garde d'enfants, dons, investissements locatifs…)
     - Aides au logement en foyer/CROUS, colocation ou accession sociale et RLS HLM (secteur locatif ordinaire modélisé via `apl`)
-    - Autres prestations familiales et minima sociaux (PAJE, complément familial, ARS, AAH, AEEH)
+    - Autres prestations familiales et minima sociaux (prime à la naissance, complément de garde et PreParE de la PAJE, AEEH, ASS, ASI, majoration pour la vie autonome)
     - Indemnités journalières (maladie, maternité) et droits bruts Unédic (SJR/durée d'affiliation)
     - Revenus des travailleurs indépendants et non-salariés (BIC, BNC, BA, micro-entrepreneurs)
     - Régimes spéciaux, fonction publique, régime local d'Alsace-Moselle et règles spécifiques aux DOM
@@ -118,32 +120,35 @@ core:
       de 0,5 % dans `revenu_disponible`, et la majoration pour âge des AF (14 ans)
       s'applique dès le mois/année du 14e anniversaire au lieu du mois suivant.
     - >-
-      Revenu de solidarité active (`rsa`) — lissage annuel (`/ 12`), forfait
+      Revenu de solidarité active (`rsa`) — ressources du mois, forfait
       logement systématique (même sans aide au logement) et éligibilité simplifiée :
-      `rsa_base_ressources` lisse sur 12 mois `salaire_net`, `pension_retraite_nette`,
+      `rsa_base_ressources` retient le salaire et l'allocation chômage du mois
+      (répartis selon `mois_travailles`), et lisse sur 12 mois `pension_retraite_nette`,
       `pensions_alimentaires_percues`, `revenus_capital`,
-      `revenus_capital_exoneres_ir` et `revenus_fonciers_nets` au lieu d'une déclaration trimestrielle (CASF art. R262-7) et retient les
+      `revenus_capital_exoneres_ir` et `revenus_fonciers_nets` au lieu de la moyenne des trois mois précédents (CASF art. R262-7) et retient les
       AF à leur base non modulée de tranche 1 ; le forfait logement reste appliqué
       systématiquement à toute famille éligible même locataire sans APL (écart par
       rapport aux art. R262-9 et R262-10) ; tout membre `ENFANT` de moins de 25 ans est
-      présumé à charge effective et permanente (art. R262-3) ; la majoration
+      présumé à charge effective et permanente (art. R262-3), même avec des ressources
+      propres comme l'AAH ; la majoration
       d'isolement est accordée sans limite de durée (art. L262-9) ; le RSA jeune
       actif (< 25 ans, art. L262-7-1), la taxation forfaitaire de 3 % de
       l'épargne non productrice (art. R132-1) et la déduction des pensions
       versées ne sont pas modélisés.
     - >-
-      Prime d'activité (`prime_activite`) — lissage annuel (`/ 12`), SMIC de
+      Prime d'activité (`prime_activite`) — ressources du mois, SMIC de
       bonification au 1er janvier, forfait logement systématique (même sans APL)
       et plancher étudiant/apprenti non modélisé : les revenus professionnels nets
-      (`salaire_net / 12`) et les autres ressources issues de `rsa_base_ressources`
+      du mois (`salaire_net_mensuel`), au lieu de la moyenne trimestrielle, et les autres ressources issues de `rsa_base_ressources`
       (dont `revenus_capital` et `revenus_fonciers_nets`, mais sans
-      `revenus_capital_exoneres_ir`) sont lissés sur 12
-      mois ; `ppa_bonification` lit le SMIC horaire au 1er janvier de l'année
+      `revenus_capital_exoneres_ir`), lissées sur 12
+      mois, sont retenus ; `ppa_bonification` lit le SMIC horaire au 1er janvier de l'année
       (`period.this_year`) ; le forfait logement est appliqué systématiquement
       même sans perception d'APL (CSS art. R844-4) ; le plancher
       de revenus d'activité (~0,78 SMIC net, CSS art. L842-2) applicable aux
       étudiants salariés et apprentis ainsi que l'isolement temporaire hors
-      `nb_parents == 1` ne sont pas modélisés.
+      `nb_parents == 1` ne sont pas modélisés. Les pensions d'invalidité comptent comme
+      d'autres ressources et non comme un revenu d'activité (CSS art. L842-8).
     - >-
       Fiscalité du capital, revenus fonciers et plus-values immobilières
       (`pfu_ir`, `prelevements_sociaux_patrimoine`, `revenus_fonciers_nets`,
@@ -294,10 +299,30 @@ core:
       des unités de compte, dus au retrait, sont traités comme un flux annuel
       (approximation en régime permanent).
     - >-
-      Rémunérations hors déclaration et frais réels (`autres_deductions_ir`) — montant
-      saisi, non calculé : frais professionnels réels au-delà de 10 % (CGI art. 83, 3°)
-      et rémunérations exonérées comme l'intéressement placé (CGI art. 81, 18° bis),
-      retranchés après l'abattement de 10 % du revenu imposable, du RFR et des
-      ressources des allocations familiales et de l'APL. Nul par défaut ; dans la
-      population, 5,5 % des salaires déclarés de chaque foyer, un montant d'équilibre
-      qui ramène le total des RFR à celui des déclarations.
+      Déductions sur salaires, montants saisis (`heures_supplementaires`,
+      `remunerations_exonerees_ir`, `frais_reels`, `versements_epargne_retraite`) — nuls
+      par défaut. L'exonération de la prime de partage de la valeur devrait être
+      réintégrée au RFR ; les plafonds de l'épargne retraite et la réduction de cotisations
+      sur les heures supplémentaires ne sont pas calculés. Dans la population, les totaux
+      et le nombre de personnes sont ceux des déclarations de 2024, les personnes sont
+      tirées au sort selon des règles simples, et 3,2 % des salaires, dont l'origine n'est
+      pas connue, sont traités comme non déclarés pour tous.
+    - >-
+      Allocation aux adultes handicapés (`aah`) — revenus de l'année en cours : le
+      modèle retient les revenus de l'année ÷ 12 au lieu de l'avant-dernière année ou des
+      trois derniers mois (CSS art. R821-4 et R821-4-1). La reconnaissance du handicap
+      est une donnée (`handicap_aah`). Les abattements des travailleurs en ESAT et
+      l'ancien calcul avec les revenus du conjoint, conservé pour certains depuis octobre
+      2023, ne sont pas modélisés. L'AAH s'arrête en droit à l'âge de la retraite pour une
+      incapacité de 50 à 79 % (CSS art. L821-2) et complète l'ASPA pour les autres ; ici
+      elle est versée à tout âge à partir de 20 ans et exclut l'ASPA. Les revenus sont
+      retenus avant la déduction de 10 %. L'allocation chômage
+      compte en entier, sans les abattements des revenus d'activité (openfisca les applique).
+    - >-
+      Complément familial, PAJE et rentrée scolaire — revenus de l'année en cours au lieu
+      de l'avant-dernière (salaires, pensions, revenus du capital et fonciers des parents,
+      moins les pensions alimentaires versées ; revenus des enfants et plus-values non
+      comptés), allocation chômage comptée pour la double activité, plafonds des enfants nés depuis avril 2018, enfants de 6 à 17
+      ans tous scolarisés, prime à la naissance, majorations d'outre-mer et cumul de
+      plusieurs allocations de base (naissances multiples) non modélisés ; montants bruts
+      de CRDS (0,5 %).

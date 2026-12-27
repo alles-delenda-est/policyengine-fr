@@ -72,27 +72,90 @@
   output:
     revenu_net_imposable: 54_000
 
-- name: Frais réels et rémunérations exonérées saisis — hors revenu imposable et hors RFR
+- name: Heures supplémentaires — exonérées, mais comptées dans le RFR (CGI art. 81 quater et 1417 IV)
+  absolute_error_margin: 0.01
+  period: 2024
+  input:
+    individus:
+      d1: {salaire_declare: 30_000, heures_supplementaires: 2_000}
+    foyers_fiscaux:
+      f: {declarants: [d1]}
+  output:
+    # (30 000 − 2 000) × 0,9 ; RFR : + 2 000
+    revenu_net_imposable: 25_200
+    revenu_fiscal_de_reference: 27_200
+
+- name: Heures supplémentaires au-delà de 7 500 € — l'excédent est imposé
+  absolute_error_margin: 0.01
+  period: 2024
+  input:
+    individus:
+      d1: {salaire_declare: 40_000, heures_supplementaires: 9_000}
+    foyers_fiscaux:
+      f: {declarants: [d1]}
+  output:
+    # (40 000 − 7 500) × 0,9 ; RFR : + 7 500
+    heures_supplementaires_exonerees: 7_500
+    revenu_net_imposable: 29_250
+    revenu_fiscal_de_reference: 36_750
+
+- name: Rémunérations exonérées — ni imposées, ni dans le RFR
+  absolute_error_margin: 0.01
+  period: 2024
+  input:
+    individus:
+      d1: {salaire_declare: 30_000, remunerations_exonerees_ir: 1_000}
+    foyers_fiscaux:
+      f: {declarants: [d1]}
+  output:
+    # (30 000 − 1 000) × 0,9
+    revenu_net_imposable: 26_100
+    revenu_fiscal_de_reference: 26_100
+
+- name: Frais réels supérieurs à 10 % — déduits à la place du forfait
+  absolute_error_margin: 0.01
+  period: 2024
+  input:
+    individus:
+      d1: {salaire_declare: 30_000, frais_reels: 5_000}
+    foyers_fiscaux:
+      f: {declarants: [d1]}
+  output:
+    revenu_net_imposable: 25_000
+    revenu_fiscal_de_reference: 25_000
+
+- name: Frais réels inférieurs à 10 % — le forfait est plus avantageux
+  absolute_error_margin: 0.01
+  period: 2024
+  input:
+    individus:
+      d1: {salaire_declare: 30_000, frais_reels: 1_000}
+    foyers_fiscaux:
+      f: {declarants: [d1]}
+  output:
+    revenu_net_imposable: 27_000
+    revenu_fiscal_de_reference: 27_000
+
+- name: Frais réels supérieurs au salaire — revenu imposable borné à zéro
+  absolute_error_margin: 0.01
+  period: 2024
+  input:
+    individus:
+      d1: {salaire_declare: 10_000, frais_reels: 20_000}
+    foyers_fiscaux:
+      f: {declarants: [d1]}
+  output:
+    revenu_net_imposable: 0
+    revenu_fiscal_de_reference: 0
+
+- name: Épargne retraite — déduite du revenu imposable, réintégrée au RFR (CGI art. 163 quatervicies)
   absolute_error_margin: 0.01
   period: 2024
   input:
     individus:
       d1: {salaire_declare: 30_000}
     foyers_fiscaux:
-      f: {declarants: [d1], autres_deductions_ir: 1_000}
+      f: {declarants: [d1], versements_epargne_retraite: 2_000}
   output:
-    # 30 000 × 0,9 − 1 000
-    revenu_net_imposable: 26_000
-    revenu_fiscal_de_reference: 26_000
-
-- name: Déductions supérieures au revenu — revenu imposable borné à zéro
-  absolute_error_margin: 0.01
-  period: 2024
-  input:
-    individus:
-      d1: {salaire_declare: 10_000}
-    foyers_fiscaux:
-      f: {declarants: [d1], autres_deductions_ir: 20_000}
-  output:
-    revenu_net_imposable: 0
-    revenu_fiscal_de_reference: 0
+    revenu_net_imposable: 25_000
+    revenu_fiscal_de_reference: 27_000

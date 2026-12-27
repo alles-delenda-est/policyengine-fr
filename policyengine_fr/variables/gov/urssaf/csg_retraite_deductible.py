@@ -16,6 +16,6 @@ class csg_retraite_deductible(Variable):
     reference = "https://www.service-public.fr/particuliers/vosdroits/F2971"
 
     def formula(individu, period, parameters):
-        pension = individu("pension_retraite", period)
+        pension = individu("pensions_brutes", period)
         taux_d = individu.foyer_fiscal("taux_csg_pension_deductible", period)
         return pension * taux_d

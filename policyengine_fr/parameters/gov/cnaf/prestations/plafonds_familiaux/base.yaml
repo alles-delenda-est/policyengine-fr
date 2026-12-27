@@ -1,0 +1,16 @@
+description: Plafond annuel de ressources du complément familial et de l'allocation de base de la PAJE à taux plein, pour un couple avec un seul revenu et sans enfant.
+values:
+  2023-01-01: 22_123
+  2024-01-01: 23_296
+  2025-01-01: 24_414
+  2026-01-01: 24_853
+metadata:
+  unit: currency-EUR
+  label: Plafond du complément familial et de la PAJE à taux plein
+  reference:
+    - title: Article R522-2 du Code de la sécurité sociale
+      href: https://www.legifrance.gouv.fr/codes/article_lc/LEGIARTI000046499019
+    - title: Article L531-3 du Code de la sécurité sociale
+      href: https://www.legifrance.gouv.fr/codes/article_lc/LEGIARTI000036393143
+    - title: Instruction interministérielle n° DSS/2B/2025/177 du 18 décembre 2025 (plafonds 2026)
+      href: https://bulletins-officiels.social.gouv.fr/sites/textes-officiels/files/2025-12/SFHS2535630J_0.pdf

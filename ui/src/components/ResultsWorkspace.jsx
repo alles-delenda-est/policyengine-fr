@@ -81,7 +81,7 @@ function HeadlineStrip({ result, periodMode }) {
         <strong className="pe-kpi-value pe-text-emerald">
           {fmtEur(scalePeriod(active.prestations_totales, periodMode))}
         </strong>
-        <span className="pe-kpi-sub">AF, ASF, RSA et Prime d’activité cumulés</span>
+        <span className="pe-kpi-sub">Prestations familiales, ASPA, RSA et prime d’activité cumulés</span>
         {deltas && <DeltaBadge deltaAnnual={deltas.prestations_totales} periodMode={periodMode} />}
       </article>
 
@@ -336,11 +336,15 @@ function OverviewWaterfall({ result, periodMode }) {
                 <dd>{fmtEur(scalePeriod(active.prime_activite, periodMode))}</dd>
               </div>
               <div>
-                <dt>Allocations familiales &amp; ASF</dt>
+                <dt>Prestations familiales</dt>
                 <dd>
                   {fmtEur(
                     scalePeriod(
-                      active.allocations_familiales + active.allocation_soutien_familial,
+                      active.allocations_familiales +
+                        active.allocation_soutien_familial +
+                        active.complement_familial +
+                        active.paje_base +
+                        active.allocation_rentree_scolaire,
                       periodMode
                     )
                   )}
@@ -472,7 +476,7 @@ function CurvesView({ curve, periodMode, reformActive }) {
                 type="monotone"
                 dataKey="af_asf"
                 stackId="1"
-                name="AF & ASF"
+                name="Prestations familiales"
                 stroke={COLORS.amber}
                 fill="#fde8c8"
                 isAnimationActive={false}

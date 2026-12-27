@@ -21,6 +21,7 @@ from policyengine_fr.population.runner import (
 )
 from policyengine_fr.reforms import (
     make_csg_all_bases_delta_reform,
+    make_pension_indexation_reform,
     make_tva_delta_reform,
 )
 
@@ -50,10 +51,11 @@ def test_p3_weight_and_input_hygiene():
         assert np.all(np.isfinite(arr))
         assert np.all(arr >= 0.0)
 
-    # A year split between work and benefit counts six months of each.
+    # Unemployment benefit falls in the months without work
     both = (pop.pop.allocation_chomage_brute > 0.0) & (pop.pop.salaire_brut > 0.0)
     assert both.any()
-    assert np.all(pop.pop.mois_chomage[both] == 6.0)
+    assert np.all(pop.pop.mois_chomage[both] + pop.pop.mois_travailles[both] == 12.0)
+    assert np.all(pop.pop.mois_travailles[both] < 12.0)
 
 
 def test_households_file_matches_its_recorded_origin():
@@ -312,3 +314,62 @@ def test_household_taxe_fonciere_thrs_calibration_and_lvt_s1_sign():
         - lvt_s1.aggregates_meur["revenu_disponible_meur"]
     )
     assert r_stat_meur < 0.0
+
+
+def test_deductions_reach_the_totals_of_tax_returns():
+    """Before the weights are adjusted, 2024 (DGFiP, boxes of the 2042 form)."""
+    pop = SyntheticFrancePopulation(year=2024).pop
+    w = pop.prior_weights[pop.ind_to_hh]
+    w_units = pop.prior_weights[pop.ff_to_hh]
+    for x, weight, meur, people in (
+        (pop.heures_supplementaires, w, 21_831, 12.85e6),
+        (pop.frais_reels, w, 35_308, 5.865e6),
+        (pop.versements_epargne_retraite, w_units, 8_093, 1.52e6),
+        (pop.pensions_alimentaires_versees, w_units, 9_084, 2.0e6),
+    ):
+        assert np.sum(weight * x) / 1e6 == pytest.approx(meur, rel=0.02)
+        assert np.sum(weight[x > 0]) == pytest.approx(people, rel=0.08)
+    assert pop.heures_supplementaires.max() <= 7_500.0
+    declared = pop.salaire_brut * 0.80  # a little above the declared share of gross pay
+    assert np.all(pop.frais_reels <= declared)
+
+
+def test_income_tax_is_close_before_any_weighting():
+    """Not a target of the prior weights: the deductions bring the law near the published total."""
+    for year, published in ((2024, 98_800.0), (2025, 101_700.0)):
+        pop = SyntheticFrancePopulation(year=year)
+        ratio = pop.evaluate().household_arrays["impot_revenu"]
+        prior = float(np.sum(pop.pop.prior_weights * ratio)) / 1e6
+        assert prior == pytest.approx(published, rel=0.12)
+
+
+def test_people_in_care_homes_count_in_totals_only():
+    pop = SyntheticFrancePopulation(year=2025)
+    run = pop.evaluate()
+    outside = run.outside_households_meur
+    # 602,900 residents (DREES, end of 2023) at about 1,945 € a month
+    assert outside["pensions_brutes_meur"] == pytest.approx(14_070.0, rel=0.01)
+    inside = np.sum(run.weights * run.household_arrays["pensions_brutes"]) / 1e6
+    assert run.aggregates_meur["pensions_brutes_meur"] == pytest.approx(
+        inside + outside["pensions_brutes_meur"]
+    )
+    assert run.aggregates_meur["pensions_brutes_meur"] == pytest.approx(
+        408_000.0, rel=1e-3
+    )
+    # A cut in pensions reaches them too
+    cut = pop.evaluate(make_pension_indexation_reform(-0.01))
+    lost = (
+        outside["revenu_disponible_meur"]
+        - cut.outside_households_meur["revenu_disponible_meur"]
+    )
+    assert 60.0 < lost < 141.0
+
+
+def test_disability_benefits_reach_as_many_people_as_published():
+    pop = SyntheticFrancePopulation(year=2025)
+    w = pop.weights[pop.pop.ind_to_hh]
+    # 1.41 million on average in 2025, 0.14 of them in institutions; 0.915 million pensions
+    assert np.sum(w[pop.pop.handicap_aah]) == pytest.approx(1.275e6, rel=0.06)
+    assert np.sum(w[pop.pop.pension_invalidite > 0]) == pytest.approx(0.915e6, rel=0.06)
+    # Not a target: 14.5 Md€ in 2025 (DREES)
+    assert pop.evaluate().aggregates_meur["aah_meur"] == pytest.approx(14_515, rel=0.10)

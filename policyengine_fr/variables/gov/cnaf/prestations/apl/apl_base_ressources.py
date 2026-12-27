@@ -13,7 +13,8 @@ class apl_base_ressources(Variable):
         "l'ARE nette de CSG déductible après abattement de 10 %, `pensions_imposables` "
         "communes aux pensions de retraite et pensions alimentaires perçues, "
         "`revenus_capital`, `revenus_fonciers_nets`), sous déduction des pensions "
-        "alimentaires versées et des `autres_deductions_ir`, bornée à zéro.\n\n"
+        "alimentaires versées, bornée à zéro ; les heures supplémentaires exonérées "
+        "d'impôt y sont comptées.\n\n"
         "Simplifications MVP (documentées dans `modelled_policies.yaml`) : retient "
         "les revenus annuels de l'année courante (N) sur les seuls conjoints/parents "
         "(`Famille.PARENT`) en lieu et place de la fenêtre glissante des douze "
@@ -39,7 +40,12 @@ class apl_base_ressources(Variable):
         annee = period.this_year
 
         salaires = famille.sum(
-            where(est_parent, individus("salaire_imposable", annee), 0)
+            where(
+                est_parent,
+                individus("salaire_imposable", annee)
+                + individus("heures_supplementaires_exonerees", annee),
+                0,
+            )
         )
         capital = famille.sum(where(est_parent, individus("revenus_capital", annee), 0))
 
@@ -48,9 +54,7 @@ class apl_base_ressources(Variable):
         nb_parents_foyer = max_(individus.foyer_fiscal.sum(est_parent), 1)
         pensions_foyer = individus.foyer_fiscal("pensions_imposables", annee)
         foncier_foyer = individus.foyer_fiscal("revenus_fonciers_nets", annee)
-        versees_foyer = individus.foyer_fiscal(
-            "pensions_alimentaires_versees", annee
-        ) + individus.foyer_fiscal("autres_deductions_ir", annee)
+        versees_foyer = individus.foyer_fiscal("pensions_alimentaires_versees", annee)
 
         pensions = famille.sum(where(est_parent, pensions_foyer / nb_parents_foyer, 0))
         foncier = famille.sum(where(est_parent, foncier_foyer / nb_parents_foyer, 0))

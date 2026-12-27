@@ -1,0 +1,14 @@
+description: Majoration de ce plafond pour un parent isolé ou un couple avec deux revenus.
+values:
+  2023-01-01: 8_892
+  2024-01-01: 9_363
+  2025-01-01: 9_812
+  2026-01-01: 9_989
+metadata:
+  unit: currency-EUR
+  label: Majoration pour isolement ou double activité
+  reference:
+    - title: Article R522-2 du Code de la sécurité sociale
+      href: https://www.legifrance.gouv.fr/codes/article_lc/LEGIARTI000046499019
+    - title: Instruction interministérielle n° DSS/2B/2025/177 du 18 décembre 2025 (plafonds 2026)
+      href: https://bulletins-officiels.social.gouv.fr/sites/textes-officiels/files/2025-12/SFHS2535630J_0.pdf

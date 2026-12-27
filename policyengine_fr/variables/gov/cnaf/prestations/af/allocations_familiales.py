@@ -17,11 +17,12 @@ class allocations_familiales(Variable):
         "avec le nombre d'enfants, avec application du complément dégressif "
         "(CSS art. D521-1, al. 3) lorsque le dépassement du plafond est "
         "inférieur à douze fois le montant mensuel modulé.\n\n"
-        "Simplifications MVP: les ressources prises en compte sont la somme des "
-        "salaires imposables et des pensions imposables (retraite + pensions "
+        "Simplifications MVP: les ressources prises en compte "
+        "(`ressources_prestations_familiales`) sont la somme des salaires, des revenus du "
+        "capital et fonciers et des pensions imposables (retraite + pensions "
         "alimentaires perçues après abattement de 10 %) de l'année courante (N) "
-        "de l'allocataire et de son conjoint (revenus des enfants exclus), moins "
-        "les `autres_deductions_ir` saisies, en "
+        "de l'allocataire et de son conjoint (revenus des enfants exclus), heures "
+        "supplémentaires exonérées comprises, en "
         "lieu et place de la base ressources N-2 réelle "
         "(revenu net catégoriel de l'année N-2, art. R532-3 CSS). Les deux "
         "coïncident pour un revenu stable mais divergent pour tout ménage dont "
@@ -66,32 +67,7 @@ class allocations_familiales(Variable):
         # Modulation selon les ressources annuelles de l'allocataire et de son
         # conjoint uniquement (CSS art. R532-3 / D553-1) : les revenus propres
         # des enfants à charge sont exclus de la base ressources.
-        individus = famille.members
-        est_parent = individus.has_role(Famille.PARENT)
-        salaires = famille.sum(
-            where(est_parent, individus("salaire_imposable", period.this_year), 0)
-        )
-        # `pensions_imposables` est calculé au niveau du foyer fiscal (abattement
-        # de 10 % plafonné par foyer) : il est réparti à parts égales entre les
-        # seuls parents *déclarants* de ce foyer, de sorte qu'un couple marié/pacsé
-        # compte la pension une fois, et que ni des enfants (déclarants par défaut
-        # quand aucun foyer n'est saisi) ni des grands-parents ne diluent ou
-        # n'ajoutent de part.
-        pensions_foyer = individus.foyer_fiscal("pensions_imposables", period.this_year)
-        parent_declarant = est_parent & individus.has_role(FoyerFiscal.DECLARANT)
-        nb_parents_declarants = max_(individus.foyer_fiscal.sum(parent_declarant), 1)
-        pensions = famille.sum(
-            where(parent_declarant, pensions_foyer / nb_parents_declarants, 0)
-        )
-        autres_deductions = famille.sum(
-            where(
-                parent_declarant,
-                individus.foyer_fiscal("autres_deductions_ir", period.this_year)
-                / nb_parents_declarants,
-                0,
-            )
-        )
-        ressources = max_(salaires + pensions - autres_deductions, 0)
+        ressources = famille("ressources_prestations_familiales", period.this_year)
         plafond_1 = (
             af.plafonds.tranche_1_base + af.plafonds.majoration_par_enfant * nb_enfants
         )

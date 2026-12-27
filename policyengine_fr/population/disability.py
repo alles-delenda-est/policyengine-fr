@@ -1,0 +1,101 @@
+"""Who receives the disability benefit (AAH) and who a disability pension.
+
+Numbers are published; the choice of people follows simple rules (docs/ASSUMPTIONS.md §4.12).
+"""
+
+from __future__ import annotations
+
+import numpy as np
+
+from .draws import choose, to_total
+
+SEED = 20261228
+
+# AAH recipients by age, June 2025 (Caf open data, `aah_s_sexe_age_1_nat`)
+AAH_FROM_AGE = (20, 25, 30, 35, 40, 45, 50, 55, 60, 65, 70)
+AAH_RECIPIENTS = np.array(
+    # fmt: off
+    [
+        84_000,
+        98_200,
+        104_500,
+        118_300,
+        138_100,
+        152_400,
+        201_800,
+        235_300,
+        147_400,
+        47_500,
+        40_200,
+    ]
+    # fmt: on
+)
+# All schemes, average of two year ends (DREES: 1.353, 1.398 and 1.432 million at the end of 2023,
+# 2024 and 2025)
+AAH_ALL_SCHEMES = {2024: 1_375_300.0, 2025: 1_414_700.0}
+# People in homes for disabled adults are outside the households simulated: 157,000 places taken
+# at the end of 2022 (DREES, ES-Handicap), some of them by day only
+AAH_IN_INSTITUTIONS = 140_000.0
+AAH_IN_COUPLES = 0.22  # Caf, June 2025 (`s_sitfam_d_nat`)
+AAH_AT_WORK = 0.17  # assumed
+AAH_MAX_PAY_EUR = 18_000.0  # assumed, declared pay a year
+AAH_MAX_PENSION_EUR = 12_000.0
+
+# Disability pensions: 915,000 people declared one in 2024 (DGFiP, 2042 form, boxes 1AZ to 1DZ).
+# Public schemes and insurers paid 11.9 Md€ in 2024 and 12.4 in 2025 (DREES, social protection
+# accounts, E11-12.1.21 and .22). Ages: assumed, around the mean of 53 (DREES, EIR 2020). At work:
+# the share of the first category, for people able to work (same source).
+INVALIDITY_PEOPLE = 915_000.0
+INVALIDITY_MEUR = {2024: 11_943.0, 2025: 12_397.0}
+INVALIDITY_FROM_AGE = (30, 40, 45, 50, 55, 60)
+INVALIDITY_AGE_SHARE = (0.06, 0.08, 0.14, 0.24, 0.33, 0.15)
+INVALIDITY_LAST_AGE = 61
+INVALIDITY_AT_WORK = 0.27
+INVALIDITY_MAX_PAY_EUR = 30_000.0  # assumed
+INVALIDITY_SPREAD = 0.55
+
+
+def draw_disability(
+    *,
+    year: int,
+    age: np.ndarray,
+    in_couple: np.ndarray,
+    pay: np.ndarray,
+    pension: np.ndarray,
+    on_benefit: np.ndarray,
+    w: np.ndarray,
+) -> tuple[np.ndarray, np.ndarray]:
+    """For each individual: meets the conditions of the AAH; gross disability pension (euros a
+    year). ``pay``: declared pay. ``on_benefit``: receives unemployment benefit."""
+    year = 2024 if year <= 2024 else 2025
+    rng = np.random.default_rng(SEED)
+    n = age.size
+    works = pay > 0.0
+
+    counts = AAH_RECIPIENTS * (
+        (AAH_ALL_SCHEMES[year] - AAH_IN_INSTITUTIONS) / AAH_RECIPIENTS.sum()
+    )
+    aah = np.zeros(n, dtype=bool)
+    band = np.searchsorted(AAH_FROM_AGE, age, side="right") - 1
+    may = ~on_benefit & (pension < AAH_MAX_PENSION_EUR)
+    for b, people in enumerate(counts):
+        for couple, c in ((True, AAH_IN_COUPLES), (False, 1.0 - AAH_IN_COUPLES)):
+            for at_work, a in ((True, AAH_AT_WORK), (False, 1.0 - AAH_AT_WORK)):
+                pool = may & (band == b) & (in_couple == couple) & (works == at_work)
+                pool &= pay < AAH_MAX_PAY_EUR
+                aah |= choose(rng.random(n), pool.astype(float), w, people * c * a)
+
+    invalid = np.zeros(n, dtype=bool)
+    band = np.searchsorted(INVALIDITY_FROM_AGE, age, side="right") - 1
+    may = ~aah & ~on_benefit & (pension == 0.0) & (age <= INVALIDITY_LAST_AGE)
+    for b, share in enumerate(INVALIDITY_AGE_SHARE):
+        people = INVALIDITY_PEOPLE * share
+        for at_work, a in (
+            (True, INVALIDITY_AT_WORK),
+            (False, 1.0 - INVALIDITY_AT_WORK),
+        ):
+            pool = may & (band == b) & (works == at_work)
+            pool &= pay < INVALIDITY_MAX_PAY_EUR
+            invalid |= choose(rng.random(n), pool.astype(float), w, people * a)
+    amount = np.where(invalid, np.exp(INVALIDITY_SPREAD * rng.standard_normal(n)), 0.0)
+    return aah, to_total(amount, w, INVALIDITY_MEUR[year])

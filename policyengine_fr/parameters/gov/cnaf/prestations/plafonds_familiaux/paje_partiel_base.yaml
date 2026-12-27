@@ -1,0 +1,14 @@
+description: Plafond annuel de ressources de l'allocation de base de la PAJE à taux partiel, pour un couple avec un seul revenu et sans enfant.
+values:
+  2023-01-01: 26_432
+  2024-01-01: 27_833
+  2025-01-01: 29_169
+  2026-01-01: 29_694
+metadata:
+  unit: currency-EUR
+  label: Plafond de la PAJE à taux partiel
+  reference:
+    - title: Article L531-2 du Code de la sécurité sociale
+      href: https://www.legifrance.gouv.fr/codes/article_lc/LEGIARTI000042685543
+    - title: Instruction interministérielle n° DSS/2B/2025/177 du 18 décembre 2025 (plafonds 2026)
+      href: https://bulletins-officiels.social.gouv.fr/sites/textes-officiels/files/2025-12/SFHS2535630J_0.pdf

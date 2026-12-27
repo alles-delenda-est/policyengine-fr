@@ -14,7 +14,7 @@
       "hard_targets": {
         "menages_total": {"target": 31700000.0, "unit": "count", "tolerance": 0.005},
         "salaires_declares_meur": {"target": 985000.0, "unit": "MEUR", "tolerance": 0.01},
-        "pensions_brutes_meur": {"target": 382500.0, "unit": "MEUR", "tolerance": 0.015},
+        "pensions_brutes_meur": {"target": 395000.0, "unit": "MEUR", "tolerance": 0.015},
         "ir_brut_avant_credits_meur": {"target": 98800.0, "unit": "MEUR", "tolerance": 0.01},
         "cehr_meur": {"target": 1890.0, "unit": "MEUR", "tolerance": 0.05},
         "pfu_ir_meur": {"target": 10240.0, "unit": "MEUR", "tolerance": 0.02},
@@ -38,15 +38,20 @@
       },
       "audit_benchmarks": {
         "ir_tmi_shares_meur": {"11": 12400.0, "30": 47700.0, "41": 17400.0, "45": 12200.0},
-        "aspa_meur": 3500.0,
-        "apl_meur": 16000.0,
-        "rsa_meur": 12000.0,
-        "prime_activite_meur": 10000.0,
-        "allocations_familiales_meur": 14000.0,
+        "aspa_meur": 4588.0,
+        "apl_meur": 15960.0,
+        "rsa_meur": 11984.0,
+        "prime_activite_meur": 10557.0,
+        "allocations_familiales_meur": 13733.0,
         "taxe_fonciere_meur": 31000.0,
         "thrs_meur": 3000.0,
         "csg_retraite_meur": 24800.0,
-        "allocation_soutien_familial_meur": 3300.0
+        "complement_familial_meur": 2524.0,
+        "paje_base_meur": 3016.0,
+        "allocation_rentree_scolaire_meur": 2190.0,
+        "aah_meur": 13797.0,
+        "pensions_invalidite_meur": 11943.0,
+        "allocation_soutien_familial_meur": 3253.0
       },
       "poverty_by_group": {
         "personne_seule_moins_65": 0.202,
@@ -62,7 +67,7 @@
       "hard_targets": {
         "menages_total": {"target": 31700000.0, "unit": "count", "tolerance": 0.005},
         "salaires_declares_meur": {"target": 1015000.0, "unit": "MEUR", "tolerance": 0.01},
-        "pensions_brutes_meur": {"target": 390000.0, "unit": "MEUR", "tolerance": 0.015},
+        "pensions_brutes_meur": {"target": 408000.0, "unit": "MEUR", "tolerance": 0.015},
         "ir_brut_avant_credits_meur": {"target": 101700.0, "unit": "MEUR", "tolerance": 0.01},
         "cehr_meur": {"target": 1320.0, "unit": "MEUR", "tolerance": 0.05},
         "pfu_ir_meur": {"target": 8430.0, "unit": "MEUR", "tolerance": 0.02},
@@ -86,15 +91,20 @@
       },
       "audit_benchmarks": {
         "ir_tmi_shares_meur": {"11": 12700.0, "30": 48900.0, "41": 17800.0, "45": 12500.0},
-        "aspa_meur": 3500.0,
-        "apl_meur": 16000.0,
-        "rsa_meur": 12000.0,
-        "prime_activite_meur": 10000.0,
-        "allocations_familiales_meur": 14000.0,
+        "aspa_meur": 4926.0,
+        "apl_meur": 16444.0,
+        "rsa_meur": 12259.0,
+        "prime_activite_meur": 10634.0,
+        "allocations_familiales_meur": 13839.0,
         "taxe_fonciere_meur": 31000.0,
         "thrs_meur": 3000.0,
         "csg_retraite_meur": 25440.0,
-        "allocation_soutien_familial_meur": 3300.0
+        "complement_familial_meur": 2579.0,
+        "paje_base_meur": 2913.0,
+        "allocation_rentree_scolaire_meur": 2202.0,
+        "aah_meur": 14515.0,
+        "pensions_invalidite_meur": 12397.0,
+        "allocation_soutien_familial_meur": 3418.0
       },
       "poverty_by_group": {
         "personne_seule_moins_65": 0.202,

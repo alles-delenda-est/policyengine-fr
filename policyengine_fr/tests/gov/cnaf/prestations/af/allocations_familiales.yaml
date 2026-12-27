@@ -366,12 +366,12 @@
     # la pension doit rester attribuée aux seuls parents -> même demi-taux que le cas contrôle
     allocations_familiales: 74.6304
 
-- name: Couple, frais réels et rémunérations exonérées saisis — ressources sous le premier plafond (taux plein)
+- name: Couple, frais réels — ressources sous le premier plafond
   absolute_error_margin: 0.01
   period: 2024-01
   input:
     individus:
-      parent_1: {salaire_declare: 100_000}
+      parent_1: {salaire_declare: 100_000, frais_reels: 30_000}
       parent_2: {}
       enfant_1: {age: 8}
       enfant_2: {age: 10}
@@ -379,11 +379,32 @@
       foyer_1:
         declarants: [parent_1, parent_2]
         personnes_a_charge: [enfant_1, enfant_2]
-        autres_deductions_ir: 20_000
     familles:
       famille_1:
         parents: [parent_1, parent_2]
         enfants: [enfant_1, enfant_2]
   output:
-    # sans déduction : tranche 2 (71,35) ; 100 000 - 10 000 - 20 000 = 70 000 < 74 966
+    # sans frais réels : 90 000, tranche 2 (71,35) ; avec : 70 000 < 74 966
     allocations_familiales: 142.6976
+
+- name: Couple, heures supplémentaires exonérées d'impôt — comptées dans les ressources
+  absolute_error_margin: 0.01
+  period: 2024-01
+  input:
+    individus:
+      parent_1: {salaire_declare: 84_000, heures_supplementaires: 7_500}
+      parent_2: {}
+      enfant_1: {age: 8}
+      enfant_2: {age: 10}
+    foyers_fiscaux:
+      foyer_1:
+        declarants: [parent_1, parent_2]
+        personnes_a_charge: [enfant_1, enfant_2]
+    familles:
+      famille_1:
+        parents: [parent_1, parent_2]
+        enfants: [enfant_1, enfant_2]
+  output:
+    # (84 000 − 7 500) × 0,9 + 7 500 = 76 350 > 74 966 : moitié ; sans les heures
+    # supplémentaires, 68 850 donnerait le taux plein
+    allocations_familiales: 71.3488

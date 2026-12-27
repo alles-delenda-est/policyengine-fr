@@ -15,7 +15,7 @@ class crds_retraite(Variable):
     reference = "https://www.service-public.fr/particuliers/vosdroits/F2971"
 
     def formula(individu, period, parameters):
-        pension = individu("pension_retraite", period)
+        pension = individu("pensions_brutes", period)
         taux_csg = individu.foyer_fiscal("taux_csg_pension", period)
         taux_crds = parameters(period).gov.urssaf.crds.activite.taux
         # CRDS due sauf exonération totale de CSG (taux zéro).

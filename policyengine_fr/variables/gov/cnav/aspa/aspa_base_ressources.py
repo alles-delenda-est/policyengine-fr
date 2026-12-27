@@ -6,7 +6,7 @@ def compute_aspa_base_ressources(
     period,
     parameters,
     *,
-    pension_var: str = "pension_retraite",
+    pension_var: str = "pensions_brutes",
 ):
     """Shared ASPA resource base (CSS art. R815-22 & R815-29) on parents only.
 
@@ -71,6 +71,9 @@ def compute_aspa_base_ressources(
         / 12
     )
 
+    # Someone on AAH after retirement age does not also receive the ASPA
+    aah = famille.sum(where(est_parent, individus("aah", period), 0))
+
     foncier_foyer = individus.foyer_fiscal("revenus_fonciers_nets", period.this_year)
     versees_foyer = individus.foyer_fiscal(
         "pensions_alimentaires_versees", period.this_year
@@ -87,6 +90,7 @@ def compute_aspa_base_ressources(
         + chomage
         + pensions_alim
         + capital
+        + aah
         + foncier
         - versees,
         0,

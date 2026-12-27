@@ -1,0 +1,9 @@
+description: Majoration de ces plafonds à partir du troisième enfant, en part du plafond de base.
+values:
+  2010-01-01: 0.3
+metadata:
+  unit: /1
+  label: Majoration par enfant, troisième et suivants
+  reference:
+    - title: Article R522-2 du Code de la sécurité sociale
+      href: https://www.legifrance.gouv.fr/codes/article_lc/LEGIARTI000046499019

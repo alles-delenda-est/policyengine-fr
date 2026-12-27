@@ -1,0 +1,40 @@
+# Le RSA et la prime d'activité suivent les revenus du mois, pas ceux de l'année
+- name: Six mois de travail — salaire en janvier, allocation chômage en juillet
+  absolute_error_margin: 0.01
+  period: 2024-01
+  input:
+    individus:
+      a1: {age: 40, salaire_net: {2024: 9_000}, allocation_chomage_nette: {2024: 1_200}, mois_travailles: {2024: 6}}
+    familles:
+      f: {parents: [a1]}
+  output:
+    salaire_net_mensuel: 1_500
+    allocation_chomage_nette_mensuelle: 0
+    rsa: 0
+
+- name: Six mois de travail — RSA différentiel en juillet
+  absolute_error_margin: 0.01
+  period: 2024-07
+  input:
+    individus:
+      a1: {age: 40, salaire_net: {2024: 9_000}, allocation_chomage_nette: {2024: 1_200}, mois_travailles: {2024: 6}}
+    familles:
+      f: {parents: [a1]}
+  output:
+    salaire_net_mensuel: 0
+    allocation_chomage_nette_mensuelle: 200
+    # 635,71 − 76,2852 − 200
+    rsa: 359.4248
+    prime_activite: 0
+
+- name: Sans précision — salaire et allocation étalés sur douze mois
+  absolute_error_margin: 0.01
+  period: 2024-07
+  input:
+    individus:
+      a1: {age: 40, salaire_net: {2024: 9_000}, allocation_chomage_nette: {2024: 1_200}}
+    familles:
+      f: {parents: [a1]}
+  output:
+    salaire_net_mensuel: 750
+    allocation_chomage_nette_mensuelle: 100

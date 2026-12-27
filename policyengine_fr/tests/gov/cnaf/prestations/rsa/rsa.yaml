@@ -108,7 +108,8 @@
     familles:
       famille_1: {parents: [adulte_1], enfants: [enfant_1]}
   output:
-    rsa: 794.37099
+    # 794,37 − 185,73 de PAJE (enfant de 2 ans, 445,93 × 0,4165)
+    rsa: 608.6411
 
 - name: Retraité avec pension de retraite de 24 000 €/an — RSA nul (pension incluse dans les ressources)
   absolute_error_margin: 0.01
@@ -136,8 +137,9 @@
     familles:
       famille_1: {parents: [adulte_1, adulte_2], enfants: [enfant_1, enfant_2, enfant_3]}
   output:
-    # forfaitaire 1 519,375 − FL 180,50175 − AF base (445,93 × 0,73 = 325,5289) = 1 013,34435
-    rsa: 1013.34435
+    # forfaitaire 1 519,375 − FL 180,50175 − AF base (445,93 × 0,73 = 325,5289)
+    # − complément familial non majoré (185,7298) = 827,6145
+    rsa: 827.6145
 
 - name: Demandeur de 24 ans sans enfant — non éligible (< 25 ans, CASF L262-4)
   absolute_error_margin: 0.01

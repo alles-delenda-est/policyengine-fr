@@ -16,7 +16,7 @@ class rsa(Variable):
         "plus, ou présence d'au moins un enfant à charge (< 25 ans). Non "
         "modélisés : RSA jeune actif (18-24 ans sans enfant), conditions de "
         "résidence et de titre de séjour, exclusion des étudiants, moyenne "
-        "trimestrielle des ressources. Métropole uniquement."
+        "des ressources sur trois mois (celles du mois sont retenues). Métropole uniquement."
     )
     definition_period = MONTH
     reference = "https://www.legifrance.gouv.fr/codes/article_lc/LEGIARTI000038833721"

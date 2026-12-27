@@ -87,7 +87,7 @@
   "single_parent_25k_1child": {
     "revenu_net_imposable": 18452.03,
     "impot_revenu": 0.0,
-    "revenu_disponible": 26191.21,
+    "revenu_disponible": 26609.7,
     "cotisations_salariales": 2827.5,
     "salaire_declare": 20502.25,
     "salaire_net": 19789.94,
@@ -99,12 +99,12 @@
     "allocations_familiales": 0.0,
     "allocation_soutien_familial": 2336.09,
     "rsa": 0.0,
-    "prime_activite": 4065.18
+    "prime_activite": 4065.19
   },
   "single_parent_18k_2children": {
     "revenu_net_imposable": 13285.46,
     "impot_revenu": 0.0,
-    "revenu_disponible": 26006.12,
+    "revenu_disponible": 26424.61,
     "cotisations_salariales": 2035.8,
     "salaire_declare": 14761.62,
     "salaire_net": 14248.75,
@@ -189,7 +189,7 @@
   "couple_40k_4children": {
     "revenu_net_imposable": 29523.24,
     "impot_revenu": 0.0,
-    "revenu_disponible": 41585.75,
+    "revenu_disponible": 42904.22,
     "cotisations_salariales": 4524.0,
     "salaire_declare": 32803.6,
     "salaire_net": 31663.9,
@@ -201,7 +201,7 @@
     "allocations_familiales": 7196.48,
     "allocation_soutien_familial": 0.0,
     "rsa": 0.0,
-    "prime_activite": 2725.38
+    "prime_activite": 421.26
   },
   "dualearner_75k_2children": {
     "revenu_net_imposable": 55356.07,

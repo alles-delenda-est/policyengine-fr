@@ -192,9 +192,17 @@ FOYER_VARS = (
     "ifi",
 )
 
-FAMILLE_MONTH_SUM_VARS = (
+PRESTATIONS_FAMILIALES = (
     "allocations_familiales",
     "allocation_soutien_familial",
+    "complement_familial",
+    "paje_base",
+    "allocation_rentree_scolaire",
+)
+
+FAMILLE_MONTH_SUM_VARS = (
+    *PRESTATIONS_FAMILIALES,
+    "aspa",
     "rsa",
     "prime_activite",
     "apl",
@@ -481,8 +489,8 @@ def _extract_metrics(
     pensions_alim_versees = float(pat["pensions_alimentaires_versees"][year])
 
     prestations_totales = round(
-        fam_vals["allocations_familiales"]
-        + fam_vals["allocation_soutien_familial"]
+        sum(fam_vals[v] for v in PRESTATIONS_FAMILIALES)
+        + fam_vals["aspa"]
         + fam_vals["rsa"]
         + fam_vals["prime_activite"],
         2,
@@ -633,10 +641,9 @@ def simulate_earnings_curve(
     rd_b = np.asarray(sim_b.calculate("revenu_disponible", year), dtype=float)
     rsa_b = np.asarray(sim_b.calculate_add("rsa", year), dtype=float)
     ppa_b = np.asarray(sim_b.calculate_add("prime_activite", year), dtype=float)
-    af_b = np.asarray(
-        sim_b.calculate_add("allocations_familiales", year), dtype=float
-    ) + np.asarray(
-        sim_b.calculate_add("allocation_soutien_familial", year), dtype=float
+    af_b = sum(
+        np.asarray(sim_b.calculate_add(v, year), dtype=float)
+        for v in PRESTATIONS_FAMILIALES
     )
     ir_b = np.asarray(sim_b.calculate("impot_revenu", year), dtype=float)
 

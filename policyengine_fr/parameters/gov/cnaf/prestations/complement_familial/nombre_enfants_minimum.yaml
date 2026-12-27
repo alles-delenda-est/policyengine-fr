@@ -1,0 +1,9 @@
+description: Nombre d'enfants ouvrant droit au complément familial.
+values:
+  1986-07-01: 3
+metadata:
+  unit: child
+  label: Nombre minimum d'enfants
+  reference:
+    - title: Article R522-1 du Code de la sécurité sociale
+      href: https://www.legifrance.gouv.fr/codes/article_lc/LEGIARTI000006750615

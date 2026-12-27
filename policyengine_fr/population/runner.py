@@ -19,12 +19,14 @@ from policyengine_fr import CountryTaxBenefitSystem
 
 from .calibration import CalibrationResult, rake_weights
 from .census import (
+    RFR_TWO_YEARS_EARLIER,
     HOUSEHOLD_TYPES,
     PopulationArrays,
     build_population_arrays,
     weighted_rank,
 )
 from .consumption import ConsumptionResult, evaluate_consumption_and_vat
+from .institutions import build_residents
 
 _DATA_DIR = Path(__file__).resolve().parent.parent / "data"
 
@@ -55,6 +57,8 @@ class MicroSimRun:
     pareto_tail: list[dict[str, Any]]
     inequality: dict[str, float]
     wedges_meur: dict[str, Any]
+    # Part of ``aggregates_meur`` that belongs to people in care homes and the like
+    outside_households_meur: dict[str, float]
     consumption: ConsumptionResult
 
 
@@ -164,6 +168,9 @@ RAKED_TAX_UNITS = (
 )
 
 
+_AMOUNT_NAMES = {"impot_revenu": "ir_brut_avant_credits_meur"}
+
+
 class SyntheticFrancePopulation:
     """Simulated households of France, with weights adjusted to published totals."""
 
@@ -173,13 +180,22 @@ class SyntheticFrancePopulation:
         self.year_targets = self.targets_doc["years"][str(self.year)]
         self.hard_targets = self.year_targets["hard_targets"]
         goal = {k: float(v["target"]) for k, v in self.hard_targets.items()}
+        parameters = _fresh_base_system().parameters(f"{self.year}-01-01")
+        allowance = parameters.gov.dgfip.ir.abattement_salaires
+        self.residents = build_residents(self.year)
         self.pop: PopulationArrays = build_population_arrays(
             year=self.year,
             menages_total=goal["menages_total"],
             declared_wages_meur=goal["salaires_declares_meur"],
-            pensions_meur=goal["pensions_brutes_meur"],
+            pensions_meur=goal["pensions_brutes_meur"]
+            - float(np.sum(self.residents.weight * self.residents.pension)) / 1e6,
             unemployment_benefits_meur=goal["are_brute_meur"],
             land_meur=goal["sol_menages_meur"],
+            work_expense_allowance=(
+                float(allowance.taux),
+                float(allowance.plancher),
+                float(allowance.plafond),
+            ),
         )
         self._calibration: CalibrationResult | None = None
         self._weights: np.ndarray | None = None
@@ -209,8 +225,11 @@ class SyntheticFrancePopulation:
 
         sim.set_input("salaire_brut", y_str, pop.salaire_brut)
         sim.set_input("pension_retraite", y_str, pop.pension_retraite)
+        sim.set_input("pension_invalidite", y_str, pop.pension_invalidite)
+        sim.set_input("handicap_aah", y_str, pop.handicap_aah)
         sim.set_input("allocation_chomage_brute", y_str, pop.allocation_chomage_brute)
         sim.set_input("mois_chomage", y_str, pop.mois_chomage)
+        sim.set_input("mois_travailles", y_str, pop.mois_travailles)
         sim.set_input("cadre", y_str, pop.cadre)
         sim.set_input("revenus_capital", y_str, pop.revenus_capital)
         sim.set_input(
@@ -220,7 +239,15 @@ class SyntheticFrancePopulation:
             "pensions_alimentaires_percues", y_str, pop.pensions_alimentaires_percues
         )
 
-        for name in ("parent_isole", "autres_deductions_ir", "rapport_rfr_n_2"):
+        for name in (
+            "heures_supplementaires",
+            "remunerations_exonerees_ir",
+            "frais_reels",
+            "versements_epargne_retraite",
+            "pensions_alimentaires_versees",
+            "parent_isole",
+            "rapport_rfr_n_2",
+        ):
             sim.set_input(name, y_str, getattr(pop, name))
         sim.set_input("revenus_fonciers_bruts", y_str, pop.revenus_fonciers_bruts)
         sim.set_input("regime_micro_foncier", y_str, pop.regime_micro_foncier)
@@ -362,9 +389,18 @@ class SyntheticFrancePopulation:
             "csg_chomage": _aggregate_to_hh(csg_are_ind, pop.ind_to_hh, n_hh),
             "allocations_familiales": by_family("allocations_familiales"),
             "allocation_soutien_familial": by_family("allocation_soutien_familial"),
+            "complement_familial": by_family("complement_familial"),
+            "paje_base": by_family("paje_base"),
+            "allocation_rentree_scolaire": by_family("allocation_rentree_scolaire"),
             "rsa": by_family("rsa"),
             "prime_activite": by_family("prime_activite"),
             "aspa": by_family("aspa"),
+            "aah": _aggregate_to_hh(
+                sim.calculate_add("aah", y_str), pop.ind_to_hh, n_hh
+            ),
+            "pensions_invalidite": _aggregate_to_hh(
+                pop.pension_invalidite, pop.ind_to_hh, n_hh
+            ),
             "apl": by_family("apl"),
             "taxe_fonciere": tf_hh,
             "thrs": thrs_hh,
@@ -373,12 +409,59 @@ class SyntheticFrancePopulation:
             "sol_menages": np.asarray(pop.valeur_terrain_imposable, dtype=np.float64),
         }
 
+    def _residents_vectors(self, tbs: TaxBenefitSystem) -> dict[str, np.ndarray]:
+        """The law applied to people outside ordinary households, each on their own."""
+        r = self.residents
+        n = r.weight.size
+        sb = SimulationBuilder()
+        sb.create_entities(tbs)
+        ids = np.arange(n, dtype=np.int32)
+        sb.declare_person_entity("individu", ids)
+        for entity, role in (
+            ("foyer_fiscal", "declarant"),
+            ("famille", "parent"),
+            ("menage", "personne_de_reference"),
+        ):
+            sb.declare_entity(entity, ids)
+            sb.join_with_persons(sb.populations[entity], ids, np.repeat(role, n))
+        sim = sb.build(tbs)
+        y = str(self.year)
+        for m in range(1, 13):
+            month = f"{self.year}-{m:02d}"
+            sim.set_input("age", month, r.age)
+            sim.set_input("recours_aspa", month, r.claims_aspa)
+            # The home feeds and houses them: no RSA on top of what is left of the AAH
+            sim.set_input("recours_rsa", month, np.zeros(n, dtype=bool))
+        sim.set_input("pension_retraite", y, r.pension.astype(np.float32))
+        # As for other pensioners, CSG on pensions follows income two years earlier
+        earlier = RFR_TWO_YEARS_EARLIER[2024 if self.year <= 2024 else 2025]
+        sim.set_input("rapport_rfr_n_2", y, np.where(r.pension > 0.0, earlier, 1.0))
+        sim.set_input("handicap_aah", y, r.disabled)
+        sim.set_input("en_etablissement_60_jours", y, r.reduced_benefit)
+
+        def yearly(name: str) -> np.ndarray:
+            return np.asarray(sim.calculate_add(name, y), dtype=np.float64)
+
+        return {
+            "revenu_disponible": yearly("revenu_disponible"),
+            "pensions_brutes": r.pension,
+            "impot_revenu": yearly("impot_revenu"),
+            "cehr": yearly("cehr"),
+            "csg_retraite": yearly("csg_retraite"),
+            "aspa": yearly("aspa"),
+            "aah": yearly("aah"),
+        }
+
     def _held_counts(self) -> list[np.ndarray]:
-        """Counts taken from the census tables, which the weights must not change."""
+        """What the weights must not change: counts from the census tables, and amounts already
+        set on published totals (M€)."""
         pop = self.pop
 
         def people(mask: np.ndarray) -> np.ndarray:
             return _aggregate_to_hh(mask, pop.ind_to_hh, pop.n_households)
+
+        def amount(values: np.ndarray, to_hh: np.ndarray) -> np.ndarray:
+            return _aggregate_to_hh(values, to_hh, pop.n_households) / 1e6
 
         # One type is left out: it follows from the others and the number of households.
         types = [pop.household_type == t for t in range(1, len(HOUSEHOLD_TYPES))]
@@ -390,7 +473,14 @@ class SyntheticFrancePopulation:
             people(pop.is_retired),
             people(pop.salaire_brut > 0.0),
             people(pop.allocation_chomage_brute > 0.0),
+            people(pop.handicap_aah),
+            people(pop.pension_invalidite > 0.0),
             pop.is_owner.astype(np.float64),
+            amount(pop.pension_invalidite, pop.ind_to_hh),
+            amount(pop.heures_supplementaires, pop.ind_to_hh),
+            amount(pop.frais_reels, pop.ind_to_hh),
+            amount(pop.versements_epargne_retraite, pop.ff_to_hh),
+            amount(pop.pensions_alimentaires_versees, pop.ff_to_hh),
         ]
 
     def _calibrate(self) -> None:
@@ -411,8 +501,15 @@ class SyntheticFrancePopulation:
         median = _weighted_quantile(standard, w0, 0.5)
         sizes = np.diff([*INCOME_GROUP_EDGES, 1.0]) * w0.sum()
 
+        residents = self._residents_vectors(tbs)
+        elsewhere = {
+            RAKED_AMOUNTS[k]: float(np.sum(self.residents.weight * v)) / 1e6
+            for k, v in residents.items()
+            if k in RAKED_AMOUNTS
+        }
+
         def goal(name: str) -> float:
-            return float(self.hard_targets[name]["target"])
+            return float(self.hard_targets[name]["target"]) - elsewhere.get(name, 0.0)
 
         cols = [(group == g).astype(np.float64) for g in range(n_groups)]
         targets = [float(x) for x in sizes]
@@ -554,13 +651,35 @@ class SyntheticFrancePopulation:
             "allocation_soutien_familial_meur": _sum_meur(
                 vecs["allocation_soutien_familial"]
             ),
+            **{
+                f"{name}_meur": _sum_meur(vecs[name])
+                for name in (
+                    "complement_familial",
+                    "paje_base",
+                    "allocation_rentree_scolaire",
+                )
+            },
             "rsa_meur": _sum_meur(vecs["rsa"]),
             "prime_activite_meur": _sum_meur(vecs["prime_activite"]),
             "aspa_meur": _sum_meur(vecs["aspa"]),
+            "aah_meur": _sum_meur(vecs["aah"]),
+            "pensions_invalidite_meur": _sum_meur(vecs["pensions_invalidite"]),
             "apl_meur": _sum_meur(vecs["apl"]),
             "conso_menages_meur": conso.consumption_meur,
             "tva_menages_meur": conso.vat_households_meur,
         }
+        # People in care homes and the like: part of national totals, not of any household figure
+        outside = {
+            _AMOUNT_NAMES.get(k, f"{k}_meur"): math.fsum(
+                (self.residents.weight * v).tolist()
+            )
+            / 1e6
+            for k, v in self._residents_vectors(tbs).items()
+        }
+        for name, amount in outside.items():
+            aggs[name] += amount
+        aggs["csg_totale_modeled_meur"] += outside["csg_retraite_meur"]
+
         counts = {
             "menages_total": math.fsum(w.tolist()),
             "foyers_fiscaux_total": math.fsum((w * vecs["foyers_fiscaux"]).tolist()),
@@ -630,13 +749,15 @@ class SyntheticFrancePopulation:
             pareto_tail=pareto_tail,
             inequality=ineq,
             wedges_meur=wedges,
+            outside_households_meur=outside,
             consumption=conso,
         )
 
     def insee_measures(self, run: MicroSimRun) -> dict[str, Any]:
         """Inequality as Insee publishes it: living standards before property taxes, students
-        living alone left out. ``MicroSimRun.inequality`` counts property taxes, so that reforms
-        of them show."""
+        living alone left out, and without the pay that is not on tax returns (placed
+        profit-sharing and the like), since Insee starts from tax returns.
+        ``MicroSimRun.inequality`` counts property taxes, so that reforms of them show."""
         pop, arrays = self.pop, run.household_arrays
         property_taxes = (
             arrays["taxe_fonciere"]
@@ -645,7 +766,10 @@ class SyntheticFrancePopulation:
             + arrays["taxe_valeur_sol"]
             + arrays["ifi"]
         )
-        standard = arrays["ndv_uc"] + property_taxes / pop.uc
+        unseen = _aggregate_to_hh(
+            pop.remunerations_exonerees_ir, pop.ind_to_hh, pop.n_households
+        )
+        standard = arrays["ndv_uc"] + (property_taxes - unseen) / pop.uc
         w = run.weights * ~pop.is_student
         out: dict[str, Any] = _compute_inequality_metrics(standard, w, pop.persons)
         poor = standard < out["poverty_line_60pct_eur"]

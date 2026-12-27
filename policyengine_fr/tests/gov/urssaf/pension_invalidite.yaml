@@ -1,0 +1,15 @@
+- name: Pension d'invalidité — imposée et soumise à la CSG comme une retraite
+  absolute_error_margin: 0.01
+  period: 2024
+  input:
+    individus:
+      d1: {age: 50, pension_invalidite: 12_000, pension_retraite: 8_000}
+    foyers_fiscaux:
+      f: {declarants: [d1]}
+  output:
+    pensions_brutes: 20_000
+    # RFR 18 000 : taux médian, 6,6 % dont 4,2 % déductibles
+    csg_retraite: 1_320
+    pension_retraite_declaree: 19_160
+    # 19 160 × 0,9
+    revenu_net_imposable: 17_244
