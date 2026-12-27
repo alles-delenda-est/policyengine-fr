@@ -155,3 +155,19 @@
         enfants: [enfant_1, enfant_2]
   output:
     allocation_soutien_familial: 0
+
+- name: Parent isolé sans droit ouvert ou sans demande (`recours_asf` faux) — aucune ASF
+  absolute_error_margin: 0.01
+  period: 2024-01
+  input:
+    individus:
+      parent_1: {}
+      enfant_1: {age: 4}
+      enfant_2: {age: 9}
+    familles:
+      famille_1:
+        parents: [parent_1]
+        enfants: [enfant_1, enfant_2]
+        recours_asf: false
+  output:
+    allocation_soutien_familial: 0

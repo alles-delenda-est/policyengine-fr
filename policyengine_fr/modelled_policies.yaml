@@ -113,7 +113,9 @@ core:
       `nb_parents == 1`, et le complément différentiel (`max(asf_pleine - pension/12, 0)`)
       est calculé globalement au niveau de la famille plutôt qu'enfant par enfant.
       Taux majoré (orphelin des deux parents), parent défaillant au sein d'un
-      couple et recouvrement CAF↔débiteur non modélisés.
+      couple et recouvrement CAF↔débiteur non modélisés. La participation de l'autre
+      parent est une donnée (`recours_asf`, vraie par défaut) ; dans la population de
+      ménages, elle est calée sur le nombre de familles payées par la Caf.
     - >-
       Prestations sociales versées brutes de CRDS et mois des 14 ans AF : les AF,
       l'ASF et la prime d'activité sont versées brutes sans retenue de la CRDS

@@ -58,4 +58,4 @@ class allocation_soutien_familial(Variable):
             / 12
         )
         montant = max_(asf_pleine - pension_mensuelle, 0)
-        return where(parent_unique, montant, 0)
+        return where(parent_unique & famille("recours_asf", period), montant, 0)

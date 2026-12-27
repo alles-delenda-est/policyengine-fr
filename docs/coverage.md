@@ -202,7 +202,8 @@ enumerated below and mirrored 1-for-1 under `simplifications:` in
    is inferred solely from `nb_parents == 1`, and the differential offset
    (`max(asf_pleine - pension/12, 0)`) is netted at the family level rather than
    child by child. Orphan *taux majoré*, defaulting parent within a couple, and
-   CAF↔debtor recovery are not modelled.
+   CAF↔debtor recovery are not modelled. The other parent's contribution is an input (`recours_asf`,
+   true by default); in the household population it is set on the number of families paid by Caf.
 10. **Family and solidarity benefits are paid gross of 0,5 % CRDS, and AF age-14
     majoration starts on the birthday period.** AF, ASF, and Prime d'activité are
     credited gross in `revenu_disponible`, and the AF age-14 supplement starts on

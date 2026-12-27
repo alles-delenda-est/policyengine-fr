@@ -368,7 +368,7 @@ to about half a billion.
 
 **Data.** Insee's targets are those of Insee Première n° 2117 (2024).
 
-**Superseded in part.** The figures of this section are those of 26 December 2026. Sections 4.12 to 4.16
+**Superseded in part.** The figures of this section are those of 26 December 2026. Sections 4.12 to 4.17
 replace the population file, the benefits, the deductions and the pension total.
 
 ### 4.12 Benefits, and who has no work
@@ -513,6 +513,8 @@ These were the results before §4.16.
 
 ### 4.16 RSA and prime d'activité: families paid, not take-up rates
 
+**The shares and results of this section were revised with the new household file: §4.17.**
+
 Added on 27 December 2026. With DREES's take-up rates both amounts were about half the official ones. The
 two causes differ:
 
@@ -586,6 +588,85 @@ lost to behaviour goes from 45 to 46 % for income tax +10 % and from 19 to 20 % 
 
 **Still missing:** about 2.4 Md€ of RSA in described households, for single parents above all; the prime d'activité's
 monthly changes of pay; people hosted by relatives (about 17 % of recipients of a minimum income, DREES).
+
+### 4.17 Families: work, child support, and poverty by number of children
+
+Added on 27 December 2026. Poverty hardly depended on the number of children. In France it rises
+steeply. Two corrections, neither fitted to poverty:
+
+1. **A new household file** (`france-2040-sim`, commit `8a4782c`, `docs/HOUSEHOLD_POPULATION.md` there): jobs of parents by number
+   and age of children, pay gap between mothers and fathers, diploma, sizes of families with a child under 18,
+   owners and social tenants by type of household, all from Insee; capital income at 68 Md€.
+2. **Child support.** Every single parent used to receive either child support or the family support allowance (ASF).
+
+| Single parents | Before | Now | Published |
+|---|---|---|---|
+| Paid the ASF, thousands | 1,150 | 931 (set) | 931 (Caf, June 2025) |
+| ASF, Md€ a year | 4.0 | 3.3 | 3.3 (271 M€ in June 2025, Caf) |
+| Receive alimony | 1 in 2 | 1 in 5 (set) | 1 in 5 (Insee, Occitanie 2015 and Bourgogne-Franche-Comté 2018) |
+| Neither, with a child under 18, thousands | none | about 500 | not published |
+
+- Alimony received: 1.19 million people and 5.2 Md€ (tax returns, boxes 1AO and 1BO, 2024 income). Half goes to single
+  parents, 30 % to couples with children, the rest to others, with amounts by type: Insee, for one region. *Assumed* to hold for the country.
+- New input `recours_asf` (true by default): shared custody without support, agreements, nothing asked for.
+- *Assumed:* the ASF and alimony do not depend on income. In reality 13 % of families paid the ASF receive a little
+  support as well (Cnaf, 2023); here none do.
+
+**Never fitted: poverty by number of children**
+
+| % | Before | Now | Four draws | Insee, 2021 |
+|---|---|---|---|---|
+| Single parent, 1 child | 29.0 | 22.1 | 19.9 to 23.2 | 22.7 |
+| 2 children or more | 20.1 | 30.9 | 27.4 to 31.3 | 38.6 |
+| Couple, 1 child | 12.1 | 9.2 | 9.2 to 10.0 | 7.6 |
+| 2 children | 13.4 | 12.5 | 10.4 to 12.5 | 9.0 |
+| 3 children or more | 9.5 | 18.0 | 18.0 to 19.5 | 25.5 |
+
+| | Before | Now | Four draws | Insee, 2024 |
+|---|---|---|---|---|
+| Poverty rate | 14.2 % | 15.0 % | 14.4 to 15.2 % | 15.4 % |
+| People under 18 | 15.7 % | 18.5 % | 17.2 to 18.8 % | 22.4 % |
+| All single-parent families, parent under 65 | 24.4 % | 26.7 % | 25.1 to 26.7 % | 34.0 % |
+| Living alone, under 65 | 27.2 % | 28.2 % | 27.5 to 29.6 % | 20.2 % |
+| Retired | 8.8 % | 8.8 % | 7.9 to 9.6 % | 10.4 % |
+| Gini | 0.299 | 0.302 | 0.300 to 0.302 | 0.302 |
+| D9/D1 | 3.35 | 3.40 | 3.36 to 3.40 | 3.48 |
+
+| Benefits never fitted, Md€, 2025 | Before | Now | Official |
+|---|---|---|---|
+| Allocations familiales | 11.8 | 13.0 | 13.8 |
+| Complément familial | 1.6 | 2.2 | 2.6 |
+| Housing benefit | 14.0 | 14.9 | 16.4 |
+| RSA (numbers of families fitted) | 9.9 | 9.9 | 12.3 |
+| Prime d'activité (same) | 10.2 | 10.5 | 10.6 |
+
+**RSA and prime d'activité: new shares of entitled families paid** (§4.16 for the method). There are now more entitled people alone for the RSA, and fewer
+families for the prime d'activité.
+
+| Thousands a month | Aim | Entitled | Share paid | Paid |
+|---|---|---|---|---|
+| RSA: alone / single parent / couple / couple with children | 880 / 495 / 35 / 132 | 1,126 / 397 / 93 / 117 | 0.82 / 1 / 0.38 / 1 | 904 / **394** / 34 / **116** |
+| Prime d'activité: same | 2,475 / 945 / 243 / 755 | 2,349 / 825 / 509 / 735 | 1 / 1 / 0.50 / 1 | **2,352** / **829** / 244 / **722** |
+
+In bold: below the aim although every entitled family is paid.
+
+**Results that move**
+
+| 2025, Md€ | Before | Now | Four draws |
+|---|---|---|---|
+| Income tax +10 % / CSG +1 point / pensions -1 % | 12.01 / 15.06 / 2.94 | 12.02 / 15.05 / 2.90 | 11.98 to 12.02 / 15.02 to 15.08 / 2.89 to 2.96 |
+| Land value tax S1 / S2 / S3, household taxes | -1.60 / -0.75 / -5.75 | -0.79 / +0.14 / -4.42 | S1 -1.14 to -0.79, S3 -4.89 to -4.32 |
+| Broad wealth tax at 1 % | 21.0 | 21.9 | |
+
+**Land value tax: the household part is worth 0.8 Md€ more**, because fewer single parents and large families own
+their home. The sign for S2 changes. As before, it is known only to about half a billion.
+
+**Still wrong.** Poverty remains too low for families of several children (8 points), and too high for people living alone (8 points): their
+median living standard is 21,600 € for 25,000 (Insee, 2024). That gap, not families, is now the largest.
+
+**Tests.** `tests/test_population_calibration.py`: ASF and alimony against Caf and tax returns; poverty must rise
+with the number of children, with no setting for it. `france-2040-sim` tests the household file itself, and `Destinie-test-engine`
+compares jobs and pay by family with Insee's pension model.
 
 ## 5. Interactive Studio UI Architecture & Design Assumptions (`feat/ui-studio`, PR #33)
 
