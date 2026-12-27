@@ -11,7 +11,7 @@ def compute_revenu_fiscal_de_reference(
     period,
     parameters,
     *,
-    pension_var: str = "pension_retraite",
+    pension_var: str = "pensions_brutes",
     chomage_var: str = "allocation_chomage_brute",
     deduct_foncier_csg: bool = True,
 ):

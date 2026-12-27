@@ -1,0 +1,11 @@
+description: Revenu d'activité mensuel, en nombre de SMIC horaires bruts, à partir duquel l'AAH compte comme un revenu d'activité pour la prime d'activité.
+values:
+  2015-10-01: 29
+metadata:
+  unit: hour
+  label: Seuil de prise en compte de l'AAH comme revenu d'activité
+  reference:
+    - title: Article D843-4 du Code de la sécurité sociale
+      href: https://www.legifrance.gouv.fr/codes/article_lc/LEGIARTI000036579172
+    - title: Article L842-8 du Code de la sécurité sociale
+      href: https://www.legifrance.gouv.fr/codes/article_lc/LEGIARTI000033013343/2025-03-07/

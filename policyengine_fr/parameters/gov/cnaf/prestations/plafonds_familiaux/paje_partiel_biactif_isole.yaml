@@ -1,0 +1,14 @@
+description: Majoration du plafond de la PAJE à taux partiel pour un parent isolé ou un couple avec deux revenus.
+values:
+  2023-01-01: 10_625
+  2024-01-01: 11_188
+  2025-01-01: 11_725
+  2026-01-01: 11_936
+metadata:
+  unit: currency-EUR
+  label: Majoration du plafond de la PAJE à taux partiel
+  reference:
+    - title: Article L531-2 du Code de la sécurité sociale
+      href: https://www.legifrance.gouv.fr/codes/article_lc/LEGIARTI000042685543
+    - title: Instruction interministérielle n° DSS/2B/2025/177 du 18 décembre 2025 (plafonds 2026)
+      href: https://bulletins-officiels.social.gouv.fr/sites/textes-officiels/files/2025-12/SFHS2535630J_0.pdf

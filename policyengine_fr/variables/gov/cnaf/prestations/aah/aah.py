@@ -1,0 +1,57 @@
+from policyengine_fr.model_api import *
+
+
+class aah(Variable):
+    value_type = float
+    entity = Individu
+    label = "Allocation aux adultes handicapés (AAH)"
+    unit = EUR
+    documentation = (
+        "AAH mensuelle (CSS art. L821-1 et s.) : complète les ressources de la personne "
+        "jusqu'au montant maximal. Individuelle depuis le 1er octobre 2023 : les revenus "
+        "du conjoint ne comptent plus. Les revenus d'activité sont retenus pour 20 % "
+        "jusqu'à 0,3 SMIC brut et pour 60 % au-delà (CSS art. D821-9) ; les pensions, "
+        "l'allocation chômage et les revenus du capital et fonciers imposables le sont en "
+        "entier. Exonérée d'impôt sur le revenu et de CSG.\n\n"
+        "Simplifications : revenus de l'année en cours ÷ 12, au lieu de l'avant-dernière "
+        "année ou des trois derniers mois ; ni majoration pour la vie autonome, ni "
+        "complément de ressources ; abattements propres aux ESAT, réduction à 30 % en "
+        "établissement et ancien calcul avec les revenus du conjoint non modélisés."
+    )
+    definition_period = MONTH
+    reference = [
+        "https://www.legifrance.gouv.fr/codes/id/LEGIARTI000006739685/",
+        "https://www.legifrance.gouv.fr/codes/article_lc/LEGIARTI000023097737/2010-11-17/",
+    ]
+
+    def formula(individu, period, parameters):
+        p = parameters(period).gov.cnaf.prestations.aah
+        smic = parameters(period.this_year.start).gov.smic
+        annee = period.this_year
+
+        activite = individu("salaire_declare", annee) / 12
+        seuil = p.abattement_activite.seuil_smic * smic.horaire_brut
+        seuil = seuil * smic.heures_mensuelles
+        sous_seuil = min_(activite, seuil)
+        activite_retenue = (1 - p.abattement_activite.taux_sous_seuil) * sous_seuil + (
+            1 - p.abattement_activite.taux_au_dela
+        ) * (activite - sous_seuil)
+
+        nb_declarants = individu.foyer_fiscal.nb_persons(FoyerFiscal.DECLARANT)
+        foncier = where(
+            individu.has_role(FoyerFiscal.DECLARANT),
+            individu.foyer_fiscal("revenus_fonciers_nets", annee)
+            / max_(nb_declarants, 1),
+            0,
+        )
+        autres = (
+            individu("pension_retraite_declaree", annee)
+            + individu("allocation_chomage_declaree", annee)
+            + individu("pensions_alimentaires_percues", annee)
+            + individu("revenus_capital", annee)
+            + foncier
+        ) / 12
+
+        montant = max_(p.montant - activite_retenue - autres, 0)
+        age_ok = individu("age", period) >= p.age_minimum
+        return where(individu("handicap_aah", annee) & age_ok, montant, 0)

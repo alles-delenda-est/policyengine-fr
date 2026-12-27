@@ -22,7 +22,7 @@ class ppa_bonification(Variable):
         smic_horaire_janvier = parameters(period.this_year).gov.smic.horaire_brut
 
         age = individu("age", period)
-        salaire_mensuel = individu("salaire_net", period.this_year) / 12
+        salaire_mensuel = individu("salaire_net_mensuel", period)
 
         seuil_min = ppa.bonification.seuil_debut_smic_horaire * smic_horaire_janvier
         seuil_max = ppa.bonification.seuil_max_smic_horaire * smic_horaire_janvier

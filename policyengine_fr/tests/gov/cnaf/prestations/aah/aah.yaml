@@ -1,0 +1,149 @@
+# AAH de janvier 2024 : 971,37 € ; SMIC mensuel 11,65 × 151,67 = 1 766,96, dont 0,3 = 530,09
+- name: AAH — sans ressources, montant maximal
+  absolute_error_margin: 0.01
+  period: 2024-01
+  input:
+    individus:
+      a1: {age: 40, handicap_aah: true}
+    foyers_fiscaux:
+      f: {declarants: [a1]}
+    familles:
+      fam: {parents: [a1]}
+    menages:
+      m: {personnes_de_reference: [a1]}
+  output:
+    aah: 971.37
+    # le RSA compte l'AAH
+    rsa: 0
+
+- name: AAH — sans handicap reconnu, rien
+  absolute_error_margin: 0.01
+  period: 2024-01
+  input:
+    individus:
+      a1: {age: 40}
+    foyers_fiscaux:
+      f: {declarants: [a1]}
+    familles:
+      fam: {parents: [a1]}
+    menages:
+      m: {personnes_de_reference: [a1]}
+  output:
+    aah: 0
+
+- name: AAH — avant 20 ans, rien
+  absolute_error_margin: 0.01
+  period: 2024-01
+  input:
+    individus:
+      a1: {age: 19, handicap_aah: true}
+    foyers_fiscaux:
+      f: {declarants: [a1]}
+    familles:
+      fam: {parents: [a1]}
+    menages:
+      m: {personnes_de_reference: [a1]}
+  output:
+    aah: 0
+
+- name: AAH — 1 000 € de salaire mensuel, 20 % puis 60 % retenus
+  absolute_error_margin: 0.01
+  period: 2024-01
+  input:
+    individus:
+      a1: {age: 40, handicap_aah: true, salaire_declare: 12_000}
+    foyers_fiscaux:
+      f: {declarants: [a1]}
+    familles:
+      fam: {parents: [a1]}
+    menages:
+      m: {personnes_de_reference: [a1]}
+  output:
+    # 971,37 − (0,2 × 530,09 + 0,6 × 469,91)
+    aah: 583.40
+
+- name: AAH — pension d'invalidité de 500 € par mois, déduite en entier
+  absolute_error_margin: 0.01
+  period: 2024-01
+  input:
+    individus:
+      a1: {age: 40, handicap_aah: true, pension_invalidite: 6_000}
+    foyers_fiscaux:
+      f: {declarants: [a1]}
+    familles:
+      fam: {parents: [a1]}
+    menages:
+      m: {personnes_de_reference: [a1]}
+  output:
+    aah: 471.37
+
+- name: AAH — les revenus du conjoint ne comptent pas depuis octobre 2023
+  absolute_error_margin: 0.01
+  period: 2024-01
+  input:
+    individus:
+      a1: {age: 40, handicap_aah: true}
+      a2: {age: 42, salaire_declare: 60_000}
+    foyers_fiscaux:
+      f: {declarants: [a1, a2]}
+    familles:
+      fam: {parents: [a1, a2]}
+    menages:
+      m: {personnes_de_reference: [a1], conjoints: [a2]}
+  output:
+    aah: [971.37, 0]
+
+- name: Prime d'activité — l'AAH est un revenu d'activité au-delà de 29 SMIC horaires
+  absolute_error_margin: 0.01
+  period: 2024-01
+  input:
+    individus:
+      a1: {age: 40, handicap_aah: true, salaire_declare: 6_000, salaire_net: 6_000}
+      a2: {age: 42}
+    foyers_fiscaux:
+      f: {declarants: [a1, a2]}
+    familles:
+      fam: {parents: [a1, a2]}
+    menages:
+      m: {personnes_de_reference: [a1], conjoints: [a2]}
+  output:
+    # AAH : 971,37 − 0,2 × 500 ; prime d'un couple : 892,875 + 0,61 × 1 371,37 − 1 371,37
+    # − 142,86. Si l'AAH n'était pas un revenu d'activité, la prime serait nulle
+    aah: [871.37, 0]
+    prime_activite: 215.18
+
+- name: Prime d'activité — l'AAH n'est pas un revenu d'activité en deçà
+  absolute_error_margin: 0.01
+  period: 2024-01
+  input:
+    individus:
+      a1: {age: 40, handicap_aah: true, salaire_declare: 3_000, salaire_net: 3_000}
+      a2: {age: 42}
+    foyers_fiscaux:
+      f: {declarants: [a1, a2]}
+    familles:
+      fam: {parents: [a1, a2]}
+    menages:
+      m: {personnes_de_reference: [a1], conjoints: [a2]}
+  output:
+    aah: [921.37, 0]
+    prime_activite: 0
+
+- name: Revenu disponible — l'AAH s'ajoute, sans impôt ni CSG
+  absolute_error_margin: 0.01
+  period: 2024
+  input:
+    individus:
+      a1: {age: 40, handicap_aah: true}
+    foyers_fiscaux:
+      f: {declarants: [a1]}
+    familles:
+      fam: {parents: [a1]}
+    menages:
+      m: {personnes_de_reference: [a1]}
+  output:
+    # 3 × 971,37 + 9 × 1 016,05
+    aah: 12_058.56
+    impot_revenu: 0
+    csg_retraite: 0
+    revenu_disponible: 12_058.56

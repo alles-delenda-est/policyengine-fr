@@ -1,0 +1,9 @@
+description: Part du plafond de ressources sous laquelle le complément familial est majoré.
+values:
+  2014-04-01: 0.5
+metadata:
+  unit: /1
+  label: Plafond du complément familial majoré
+  reference:
+    - title: Circulaire DSS/2B/2020/226 du 14 décembre 2020
+      href: https://solidarites-sante.gouv.fr/fichiers/bo/2020/20-12/ste_20200012_0000_0050.pdf

@@ -16,6 +16,6 @@ class pension_retraite_declaree(Variable):
     definition_period = YEAR
 
     def formula(individu, period, parameters):
-        pension = individu("pension_retraite", period)
+        pension = individu("pensions_brutes", period)
         csg_deductible = individu("csg_retraite_deductible", period)
         return max_(pension - csg_deductible, 0)

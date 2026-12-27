@@ -459,14 +459,18 @@ def make_d_p6_targeted_pension_underindexation_reform(
                 class pension_retraite_effective(Variable):
                     value_type = float
                     entity = Individu
-                    label = "Pension de retraite brute effective après mesure D-P6"
+                    label = (
+                        "Pensions brutes effectives après mesure D-P6 (retraite), "
+                        "invalidité comprise"
+                    )
                     unit = EUR
                     definition_period = YEAR
 
                     def formula(individu, period, parameters):
                         brut = individu("pension_retraite", period)
                         excedent = max_(brut - threshold_annual, 0)
-                        return brut - excedent * underindexation_rate
+                        invalidite = individu("pension_invalidite", period)
+                        return brut - excedent * underindexation_rate + invalidite
 
                 return pension_retraite_effective
 
@@ -488,14 +492,17 @@ def make_pension_indexation_reform(delta_pct: float) -> type[Reform]:
                 class pension_retraite_effective(Variable):
                     value_type = float
                     entity = Individu
-                    label = "Pension de retraite brute effective après indexation"
+                    label = (
+                        "Pensions brutes effectives après indexation (retraite), "
+                        "invalidité comprise"
+                    )
                     unit = EUR
                     definition_period = YEAR
 
                     def formula(individu, period, parameters):
                         return max_(
                             individu("pension_retraite", period) * (1.0 + delta_pct), 0
-                        )
+                        ) + individu("pension_invalidite", period)
 
                 return pension_retraite_effective
 
@@ -539,7 +546,7 @@ def make_are_delta_reform(delta_pct: float) -> type[Reform]:
             pension_var_name = (
                 "pension_retraite_effective"
                 if "pension_retraite_effective" in self.variables
-                else "pension_retraite"
+                else "pensions_brutes"
             )
 
             class revenu_fiscal_de_reference_are(Variable):

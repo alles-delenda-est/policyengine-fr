@@ -99,9 +99,15 @@ employer `cout_du_travail`.
 - **Allocation de soutien familial (`allocation_soutien_familial`)** — taux
   simple (0,422 BMAF), paid as a *complément différentiel* net of received child
   support for single-parent families.
+- **Other family benefits** — `complement_familial` (three children or more: base,
+  higher and tapered amounts), `paje_base` (a child under three, full or half rate) and
+  `allocation_rentree_scolaire` (children of 6 to 17, tapered above the ceiling).
+- **Disability** — `aah`, individual since October 2023, with 80 % then 40 % of earned
+  income left out; `pension_invalidite`, taxed and subject to CSG like a retirement pension.
 - **Revenu de solidarité active (`rsa`)** — `rsa_montant_forfaitaire` (including
   *RSA majoré* for single parents and +40 % from the 3rd child),
-  `rsa_forfait_logement`, `rsa_base_ressources` (`salaire_net`,
+  `rsa_forfait_logement`, `rsa_base_ressources` (pay and unemployment benefit of the
+  month, `aah`, `complement_familial_non_majore`, `paje_base`,
   `pension_retraite_nette`, `pensions_alimentaires_percues`, `revenus_capital`,
   `revenus_fonciers_nets`, AF excluding age majorations per CASF art. R262-11,
   and forfaitised ASF `min(asf, 0,225 BMAF)` per art. R262-10-1), age ≥ 25 or
@@ -122,7 +128,7 @@ employer `cout_du_travail`.
 
 - **`revenu_disponible`** (`menage`) — net household disposable income combining
   net wages, net pensions, child support, net capital/rental/gain cashflows, plus
-  AF, ASF, RSA, and Prime d'activité, minus IR, CEHR, PFU, patrimonial PS,
+  AF, ASF, other family benefits, RSA, AAH, and Prime d'activité, minus IR, CEHR, PFU, patrimonial PS,
   real-estate CGT, IFI, TFPB, THRS, and LVT.
 - **`cout_du_travail`** (`individu`) — total employer cost (`salaire_brut + cotisations_patronales - reduction_generale`).
 
@@ -201,19 +207,20 @@ enumerated below and mirrored 1-for-1 under `simplifications:` in
     majoration starts on the birthday period.** AF, ASF, and Prime d'activité are
     credited gross in `revenu_disponible`, and the AF age-14 supplement starts on
     the 14th-birthday period rather than the following month.
-11. **RSA smooths annual incomes (`/ 12`), applies *forfait logement*
-    unconditionally, and simplifies eligibility.** `rsa_base_ressources` divides
-    annual `salaire_net`, `pension_retraite_nette`, `pensions_alimentaires_percues`,
-    `revenus_capital`, `revenus_capital_exoneres_ir`, and `revenus_fonciers_nets` by 12 instead of quarterly CAF
-    declarations (CASF art. R262-7) and counts AF at its unmodulated Tranche-1
+11. **RSA counts the month's income, applies *forfait logement*
+    unconditionally, and simplifies eligibility.** `rsa_base_ressources` takes the pay and
+    unemployment benefit of the month (spread by `mois_travailles`) and divides annual
+    `pension_retraite_nette`, `pensions_alimentaires_percues`,
+    `revenus_capital`, `revenus_capital_exoneres_ir`, and `revenus_fonciers_nets` by 12 instead of the average of the last
+    three months (CASF art. R262-7) and counts AF at its unmodulated Tranche-1
     base; *forfait logement* is deducted for every eligible household; every
     `ENFANT` under 25 is treated as *à charge* (art. R262-3); single-parent *RSA
     majoré* has no duration cap (art. L262-9); *RSA jeune actif* (< 25 with 2
     years of work, art. L262-7-1), the 3 % imputed return on dormant liquid
     savings (art. R132-1), and paid-alimony deductions are not modelled.
-12. **Prime d'activité smooths annual incomes (`/ 12`), reads 1-January SMIC in
+12. **Prime d'activité counts the month's pay, not a quarterly average, reads 1-January SMIC in
     bonification, applies *forfait logement* unconditionally, and omits the
-    student/apprentice floor.** Monthly activity income (`salaire_net / 12`) and
+    student/apprentice floor.** Monthly activity income (`salaire_net_mensuel`) and
     other resources from `rsa_base_ressources` (including `revenus_capital` and
     `revenus_fonciers_nets`, but not `revenus_capital_exoneres_ir`) are annual figures divided by 12; `ppa_bonification`
     evaluates the hourly SMIC as of 1 January (`period.this_year`); *forfait
@@ -345,6 +352,16 @@ enumerated below and mirrored 1-for-1 under `simplifications:` in
     allowance. Zero by default; in the household population, 5.5 % of each tax
     unit's declared pay, a balancing amount that brings total RFR to that of tax returns.
 
+24. **AAH reads the current year's income.** Annual income divided by 12 replaces the year
+    before last or the last three months (CSS art. R821-4 and R821-4-1). Recognition of the
+    disability is an input (`handicap_aah`). Allowances for sheltered work and the former
+    calculation with the partner's income, kept by some since October 2023, are not modelled;
+    an older person on AAH receives no ASPA.
+25. **Complément familial, PAJE and back-to-school grant read the current year's income**, not
+    the year before last, with the ceilings for children born since April 2018. All children of
+    6 to 17 count as at school. The birth grant, overseas rules and several basic allowances
+    after multiple births are not modelled; amounts are gross of 0,5 % CRDS.
+
 ---
 
 ## ❌ What is missing from the tax-benefit system
@@ -357,8 +374,8 @@ enumerated below and mirrored 1-for-1 under `simplifications:` in
 - **Non-ordinary housing benefit variants** — roommate (*colocation*), student/worker
   *foyers*/CROUS, social home-ownership (*APL accession*), and social-housing RLS
   (ordinary rental sector `apl` is modelled).
-- **Other family, disability & solidarity benefits** — PAJE, *complément
-  familial*, ARS, AAH, AEEH, Bourses scolaires.
+- **Other family, disability & solidarity benefits** — birth grant, childcare and
+  parental-leave parts of the PAJE, AEEH, ASS, ASI, AAH supplements, Bourses scolaires.
 - **Daily sickness/maternity allowances and Unédic SJR rules** (*indemnités
   journalières*, SJR/duration entitlement ; ARE tax-levy chain is modelled from
   input `allocation_chomage_brute`).

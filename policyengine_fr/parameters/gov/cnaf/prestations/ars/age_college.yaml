@@ -1,0 +1,11 @@
+description: Âge au 31 décembre à partir duquel s'applique le montant de l'allocation de rentrée scolaire des 11 à 14 ans.
+values:
+  2002-01-01: 11
+metadata:
+  unit: year
+  label: Âge de l'ARS, 11 à 14 ans
+  reference:
+    - title: Article D543-1 du Code de la sécurité sociale
+      href: https://www.legifrance.gouv.fr/codes/article_lc/LEGIARTI000026087214
+    - title: Article R543-2 du Code de la sécurité sociale
+      href: https://www.legifrance.gouv.fr/codes/article_lc/LEGIARTI000019281627/1990-09-05/

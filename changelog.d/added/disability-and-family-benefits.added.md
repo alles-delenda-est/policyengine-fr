@@ -1,0 +1,1 @@
+Disability benefit (`aah`), disability pensions (`pension_invalidite`), `complement_familial`, `paje_base` and `allocation_rentree_scolaire`, all part of `revenu_disponible`. In the population, 1.3 million people receive the AAH and 0.9 million a disability pension.

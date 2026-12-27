@@ -1,6 +1,6 @@
 {
   "artifact": "calibration_targets_fr.json",
-  "as_of": "2026-12-26",
+  "as_of": "2026-12-27",
   "aligned_with": [
     "budget_fr_sim_test/app/src/engine/params.js",
     "policyengine_fr/data/lvt_yields.json"
@@ -53,7 +53,7 @@
     },
     {
       "id": "unedic_2026",
-      "label": "Unédic (juin 2026) & DREES — ARE brute (~37,2 Md€), ASPA (~3,5 Md€), RSA, Prime d'activité, APL (~16 Md€)",
+      "label": "Unédic (juin 2026) — ARE brute (~37,2 Md€)",
       "url": "https://www.unedic.org/"
     },
     {
@@ -77,9 +77,14 @@
       "url": "https://www.insee.fr/fr/statistiques/fichier/9019316/ip2117.pdf"
     },
     {
-      "id": "drees_asf_2024",
-      "label": "DREES, Comptes de la protection sociale 2025, fiche 08, et étude de juin 2025 — ASF : 3 Md€ en 2023, +8,3 % en 2024 (environ 3,3 Md€)",
-      "url": "https://www.drees.solidarites-sante.gouv.fr/sites/default/files/2026-05/CPS2025%20-%20Fiche%2008%20-%20Le%20risque%20famille.pdf"
+      "id": "drees_cps_2025",
+      "label": "DREES, Comptes de la protection sociale, série 1959-2025 (données ouvertes, 17 décembre 2026) — prestations versées en 2024 et 2025 : RSA, prime d'activité, prestations familiales, AAH, aides au logement, pensions d'invalidité (régimes et organismes d'assurance)",
+      "url": "https://data.drees.solidarites-sante.gouv.fr/explore/dataset/305_les-comptes-de-la-protection-sociale/"
+    },
+    {
+      "id": "drees_minima_2025",
+      "label": "DREES, Minima sociaux — dépenses et allocataires par dispositif (données ouvertes, 11 décembre 2026) : minimum vieillesse 4,93 Md€ en 2025 ; AAH, 1,353, 1,398 et 1,432 million d'allocataires fin 2023, 2024 et 2025",
+      "url": "https://data.drees.solidarites-sante.gouv.fr/explore/dataset/336_minima-sociaux-rsa-et-prime-d-activite/"
     }
   ]
 }

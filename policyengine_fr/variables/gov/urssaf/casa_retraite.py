@@ -17,7 +17,7 @@ class casa_retraite(Variable):
     reference = "https://www.legifrance.gouv.fr/codes/article_lc/LEGIARTI000038011510"
 
     def formula(individu, period, parameters):
-        pension = individu("pension_retraite", period)
+        pension = individu("pensions_brutes", period)
         taux_csg = individu.foyer_fiscal("taux_csg_pension", period)
         taux_median = parameters(period).gov.urssaf.csg.remplacement.taux.median
         taux_casa = parameters(period).gov.urssaf.casa.retraite.taux

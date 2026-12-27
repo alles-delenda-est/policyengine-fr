@@ -20,14 +20,16 @@ class prime_activite(Variable):
         "(art. L842-3) garantit qu'un foyer sans revenu d'activité perçoit 0 € "
         "de prime d'activité (couvert par le RSA) et évite tout double compte "
         "du socle forfaitaire lorsque RSA et prime d'activité se cumulent.\n\n"
-        "Simplifications MVP : revenus annuels ÷ 12 (pas de trimestrialisation "
-        "ni de cristallisation), incluant les revenus de capitaux mobiliers "
+        "Simplifications MVP : salaires du mois et autres revenus annuels ÷ 12, au lieu de "
+        "la moyenne trimestrielle, incluant les revenus de capitaux mobiliers "
         "(`revenus_capital`) et revenus fonciers nets (`revenus_fonciers_nets`) "
         "via `rsa_base_ressources`, moins `revenus_capital_exoneres_ir` : "
         "la prime d'activité ne compte que les revenus soumis à l'impôt sur le "
         "revenu (CSS art. L842-4) (hors taxation forfaitaire de 3 % de "
         "l'épargne non productrice) ; forfait logement toujours appliqué ; "
         "exclusion étudiants/apprentis sous seuil de 0,78 SMIC non modélisée ; "
+        "l'AAH compte comme un revenu d'activité à partir de 29 SMIC horaires de salaire "
+        "mensuel (CSS art. D843-4) ; "
         "RSA déduit implicitement via `ppa_non_bonifiee` ; métropole uniquement."
     )
     definition_period = MONTH
@@ -42,8 +44,12 @@ class prime_activite(Variable):
         )
         ressources = famille("rsa_base_ressources", period) - capital_exonere_ir / 12
 
-        revenus_activite = (
-            famille.sum(famille.members("salaire_net", period.this_year)) / 12
+        # From 29 hours at the minimum wage, the AAH counts as earned income (CSS D843-4)
+        salaires = famille.members("salaire_net_mensuel", period)
+        smic_horaire = parameters(period.this_year).gov.smic.horaire_brut
+        aah = famille.members("aah", period)
+        revenus_activite = famille.sum(
+            salaires + where(salaires >= ppa.seuil_aah_activite * smic_horaire, aah, 0)
         )
         bonifications = famille.sum(famille.members("ppa_bonification", period))
 

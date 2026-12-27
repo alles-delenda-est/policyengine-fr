@@ -1,0 +1,9 @@
+description: Âge de l'enfant auquel l'allocation de base de la PAJE cesse.
+values:
+  2004-01-01: 3
+metadata:
+  unit: year
+  label: Âge limite de la PAJE
+  reference:
+    - title: Article D531-3 du Code de la sécurité sociale
+      href: https://www.legifrance.gouv.fr/codes/article_lc/LEGIARTI000036852559/2018-04-01/

@@ -50,10 +50,11 @@ def test_p3_weight_and_input_hygiene():
         assert np.all(np.isfinite(arr))
         assert np.all(arr >= 0.0)
 
-    # A year split between work and benefit counts six months of each.
+    # Unemployment benefit falls in the months without work
     both = (pop.pop.allocation_chomage_brute > 0.0) & (pop.pop.salaire_brut > 0.0)
     assert both.any()
-    assert np.all(pop.pop.mois_chomage[both] == 6.0)
+    assert np.all(pop.pop.mois_chomage[both] + pop.pop.mois_travailles[both] == 12.0)
+    assert np.all(pop.pop.mois_travailles[both] < 12.0)
 
 
 def test_households_file_matches_its_recorded_origin():

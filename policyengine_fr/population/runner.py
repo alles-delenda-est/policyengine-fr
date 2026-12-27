@@ -209,8 +209,11 @@ class SyntheticFrancePopulation:
 
         sim.set_input("salaire_brut", y_str, pop.salaire_brut)
         sim.set_input("pension_retraite", y_str, pop.pension_retraite)
+        sim.set_input("pension_invalidite", y_str, pop.pension_invalidite)
+        sim.set_input("handicap_aah", y_str, pop.handicap_aah)
         sim.set_input("allocation_chomage_brute", y_str, pop.allocation_chomage_brute)
         sim.set_input("mois_chomage", y_str, pop.mois_chomage)
+        sim.set_input("mois_travailles", y_str, pop.mois_travailles)
         sim.set_input("cadre", y_str, pop.cadre)
         sim.set_input("revenus_capital", y_str, pop.revenus_capital)
         sim.set_input(
@@ -362,9 +365,18 @@ class SyntheticFrancePopulation:
             "csg_chomage": _aggregate_to_hh(csg_are_ind, pop.ind_to_hh, n_hh),
             "allocations_familiales": by_family("allocations_familiales"),
             "allocation_soutien_familial": by_family("allocation_soutien_familial"),
+            "complement_familial": by_family("complement_familial"),
+            "paje_base": by_family("paje_base"),
+            "allocation_rentree_scolaire": by_family("allocation_rentree_scolaire"),
             "rsa": by_family("rsa"),
             "prime_activite": by_family("prime_activite"),
             "aspa": by_family("aspa"),
+            "aah": _aggregate_to_hh(
+                sim.calculate_add("aah", y_str), pop.ind_to_hh, n_hh
+            ),
+            "pensions_invalidite": _aggregate_to_hh(
+                pop.pension_invalidite, pop.ind_to_hh, n_hh
+            ),
             "apl": by_family("apl"),
             "taxe_fonciere": tf_hh,
             "thrs": thrs_hh,
@@ -390,6 +402,8 @@ class SyntheticFrancePopulation:
             people(pop.is_retired),
             people(pop.salaire_brut > 0.0),
             people(pop.allocation_chomage_brute > 0.0),
+            people(pop.handicap_aah),
+            people(pop.pension_invalidite > 0.0),
             pop.is_owner.astype(np.float64),
         ]
 
@@ -554,9 +568,19 @@ class SyntheticFrancePopulation:
             "allocation_soutien_familial_meur": _sum_meur(
                 vecs["allocation_soutien_familial"]
             ),
+            **{
+                f"{name}_meur": _sum_meur(vecs[name])
+                for name in (
+                    "complement_familial",
+                    "paje_base",
+                    "allocation_rentree_scolaire",
+                )
+            },
             "rsa_meur": _sum_meur(vecs["rsa"]),
             "prime_activite_meur": _sum_meur(vecs["prime_activite"]),
             "aspa_meur": _sum_meur(vecs["aspa"]),
+            "aah_meur": _sum_meur(vecs["aah"]),
+            "pensions_invalidite_meur": _sum_meur(vecs["pensions_invalidite"]),
             "apl_meur": _sum_meur(vecs["apl"]),
             "conso_menages_meur": conso.consumption_meur,
             "tva_menages_meur": conso.vat_households_meur,

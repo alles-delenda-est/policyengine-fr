@@ -16,6 +16,8 @@ from pathlib import Path
 
 import numpy as np
 
+from .disability import draw_disability
+
 HOUSEHOLDS_FILE = (
     Path(__file__).resolve().parent.parent / "data" / "census-households.csv.gz"
 )
@@ -128,8 +130,11 @@ class PopulationArrays:
     age: np.ndarray
     salaire_brut: np.ndarray
     pension_retraite: np.ndarray
+    pension_invalidite: np.ndarray
+    handicap_aah: np.ndarray
     allocation_chomage_brute: np.ndarray
     mois_chomage: np.ndarray
+    mois_travailles: np.ndarray
     cadre: np.ndarray
     revenus_capital: np.ndarray
     revenus_capital_exoneres_ir: np.ndarray
@@ -362,6 +367,8 @@ def build_population_arrays(
         ["personne_de_reference", "conjoint", "enfant"], [n, b.size, row.size]
     )
     works = wage > 0.0
+    # Children at home: no information, taken as twelve
+    months = person(c["months_a"], c["months_b"], np.full(kids_age.shape, 12.0))
     ind_ff = np.concatenate([hh, ff_b[b], ff_kid]).astype(np.int32)
     ind_pension = pension_scale * person(c["pension_a"], c["pension_b"], kids_pension)
     unit_pensions = np.bincount(ind_ff, weights=ind_pension, minlength=n_ff)
@@ -369,6 +376,17 @@ def build_population_arrays(
     ind_wages_meur = float(np.sum(w[ind_hh] * wage)) / 1e6
     wage_gross_up = ind_wages_meur / declared_wages_meur
     benefit = jobless_scale * person(c["jobless_a"], c["jobless_b"])
+    ind_age = person(c["age_a"], c["age_b"], kids_age).astype(np.int32)
+    couple = partner & ~unrelated
+    handicap, invalidity = draw_disability(
+        year=year,
+        age=ind_age,
+        in_couple=person(couple, couple) > 0,
+        pay=wage / wage_gross_up,
+        pension=ind_pension,
+        on_benefit=benefit > 0.0,
+        w=w[ind_hh],
+    )
     return PopulationArrays(
         year=year,
         n_households=n,
@@ -406,12 +424,17 @@ def build_population_arrays(
         ),
         role_men=role,
         is_retired=person(c["retired_a"], c["retired_b"], kids_pension) > 0,
-        age=person(c["age_a"], c["age_b"], kids_age).astype(np.int32),
+        age=ind_age,
         salaire_brut=wage.astype(np.float32),
         pension_retraite=ind_pension.astype(np.float32),
+        pension_invalidite=invalidity.astype(np.float32),
+        handicap_aah=handicap,
         allocation_chomage_brute=benefit.astype(np.float32),
-        # On benefit all year without a wage, half the year with one
-        mois_chomage=np.where((benefit > 0.0) & works, 6.0, 12.0).astype(np.float32),
+        # Benefit is paid in the months without work, all year to those who did not work
+        mois_chomage=np.where((benefit > 0.0) & works, 12.0 - months, 12.0).astype(
+            np.float32
+        ),
+        mois_travailles=np.where(works, months, 12.0).astype(np.float32),
         cadre=wage >= EXECUTIVE_WAGE_EUR,
         **capital_by_person,
         pensions_alimentaires_percues=person(support, np.zeros(n)).astype(np.float32),
