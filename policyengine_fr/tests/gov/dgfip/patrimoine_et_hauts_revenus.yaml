@@ -354,3 +354,33 @@
   output:
     # 2 000 000 × 0,70 − 150 000 = 1 250 000 < 1 300 000 (sans dette : 1 400 000, imposable)
     ifi: 0
+
+- name: IFI — dettes déduites d'une assiette qui reste imposable
+  absolute_error_margin: 0.05
+  period: 2024
+  input:
+    individus:
+      d1: {}
+    foyers_fiscaux:
+      f1:
+        declarants: [d1]
+        patrimoine_immobilier_residence_principale: 2_200_000
+        dettes_immobilieres: 100_000
+  output:
+    # 2 200 000 × 0,70 − 100 000 = 1 440 000, au-delà de la décote
+    # 0,5 % × 500 000 + 0,7 % × 140 000 = 3 480 € (sans dette : 4 180)
+    ifi: 3_480
+
+- name: IFI — dettes supérieures aux biens, impôt nul et non négatif
+  absolute_error_margin: 0.05
+  period: 2024
+  input:
+    individus:
+      d1: {}
+    foyers_fiscaux:
+      f1:
+        declarants: [d1]
+        patrimoine_immobilier_residence_principale: 2_200_000
+        dettes_immobilieres: 9_000_000
+  output:
+    ifi: 0
