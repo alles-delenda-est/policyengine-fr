@@ -759,11 +759,16 @@ class SyntheticFrancePopulation:
             consumption=conso,
         )
 
-    def insee_measures(self, run: MicroSimRun) -> dict[str, Any]:
+    def insee_measures(
+        self, run: MicroSimRun, *, with_students: bool = False
+    ) -> dict[str, Any]:
         """Inequality as Insee publishes it: living standards before property taxes, students
         living alone left out, and without the pay that is not on tax returns (placed
         profit-sharing and the like), since Insee starts from tax returns.
-        ``MicroSimRun.inequality`` counts property taxes, so that reforms of them show."""
+        ``MicroSimRun.inequality`` counts property taxes, so that reforms of them show.
+
+        Students living alone all look poor here, because neither help from their parents nor grants are
+        in the model: ``with_students`` counts them anyway (docs/ASSUMPTIONS.md §4.18)."""
         pop, arrays = self.pop, run.household_arrays
         property_taxes = (
             arrays["taxe_fonciere"]
@@ -776,7 +781,7 @@ class SyntheticFrancePopulation:
             pop.remunerations_exonerees_ir, pop.ind_to_hh, pop.n_households
         )
         standard = arrays["ndv_uc"] + (property_taxes - unseen) / pop.uc
-        w = run.weights * ~pop.is_student
+        w = run.weights * (with_students | ~pop.is_student)
         out: dict[str, Any] = _compute_inequality_metrics(standard, w, pop.persons)
         poor = standard < out["poverty_line_60pct_eur"]
         people = w * pop.persons

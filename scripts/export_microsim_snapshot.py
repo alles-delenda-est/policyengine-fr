@@ -12,6 +12,8 @@ from pathlib import Path
 import sys
 from typing import Any
 
+import numpy as np
+
 from policyengine_fr import CountryTaxBenefitSystem, Simulation
 from policyengine_fr.behavioral import (
     BehavioralEvaluation,
@@ -323,6 +325,41 @@ def _evaluate_cas_types(year: int) -> list[dict[str, Any]]:
     return rows
 
 
+def _students_note(model: SyntheticFrancePopulation, run: Any) -> dict[str, Any]:
+    """Who the "poor students" are, for any page that shows poverty or results by tenth."""
+    student, w = model.pop.is_student, run.weights
+    first = model.pop.p_mid < 0.1
+    left_out, counted = (
+        round(
+            100.0 * model.insee_measures(run, with_students=x)["poverty_rate_60pct"], 1
+        )
+        for x in (False, True)
+    )
+    share = round(100.0 * float(np.sum(w[first & student]) / np.sum(w[first])))
+    number = int(round(float(np.sum(w[student])), -4))
+
+    def fr(x: float) -> str:
+        return f"{x:,}".replace(",", " ").replace(".", ",")
+
+    return {
+        "households": number,
+        "poverty_rate_pct_left_out": left_out,
+        "poverty_rate_pct_counted": counted,
+        "share_of_first_tenth_pct": share,
+        "note": (
+            f"Environ {fr(number)} étudiants vivant seuls ont ici un très faible revenu, car le "
+            "modèle ne voit ni l'aide de leurs parents ni les bourses : ils paraissent tous pauvres, "
+            "ce qui ne dit rien de leur situation réelle. L'Insee n'inclut pas les ménages étudiants "
+            "dans ses chiffres de pauvreté et d'inégalité ; nous faisons de même. Mesuré ainsi, le "
+            "taux de pauvreté est de "
+            f"{fr(left_out)} %, et de {fr(counted)} % avec eux. Les étudiants restent dans les "
+            "totaux nationaux et dans les résultats par dixième de revenu, où ils forment environ "
+            f"{share} % du premier dixième. Leur nombre est une hypothèse : l'enquête de l'Insee en "
+            "écarte moins, le recensement en compte un peu plus."
+        ),
+    }
+
+
 def build_snapshot_dict(
     *, year: int = 2025, as_of: str = "2026-12-02"
 ) -> dict[str, Any]:
@@ -582,6 +619,7 @@ def build_snapshot_dict(
                 for t in base_run.pareto_tail
             ],
             "wedges_meur": base_run.wedges_meur,
+            "students_living_alone": _students_note(pop_model, base_run),
         },
         "behavioral_summary": behavioral_summary,
         "levers": levers_out,

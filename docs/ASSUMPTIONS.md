@@ -684,6 +684,20 @@ compares jobs and pay by family with Insee's pension model.
 
 ### 4.18 People living alone: students
 
+> **The "poor students" in plain words.** About 740,000 students living alone are in the population. The model gives all of them an income
+> below the poverty line, because it sees neither help from parents nor grants: only wages, a housing benefit, and no RSA, to which they have
+> no right. **This says nothing about how students really live.**
+>
+> | Where | Students living alone |
+> |---|---|
+> | Poverty rate, Gini, D9/D1 | **Left out**, as Insee leaves out student households. With them, poverty would be 14.8 % instead of 14.3 |
+> | Results by tenth of income | **Kept.** They are 23 % of the poorest tenth: read that line with care |
+> | National totals and yields of reforms | **Kept** |
+>
+> Their number is an assumption, confirmed by Patrick on 27 December 2026: it brings people living alone to the number in Insee's table, but Insee's survey
+> itself leaves out fewer students. With the smaller number, poverty among people living alone would be 28.5 % instead of 25.2.
+> The same note, in French, goes with the figures in `microsim-snapshot.json` (`baseline.students_living_alone`).
+
 Added on 27 December 2026. People under 65 living alone were too often poor: 28.9 % (27.1 to 28.9 over four draws) for 20.2 %
 (Insee, 2024). Three explanations were tested:
 
@@ -718,7 +732,7 @@ after weighting: 665,000 under 25 and 75,000 from 25 to 29.
 **Who they are.** People alone who do not work all year, earn less than 78 % of the minimum wage and have neither unemployment nor
 disability benefit. Under 25, those without pay first (62 % of students here; about seven in ten have no job in the census), then drawn whatever
 their pay; from 25 to 29, drawn. Drawing them all makes no difference (25.3 %). They receive neither the RSA (CASF art. L262-4) nor the
-in-work benefit (CSS art. L842-2). All are poor here, since help from parents is not modelled. 156 records, about 20 of them aged 25 to 29.
+in-work benefit (CSS art. L842-2). 156 records, about 20 of them aged 25 to 29.
 
 Shares of entitled families paid, set again on the same aims: people alone 0.875 for the RSA and 1 for the in-work benefit; the others unchanged.
 
@@ -737,7 +751,6 @@ With the law of 2024: living alone 22.8 %, everyone 14.2 %.
 
 **The overall figures move away from Insee's** (poverty by 0.2 point): too many poor among people living alone was partly making up for too few among families.
 Reform yields do not move: CSG +1 point 15.02 Md€, income tax +10 % 12.00, pensions -1 % 2.93, land value tax S1 -1.18.
-Tables by tenth of income keep students, who are 23 % of the poorest tenth; poverty and inequality do not.
 
 **Still wrong: 4 to 5 points too many**, a little under half from people neither at work nor looking. Known or likely causes, not corrected:
 
