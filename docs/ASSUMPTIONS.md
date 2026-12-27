@@ -297,8 +297,8 @@ for each tenth from the fifth to the top.
 **Some details of the law were missing**, and the former population hid them by distorting the weights:
 
 - *Take-up.* Each family of a household decides for itself. New inputs `recours_rsa` and `recours_prime_activite`, true by default. In the
-  population 65 % of eligible families claim the RSA, 47 % the prime d'activité (73 % of single
-  parents) and 50 % the ASPA (DREES, Études et Résultats n° 1370 and 1379).
+  population 50 % of eligible families claim the ASPA. For the RSA and the prime d'activité, DREES's take-up
+  rates were used first (Études et Résultats n° 1370 and 1379), then replaced on 27 December (§4.16).
 - *CSG on pensions* depends on reference income two years earlier. New input `rapport_rfr_n_2`,
   1 by default, 0.883 in 2025 (0.878 in 2024) for tax units with a pension: pensions rose by 7.6 %
   in between, and the model leaves deductible CSG in reference income. It applies to CSG on
@@ -368,7 +368,7 @@ to about half a billion.
 
 **Data.** Insee's targets are those of Insee Première n° 2117 (2024).
 
-**Superseded in part.** The figures of this section are those of 26 December 2026. Sections 4.12 to 4.14
+**Superseded in part.** The figures of this section are those of 26 December 2026. Sections 4.12 to 4.16
 replace the population file, the benefits, the deductions and the pension total.
 
 ### 4.12 Benefits, and who has no work
@@ -406,11 +406,8 @@ this table is a target. Over four draws of the population, the AAH ranges from 1
 The AAH income ceiling rises by half for each dependent child (CSS art. D821-2), the amount does not. Family
 benefits count wages, pensions, taxed capital income and net rents, less alimony paid.
 
-**Still wrong.** The RSA and the prime d'activité remain about half the official amounts. The RSA reaches
-about 590,000 people without a partner or child, against 1.05 million (Caf). Two leads, not tested:
-recipients living in someone else's home, who are few here, and the overseas departments, described with the
-rates of the whole country. For the prime d'activité: too few people on full-time low pay, and take-up shares
-that are the same for all but single parents. The ASPA needs small pensions, which are also too few.
+**Still wrong at that point.** The RSA and the prime d'activité were about half the official amounts: see §4.16.
+The ASPA needs small pensions, which are also too few.
 
 ### 4.13 Deductions as tax returns show them
 
@@ -477,6 +474,7 @@ They receive 14.1 Md€ of pensions in 2025 and pay 0.6 of income tax and 0.8 of
 by tenth, like Insee. The household weights are adjusted to the national totals less the residents' part.
 
 *Assumed:* half of the residents entitled to the ASPA claim it, as for other people living alone; none receives the RSA.
+RSA recipients who are not described by the population were added later (§4.16).
 
 **Left out:** students in residences, workers' hostels, prisons, barracks and religious communities, about 1.5 million people with
 the largest households; residents' savings income; housing benefit in homes (about 1 Md€).
@@ -510,6 +508,84 @@ families. The total is right partly by compensation.
 | Share lost to behaviour: income tax +10 % / CSG +1 point | 45 / 14 % | 45 / 19 % | 45 to 46 / 19 to 27 % |
 
 CSG on pensions is 28.1 Md€ against 25.4 (CCSS): too few small pensions, as before.
+
+These were the results before §4.16.
+
+### 4.16 RSA and prime d'activité: families paid, not take-up rates
+
+Added on 27 December 2026. With DREES's take-up rates both amounts were about half the official ones. The
+two causes differ:
+
+| Millions of families, on average | Entitled here | Entitled, DREES | Paid, DREES |
+|---|---|---|---|
+| RSA | 1.56 | 1.5 to 1.7 (ordinary housing, end of 2021) | 1.85, all France, end of 2023 |
+| Prime d'activité | 4.6 | 6.6 to 7.1 (end of 2021) | 4.8, end of 2024 |
+
+- **RSA: not a shortage specific to this population.** DREES's own simulation, on Insee's survey matched with tax and Caf files,
+  finds as many entitled families as here. But that survey sees about 20 % fewer recipients than there are in the same housing (DREES,
+  Dossier n° 92, 2018), and the RSA is also paid overseas and to people without ordinary housing. Taking off 35 % for
+  non-take-up from a number that is already short counts the shortfall twice.
+- **Prime d'activité: too few entitled families here.** Pay is the same in every month worked, whereas
+  the benefit follows the last three months. DREES's rate belongs to its larger number.
+
+**What is done.** The share of entitled families that are paid is set by type of family, to come close to the
+number of families really paid. The aim starts from Caf's figures (mean of June and December 2025):
+
+- 89.5 % of the RSA and 96 % of the prime d'activité are paid outside the overseas departments (Caf, amounts);
+- 90 and 95 % of that in ordinary housing (DREES, Dossier n° 92, table 1, amounts of 2018);
+- plus 3 % for overseas households, which the file describes with the rates of the whole country (assumed);
+- plus the farmers' scheme (MSA), 1.5 % of the RSA and 3.3 % of the prime d'activité.
+
+| Thousands of families a month | Caf, all | Aim | Entitled here | Share paid | Paid here |
+|---|---|---|---|---|---|
+| RSA: alone | 1,045 | 880 | 951 | 0.93 | 880 |
+| Single parent | 588 | 495 | 409 | 1 (cap) | **409** |
+| Couple | 42 | 35 | 84 | 0.40 | 38 |
+| Couple with children | 157 | 132 | 118 | 1 (cap) | **118** |
+| Prime d'activité: alone | 2,547 | 2,475 | 2,489 | 0.99 | 2,460 |
+| Single parent | 973 | 945 | 778 | 1 (cap) | **778** |
+| Couple | 250 | 243 | 488 | 0.51 | 242 |
+| Couple with children | 778 | 755 | 868 | 0.865 | 759 |
+
+In bold: the aim is not reached, by 11 to 18 %, although every entitled family is paid. The same shares are used for 2024.
+
+**RSA recipients the population does not describe** are added to national totals and to the yield of reforms, like
+care homes (§4.14), not to poverty, inequality or results by tenth: overseas departments (1.28 Md€, Caf, less
+0.2 already in the file) and people without ordinary housing (10 % of the rest, 1.10 Md€). They are counted as 320,000 people alone without other
+income, which gives 2.2 Md€; it is a way to carry the amount, not a number of families. It follows the RSA rate in reforms. The prime d'activité of the same people (about 0.6 Md€) is not added.
+
+| 2025, Md€ | Official (DREES) | Before | Now | Four draws |
+|---|---|---|---|---|
+| RSA | 12.3 | 5.3 | 9.9 | 9.9 to 10.8 |
+| of which described households | about 10.1 | 5.3 | 7.7 | |
+| Prime d'activité | 10.6 | 5.9 | 10.2 | |
+| of which described households | about 10.0 | 5.9 | 10.2 | |
+
+In 2024: RSA 10.1 (official 12.0), prime d'activité 10.8 (10.6).
+
+The *numbers* of families are now fitted; the amounts are not.
+
+**What this costs.** Taking up a benefit can no longer be simulated: a reform that makes payment automatic
+needs DREES's numbers of non-claimants, not these shares. In particular, single parents and couples with children entitled to
+the RSA here are all paid, which is not true of the country.
+
+**Effect on results that are never fitted**
+
+| 2025 | Insee, 2024 | Before | Now | Four draws |
+|---|---|---|---|---|
+| Gini | 0.302 | 0.303 | 0.299 | 0.299 to 0.300 |
+| Poverty rate | 15.4 % | 15.0 % | 14.2 % | 13.9 to 14.5 % |
+| D9/D1 | 3.48 | 3.44 | 3.35 | 3.35 to 3.40 |
+| Poverty: living alone, under 65 | 20.2 % | 29.9 % | 27.2 % | |
+| Poverty: single-parent families, parent under 65 | 34.0 % | 26.5 % | 24.4 % | 22.9 to 25.8 % |
+| Poverty: people under 18 | 22.4 % | 16.7 % | 15.7 % | |
+
+**Total poverty is now too low by about one point**, and further from Insee for families; the earlier total was
+right partly because benefits were too small. Reform yields hardly move: CSG +1 point 15.06 Md€ (15.16), income tax and pensions unchanged. The share
+lost to behaviour goes from 45 to 46 % for income tax +10 % and from 19 to 20 % for CSG +1 point.
+
+**Still missing:** about 2.4 Md€ of RSA in described households, for single parents above all; the prime d'activité's
+monthly changes of pay; people hosted by relatives (about 17 % of recipients of a minimum income, DREES).
 
 ## 5. Interactive Studio UI Architecture & Design Assumptions (`feat/ui-studio`, PR #33)
 

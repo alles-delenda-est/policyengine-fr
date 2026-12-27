@@ -57,7 +57,7 @@ class MicroSimRun:
     pareto_tail: list[dict[str, Any]]
     inequality: dict[str, float]
     wedges_meur: dict[str, Any]
-    # Part of ``aggregates_meur`` that belongs to people in care homes and the like
+    # Part of ``aggregates_meur`` that belongs to people the households do not describe (institutions.py)
     outside_households_meur: dict[str, float]
     consumption: ConsumptionResult
 
@@ -430,8 +430,7 @@ class SyntheticFrancePopulation:
             month = f"{self.year}-{m:02d}"
             sim.set_input("age", month, r.age)
             sim.set_input("recours_aspa", month, r.claims_aspa)
-            # The home feeds and houses them: no RSA on top of what is left of the AAH
-            sim.set_input("recours_rsa", month, np.zeros(n, dtype=bool))
+            sim.set_input("recours_rsa", month, r.claims_rsa)
         sim.set_input("pension_retraite", y, r.pension.astype(np.float32))
         # As for other pensioners, CSG on pensions follows income two years earlier
         earlier = RFR_TWO_YEARS_EARLIER[2024 if self.year <= 2024 else 2025]
@@ -450,6 +449,7 @@ class SyntheticFrancePopulation:
             "csg_retraite": yearly("csg_retraite"),
             "aspa": yearly("aspa"),
             "aah": yearly("aah"),
+            "rsa": yearly("rsa"),
         }
 
     def _held_counts(self) -> list[np.ndarray]:
@@ -668,7 +668,7 @@ class SyntheticFrancePopulation:
             "conso_menages_meur": conso.consumption_meur,
             "tva_menages_meur": conso.vat_households_meur,
         }
-        # People in care homes and the like: part of national totals, not of any household figure
+        # People the households do not describe: part of national totals, not of any household figure
         outside = {
             _AMOUNT_NAMES.get(k, f"{k}_meur"): math.fsum(
                 (self.residents.weight * v).tolist()

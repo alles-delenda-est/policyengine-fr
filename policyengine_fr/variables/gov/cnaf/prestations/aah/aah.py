@@ -1,4 +1,7 @@
 from policyengine_fr.model_api import *
+from policyengine_fr.variables.gov.dgfip.ir.salaire_imposable import (
+    compute_salaire_taxable,
+)
 
 
 class aah(Variable):
@@ -11,7 +14,8 @@ class aah(Variable):
         "jusqu'à un plafond, égal au montant maximal et relevé de moitié par enfant à "
         "charge (CSS art. D821-2), sans dépasser le montant maximal ni, avec une pension "
         "d'invalidité, la différence entre les deux. Individuelle depuis le 1er octobre 2023 : les revenus "
-        "du conjoint ne comptent plus. Les revenus d'activité sont retenus pour 20 % "
+        "du conjoint ne comptent plus. Les revenus d'activité imposables (sans les heures "
+        "supplémentaires ni les rémunérations exonérées d'impôt) sont retenus pour 20 % "
         "jusqu'à 0,3 SMIC brut et pour 60 % au-delà (CSS art. D821-9) ; les pensions, "
         "l'allocation chômage et les revenus du capital et fonciers imposables le sont en "
         "entier, moins les pensions alimentaires versées. Exonérée d'impôt sur le revenu et de CSG.\n\n"
@@ -30,11 +34,8 @@ class aah(Variable):
         smic = parameters(period.this_year.start).gov.smic
         annee = period.this_year
 
-        # Taxable pay: exempt overtime is left out
-        activite = (
-            individu("salaire_declare", annee)
-            - individu("heures_supplementaires_exonerees", annee)
-        ) / 12
+        # Pay that is on the tax return only
+        activite = compute_salaire_taxable(individu, annee) / 12
         seuil = p.abattement_activite.seuil_smic * smic.horaire_brut
         seuil = seuil * smic.heures_mensuelles
         sous_seuil = min_(activite, seuil)

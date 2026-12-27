@@ -134,7 +134,13 @@ core:
       d'isolement est accordée sans limite de durée (art. L262-9) ; le RSA jeune
       actif (< 25 ans, art. L262-7-1), la taxation forfaitaire de 3 % de
       l'épargne non productrice (art. R132-1) et la déduction des pensions
-      versées ne sont pas modélisés.
+      versées ne sont pas modélisés. Dans la population de ménages, la part des familles
+      éligibles qui perçoivent le RSA et la prime d'activité (`recours_rsa`,
+      `recours_prime_activite`) est calée par type de famille sur le nombre de familles
+      payées (Caf et MSA, 2025, aussi appliquée à 2024), plafonnée à 1 pour les parents
+      isolés et, pour le RSA, les couples avec enfants : ce n'est pas le taux de recours de
+      la DREES (Études et Résultats n° 1370 et 1379), et une réforme du recours ne peut
+      pas être simulée.
     - >-
       Prime d'activité (`prime_activite`) — ressources du mois, SMIC de
       bonification au 1er janvier, forfait logement systématique (même sans APL)
