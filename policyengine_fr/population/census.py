@@ -87,12 +87,15 @@ ALIMONY_BY_CHILDREN = (
     5 * 8 / 13.5,
 )
 
-# Students living alone, left out of poverty and inequality as Insee does: under 25, and 25 to 29.
-# Insee's poverty table for 2024 holds 6.57 million people living alone under 65 (Insee Première
-# n° 2117: 1.327 million poor, 20.2 %), 0.74 million fewer than there are here on the same field.
-# The 2022 census gives about 0.8 million students living alone, one in ten aged 25 or more
-# (docs/ASSUMPTIONS.md §4.18).
+# Students living alone, left out of poverty and inequality figures: under 25, and 25 to 29. Set as
+# a difference: Insee's poverty table for 2024 holds 6.57 million people living alone under 65
+# (Insee Première n° 2117: 1.327 million poor, 20.2 %), 0.74 million fewer than there are here on the
+# same field. Insee's survey itself leaves out fewer students; the 2022 census gives about 0.8
+# million living alone, one in ten aged 25 or more (docs/ASSUMPTIONS.md §4.18).
 STUDENTS_ALONE = (665_000.0, 75_000.0)
+# Above 78 % of the minimum wage (21,622 € a year gross in 2025), a student has a right to the
+# in-work benefit (CSS art. L842-2); nobody above it is taken as a student
+STUDENT_MAX_PAY_EUR = 0.78 * 21_622.0
 
 # The CSG rate of a pension follows reference income two years earlier. Pensions rose by 7.6 %
 # from 2023 to 2025 and 8.2 % from 2022 to 2024, and the model leaves about 5 % of deductible CSG
@@ -305,24 +308,25 @@ def _child_support(
 
 
 def _students_alone(
-    alone: np.ndarray,
     age: np.ndarray,
-    pay: np.ndarray,
+    no_pay: np.ndarray,
     may_study: np.ndarray,
     draw: np.ndarray,
     w: np.ndarray,
 ) -> np.ndarray:
-    """People living alone who are students. Under 25: those with the lowest pay, none first. From
-    25 to 29: drawn among ``may_study``, people who do not work all year."""
+    """Students among ``may_study``, people living alone who do not work all year and have no
+    benefit of their own. Under 25, those without pay first (seven students in ten have no job);
+    the others, at any age, are drawn whatever their pay."""
     student = np.zeros(w.size, dtype=bool)
-    groups = (
-        (alone & (age < 25), pay, STUDENTS_ALONE[0]),
-        (alone & (age >= 25) & (age < 30) & may_study, draw, STUDENTS_ALONE[1]),
-    )
-    for who, by, people in groups:
+    young = may_study & (age < 25)
+    older = may_study & (age >= 25) & (age < 30)
+    first = np.where(no_pay, 0, 1)
+    for who, turn, people in (
+        (young, first, STUDENTS_ALONE[0]),
+        (older, np.zeros(w.size), STUDENTS_ALONE[1]),
+    ):
         if who.any():
-            # Equal pay (none, above all): the draw decides
-            order = np.flatnonzero(who)[np.lexsort((draw[who], by[who]))]
+            order = np.flatnonzero(who)[np.lexsort((draw[who], turn[who]))]
             middle = np.cumsum(w[order]) - 0.5 * w[order]
             student[order[middle < people]] = True
     return student
@@ -502,15 +506,20 @@ def build_population_arrays(
     )
 
     student = _students_alone(
-        ~partner & (n_children == 0),
         c["age_a"],
-        c["wage_a"],
-        (c["months_a"] < 12.0) & ~handicap[:n] & (invalidity[:n] == 0.0),
+        wage[:n] == 0.0,
+        ~partner
+        & (n_children == 0)
+        & ((c["months_a"] < 12.0) | (wage[:n] == 0.0))
+        & (wage[:n] < STUDENT_MAX_PAY_EUR)
+        & (benefit[:n] == 0.0)
+        & ~handicap[:n]
+        & (invalidity[:n] == 0.0),
         c["draw_support"],
         w,
     )
-    # Students have no right to the RSA, nor to the in-work benefit unless they earn more than 78 %
-    # of the minimum wage (CASF art. L262-4, CSS art. L842-2), taken here as none
+    # Students have no right to the RSA, nor to the in-work benefit at this pay (CASF art. L262-4,
+    # CSS art. L842-2)
     no_student = np.concatenate([~student, np.ones(n_fam - n, dtype=bool)])
 
     # Pay left out of tax returns and deductions (declared pay is about gross pay / wage_gross_up)

@@ -234,7 +234,8 @@ enumerated below and mirrored 1-for-1 under `simplifications:` in
     evaluates the hourly SMIC as of 1 January (`period.this_year`); *forfait
     logement* is applied unconditionally; disability pensions count as other income, not as
     earned income (CSS art. L842-8); and the ~0,78 SMIC net activity-income
-    floor for working students and apprentices (CSS art. L842-2) is not enforced.
+    floor for working students and apprentices (CSS art. L842-2) is not
+    enforced (in the household population, students living alone receive none).
 13. **Capital, rental, and real-estate CGT apply flat regimes without the
     progressive-barème option or holding-period tapers.** `revenus_capital` is
     taxed at the 12,8 % PFU (no progressive-barème election or 40 % dividend

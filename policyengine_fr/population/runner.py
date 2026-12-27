@@ -481,6 +481,7 @@ class SyntheticFrancePopulation:
             people(pop.handicap_aah),
             people(pop.pension_invalidite > 0.0),
             pop.is_owner.astype(np.float64),
+            pop.is_student.astype(np.float64),
             amount(pop.pension_invalidite, pop.ind_to_hh),
             amount(pop.heures_supplementaires, pop.ind_to_hh),
             amount(pop.frais_reels, pop.ind_to_hh),
