@@ -358,6 +358,7 @@ enumerated below and mirrored 1-for-1 under `simplifications:` in
     calculation with the partner's income, kept by some since October 2023, are not modelled.
     By law the AAH stops at retirement age for an incapacity of 50 to 79 % (CSS art. L821-2) and
     tops up the ASPA for others; here it is paid at any age from 20 and excludes the ASPA.
+    Income is taken before the 10 % deduction.
     Unemployment benefit counts in full, without the allowances on earnings (openfisca applies them).
 25. **Complément familial, PAJE and back-to-school grant read the current year's income**, not
     the year before last, with the ceilings for children born since April 2018. Income is

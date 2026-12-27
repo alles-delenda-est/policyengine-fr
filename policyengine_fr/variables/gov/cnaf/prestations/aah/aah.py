@@ -17,7 +17,7 @@ class aah(Variable):
         "entier, moins les pensions alimentaires versées. Exonérée d'impôt sur le revenu et de CSG.\n\n"
         "Simplifications : revenus de l'année en cours ÷ 12, au lieu de l'avant-dernière "
         "année ou des trois derniers mois ; ni majoration pour la vie autonome, ni "
-        "complément de ressources ; fin de l'AAH à l'âge de la retraite pour une incapacité de 50 à 79 % non modélisée, ni l'ouverture du droit dès 16 ans ; allocation chômage sans les abattements des revenus d'activité, qu'openfisca lui applique ; abattements propres aux ESAT et ancien calcul avec les revenus du conjoint non modélisés."
+        "complément de ressources ; fin de l'AAH à l'âge de la retraite pour une incapacité de 50 à 79 % non modélisée, ni l'ouverture du droit dès 16 ans ; revenus avant la déduction de 10 % ; allocation chômage sans les abattements des revenus d'activité, qu'openfisca lui applique ; abattements propres aux ESAT et ancien calcul avec les revenus du conjoint non modélisés."
     )
     definition_period = MONTH
     reference = [
@@ -77,6 +77,8 @@ class aah(Variable):
             max_(p.montant - invalidite, 0),
         )
         en_etablissement = individu("en_etablissement_60_jours", annee)
-        montant = montant * where(en_etablissement, p.taux_en_etablissement, 1)
+        # A cap at 30 % of the full amount, not 30 % of what is due
+        reduit = min_(montant, p.taux_en_etablissement * p.montant)
+        montant = where(en_etablissement, reduit, montant)
         age_ok = individu("age", period) >= p.age_minimum
         return where(individu("handicap_aah", annee) & age_ok, montant, 0)
