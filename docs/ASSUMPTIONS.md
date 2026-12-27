@@ -401,7 +401,7 @@ with a disability pension, around the published mean of 53; spread of their amou
 | ASPA | 4.9 | 0.7 | 0.7 |
 
 Disability pensions are fitted: set on the published total, then held there by the weights. No other amount in
-this table is a target. Over four draws of the population, the AAH ranges from 13.8 to 15.1 and the RSA from 5.3 to 6.1.
+this table is a target. Over four draws of the population, the AAH ranges from 13.9 to 15.2 and the RSA from 5.3 to 6.1.
 
 The AAH income ceiling rises by half for each dependent child (CSS art. D821-2), the amount does not. Family
 benefits count wages, pensions, taxed capital income and net rents, less alimony paid.

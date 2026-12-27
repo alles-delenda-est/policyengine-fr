@@ -101,7 +101,9 @@ class complement_familial_non_majore(Variable):
         "Complément familial au taux de base : trois enfants à charge ou plus, tous âgés "
         "de 3 à 20 ans, sous un plafond de ressources (CSS art. L522-1, R522-1 et "
         "R522-2), avec un montant différentiel juste au-dessus. C'est ce montant, sans "
-        "la majoration, que comptent le RSA et la prime d'activité."
+        "la majoration, que comptent le RSA et la prime d'activité. Un enfant de moins de "
+        "3 ans l'exclut toujours (lettre de l'art. L522-1) ; openfisca ne l'exclut que si "
+        "la PAJE est versée."
     )
     definition_period = MONTH
     reference = "https://www.legifrance.gouv.fr/codes/article_lc/LEGIARTI000046499019"

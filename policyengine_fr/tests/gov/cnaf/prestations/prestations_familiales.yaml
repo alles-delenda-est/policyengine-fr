@@ -288,3 +288,53 @@
       fam: {parents: [a1], enfants: [e1]}
   output:
     allocation_rentree_scolaire: 0
+
+- name: Complément familial — quatre enfants, juste au-dessus du plafond
+  absolute_error_margin: 0.01
+  period: 2024-01
+  input:
+    individus:
+      a1: {age: 40}
+      a2: {age: 40}
+      e1: {age: 4}
+      e2: {age: 6}
+      e3: {age: 8}
+      e4: {age: 10}
+    foyers_fiscaux:
+      f: {declarants: [a1, a2], personnes_a_charge: [e1, e2, e3, e4]}
+    familles:
+      fam: {parents: [a1, a2], enfants: [e1, e2, e3, e4], ressources_prestations_familiales: {2024: 49000}}
+  output:
+    # plafond 23 296 × 2,1 = 48 921,60 ; 185,73 − 78,40 / 12
+    complement_familial: 179.20
+
+- name: Rentrée scolaire — montant différentiel
+  absolute_error_margin: 0.01
+  period: 2024
+  input:
+    individus:
+      a1: {age: 40}
+      a2: {age: 40}
+      e1: {age: 8}
+    foyers_fiscaux:
+      f: {declarants: [a1, a2], personnes_a_charge: [e1]}
+    familles:
+      fam: {parents: [a1, a2], enfants: [e1], ressources_prestations_familiales: {2024: 27500}}
+  output:
+    # 418,49 − (27 500 − 20 878 × 1,3)
+    allocation_rentree_scolaire: 59.89
+
+- name: Rentrée scolaire — moins de 15 €, non versée
+  absolute_error_margin: 0.01
+  period: 2024
+  input:
+    individus:
+      a1: {age: 40}
+      a2: {age: 40}
+      e1: {age: 8}
+    foyers_fiscaux:
+      f: {declarants: [a1, a2], personnes_a_charge: [e1]}
+    familles:
+      fam: {parents: [a1, a2], enfants: [e1], ressources_prestations_familiales: {2024: 27551}}
+  output:
+    allocation_rentree_scolaire: 0

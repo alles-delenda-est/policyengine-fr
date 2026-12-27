@@ -14,10 +14,10 @@ class aah(Variable):
         "du conjoint ne comptent plus. Les revenus d'activité sont retenus pour 20 % "
         "jusqu'à 0,3 SMIC brut et pour 60 % au-delà (CSS art. D821-9) ; les pensions, "
         "l'allocation chômage et les revenus du capital et fonciers imposables le sont en "
-        "entier. Exonérée d'impôt sur le revenu et de CSG.\n\n"
+        "entier, moins les pensions alimentaires versées. Exonérée d'impôt sur le revenu et de CSG.\n\n"
         "Simplifications : revenus de l'année en cours ÷ 12, au lieu de l'avant-dernière "
         "année ou des trois derniers mois ; ni majoration pour la vie autonome, ni "
-        "complément de ressources ; fin de l'AAH à l'âge de la retraite pour une incapacité de 50 à 79 % non modélisée ; abattements propres aux ESAT et ancien calcul avec les revenus du conjoint non modélisés."
+        "complément de ressources ; fin de l'AAH à l'âge de la retraite pour une incapacité de 50 à 79 % non modélisée, ni l'ouverture du droit dès 16 ans ; allocation chômage sans les abattements des revenus d'activité, qu'openfisca lui applique ; abattements propres aux ESAT et ancien calcul avec les revenus du conjoint non modélisés."
     )
     definition_period = MONTH
     reference = [
@@ -30,7 +30,11 @@ class aah(Variable):
         smic = parameters(period.this_year.start).gov.smic
         annee = period.this_year
 
-        activite = individu("salaire_declare", annee) / 12
+        # Taxable pay: exempt overtime is left out
+        activite = (
+            individu("salaire_declare", annee)
+            - individu("heures_supplementaires_exonerees", annee)
+        ) / 12
         seuil = p.abattement_activite.seuil_smic * smic.horaire_brut
         seuil = seuil * smic.heures_mensuelles
         sous_seuil = min_(activite, seuil)
@@ -39,9 +43,12 @@ class aah(Variable):
         ) * (activite - sous_seuil)
 
         nb_declarants = individu.foyer_fiscal.nb_persons(FoyerFiscal.DECLARANT)
-        foncier = where(
+        foyer = where(
             individu.has_role(FoyerFiscal.DECLARANT),
-            individu.foyer_fiscal("revenus_fonciers_nets", annee)
+            (
+                individu.foyer_fiscal("revenus_fonciers_nets", annee)
+                - individu.foyer_fiscal("pensions_alimentaires_versees", annee)
+            )
             / max_(nb_declarants, 1),
             0,
         )
@@ -50,7 +57,7 @@ class aah(Variable):
             + individu("allocation_chomage_declaree", annee)
             + individu("pensions_alimentaires_percues", annee)
             + individu("revenus_capital", annee)
-            + foncier
+            + foyer
         ) / 12
 
         # The ceiling rises with the children of the recipient, not the amount

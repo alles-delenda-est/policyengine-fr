@@ -195,3 +195,56 @@
       fam: {parents: [a1], enfants: [e1]}
   output:
     aah: [471.37, 0]
+
+- name: AAH — plus de 60 jours en établissement, 30 %
+  absolute_error_margin: 0.01
+  period: 2024-01
+  input:
+    individus:
+      a1: {age: 40, handicap_aah: true, en_etablissement_60_jours: true}
+    foyers_fiscaux:
+      f: {declarants: [a1]}
+    familles:
+      fam: {parents: [a1]}
+  output:
+    aah: 291.41
+
+- name: AAH — allocation chômage de 900 € par mois, comptée en entier
+  absolute_error_margin: 0.01
+  period: 2024-01
+  input:
+    individus:
+      a1: {age: 40, handicap_aah: true, allocation_chomage_declaree: 10_800}
+    foyers_fiscaux:
+      f: {declarants: [a1]}
+    familles:
+      fam: {parents: [a1]}
+  output:
+    aah: 71.37
+
+- name: AAH — pension de 500 € par mois, moins 100 € de pension alimentaire versée
+  absolute_error_margin: 0.01
+  period: 2024-01
+  input:
+    individus:
+      a1: {age: 40, handicap_aah: true, pension_retraite_declaree: 6_000}
+    foyers_fiscaux:
+      f: {declarants: [a1], pensions_alimentaires_versees: 1_200}
+    familles:
+      fam: {parents: [a1]}
+  output:
+    aah: 571.37
+
+- name: AAH — les heures supplémentaires exonérées ne comptent pas
+  absolute_error_margin: 0.01
+  period: 2024-01
+  input:
+    individus:
+      a1: {age: 40, handicap_aah: true, salaire_declare: 6_000, heures_supplementaires: 1_000}
+    foyers_fiscaux:
+      f: {declarants: [a1]}
+    familles:
+      fam: {parents: [a1]}
+  output:
+    # 971,37 − 0,2 × 5 000 / 12
+    aah: 888.04

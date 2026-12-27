@@ -315,7 +315,8 @@ core:
       l'ancien calcul avec les revenus du conjoint, conservé pour certains depuis octobre
       2023, ne sont pas modélisés. L'AAH s'arrête en droit à l'âge de la retraite pour une
       incapacité de 50 à 79 % (CSS art. L821-2) et complète l'ASPA pour les autres ; ici
-      elle est versée à tout âge et exclut l'ASPA.
+      elle est versée à tout âge à partir de 20 ans et exclut l'ASPA. L'allocation chômage
+      compte en entier, sans les abattements des revenus d'activité (openfisca les applique).
     - >-
       Complément familial, PAJE et rentrée scolaire — revenus de l'année en cours au lieu
       de l'avant-dernière (salaires, pensions, revenus du capital et fonciers des parents,
