@@ -7,7 +7,7 @@ from __future__ import annotations
 
 import numpy as np
 
-from .draws import choose, to_total
+from .draws import choose, to_total, weighted_rank
 
 SEED = 20261228
 
@@ -72,6 +72,14 @@ def draw_disability(
     n = age.size
     works = pay > 0.0
 
+    def pick(pool: np.ndarray, people: float) -> np.ndarray:
+        """That many people of the pool, by rank of the draw: a number met whatever the draw."""
+        draw = np.ones(n)
+        chosen = rng.random(n)
+        if pool.any():
+            draw[pool] = weighted_rank(chosen[pool], w[pool])
+        return choose(draw, pool.astype(float), w, people)
+
     counts = AAH_RECIPIENTS * (
         (AAH_ALL_SCHEMES[year] - AAH_IN_INSTITUTIONS) / AAH_RECIPIENTS.sum()
     )
@@ -83,7 +91,7 @@ def draw_disability(
             for at_work, a in ((True, AAH_AT_WORK), (False, 1.0 - AAH_AT_WORK)):
                 pool = may & (band == b) & (in_couple == couple) & (works == at_work)
                 pool &= pay < AAH_MAX_PAY_EUR
-                aah |= choose(rng.random(n), pool.astype(float), w, people * c * a)
+                aah |= pick(pool, people * c * a)
 
     invalid = np.zeros(n, dtype=bool)
     band = np.searchsorted(INVALIDITY_FROM_AGE, age, side="right") - 1
@@ -96,6 +104,6 @@ def draw_disability(
         ):
             pool = may & (band == b) & (works == at_work)
             pool &= pay < INVALIDITY_MAX_PAY_EUR
-            invalid |= choose(rng.random(n), pool.astype(float), w, people * a)
+            invalid |= pick(pool, people * a)
     amount = np.where(invalid, np.exp(INVALIDITY_SPREAD * rng.standard_normal(n)), 0.0)
     return aah, to_total(amount, w, INVALIDITY_MEUR[year])
