@@ -53,14 +53,15 @@ LOAN_WEIGHTS = np.array([1.0, 0.6, 0.25, 0.08, 0.02])
 EXECUTIVE_WAGE_EUR = 46_000.0
 
 # Shares of entitled families that are paid the RSA and the in-work benefit, by type of family:
-# alone, single parent, couple, couple with children. They give Caf's numbers of families paid
-# (mean of June and December 2025), brought to the households described here, with 1 as a cap.
+# alone, single parent, couple, couple with children. They aim at the numbers of families paid (Caf,
+# mean of June and December 2025, and MSA), brought to the households described here. Where the
+# share is capped at 1, 11 to 18 % of these families are missing.
 # They are NOT take-up rates: DREES finds that 33 to 37 % of entitled families do not claim the
 # RSA and 48 to 52 % the in-work benefit (ER n° 1370 and 1379), but surveys, and this population,
 # miss as many entitled families (docs/ASSUMPTIONS.md §4.16).
 RSA_DEPENDANT_AGE = 25
-PAID_RSA = (0.89, 1.00, 0.40, 1.00)
-PAID_PPA = (0.95, 1.00, 0.49, 0.84)
+PAID_RSA = (0.93, 1.00, 0.40, 1.00)
+PAID_PPA = (0.99, 1.00, 0.51, 0.865)
 # ASPA: half of single people entitled to it do not claim (DREES, 2016)
 CLAIM_ASPA = 0.50
 # Single parents: 46 % receive the family support allowance (Caf du Nord, 2023); the others are

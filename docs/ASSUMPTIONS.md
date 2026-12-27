@@ -368,7 +368,7 @@ to about half a billion.
 
 **Data.** Insee's targets are those of Insee Première n° 2117 (2024).
 
-**Superseded in part.** The figures of this section are those of 26 December 2026. Sections 4.12 to 4.14
+**Superseded in part.** The figures of this section are those of 26 December 2026. Sections 4.12 to 4.16
 replace the population file, the benefits, the deductions and the pension total.
 
 ### 4.12 Benefits, and who has no work
@@ -514,46 +514,54 @@ These were the results before §4.16.
 ### 4.16 RSA and prime d'activité: families paid, not take-up rates
 
 Added on 27 December 2026. With DREES's take-up rates both amounts were about half the official ones. The
-cause is not the law, nor mainly the number of entitled families found here:
+two causes differ:
 
-| Millions of families, on average | Entitled here | Entitled, DREES | Paid, DREES or Caf |
+| Millions of families, on average | Entitled here | Entitled, DREES | Paid, DREES |
 |---|---|---|---|
 | RSA | 1.56 | 1.5 to 1.7 (ordinary housing, end of 2021) | 1.85, all France, end of 2023 |
-| Prime d'activité | 4.6 | 6.6 to 7.1 | 4.8, end of 2024 |
+| Prime d'activité | 4.6 | 6.6 to 7.1 (end of 2021) | 4.8, end of 2024 |
 
-- **RSA.** DREES's own simulation, on Insee's survey matched with tax and Caf files, finds as many entitled families as
-  here. But that survey sees about 20 % fewer recipients than Caf in the same housing (DREES, Dossier n° 92, 2018),
-  and Caf also pays people overseas and without ordinary housing. Taking off 35 % for non-take-up from
-  a number that is already short counts the shortfall twice.
-- **Prime d'activité.** Its entitled families are too few here: pay is the same in every month worked, whereas
+- **RSA: not a shortage specific to this population.** DREES's own simulation, on Insee's survey matched with tax and Caf files,
+  finds as many entitled families as here. But that survey sees about 20 % fewer recipients than there are in the same housing (DREES,
+  Dossier n° 92, 2018), and the RSA is also paid overseas and to people without ordinary housing. Taking off 35 % for
+  non-take-up from a number that is already short counts the shortfall twice.
+- **Prime d'activité: too few entitled families here.** Pay is the same in every month worked, whereas
   the benefit follows the last three months. DREES's rate belongs to its larger number.
 
-**What is done.** The share of entitled families that are paid is set by type of family, to give Caf's
-number of families paid (mean of June and December 2025), brought to the population described here: 89.5 % of the RSA
-and 96 % of the prime d'activité are outside the overseas departments, 90 and 95 % of that in ordinary housing. About 3 % is added
-back for overseas households, which the file describes with the rates of the whole country.
+**What is done.** The share of entitled families that are paid is set by type of family, to come close to the
+number of families really paid. The aim starts from Caf's figures (mean of June and December 2025):
+
+- 89.5 % of the RSA and 96 % of the prime d'activité are paid outside the overseas departments (Caf, amounts);
+- 90 and 95 % of that in ordinary housing (DREES, Dossier n° 92, table 1, amounts of 2018);
+- plus 3 % for overseas households, which the file describes with the rates of the whole country (assumed);
+- plus the farmers' scheme (MSA), 1.5 % of the RSA and 3.3 % of the prime d'activité.
 
 | Thousands of families a month | Caf, all | Aim | Entitled here | Share paid | Paid here |
 |---|---|---|---|---|---|
-| RSA: alone | 1,045 | 865 | 951 | 0.89 | 830 |
-| Single parent | 588 | 490 | 408 | 1 (cap) | 408 |
-| Couple | 42 | 34 | 84 | 0.40 | 38 |
-| Couple with children | 157 | 130 | 118 | 1 (cap) | 118 |
-| Prime d'activité: alone | 2,547 | 2,390 | 2,489 | 0.95 | 2,380 |
-| Single parent | 973 | 915 | 777 | 1 (cap) | 777 |
-| Couple | 250 | 235 | 488 | 0.49 | 226 |
-| Couple with children | 778 | 730 | 868 | 0.84 | 732 |
+| RSA: alone | 1,045 | 880 | 951 | 0.93 | 880 |
+| Single parent | 588 | 495 | 409 | 1 (cap) | **409** |
+| Couple | 42 | 35 | 84 | 0.40 | 38 |
+| Couple with children | 157 | 132 | 118 | 1 (cap) | **118** |
+| Prime d'activité: alone | 2,547 | 2,475 | 2,489 | 0.99 | 2,460 |
+| Single parent | 973 | 945 | 778 | 1 (cap) | **778** |
+| Couple | 250 | 243 | 488 | 0.51 | 242 |
+| Couple with children | 778 | 755 | 868 | 0.865 | 759 |
+
+In bold: the aim is not reached, by 11 to 18 %, although every entitled family is paid. The same shares are used for 2024.
 
 **RSA recipients the population does not describe** are added to national totals and to the yield of reforms, like
 care homes (§4.14), not to poverty, inequality or results by tenth: overseas departments (1.28 Md€, Caf, less
 0.2 already in the file) and people without ordinary housing (10 % of the rest, 1.10 Md€). They are counted as 320,000 people alone without other
-income, which gives 2.2 Md€; it is a way to carry the amount, not a number of families. The prime d'activité of the same people (about 0.9 Md€) is not added.
+income, which gives 2.2 Md€; it is a way to carry the amount, not a number of families. The prime d'activité of the same people (about 0.6 Md€) is not added.
 
 | 2025, Md€ | Official (DREES) | Before | Now | Four draws |
 |---|---|---|---|---|
-| RSA | 12.2 | 5.3 | 9.7 | 9.7 to 10.6 |
-| of which described households | 9.9 | 5.3 | 7.5 | |
-| Prime d'activité | 10.7 | 5.9 | 9.9 | |
+| RSA | 12.3 | 5.3 | 9.9 | 9.9 to 10.8 |
+| of which described households | about 10.1 | 5.3 | 7.7 | |
+| Prime d'activité | 10.6 | 5.9 | 10.2 | |
+| of which described households | about 10.0 | 5.9 | 10.2 | |
+
+In 2024: RSA 10.1 (official 12.0), prime d'activité 10.8 (10.6).
 
 The *numbers* of families are now fitted; the amounts are not.
 
@@ -565,11 +573,11 @@ the RSA here are all paid, which is not true of the country.
 
 | 2025 | Insee, 2024 | Before | Now | Four draws |
 |---|---|---|---|---|
-| Gini | 0.302 | 0.303 | 0.299 | 0.299 to 0.301 |
-| Poverty rate | 15.4 % | 15.0 % | 14.2 % | 14.0 to 14.6 % |
-| D9/D1 | 3.48 | 3.44 | 3.36 | 3.36 to 3.40 |
+| Gini | 0.302 | 0.303 | 0.299 | 0.299 to 0.300 |
+| Poverty rate | 15.4 % | 15.0 % | 14.2 % | 13.9 to 14.5 % |
+| D9/D1 | 3.48 | 3.44 | 3.35 | 3.35 to 3.40 |
 | Poverty: living alone, under 65 | 20.2 % | 29.9 % | 27.2 % | |
-| Poverty: single-parent families, parent under 65 | 34.0 % | 26.5 % | 24.4 % | 23.5 to 25.8 % |
+| Poverty: single-parent families, parent under 65 | 34.0 % | 26.5 % | 24.4 % | 22.9 to 25.8 % |
 | Poverty: people under 18 | 22.4 % | 16.7 % | 15.7 % | |
 
 **Total poverty is now too low by about one point**, and further from Insee for families; the earlier total was

@@ -57,7 +57,7 @@ class MicroSimRun:
     pareto_tail: list[dict[str, Any]]
     inequality: dict[str, float]
     wedges_meur: dict[str, Any]
-    # Part of ``aggregates_meur`` that belongs to people in care homes and the like
+    # Part of ``aggregates_meur`` that belongs to people the households do not describe (institutions.py)
     outside_households_meur: dict[str, float]
     consumption: ConsumptionResult
 
@@ -668,7 +668,7 @@ class SyntheticFrancePopulation:
             "conso_menages_meur": conso.consumption_meur,
             "tva_menages_meur": conso.vat_households_meur,
         }
-        # People in care homes and the like: part of national totals, not of any household figure
+        # People the households do not describe: part of national totals, not of any household figure
         outside = {
             _AMOUNT_NAMES.get(k, f"{k}_meur"): math.fsum(
                 (self.residents.weight * v).tolist()
