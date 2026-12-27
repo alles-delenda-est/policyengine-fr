@@ -254,7 +254,7 @@
   period: 2025-06
   input:
     individus:
-      a1: {age: 40, handicap_aah: true, en_etablissement_60_jours: true, pension_invalidite: 6_000}
+      a1: {age: 40, handicap_aah: {2025: true}, en_etablissement_60_jours: {2025: true}, pension_invalidite: {2025: 6_000}}
     foyers_fiscaux:
       f: {declarants: [a1]}
     familles:
