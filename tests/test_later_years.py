@@ -98,9 +98,7 @@ def test_targets_move_with_the_totals_before_adjustment(start):
 
 def test_wrong_arguments(start):
     file = load_households()
-    with pytest.raises(ValueError, match="both households and start"):
-        SyntheticFrancePopulation(2025, households=file)
-    with pytest.raises(ValueError, match="both households and start"):
+    with pytest.raises(ValueError, match="needs the households"):
         SyntheticFrancePopulation(2025, start=start)
     with pytest.raises(ValueError, match="start is for 2025"):
         SyntheticFrancePopulation(2024, households=file, start=start)

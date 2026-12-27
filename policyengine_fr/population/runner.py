@@ -185,17 +185,21 @@ class SyntheticFrancePopulation:
         households: dict[str, np.ndarray] | None = None,
         start: SyntheticFrancePopulation | None = None,
     ) -> None:
-        """``households``: the same population some years later, in the format of the household
-        file, for example from ``france-2040-sim``. The law stays that of ``year``, so amounts must be
-        given net of the growth that thresholds and benefits are assumed to follow. ``start`` is then
-        required: the population of the base year, whose published totals are carried forward by the
+        """``households`` alone: another file for the base year, in the format of the household file.
+
+        With ``start``, ``households`` is the same population some years later, for example from
+        ``france-2040-sim``. The law stays that of ``year``, so amounts must be given net of the growth
+        that thresholds and benefits are assumed to follow. ``start`` is the population of the base
+        year, whose published totals are carried forward by the
         growth found between the two files, tax by tax (docs/ASSUMPTIONS.md §4.20)."""
-        if (households is None) != (start is None):
-            raise ValueError("give both households and start, or neither")
+        if start is not None and households is None:
+            raise ValueError("start needs the households of the later year")
         if start is not None and start.year != int(year):
             raise ValueError(f"start is for {start.year}, not {year}")
         if start is None:
-            households = base_file = load_households()
+            households = base_file = (
+                load_households() if households is None else households
+            )
         else:
             if start._file is None:
                 raise ValueError("start is itself a later year: give the base year")
