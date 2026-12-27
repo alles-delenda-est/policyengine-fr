@@ -25,7 +25,7 @@ class prime_activite(Variable):
         "(`revenus_capital`) et revenus fonciers nets (`revenus_fonciers_nets`) "
         "via `rsa_base_ressources`, moins `revenus_capital_exoneres_ir` : "
         "la prime d'activité ne compte que les revenus soumis à l'impôt sur le "
-        "revenu (CSS art. L842-4, 5°) (hors taxation forfaitaire de 3 % de "
+        "revenu (CSS art. L842-4) (hors taxation forfaitaire de 3 % de "
         "l'épargne non productrice) ; forfait logement toujours appliqué ; "
         "exclusion étudiants/apprentis sous seuil de 0,78 SMIC non modélisée ; "
         "RSA déduit implicitement via `ppa_non_bonifiee` ; métropole uniquement."
@@ -62,4 +62,5 @@ class prime_activite(Variable):
         age = famille.members("age", period)
         est_parent = famille.members.has_role(Famille.PARENT)
         eligible = famille.sum(est_parent & (age >= ppa.age_minimum)) >= 1
-        return where(eligible, montant, 0)
+        recours = famille("recours_prime_activite", period)
+        return where(eligible & recours, montant, 0)

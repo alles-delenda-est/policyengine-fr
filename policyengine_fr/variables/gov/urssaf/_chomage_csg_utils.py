@@ -26,7 +26,9 @@ def compute_are_prelevements(individu, period, parameters):
     """
     alloc = individu("allocation_chomage_brute", period)
     mois = min_(max_(individu("mois_chomage", period), 0), 12)
-    rfr = individu.foyer_fiscal("revenu_fiscal_de_reference", period)
+    rfr = individu.foyer_fiscal(
+        "revenu_fiscal_de_reference", period
+    ) * individu.foyer_fiscal("rapport_rfr_n_2", period)
     parts = individu.foyer_fiscal("nombre_parts", period)
 
     p_urssaf = parameters(period).gov.urssaf

@@ -58,7 +58,7 @@ core:
       de l'année courante et absence de lissage bisannuel : le barème à quatre
       tranches (0 %, 3,8 %, 6,6 %, 8,3 % ; CSS art. L136-8 III) et la CASA
       (0,3 % ; CASF art. L14-10-4) sont évalués sur `revenu_fiscal_de_reference`
-      de l'année N en lieu et place du RFR N-2, sans la condition de
+      de l'année N (corrigé par le `rapport_rfr_n_2` saisi, 1 par défaut) en lieu et place du RFR N-2, sans la condition de
       franchissement sur deux années consécutives (CSS art. L136-8 III bis).
     - >-
       Revenu fiscal de référence (`revenu_fiscal_de_reference`) — proxy non
@@ -175,6 +175,9 @@ core:
       `> 1 300 000 €` (CGI art. 964) et la décote (1,3–1,4 M€), mais n'applique
       pas la réduction pour dons (CGI art. 978) ni le plafonnement à 75 % des
       revenus (CGI art. 979).
+      Les `dettes_immobilieres` saisies sont déduites en entier : les limites de l'art. 974
+      (prêts in fine, prêts familiaux, moitié de l'excédent au-delà de 60 % pour un
+      patrimoine supérieur à 5 M€) ne sont pas appliquées.
     - >-
       Fiscalité locale (`taxe_fonciere`, `taxe_habitation_residence_secondaire`,
       `taxe_valeur_sol`) — montants locaux saisis directement hors calcul de
@@ -290,3 +293,11 @@ core:
       pas calculé ; les prélèvements sociaux des PEA, de l'épargne salariale et
       des unités de compte, dus au retrait, sont traités comme un flux annuel
       (approximation en régime permanent).
+    - >-
+      Rémunérations hors déclaration et frais réels (`autres_deductions_ir`) — montant
+      saisi, non calculé : frais professionnels réels au-delà de 10 % (CGI art. 83, 3°)
+      et rémunérations exonérées comme l'intéressement placé (CGI art. 81, 18° bis),
+      retranchés après l'abattement de 10 % du revenu imposable, du RFR et des
+      ressources des allocations familiales et de l'APL. Nul par défaut ; dans la
+      population, 5,5 % des salaires déclarés de chaque foyer, un montant d'équilibre
+      qui ramène le total des RFR à celui des déclarations.

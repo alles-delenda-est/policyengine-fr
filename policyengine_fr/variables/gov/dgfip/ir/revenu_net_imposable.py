@@ -20,7 +20,8 @@ def compute_revenu_net_imposable(
     else:
         foncier_imposable = 0
     pensions_versees = foyer_fiscal("pensions_alimentaires_versees", period)
-    return max_(salaires + pensions + foncier_imposable - pensions_versees, 0)
+    autres = foyer_fiscal("autres_deductions_ir", period)
+    return max_(salaires + pensions + foncier_imposable - pensions_versees - autres, 0)
 
 
 class revenu_net_imposable(Variable):
@@ -34,7 +35,7 @@ class revenu_net_imposable(Variable):
         "(retraite + alimentaires perçues après abattement mutualisé de 10 %) "
         "et des revenus fonciers nets diminués de leur CSG déductible (6,8 %, "
         "CGI art. 154 quinquies II), sous déduction des pensions alimentaires "
-        "versées (borné à zéro)."
+        "versées et des `autres_deductions_ir` saisies (borné à zéro)."
     )
     definition_period = YEAR
     reference = "https://www.legifrance.gouv.fr/codes/article_lc/LEGIARTI000006302219"

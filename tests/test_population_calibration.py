@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+import hashlib
+import json
 import statistics
 import numpy as np
 import pytest
@@ -11,8 +13,12 @@ from policyengine_fr.population import (
     audit_calibration,
     rake_weights,
 )
-from policyengine_fr.population.archetypes import ARCHETYPES
-from policyengine_fr.population.runner import _compute_inequality_metrics
+from policyengine_fr.population.census import HOUSEHOLDS_FILE, load_households
+from policyengine_fr.population.runner import (
+    INCOME_GROUP_EDGES,
+    _fresh_base_system,
+    _compute_inequality_metrics,
+)
 from policyengine_fr.reforms import (
     make_csg_all_bases_delta_reform,
     make_tva_delta_reform,
@@ -44,31 +50,124 @@ def test_p3_weight_and_input_hygiene():
         assert np.all(np.isfinite(arr))
         assert np.all(arr >= 0.0)
 
-    # Unemployed archetype must supply explicit < 12 mois_chomage (never default-12 loophole)
-    unemp_arch_idx = next(i for i, a in enumerate(ARCHETYPES) if a.is_unemployed)
-    unemp_ind_mask = pop.pop.archetype_idx[pop.pop.ind_to_hh] == unemp_arch_idx
-    assert np.all(pop.pop.mois_chomage[unemp_ind_mask] < 12.0)
+    # A year split between work and benefit counts six months of each.
+    both = (pop.pop.allocation_chomage_brute > 0.0) & (pop.pop.salaire_brut > 0.0)
+    assert both.any()
+    assert np.all(pop.pop.mois_chomage[both] == 6.0)
+
+
+def test_households_file_matches_its_recorded_origin():
+    """The file is the one its source note describes, and holds plain simulated records."""
+    note = json.loads(
+        HOUSEHOLDS_FILE.with_name("census-households.source.json").read_text("utf-8")
+    )
+    raw = HOUSEHOLDS_FILE.read_bytes()
+    assert hashlib.sha256(raw).hexdigest() == note["sha256"]
+    households = load_households()
+    assert households["weight"].size == note["households"] == 10_500
+    assert all(np.all(np.isfinite(x)) for x in households.values())
+
+
+def test_weights_keep_families_and_income_groups():
+    """Raking may not change the number of families, ages or income groups."""
+    pop = SyntheticFrancePopulation(year=2025)
+    w0, w = pop.pop.prior_weights, pop.weights
+    for column in pop._held_counts():
+        assert np.sum(w * column) == pytest.approx(np.sum(w0 * column), rel=1e-4)
+    share = np.array([w[pop.pop.p_mid >= e].sum() for e in INCOME_GROUP_EDGES])
+    assert share / w.sum() == pytest.approx(
+        1.0 - np.array(INCOME_GROUP_EDGES), rel=0.02
+    )
+    # 66 million people, 22 % of them 65 or over (Insee)
+    people = w[pop.pop.ind_to_hh]
+    assert people.sum() == pytest.approx(65.9e6, rel=0.01)
+    assert people[pop.pop.age >= 65].sum() / people.sum() == pytest.approx(
+        0.22, abs=0.01
+    )
+    # The richest are many records, not a few heavy ones
+    assert np.sum(pop.pop.p_mid >= 0.9999) > 300
+
+
+def test_home_loans_do_not_raise_the_wealth_tax_base():
+    """Loans are added to property for local taxes, and deducted for the wealth tax."""
+    pop = SyntheticFrancePopulation(year=2025).pop
+    home, other = pop.patrimoine_immobilier_rp, pop.patrimoine_immobilier_autre
+    loan = pop.dettes_immobilieres
+    w = pop.prior_weights[pop.ff_to_hh]
+    assert np.sum(w * loan) / 1e6 == pytest.approx(1_300_000.0, rel=1e-3)
+    assert np.all(loan <= home + 1.0)
+    with_loan = 0.7 * home + other - loan
+    without = 0.7 * (home - loan) + other
+    assert np.all(with_loan <= without + 1.0)
+
+
+def test_families_of_one_household_claim_separately():
+    pop = SyntheticFrancePopulation(year=2025).pop
+    second = np.arange(pop.n_familles) >= pop.n_households
+    assert second.any()
+    for claims in (pop.recours_rsa, pop.recours_prime_activite, pop.recours_aspa):
+        same = claims[second] == claims[pop.fam_to_hh[second]]
+        assert 0.1 < np.mean(same) < 0.9
+
+
+def test_poverty_falls_on_the_right_households():
+    """Not fitted: poverty by type of household against Insee Première n° 2117 (2024)."""
+    for year in (2024, 2025):
+        rows = audit_calibration(year=year)["comparisons"]["poverty_by_group"]
+        assert rows["retraites"]["model"] == pytest.approx(0.104, abs=0.025)
+        for name, row in rows.items():
+            # Wide: the gaps are listed in docs/ASSUMPTIONS.md §4.11
+            assert row["model"] == pytest.approx(row["published"], abs=0.10), name
+        # The former population had 35 % of retired households poor and 2 % of single parents
+        assert rows["famille_monoparentale"]["model"] > 2 * rows["retraites"]["model"]
+
+
+def test_income_by_tenth_matches_tax_returns():
+    """Mean reference income per share by tenth (DGFiP Statistiques n° 53, table 2), among all
+    42.1 million tax units; those left out here are counted at the bottom. The total of these
+    incomes and the number of units at 30 % and more were set, the rest of the shape was not."""
+    pop = SyntheticFrancePopulation(year=2025)
+    sim = pop._build_simulation(_fresh_base_system())
+    per_share = np.asarray(
+        sim.calculate("revenu_fiscal_de_reference", "2025"), dtype=np.float64
+    ) / np.asarray(sim.calculate("nombre_parts", "2025"), dtype=np.float64)
+    w = pop.weights[pop.pop.ff_to_hh]
+    order = np.argsort(per_share)
+    from_top = np.cumsum(w[order][::-1])[::-1] / 42.1e6
+    published = {4: 15_773, 5: 18_531, 6: 21_491, 7: 25_282, 8: 31_568, 9: 64_162}
+    for tenth, euros in published.items():
+        m = (from_top <= 1.0 - tenth / 10) & (from_top > 0.9 - tenth / 10)
+        got = np.average(per_share[order][m], weights=w[order][m])
+        assert got == pytest.approx(euros, rel=0.10), tenth
+
+
+def test_mobility_spares_large_records():
+    """A weight with little mobility moves less, and the target is still met."""
+    x = np.column_stack([np.ones(4), [1.0, 2.0, 3.0, 40.0]])
+    goal = np.array([4.0, 44.0])
+    free = rake_weights(np.ones(4), x, goal)
+    held = rake_weights(np.ones(4), x, goal, mobility=np.array([1.0, 1.0, 1.0, 0.05]))
+    assert held.converged and held.weights @ x == pytest.approx(goal, rel=1e-5)
+    assert abs(held.ratios[3] - 1.0) < abs(free.ratios[3] - 1.0)
+    with pytest.raises(ValueError, match="mobility"):
+        rake_weights(np.ones(4), x, goal, mobility=np.zeros(4))
 
 
 @pytest.mark.parametrize("year", [2024, 2025])
 def test_p4_macro_and_distributional_calibration(year: int):
-    """P4: All 17 hard macro anchors + Gini (0.302), poverty (15.4%), and D9/D1 gates pass."""
+    """P4: All hard macro anchors + Gini (0.302), poverty (15.4%), and D9/D1 gates pass."""
     report = audit_calibration(year=year)
     assert report["raking_converged"] is True
     assert report["raking_iterations"] <= 200
     assert report["all_passed"] is True, f"Audit failed for {year}: {report}"
 
-    # Not raking targets: flat tax of the top 10 % and top 1 % (DGFiP n° 41 and n° 53).
-    top_10_pct, top_1_pct = {2024: (9_420.0, 8_050.0), 2025: (7_570.0, 6_030.0)}[year]
+    # Not a raking target: flat tax of the top 10 % (DGFiP n° 41 and n° 53).
+    top_10_pct = {2024: 9_420.0, 2025: 7_570.0}[year]
     pop = SyntheticFrancePopulation(year=year)
     run = pop.evaluate(None)
     p, w = pop.pop.p_mid, run.weights
     flat_tax = w * run.household_arrays["pfu_ir"] / 1e6
     assert flat_tax[p >= 0.90].sum() == pytest.approx(top_10_pct, rel=0.03)
-    assert flat_tax[p >= 0.99].sum() == pytest.approx(top_1_pct, rel=0.05)
-    # The percentile coordinate must still be one after raking.
-    for top in (0.01, 0.001, 0.0001, 0.00001):
-        assert w[p >= 1.0 - top].sum() / w.sum() == pytest.approx(top, rel=1e-3)
 
 
 def test_inequality_is_measured_between_persons():
@@ -80,12 +179,13 @@ def test_inequality_is_measured_between_persons():
     # Shares of the poorest 20 %: 10 / 170 of all living standards
     assert metrics["gini"] == pytest.approx(0.2 - 10.0 / 170.0)
 
-    # The population uses household sizes, not consumption units.
+    # The population uses household sizes, and leaves students living alone out.
     pop = SyntheticFrancePopulation(year=2025)
     run = pop.evaluate(None)
-    persons = np.bincount(pop.pop.ind_to_hh, minlength=pop.pop.n_households)
     expected = _compute_inequality_metrics(
-        run.household_arrays["ndv_uc"], run.weights, persons
+        run.household_arrays["ndv_uc"],
+        np.where(pop.pop.is_student, 0.0, run.weights),
+        np.bincount(pop.pop.ind_to_hh, minlength=pop.pop.n_households),
     )
     assert run.inequality["gini"] == pytest.approx(expected["gini"], abs=1e-9)
 
@@ -193,18 +293,6 @@ def test_tva_delta_reform_live_passthrough():
     # +1 pt normal VAT on ~44% of ~1,546 Md€ TTC household consumption yields ~+4,500-6,200 M€
     assert 4_000.0 < delta_vat < 7_000.0
     assert tva_up.consumption.non_household_vat_wedge_meur > 50_000.0
-
-
-def test_opt_in_apl_proxy_is_non_statutory():
-    """Statutory APL runs in baseline core while opt-in proxy remains explicitly non-statutory."""
-    pop = SyntheticFrancePopulation(year=2025)
-    base = pop.evaluate(None)
-    apl_proxy = pop.estimate_opt_in_apl_proxy(base)
-
-    assert apl_proxy.is_statutory is False
-    assert apl_proxy.aggregate_meur == pytest.approx(16_000.0, rel=1e-3)
-    assert apl_proxy.beneficiary_households > 1_000_000.0
-    assert base.aggregates_meur["apl_meur"] == pytest.approx(13_090.0, rel=0.05)
 
 
 def test_household_taxe_fonciere_thrs_calibration_and_lvt_s1_sign():

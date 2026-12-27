@@ -443,3 +443,19 @@
     apl: 3621.0
     rsa: 6798.712
     revenu_disponible: 10419.712
+
+- name: Frais réels et rémunérations exonérées saisis — déduits de la base ressources
+  absolute_error_margin: 0.01
+  period: 2024-01
+  input:
+    individus:
+      a1: {age: 30, salaire_declare: 20_000}
+    foyers_fiscaux:
+      ff1: {declarants: [a1], autres_deductions_ir: 1_000}
+    familles:
+      fam1: {parents: [a1], enfants: []}
+    menages:
+      m1: {personnes_de_reference: [a1], loyer: 500, zone_apl: 2}
+  output:
+    # 20 000 × 0,9 − 1 000
+    apl_base_ressources: 17_000

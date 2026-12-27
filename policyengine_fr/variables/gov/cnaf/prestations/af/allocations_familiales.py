@@ -20,7 +20,8 @@ class allocations_familiales(Variable):
         "Simplifications MVP: les ressources prises en compte sont la somme des "
         "salaires imposables et des pensions imposables (retraite + pensions "
         "alimentaires perçues après abattement de 10 %) de l'année courante (N) "
-        "de l'allocataire et de son conjoint (revenus des enfants exclus), en "
+        "de l'allocataire et de son conjoint (revenus des enfants exclus), moins "
+        "les `autres_deductions_ir` saisies, en "
         "lieu et place de la base ressources N-2 réelle "
         "(revenu net catégoriel de l'année N-2, art. R532-3 CSS). Les deux "
         "coïncident pour un revenu stable mais divergent pour tout ménage dont "
@@ -82,7 +83,15 @@ class allocations_familiales(Variable):
         pensions = famille.sum(
             where(parent_declarant, pensions_foyer / nb_parents_declarants, 0)
         )
-        ressources = salaires + pensions
+        autres_deductions = famille.sum(
+            where(
+                parent_declarant,
+                individus.foyer_fiscal("autres_deductions_ir", period.this_year)
+                / nb_parents_declarants,
+                0,
+            )
+        )
+        ressources = max_(salaires + pensions - autres_deductions, 0)
         plafond_1 = (
             af.plafonds.tranche_1_base + af.plafonds.majoration_par_enfant * nb_enfants
         )

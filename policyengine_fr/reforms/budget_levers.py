@@ -822,6 +822,7 @@ def make_broad_wealth_tax_reform(
                         rp * (1.0 - p.abattement_residence_principale)
                         + autre
                         + cap_stock_proxy
+                        - foyer_fiscal("dettes_immobilieres", period)
                     )
                     return max_(assiette - threshold_eur, 0.0) * rate
 

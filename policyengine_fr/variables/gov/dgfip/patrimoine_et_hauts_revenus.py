@@ -206,7 +206,8 @@ class ifi(Variable):
         "Impôt sur la fortune immobilière (CGI art. 964 à 977 ; ligne `ifi` "
         "des scénarios S2_IFI et S3_IFI de LVTShift). Assiette égale à la "
         "résidence principale après abattement de 30 % (art. 973 I) augmentée "
-        "des autres biens immobiliers nets ; assujettissement lorsque l'assiette "
+        "des autres biens immobiliers nets, moins les `dettes_immobilieres` saisies "
+        "(art. 974) ; assujettissement lorsque l'assiette "
         "excède strictement 1 300 000 € (art. 964), barème progressif dès "
         "800 000 € (0,50 % à 1,50 %), et décote `17 500 − 1,25 % × assiette` "
         "entre 1,3 M€ (exclu) et 1,4 M€ (art. 977 II). Hors plafonnement IFI à "
@@ -220,7 +221,10 @@ class ifi(Variable):
         autre = foyer_fiscal("patrimoine_immobilier_autre", period)
         p = parameters(period).gov.dgfip.ifi
 
-        assiette = rp * (1 - p.abattement_residence_principale) + autre
+        dettes = foyer_fiscal("dettes_immobilieres", period)
+        assiette = max_(
+            rp * (1 - p.abattement_residence_principale) + autre - dettes, 0
+        )
         brut = p.bareme.calc(assiette)
         decote = where(
             (assiette > p.seuil_imposition) & (assiette < p.decote_seuil),

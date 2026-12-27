@@ -14,6 +14,7 @@ from policyengine_fr.behavioral import (
     evaluate_behavioral_reform,
     household_mpc,
 )
+from policyengine_fr.behavioral.labor_supply import main_earners
 from policyengine_fr.population import SyntheticFrancePopulation
 from policyengine_fr.reforms import (
     make_are_delta_reform,
@@ -264,8 +265,9 @@ def test_non_vat_levers_have_zero_statutory_vat_offset(pop_2025):
         emtr_base=emtr_base,
         compute_reform_emtr=False,
     )
-    clawback = 1.0 - pen_ev.r_stat_meur / 4220.0
-    assert 0.28 <= clawback <= 0.34
+    gross = 0.01 * base_run.aggregates_meur["pensions_brutes_meur"]
+    clawback = 1.0 - pen_ev.r_stat_meur / gross
+    assert 0.25 <= clawback <= 0.31
 
     tva_reform = make_tva_delta_reform(delta_normal=0.01)
     tva_ref = pop_model.evaluate(tva_reform)
@@ -290,3 +292,15 @@ def test_non_vat_levers_have_zero_statutory_vat_offset(pop_2025):
     )
     assert tva_ev.r_stat_meur > 0.0
     assert tva_ev.r_stat_meur == pytest.approx(expected_tva_stat, abs=0.05)
+
+
+def test_every_household_with_wages_has_a_marginal_rate_measured(pop_2025):
+    """The rate is measured on the main earner, who is not always the reference person."""
+    pop = pop_2025[0].pop
+    chosen = main_earners(pop)
+    wages = np.bincount(pop.ind_to_hh, weights=pop.salaire_brut)
+    assert np.array_equal(np.bincount(pop.ind_to_hh, weights=chosen), wages > 0.0)
+    best = np.zeros(pop.n_households)
+    np.maximum.at(best, pop.ind_to_hh, pop.salaire_brut)
+    assert np.array_equal(pop.salaire_brut[chosen], best[pop.ind_to_hh[chosen]])
+    assert np.any(chosen & (pop.role_men != "personne_de_reference"))

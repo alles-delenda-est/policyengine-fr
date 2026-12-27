@@ -57,7 +57,8 @@ def compute_revenu_fiscal_de_reference(
         - csg_ded_foncier
         + capital
         + plus_values
-        - versees,
+        - versees
+        - foyer_fiscal("autres_deductions_ir", period),
         0,
     )
 
@@ -84,7 +85,8 @@ class revenu_fiscal_de_reference(Variable):
         "revenus financiers soumis au PFU (`revenus_capital`) et les "
         "plus-values immobilières imposées à taux forfaitaire "
         "(`plus_values_immobilieres`), réintégrés au RFR en application du CGI "
-        "art. 1417 IV, 1° c, sous déduction des `pensions_alimentaires_versees`."
+        "art. 1417 IV, 1° c, sous déduction des `pensions_alimentaires_versees` "
+        "et des `autres_deductions_ir`."
     )
     definition_period = YEAR
     reference = "https://www.legifrance.gouv.fr/codes/article_lc/LEGIARTI000048769395"

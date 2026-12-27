@@ -1,18 +1,16 @@
-"""Pareto-tail calibrated synthetic France population (1,180 slices x 10 archetypes)."""
+"""Household population of France: simulated from census tables, weights set on published totals."""
 
-from .archetypes import ARCHETYPES, SyntheticPopulationArrays, build_population_arrays
-from .benefit_proxies import AplProxyEstimate, estimate_apl_proxy
 from .calibration import CalibrationResult, rake_weights
+from .census import (
+    HOUSEHOLD_TYPES,
+    PopulationArrays,
+    build_population_arrays,
+    load_households,
+)
 from .consumption import (
     ConsumptionResult,
     evaluate_consumption_and_vat,
     load_bdf_vat_config,
-)
-from .grid import (
-    QuantileGrid,
-    build_quantile_grid,
-    pchip_interpolate,
-    slice_conditional_mean_living_standard,
 )
 from .runner import (
     MicroSimRun,
@@ -22,22 +20,17 @@ from .runner import (
 )
 
 __all__ = [
-    "ARCHETYPES",
-    "AplProxyEstimate",
     "CalibrationResult",
     "ConsumptionResult",
+    "HOUSEHOLD_TYPES",
     "MicroSimRun",
-    "QuantileGrid",
+    "PopulationArrays",
     "SyntheticFrancePopulation",
-    "SyntheticPopulationArrays",
     "audit_calibration",
     "build_population_arrays",
-    "build_quantile_grid",
-    "estimate_apl_proxy",
     "evaluate_consumption_and_vat",
     "load_bdf_vat_config",
     "load_calibration_targets",
-    "pchip_interpolate",
+    "load_households",
     "rake_weights",
-    "slice_conditional_mean_living_standard",
 ]

@@ -1,0 +1,11 @@
+{
+  "artifact": "census-households.csv.gz",
+  "description": "10 500 ménages simulés à partir de tableaux publiés (Insee, DGFiP, DREES, Unédic). Aucune ligne ne décrit un ménage réel. Montants en euros de 2026 par an.",
+  "repository": "https://github.com/alles-delenda-est/france-2040-sim",
+  "commit": "b1f49c6acd31657b9755614578a1d66509069397",
+  "command": "python -m france_2040.population.export census-households.csv.gz",
+  "documentation": "docs/HOUSEHOLD_POPULATION.md",
+  "households": 10500,
+  "as_of": "2026-12-26",
+  "sha256": "d03047d9e15a47f3bcc9a880d5f3eee54daaa0c60d625ee00ced13f6b5d0b97c"
+}

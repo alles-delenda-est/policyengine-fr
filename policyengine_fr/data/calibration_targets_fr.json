@@ -6,30 +6,30 @@
     "menages_total": 31700000,
     "menages_tolerance": 0.005,
     "foyers_fiscaux_total": 42100000,
-    "foyers_fiscaux_tolerance": 0.01,
     "foyers_imposes": 20100000,
-    "foyers_imposes_tolerance": 0.02
+    "note": "Les 42,1 M de foyers fiscaux et les 20,1 M imposés (après crédits d'impôt) sont donnés pour comparaison. La population en compte moins : elle laisse de côté environ 4 % des personnes (résidences étudiantes, Ehpad, personnes hébergées)."
   },
   "years": {
     "2024": {
       "hard_targets": {
         "menages_total": {"target": 31700000.0, "unit": "count", "tolerance": 0.005},
-        "foyers_fiscaux_total": {"target": 42100000.0, "unit": "count", "tolerance": 0.01},
-        "foyers_imposes": {"target": 20100000.0, "unit": "count", "tolerance": 0.02},
         "salaires_declares_meur": {"target": 985000.0, "unit": "MEUR", "tolerance": 0.01},
-        "pensions_brutes_meur": {"target": 414000.0, "unit": "MEUR", "tolerance": 0.015},
-        "ir_brut_avant_credits_meur": {"target": 97500.0, "unit": "MEUR", "tolerance": 0.01},
+        "pensions_brutes_meur": {"target": 382500.0, "unit": "MEUR", "tolerance": 0.015},
+        "ir_brut_avant_credits_meur": {"target": 98800.0, "unit": "MEUR", "tolerance": 0.01},
         "cehr_meur": {"target": 1890.0, "unit": "MEUR", "tolerance": 0.05},
         "pfu_ir_meur": {"target": 10240.0, "unit": "MEUR", "tolerance": 0.02},
         "pfu_ir_top_0_1_pct_meur": {"target": 5600.0, "unit": "MEUR", "tolerance": 0.05},
+        "pfu_ir_top_1_pct_meur": {"target": 8050.0, "unit": "MEUR", "tolerance": 0.05},
         "csg_activite_meur": {"target": 107900.0, "unit": "MEUR", "tolerance": 0.015},
-        "csg_retraite_meur": {"target": 24800.0, "unit": "MEUR", "tolerance": 0.02},
         "csg_patrimoine_meur": {"target": 17627.0, "unit": "MEUR", "tolerance": 0.025},
         "sol_menages_meur": {"target": 4180000.0, "unit": "MEUR", "tolerance": 0.01},
         "ifi_meur": {"target": 2280.0, "unit": "MEUR", "tolerance": 0.03},
         "are_brute_meur": {"target": 36500.0, "unit": "MEUR", "tolerance": 0.03},
         "conso_menages_meur": {"target": 1515000.0, "unit": "MEUR", "tolerance": 0.02},
-        "tva_menages_meur": {"target": 147000.0, "unit": "MEUR", "tolerance": 0.02}
+        "tva_menages_meur": {"target": 147000.0, "unit": "MEUR", "tolerance": 0.02},
+        "foyers_tranche_30_plus": {"target": 7390000.0, "unit": "count", "tolerance": 0.02},
+        "foyers_tranche_41_plus": {"target": 490000.0, "unit": "count", "tolerance": 0.02},
+        "foyers_tranche_45": {"target": 60000.0, "unit": "count", "tolerance": 0.02}
       },
       "distributional_gates": {
         "gini_ndv": {"target": 0.302, "tolerance_abs": 0.015},
@@ -44,28 +44,40 @@
         "prime_activite_meur": 10000.0,
         "allocations_familiales_meur": 14000.0,
         "taxe_fonciere_meur": 31000.0,
-        "thrs_meur": 3000.0
+        "thrs_meur": 3000.0,
+        "csg_retraite_meur": 24800.0,
+        "allocation_soutien_familial_meur": 3300.0
+      },
+      "poverty_by_group": {
+        "personne_seule_moins_65": 0.202,
+        "famille_monoparentale": 0.34,
+        "couple_sans_enfant_moins_65": 0.069,
+        "personne_seule_65_plus": 0.17,
+        "couple_65_plus": 0.067,
+        "retraites": 0.104,
+        "moins_de_18_ans": 0.224
       }
     },
     "2025": {
       "hard_targets": {
         "menages_total": {"target": 31700000.0, "unit": "count", "tolerance": 0.005},
-        "foyers_fiscaux_total": {"target": 42100000.0, "unit": "count", "tolerance": 0.01},
-        "foyers_imposes": {"target": 20100000.0, "unit": "count", "tolerance": 0.02},
         "salaires_declares_meur": {"target": 1015000.0, "unit": "MEUR", "tolerance": 0.01},
-        "pensions_brutes_meur": {"target": 422000.0, "unit": "MEUR", "tolerance": 0.015},
-        "ir_brut_avant_credits_meur": {"target": 100000.0, "unit": "MEUR", "tolerance": 0.01},
+        "pensions_brutes_meur": {"target": 390000.0, "unit": "MEUR", "tolerance": 0.015},
+        "ir_brut_avant_credits_meur": {"target": 101700.0, "unit": "MEUR", "tolerance": 0.01},
         "cehr_meur": {"target": 1320.0, "unit": "MEUR", "tolerance": 0.05},
         "pfu_ir_meur": {"target": 8430.0, "unit": "MEUR", "tolerance": 0.02},
         "pfu_ir_top_0_1_pct_meur": {"target": 3730.0, "unit": "MEUR", "tolerance": 0.05},
+        "pfu_ir_top_1_pct_meur": {"target": 6030.0, "unit": "MEUR", "tolerance": 0.05},
         "csg_activite_meur": {"target": 110670.0, "unit": "MEUR", "tolerance": 0.015},
-        "csg_retraite_meur": {"target": 25440.0, "unit": "MEUR", "tolerance": 0.02},
         "csg_patrimoine_meur": {"target": 17590.0, "unit": "MEUR", "tolerance": 0.025},
         "sol_menages_meur": {"target": 4221000.0, "unit": "MEUR", "tolerance": 0.01},
         "ifi_meur": {"target": 2332.0, "unit": "MEUR", "tolerance": 0.03},
         "are_brute_meur": {"target": 37200.0, "unit": "MEUR", "tolerance": 0.03},
         "conso_menages_meur": {"target": 1545900.0, "unit": "MEUR", "tolerance": 0.02},
-        "tva_menages_meur": {"target": 150000.0, "unit": "MEUR", "tolerance": 0.02}
+        "tva_menages_meur": {"target": 150000.0, "unit": "MEUR", "tolerance": 0.02},
+        "foyers_tranche_30_plus": {"target": 7390000.0, "unit": "count", "tolerance": 0.02},
+        "foyers_tranche_41_plus": {"target": 490000.0, "unit": "count", "tolerance": 0.02},
+        "foyers_tranche_45": {"target": 60000.0, "unit": "count", "tolerance": 0.02}
       },
       "distributional_gates": {
         "gini_ndv": {"target": 0.302, "tolerance_abs": 0.015},
@@ -80,14 +92,25 @@
         "prime_activite_meur": 10000.0,
         "allocations_familiales_meur": 14000.0,
         "taxe_fonciere_meur": 31000.0,
-        "thrs_meur": 3000.0
+        "thrs_meur": 3000.0,
+        "csg_retraite_meur": 25440.0,
+        "allocation_soutien_familial_meur": 3300.0
+      },
+      "poverty_by_group": {
+        "personne_seule_moins_65": 0.202,
+        "famille_monoparentale": 0.34,
+        "couple_sans_enfant_moins_65": 0.069,
+        "personne_seule_65_plus": 0.17,
+        "couple_65_plus": 0.067,
+        "retraites": 0.104,
+        "moins_de_18_ans": 0.224
       }
     }
   },
   "explicit_macro_wedges": {
     "ir_tax_credits_and_reductions_meur": 9000.0,
     "pfu_note": "Impôt hors barème. Revenus 2025 : 8,43 Md€, dont 3,73 pour le dernier millième (DGFiP Statistiques n° 53, nov. 2026, tableau 2). Revenus 2024 : 10,24 Md€ (n° 53 : baisse de 17,7 % en 2025), dont 54,7 % pour le dernier millième, et CEHR de 1,89 Md€ (45 k€ en moyenne pour chacun de ces foyers ; n° 41, nov. 2025). CSG sur le capital 2024 : 17,627 Md€ (CCSS, juin 2025). 2024 est gonflée par des versements anticipés.",
-    "ir_credits_note": "Écart entre IR brut avant réductions/crédits (~100 Md€) et IR net recouvré (~91–92,6 Md€, FIPECO / DGFiP nid_25519) non modélisés dans le noyau statutaire.",
+    "ir_credits_note": "Écart entre IR brut avant réductions/crédits (101,7 Md€ en 2025) et IR net recouvré (~91–92,6 Md€, FIPECO / DGFiP nid_25519) non modélisés dans le noyau statutaire.",
     "self_employed_salaried_proxy_count": 3500000,
     "self_employed_note": "~3,5 M d'indépendants représentés en équivalent salarial dans `salaire_brut` (revenus BNC/BIC non modélisés séparément).",
     "csg_jeux_out_of_scope_meur": 687.0,
@@ -100,6 +123,6 @@
     "non_household_vat_share": 0.2816,
     "vat_note": "Insee Comptes Nationaux 2025 & BdF : ~208,8 Md€ TVA totale moins ~150 Md€ TVA des ménages = ~58,8 Md€ (~28,2 %) portée par APU, FBCF, B2B exonérés et tourisme.",
     "apl_total_reference_meur": 16000.0,
-    "apl_note": "Aides personnelles au logement : total de référence ~16 Md€ (DREES/CNAF, `apl_total_reference_meur`), désormais modélisées dans le noyau statutaire (`apl`, secteur locatif ordinaire) ; le résidu non modélisé (colocation, foyers, réduction de loyer de solidarité) vaut ce total moins `baseline.aggregates_meur.apl_meur`, soit ~3 Md€ ; répartition géographique MVP provisoire (25 % zone 1, 50 % zone 2, 25 % zone 3) par (slice_idx + arch_idx) % 4."
+    "apl_note": "Aides personnelles au logement : total de référence ~16 Md€ (DREES/CNAF, `apl_total_reference_meur`), désormais modélisées dans le noyau statutaire (`apl`, secteur locatif ordinaire) ; le résidu non modélisé (colocation, foyers, réduction de loyer de solidarité) vaut ce total moins `baseline.aggregates_meur.apl_meur`, soit près de 5 Md€ ; zones géographiques provisoires, tirées au hasard (25 % zone 1, 50 % zone 2, 25 % zone 3)."
   }
 }

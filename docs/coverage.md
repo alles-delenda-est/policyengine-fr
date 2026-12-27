@@ -153,7 +153,8 @@ enumerated below and mirrored 1-for-1 under `simplifications:` in
 3. **Pension CSG/CRDS/CASA uses current-year RFR instead of N-2.** The four-tier
    replacement CSG schedule (0 % / 3,8 % / 6,6 % / 8,3 %; CSS art. L136-8 III)
    and 0,3 % CASA (CASF art. L14-10-4) read current-year
-   `revenu_fiscal_de_reference` rather than N-2 RFR and do not model the
+   `revenu_fiscal_de_reference` rather than N-2 RFR (the input `rapport_rfr_n_2`,
+   1 by default, corrects for the difference) and do not model the
    two-consecutive-year upward-crossing smoothing rule (CSS art. L136-8 III bis).
 4. **`revenu_fiscal_de_reference` uses pre-pension-CSG gross pensions to avoid
    same-year circularity and spans modelled incomes only.** RFR (CGI art. 1417,
@@ -242,7 +243,9 @@ enumerated below and mirrored 1-for-1 under `simplifications:` in
     exceptional-income smoothing, and IFI models the 30 % principal-residence
     abatement, strict `> 1 300 000 €` threshold (CGI art. 964), and 1,3–1,4 M€
     décote without charitable-gift reductions (CGI art. 978) or the 75 % income
-    cap (*plafonnement*, CGI art. 979).
+    cap (*plafonnement*, CGI art. 979). Property debt entered in
+    `dettes_immobilieres` is deducted in full, without the limits of CGI art. 974
+    (interest-only and family loans, half of the excess above 60 % beyond 5 M€).
 15. **Local property taxes take household local tax bills as direct inputs.**
     `taxe_fonciere` and `taxe_habitation_residence_secondaire` add the 3 % State
     management fee (CGI art. 1641) to input `taxe_fonciere_locale` and
@@ -287,7 +290,8 @@ enumerated below and mirrored 1-for-1 under `simplifications:` in
     27 September 2019 arrêté).
     `apl_base_ressources` sums current-year (`period.this_year`) net categorical
     incomes across `Famille.PARENT` (`salaire_imposable`, `pensions_imposables`,
-    `revenus_capital`, `revenus_fonciers_nets` minus `pensions_alimentaires_versees`),
+    `revenus_capital`, `revenus_fonciers_nets` minus `pensions_alimentaires_versees`
+    and `autres_deductions_ir`),
     rounded up to the next 100 €, rather than the rolling 12-month quarterly R2
     resource window (CCH art. R822-3), and omits income neutralisation for RSA
     recipients, > 2-month uncompensated unemployment/ASS, and parental leave
@@ -334,6 +338,12 @@ enumerated below and mirrored 1-for-1 under `simplifications:` in
     eight years, then 7,5 % or 12,8 %) is not computed. Social levies on PEA,
     employee savings and unit-linked life insurance fall due at withdrawal; here
     they are paid every year (steady-state approximation).
+23. **Untaxed pay and actual work expenses (`autres_deductions_ir`) are an input, not
+    computed.** Actual work expenses above the 10 % allowance (CGI art. 83, 3°) and
+    exempt pay such as profit-sharing placed in a savings plan (CGI art. 81, 18° bis)
+    are taken off taxable income, RFR and the resources for AF and APL, after the 10 %
+    allowance. Zero by default; in the household population, 5.5 % of each tax
+    unit's declared pay, a balancing amount that brings total RFR to that of tax returns.
 
 ---
 
