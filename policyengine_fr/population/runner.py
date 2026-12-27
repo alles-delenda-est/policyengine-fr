@@ -125,6 +125,20 @@ def _aggregate_to_hh(values: np.ndarray, to_hh: np.ndarray, n_hh: int) -> np.nda
     )
 
 
+# Income groups whose number of households is a calibration constraint: bottom fifth,
+# ninth tenth, next 9 %, next 0.9 %, and the top 0.1 % in three parts down to the top
+# 0.001 %, the finest group with its own emigration response. The rest follows from the total.
+RAKED_INCOME_GROUPS = (
+    (0.0, 0.2),
+    (0.8, 0.9),
+    (0.9, 0.99),
+    (0.99, 0.999),
+    (0.999, 0.9999),
+    (0.9999, 0.99999),
+    (0.99999, 1.01),
+)
+
+
 class SyntheticFrancePopulation:
     """11,800-household Pareto-tail calibrated synthetic France population."""
 
@@ -168,6 +182,9 @@ class SyntheticFrancePopulation:
         sim.set_input("mois_chomage", y_str, pop.mois_chomage)
         sim.set_input("cadre", y_str, pop.cadre)
         sim.set_input("revenus_capital", y_str, pop.revenus_capital)
+        sim.set_input(
+            "revenus_capital_exoneres_ir", y_str, pop.revenus_capital_exoneres_ir
+        )
 
         sim.set_input("parent_isole", y_str, pop.parent_isole)
         sim.set_input("revenus_fonciers_bruts", y_str, pop.revenus_fonciers_bruts)
@@ -277,6 +294,11 @@ class SyntheticFrancePopulation:
             "cehr": _aggregate_to_hh(cehr_ff, pop.ff_to_hh, n_hh),
             "pfu_ir": pfu_hh,
             "pfu_ir_top_0_1": np.where(pop.p_mid >= 0.999, pfu_hh, 0.0),
+            "revenus_capital_exoneres_ir": _aggregate_to_hh(
+                np.asarray(pop.revenus_capital_exoneres_ir, dtype=np.float64),
+                pop.ind_to_hh,
+                n_hh,
+            ),
             "ifi": _aggregate_to_hh(ifi_ff, pop.ff_to_hh, n_hh),
             "ps_patrimoine": _aggregate_to_hh(ps_pat_ff, pop.ff_to_hh, n_hh),
             "csg_patrimoine": _aggregate_to_hh(
@@ -334,11 +356,17 @@ class SyntheticFrancePopulation:
             vecs["are_brute"] / 1e6,
             vecs["impot_revenu"] / 1e6,
             vecs["cehr"] / 1e6,
+            vecs["pfu_ir"] / 1e6,
             vecs["pfu_ir_top_0_1"] / 1e6,
             vecs["csg_patrimoine"] / 1e6,
             vecs["sol_menages"] / 1e6,
             vecs["ifi"] / 1e6,
         ]
+        # Keep each income group at its own size, so that `p_mid` stays a percentile.
+        group_masks = [
+            (pop.p_mid >= lo) & (pop.p_mid < hi) for lo, hi in RAKED_INCOME_GROUPS
+        ]
+        cols += [mask.astype(np.float64) for mask in group_masks]
         targets = np.array(
             [
                 float(ht["menages_total"]["target"]),
@@ -350,10 +378,12 @@ class SyntheticFrancePopulation:
                 float(ht["are_brute_meur"]["target"]),
                 float(ht["ir_brut_avant_credits_meur"]["target"]),
                 float(ht["cehr_meur"]["target"]),
+                float(ht["pfu_ir_meur"]["target"]),
                 float(ht["pfu_ir_top_0_1_pct_meur"]["target"]),
                 float(ht["csg_patrimoine_meur"]["target"]),
                 float(ht["sol_menages_meur"]["target"]),
                 float(ht["ifi_meur"]["target"]),
+                *(float(w0[mask].sum()) for mask in group_masks),
             ],
             dtype=np.float64,
         )

@@ -10,7 +10,28 @@ class revenus_capital(Variable):
         "Revenus financiers annuels bruts soumis de plein droit au prélèvement "
         "forfaitaire unique (PFU / flat tax : 12,8 % d'IR + 17,2 % de "
         "prélèvements sociaux = 30 %, CGI art. 200 A) : dividendes, intérêts "
-        "et plus-values de cession de valeurs mobilières."
+        "et plus-values de cession de valeurs mobilières. Les produits soumis "
+        "aux seuls prélèvements sociaux se saisissent dans "
+        "`revenus_capital_exoneres_ir`."
+    )
+    definition_period = YEAR
+
+
+class revenus_capital_exoneres_ir(Variable):
+    value_type = float
+    entity = Individu
+    label = "Revenus du capital soumis aux seuls prélèvements sociaux dans l'année"
+    unit = EUR
+    documentation = (
+        "Produits financiers annuels qui supportent les prélèvements sociaux "
+        "mais, l'année où ils sont perçus, ni le PFU ni le barème. Exonérés "
+        "d'IR : gains des PEA de plus de cinq ans (CGI art. 157, 5° bis), PEL "
+        "et CEL ouverts avant 2018 (PEL : les douze premières années seulement, "
+        "CGI art. 157, 9° bis), épargne salariale. IR différé jusqu'au "
+        "retrait : intérêts des fonds en euros d'assurance-vie (CGI art. "
+        "125-0 A), dont l'impôt au retrait n'est pas modélisé. Les livrets réglementés (livret A, LDDS, "
+        "LEP), exonérés de tout prélèvement, n'y figurent pas. Ces revenus "
+        "n'entrent ni dans `pfu_ir`, ni dans le revenu fiscal de référence."
     )
     definition_period = YEAR
 

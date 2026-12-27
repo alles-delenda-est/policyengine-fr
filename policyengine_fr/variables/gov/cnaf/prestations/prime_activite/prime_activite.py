@@ -23,7 +23,9 @@ class prime_activite(Variable):
         "Simplifications MVP : revenus annuels ÷ 12 (pas de trimestrialisation "
         "ni de cristallisation), incluant les revenus de capitaux mobiliers "
         "(`revenus_capital`) et revenus fonciers nets (`revenus_fonciers_nets`) "
-        "via `rsa_base_ressources` (hors taxation forfaitaire de 3 % de "
+        "via `rsa_base_ressources`, moins `revenus_capital_exoneres_ir` : "
+        "la prime d'activité ne compte que les revenus soumis à l'impôt sur le "
+        "revenu (CSS art. L842-4, 5°) (hors taxation forfaitaire de 3 % de "
         "l'épargne non productrice) ; forfait logement toujours appliqué ; "
         "exclusion étudiants/apprentis sous seuil de 0,78 SMIC non modélisée ; "
         "RSA déduit implicitement via `ppa_non_bonifiee` ; métropole uniquement."
@@ -35,7 +37,10 @@ class prime_activite(Variable):
         ppa = parameters(period).gov.cnaf.prestations.prime_activite
         forfaitaire = famille("ppa_montant_forfaitaire", period)
         forfait_logement = famille("ppa_forfait_logement", period)
-        ressources = famille("rsa_base_ressources", period)
+        capital_exonere_ir = famille.sum(
+            famille.members("revenus_capital_exoneres_ir", period.this_year)
+        )
+        ressources = famille("rsa_base_ressources", period) - capital_exonere_ir / 12
 
         revenus_activite = (
             famille.sum(famille.members("salaire_net", period.this_year)) / 12

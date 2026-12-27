@@ -61,7 +61,12 @@ def compute_aspa_base_ressources(
     )
     capital = (
         famille.sum(
-            where(est_parent, individus("revenus_capital", period.this_year), 0)
+            where(
+                est_parent,
+                individus("revenus_capital", period.this_year)
+                + individus("revenus_capital_exoneres_ir", period.this_year),
+                0,
+            )
         )
         / 12
     )

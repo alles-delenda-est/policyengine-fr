@@ -20,9 +20,9 @@ equal-yield rates (all landowners, including companies, replacing TFPB, TFPNB,
 the TF annex levies, THRS and DMTO). Here they are applied to household
 land (`valeur_terrain_imposable`, 4 221 Md€ -> ~46.4 Md€ in S1) while
 calibrated household `taxe_fonciere` (~31.13 Md€), `taxe_habitation_residence_secondaire`
-(~3.02 Md€), and annualised `droits_mutation_annualises` (~13.76 Md€) are removed,
-yielding a small net household reduction (`S1`: -1.48 Md€, `S2`: -1.97 Md€,
-`S2_IFI`: -2.61 Md€, `S3`: -7.81 Md€, `S3_IFI`: -8.46 Md€) reflecting corporate
+(~2.99 Md€), and annualised `droits_mutation_annualises` (~13.77 Md€) are removed,
+yielding a small net household reduction (`S1`: -1.45 Md€, `S2`: -1.31 Md€,
+`S2_IFI`: -1.96 Md€, `S3`: -5.52 Md€, `S3_IFI`: -6.17 Md€) reflecting corporate
 land incidence and the S2/S3 income-tax base exemptions.
 
 Rents are held fixed (0 % pass-through): the S3 gain on rental income stays with
@@ -210,9 +210,14 @@ def make_lvt_shift_reform(
                                 "plus_values_immobilieres_base_ps", period
                             )
                         )
+                        exonere_ir = foyer_fiscal.sum(
+                            foyer_fiscal.members("revenus_capital_exoneres_ir", period)
+                        )
                         p = parameters(period).gov.urssaf.patrimoine
                         return (
-                            capital * p.taux_global + (foncier + pv) * p.taux_immobilier
+                            capital * p.taux_global
+                            + exonere_ir * p.taux_epargne_exoneree_ir
+                            + (foncier + pv) * p.taux_immobilier
                         )
 
                 prelevements_sociaux_patrimoine_lvt.__name__ = (

@@ -13,7 +13,10 @@ class rsa_base_ressources(Variable):
         "- pension de retraite nette (`pension_retraite_nette`) ÷ 12 ;\n"
         "- allocation chômage nette (`allocation_chomage_nette`) ÷ 12 et ASPA (`aspa`, subsidiarité CASF L262-10) ;\n"
         "- pensions alimentaires perçues ÷ 12 ;\n"
-        "- revenus de capitaux mobiliers perçus (`revenus_capital`) ÷ 12 et "
+        "- revenus de capitaux mobiliers perçus (`revenus_capital`, "
+        "et `revenus_capital_exoneres_ir` car le RSA compte les ressources de "
+        "toute nature ; le modèle retient les intérêts crédités, là où la CAF "
+        "applique 3 % au capital non productif de revenus, CASF art. R132-1) ÷ 12 et "
         "revenus fonciers nets du foyer (`revenus_fonciers_nets`) ÷ 12 ;\n"
         "- allocations familiales de base (hors majoration pour âge, exclue par "
         "le CASF art. R262-11 — LEGIARTI000031061971 en vigueur au 2015-08-23 / "
@@ -54,7 +57,13 @@ class rsa_base_ressources(Variable):
             famille.sum(individus("pensions_alimentaires_percues", period.this_year))
             / 12
         )
-        capital = famille.sum(individus("revenus_capital", period.this_year)) / 12
+        capital = (
+            famille.sum(
+                individus("revenus_capital", period.this_year)
+                + individus("revenus_capital_exoneres_ir", period.this_year)
+            )
+            / 12
+        )
         foncier_foyer = individus.foyer_fiscal(
             "revenus_fonciers_nets", period.this_year
         )

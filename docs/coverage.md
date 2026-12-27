@@ -203,7 +203,7 @@ enumerated below and mirrored 1-for-1 under `simplifications:` in
 11. **RSA smooths annual incomes (`/ 12`), applies *forfait logement*
     unconditionally, and simplifies eligibility.** `rsa_base_ressources` divides
     annual `salaire_net`, `pension_retraite_nette`, `pensions_alimentaires_percues`,
-    `revenus_capital`, and `revenus_fonciers_nets` by 12 instead of quarterly CAF
+    `revenus_capital`, `revenus_capital_exoneres_ir`, and `revenus_fonciers_nets` by 12 instead of quarterly CAF
     declarations (CASF art. R262-7) and counts AF at its unmodulated Tranche-1
     base; *forfait logement* is deducted for every eligible household; every
     `ENFANT` under 25 is treated as *à charge* (art. R262-3); single-parent *RSA
@@ -214,7 +214,7 @@ enumerated below and mirrored 1-for-1 under `simplifications:` in
     bonification, applies *forfait logement* unconditionally, and omits the
     student/apprentice floor.** Monthly activity income (`salaire_net / 12`) and
     other resources from `rsa_base_ressources` (including `revenus_capital` and
-    `revenus_fonciers_nets`) are annual figures divided by 12; `ppa_bonification`
+    `revenus_fonciers_nets`, but not `revenus_capital_exoneres_ir`) are annual figures divided by 12; `ppa_bonification`
     evaluates the hourly SMIC as of 1 January (`period.this_year`); *forfait
     logement* is applied unconditionally; and the ~0,78 SMIC net activity-income
     floor for working students and apprentices (CSS art. L842-2) is not enforced.
@@ -223,7 +223,11 @@ enumerated below and mirrored 1-for-1 under `simplifications:` in
     taxed at the 12,8 % PFU (no progressive-barème election or 40 % dividend
     allowance) plus 17,2 % social levies in 2024–2025 and 18,6 % from
     `2026-01-01` (*produits de placement* effective date under LFSS 2026 art. 12
-    II, whereas roll-assessed securities gains shifted on 2025 income); *régime
+    II, whereas roll-assessed securities gains shifted on 2025 income); income
+    exempt from income tax (`revenus_capital_exoneres_ir`: PEA, PEL; life
+    insurance, whose income tax is deferred) bears social levies only, all at 17,2 % even after 2025 (exact for life
+    insurance and housing savings, 1,4 point too low for PEA and employee
+    savings); *régime
     réel* rental losses do not offset global income (10 700 € cap, CGI art. 156,
     I, 3°); real-estate gains entered as `plus_value_immobiliere_brute` +
     `duree_detention_plus_value` get separate IR and social-levy bases (CGI art.
@@ -324,6 +328,12 @@ enumerated below and mirrored 1-for-1 under `simplifications:` in
     run, decile results overstate tenants' gains (or losses) from an APL reform,
     and understate them for a cut (or rise) in rental-income taxation, whose
     whole effect the model gives to landlords.
+22. **Life insurance, PEA and employee savings are a yearly flow bearing social
+    levies only (`revenus_capital_exoneres_ir`).** The income tax due when life
+    insurance is withdrawn (CGI art. 125-0 A: 4 600 / 9 200 € allowance after
+    eight years, then 7,5 % or 12,8 %) is not computed. Social levies on PEA,
+    employee savings and unit-linked life insurance fall due at withdrawal; here
+    they are paid every year (steady-state approximation).
 
 ---
 

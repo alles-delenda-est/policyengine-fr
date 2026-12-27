@@ -121,8 +121,8 @@ core:
       Revenu de solidarité active (`rsa`) — lissage annuel (`/ 12`), forfait
       logement systématique (même sans aide au logement) et éligibilité simplifiée :
       `rsa_base_ressources` lisse sur 12 mois `salaire_net`, `pension_retraite_nette`,
-      `pensions_alimentaires_percues`, `revenus_capital` et `revenus_fonciers_nets`
-      au lieu d'une déclaration trimestrielle (CASF art. R262-7) et retient les
+      `pensions_alimentaires_percues`, `revenus_capital`,
+      `revenus_capital_exoneres_ir` et `revenus_fonciers_nets` au lieu d'une déclaration trimestrielle (CASF art. R262-7) et retient les
       AF à leur base non modulée de tranche 1 ; le forfait logement reste appliqué
       systématiquement à toute famille éligible même locataire sans APL (écart par
       rapport aux art. R262-9 et R262-10) ; tout membre `ENFANT` de moins de 25 ans est
@@ -136,7 +136,8 @@ core:
       bonification au 1er janvier, forfait logement systématique (même sans APL)
       et plancher étudiant/apprenti non modélisé : les revenus professionnels nets
       (`salaire_net / 12`) et les autres ressources issues de `rsa_base_ressources`
-      (dont `revenus_capital` et `revenus_fonciers_nets`) sont lissés sur 12
+      (dont `revenus_capital` et `revenus_fonciers_nets`, mais sans
+      `revenus_capital_exoneres_ir`) sont lissés sur 12
       mois ; `ppa_bonification` lit le SMIC horaire au 1er janvier de l'année
       (`period.this_year`) ; le forfait logement est appliqué systématiquement
       même sans perception d'APL (CSS art. R844-4) ; le plancher
@@ -152,7 +153,11 @@ core:
       ni abattement de 40 % sur dividendes) et aux prélèvements sociaux de
       17,2 % en 2024–2025 puis 18,6 % au 2026-01-01 (date des produits de
       placement de l'art. 12 II de la LFSS 2026, alors que les plus-values
-      mobilières imposées par voie de rôle basculent dès les revenus 2025) ; le
+      mobilières imposées par voie de rôle basculent dès les revenus 2025) ; les produits exonérés
+      d'IR (`revenus_capital_exoneres_ir` : PEA, PEL ; assurance-vie, dont l'IR est différé) ne
+      supportent que les prélèvements sociaux, tous à 17,2 % même après 2025
+      (exact pour l'assurance-vie et l'épargne logement, trop bas de 1,4 point
+      pour le PEA et l'épargne salariale) ; le
       régime réel foncier n'impute pas les déficits fonciers sur le revenu global
       (plafond de 10 700 €, CGI art. 156, I, 3°) ; plus-values immobilières : à
       partir de `plus_value_immobiliere_brute` et `duree_detention_plus_value`,
@@ -278,3 +283,10 @@ core:
       le gain (ou la perte) des locataires pour une réforme de l'APL, et le
       sous-estiment pour une baisse (ou une hausse) de l'imposition des revenus
       locatifs, dont le modèle attribue tout l'effet aux bailleurs.
+    - >-
+      Assurance-vie, PEA et épargne salariale (`revenus_capital_exoneres_ir`) —
+      l'impôt sur le revenu dû au retrait d'une assurance-vie (CGI art. 125-0 A :
+      abattement de 4 600 / 9 200 € après huit ans, puis 7,5 % ou 12,8 %) n'est
+      pas calculé ; les prélèvements sociaux des PEA, de l'épargne salariale et
+      des unités de compte, dus au retrait, sont traités comme un flux annuel
+      (approximation en régime permanent).
