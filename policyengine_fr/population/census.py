@@ -52,12 +52,16 @@ LOAN_AGES = (18, 40, 50, 60, 70)
 LOAN_WEIGHTS = np.array([1.0, 0.6, 0.25, 0.08, 0.02])
 EXECUTIVE_WAGE_EUR = 46_000.0
 
-# Shares of eligible families that claim. RSA: 33 to 37 % do not (DREES, ER n° 1370, end of 2021).
-# In-work benefit: 48 to 52 % do not; single mothers are 16 % of claimants and 6 % of the others
-# (ER n° 1379). ASPA: half of single people do not (DREES, 2016).
-CLAIM_RSA = 0.65
-CLAIM_PPA_SINGLE_PARENT = 0.73
-CLAIM_PPA_OTHERS = 0.47
+# Shares of entitled families that are paid the RSA and the in-work benefit, by type of family:
+# alone, single parent, couple, couple with children. They give Caf's numbers of families paid
+# (mean of June and December 2025), brought to the households described here, with 1 as a cap.
+# They are NOT take-up rates: DREES finds that 33 to 37 % of entitled families do not claim the
+# RSA and 48 to 52 % the in-work benefit (ER n° 1370 and 1379), but surveys, and this population,
+# miss as many entitled families (docs/ASSUMPTIONS.md §4.16).
+RSA_DEPENDANT_AGE = 25
+PAID_RSA = (0.89, 1.00, 0.40, 1.00)
+PAID_PPA = (0.95, 1.00, 0.49, 0.84)
+# ASPA: half of single people entitled to it do not claim (DREES, 2016)
 CLAIM_ASPA = 0.50
 # Single parents: 46 % receive the family support allowance (Caf du Nord, 2023); the others are
 # given child support just above it, so that the law pays them none
@@ -367,8 +371,15 @@ def build_population_arrays(
     def family_draw(name: str) -> np.ndarray:
         return np.mod(c[f"draw_{name}"][fam_hh] + 0.6180339887 * rank_in_household, 1.0)
 
-    claim_ppa = np.where(
-        single_parent[fam_hh] & (order < n), CLAIM_PPA_SINGLE_PARENT, CLAIM_PPA_OTHERS
+    # Other families of a household are adults on their own
+    dependants = np.any(child & (kids_age < RSA_DEPENDANT_AGE), axis=1)
+    main = order < n
+    family_type = np.where(
+        main, 2 * (partner & ~unrelated)[fam_hh] + dependants[fam_hh], 0
+    )
+    paid_rsa, paid_ppa = (
+        np.array(PAID_RSA)[family_type],
+        np.array(PAID_PPA)[family_type],
     )
     role = np.repeat(
         ["personne_de_reference", "conjoint", "enfant"], [n, b.size, row.size]
@@ -485,8 +496,8 @@ def build_population_arrays(
         patrimoine_immobilier_autre=main_unit(other),
         dettes_immobilieres=main_unit(loan),
         recours_aspa=family_draw("aspa") < CLAIM_ASPA,
-        recours_rsa=family_draw("rsa") < CLAIM_RSA,
-        recours_prime_activite=family_draw("ppa") < claim_ppa,
+        recours_rsa=family_draw("rsa") < paid_rsa,
+        recours_prime_activite=family_draw("ppa") < paid_ppa,
         taxe_fonciere_locale=(PROPERTY_TAX_ON_LAND * land).astype(np.float32),
         thrs_locale=np.where(other > 50_000.0, SECOND_HOME_TAX * other, 0.0).astype(
             np.float32

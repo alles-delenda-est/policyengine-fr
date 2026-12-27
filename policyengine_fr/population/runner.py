@@ -430,8 +430,7 @@ class SyntheticFrancePopulation:
             month = f"{self.year}-{m:02d}"
             sim.set_input("age", month, r.age)
             sim.set_input("recours_aspa", month, r.claims_aspa)
-            # The home feeds and houses them: no RSA on top of what is left of the AAH
-            sim.set_input("recours_rsa", month, np.zeros(n, dtype=bool))
+            sim.set_input("recours_rsa", month, r.claims_rsa)
         sim.set_input("pension_retraite", y, r.pension.astype(np.float32))
         # As for other pensioners, CSG on pensions follows income two years earlier
         earlier = RFR_TWO_YEARS_EARLIER[2024 if self.year <= 2024 else 2025]
@@ -450,6 +449,7 @@ class SyntheticFrancePopulation:
             "csg_retraite": yearly("csg_retraite"),
             "aspa": yearly("aspa"),
             "aah": yearly("aah"),
+            "rsa": yearly("rsa"),
         }
 
     def _held_counts(self) -> list[np.ndarray]:

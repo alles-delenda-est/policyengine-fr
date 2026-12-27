@@ -1,4 +1,7 @@
 from policyengine_fr.model_api import *
+from policyengine_fr.variables.gov.dgfip.ir.salaire_imposable import (
+    compute_salaire_taxable,
+)
 
 
 class aah(Variable):
@@ -30,11 +33,8 @@ class aah(Variable):
         smic = parameters(period.this_year.start).gov.smic
         annee = period.this_year
 
-        # Taxable pay: exempt overtime is left out
-        activite = (
-            individu("salaire_declare", annee)
-            - individu("heures_supplementaires_exonerees", annee)
-        ) / 12
+        # Pay that is on the tax return only
+        activite = compute_salaire_taxable(individu, annee) / 12
         seuil = p.abattement_activite.seuil_smic * smic.horaire_brut
         seuil = seuil * smic.heures_mensuelles
         sous_seuil = min_(activite, seuil)

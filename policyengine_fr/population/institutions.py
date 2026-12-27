@@ -1,4 +1,5 @@
-"""People who do not live in an ordinary household: care homes and homes for disabled adults.
+"""People the household population does not describe: care homes, homes for disabled adults, and
+RSA recipients overseas or without ordinary housing.
 
 Insee's poverty and inequality figures leave them out, and so do ours. But they draw pensions, pay
 income tax and CSG and receive benefits: their amounts are added to national totals, and taken off
@@ -33,6 +34,14 @@ PENSION_LEVELS = 10
 SPECIALISED_HOMES = 30_420.0
 OTHER_HOMES = 110_000.0
 DISABLED_AGE = 45
+
+# RSA recipients whom household surveys, and this population, do not describe: overseas departments
+# (1.28 Md€ in 2025, Caf, less 0.2 for overseas households that the file describes with the rates of
+# the whole country) and people of mainland France without ordinary housing (10 % of the amount
+# there, DREES, Dossier n° 92, table 1: 1.10 Md€). Counted as people alone without other income,
+# as many as give about 2.2 Md€: not a number of families.
+RSA_ELSEWHERE = 320_000.0
+RSA_AGE = 40
 CLAIM_ASPA = 0.50  # as other people living alone (DREES, 2016)
 
 
@@ -46,6 +55,7 @@ class Residents:
     disabled: np.ndarray
     reduced_benefit: np.ndarray  # AAH cut to 30 %
     claims_aspa: np.ndarray
+    claims_rsa: np.ndarray
 
 
 def _pension_levels() -> np.ndarray:
@@ -68,18 +78,21 @@ def build_residents(year: int) -> Residents:
     weight = np.repeat(people / PENSION_LEVELS, PENSION_LEVELS)
     age = np.repeat(CARE_HOME_AGES, PENSION_LEVELS)
     pension = np.tile(levels, people.size)
+    line = np.arange(2 * n + 3)
     # Each line twice: those who claim the ASPA if entitled, and those who do not
     return Residents(
         weight=np.concatenate(
             [
                 CLAIM_ASPA * weight,
                 (1.0 - CLAIM_ASPA) * weight,
-                [SPECIALISED_HOMES, OTHER_HOMES],
+                [SPECIALISED_HOMES, OTHER_HOMES, RSA_ELSEWHERE],
             ]
         ),
-        age=np.concatenate([age, age, [DISABLED_AGE] * 2]).astype(np.int32),
-        pension=np.concatenate([pension, pension, [0.0, 0.0]]),
-        disabled=np.arange(2 * n + 2) >= 2 * n,
-        reduced_benefit=np.arange(2 * n + 2) == 2 * n,
-        claims_aspa=np.arange(2 * n + 2) < n,
+        age=np.concatenate([age, age, [DISABLED_AGE] * 2, [RSA_AGE]]).astype(np.int32),
+        pension=np.concatenate([pension, pension, [0.0, 0.0, 0.0]]),
+        disabled=np.isin(line, (2 * n, 2 * n + 1)),
+        reduced_benefit=line == 2 * n,
+        claims_aspa=line < n,
+        # Homes feed and house their residents: no RSA on top of what is left of the AAH
+        claims_rsa=line == 2 * n + 2,
     )

@@ -112,6 +112,20 @@ def test_families_of_one_household_claim_separately():
         assert 0.1 < np.mean(same) < 0.9
 
 
+def test_rsa_and_in_work_benefit_against_caf():
+    """Families paid are fitted by type (docs/ASSUMPTIONS.md §4.16); the amounts are not."""
+    pop = SyntheticFrancePopulation(year=2025)
+    result = pop.evaluate()
+    rsa, ppa = (result.aggregates_meur[f"{k}_meur"] for k in ("rsa", "prime_activite"))
+    # Official amounts, all France: 12.2 and 10.7 Md€. Not reached: the gaps are listed there
+    assert 9_000.0 < rsa < 12_300.0
+    assert 9_000.0 < ppa < 10_800.0
+    # Recipients whom the households do not describe: national totals only
+    assert result.outside_households_meur["rsa_meur"] == pytest.approx(
+        2_160.0, rel=0.03
+    )
+
+
 def test_poverty_falls_on_the_right_households():
     """Not fitted: poverty by type of household against Insee Première n° 2117 (2024)."""
     for year in (2024, 2025):
