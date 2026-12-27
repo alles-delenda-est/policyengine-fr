@@ -35,7 +35,7 @@
     # 607,75 × 1,5
     rsa_montant_forfaitaire: 911.625
 
-- name: Parent isolé, un enfant, janvier 2024 (RSA majoré)
+- name: Parent isolé, un enfant de 8 ans, janvier 2024 (pas de majoration, ×1,5)
   absolute_error_margin: 0.01
   period: 2024-01
   input:
@@ -45,10 +45,92 @@
     familles:
       famille_1: {parents: [adulte_1], enfants: [enfant_1]}
   output:
+    majoration_isolement: false
+    # 607,75 × 1,5
+    rsa_montant_forfaitaire: 911.625
+
+- name: Parent isolé, un enfant de 2 ans, janvier 2024 (RSA majoré jusqu'aux 3 ans, CASF R262-2)
+  absolute_error_margin: 0.01
+  period: 2024-01
+  input:
+    individus:
+      adulte_1: {age: 40}
+      enfant_1: {age: 2}
+    familles:
+      famille_1: {parents: [adulte_1], enfants: [enfant_1]}
+  output:
+    majoration_isolement: true
+    rsa_montant_forfaitaire: 1040.56524
+
+- name: Parent isolé, un enfant d'exactement 3 ans, janvier 2024 (fin de la majoration)
+  absolute_error_margin: 0.01
+  period: 2024-01
+  input:
+    individus:
+      adulte_1: {age: 40}
+      enfant_1: {age: 3}
+    familles:
+      famille_1: {parents: [adulte_1], enfants: [enfant_1]}
+  output:
+    majoration_isolement: false
+    rsa_montant_forfaitaire: 911.625
+
+- name: Parent isolé de 9 et 1 ans, janvier 2024 (le plus jeune enfant compte, majoration pour les deux)
+  absolute_error_margin: 0.01
+  period: 2024-01
+  input:
+    individus:
+      adulte_1: {age: 40}
+      enfant_1: {age: 9}
+      enfant_2: {age: 1}
+    familles:
+      famille_1: {parents: [adulte_1], enfants: [enfant_1, enfant_2]}
+  output:
+    majoration_isolement: true
+    rsa_montant_forfaitaire: 1300.70655
+
+- name: Couple avec un enfant de 1 an, même après un événement récent (jamais de majoration)
+  absolute_error_margin: 0.01
+  period: 2024-01
+  input:
+    individus:
+      adulte_1: {age: 40}
+      adulte_2: {age: 40}
+      enfant_1: {age: 1}
+    familles:
+      famille_1: {parents: [adulte_1, adulte_2], enfants: [enfant_1], isolement_recent: true}
+  output:
+    majoration_isolement: false
+    # 607,75 × 1,8
+    rsa_montant_forfaitaire: 1093.95
+
+- name: Personne seule après une séparation, sans enfant (jamais de majoration)
+  absolute_error_margin: 0.01
+  period: 2024-01
+  input:
+    individus:
+      adulte_1: {age: 40}
+    familles:
+      famille_1: {parents: [adulte_1], enfants: [], isolement_recent: true}
+  output:
+    majoration_isolement: false
+    rsa_montant_forfaitaire: 607.75
+
+- name: Parent isolé depuis moins de douze mois, un enfant de 8 ans, janvier 2024 (RSA majoré)
+  absolute_error_margin: 0.01
+  period: 2024-01
+  input:
+    individus:
+      adulte_1: {age: 40}
+      enfant_1: {age: 8}
+    familles:
+      famille_1: {parents: [adulte_1], enfants: [enfant_1], isolement_recent: true}
+  output:
+    majoration_isolement: true
     # 607,75 × (1,28412 + 0,42804) = 607,75 × 1,71216
     rsa_montant_forfaitaire: 1040.56524
 
-- name: Parent isolé, deux enfants, janvier 2024 (RSA majoré)
+- name: Parent isolé depuis moins de douze mois, deux enfants, janvier 2024 (RSA majoré)
   absolute_error_margin: 0.01
   period: 2024-01
   input:
@@ -57,7 +139,7 @@
       enfant_1: {age: 4}
       enfant_2: {age: 9}
     familles:
-      famille_1: {parents: [adulte_1], enfants: [enfant_1, enfant_2]}
+      famille_1: {parents: [adulte_1], enfants: [enfant_1, enfant_2], isolement_recent: true}
   output:
     # 607,75 × (1,28412 + 2×0,42804) = 607,75 × 2,1402
     rsa_montant_forfaitaire: 1300.70655

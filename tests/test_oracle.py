@@ -78,7 +78,13 @@ def _live_model_value(row: dict) -> float:
                 "parent_isole": {y_param: bool(inp.get("parent_isole", False))},
             }
         },
-        "familles": {"fam": {"parents": adults, "enfants": kids}},
+        "familles": {
+            "fam": {
+                "parents": adults,
+                "enfants": kids,
+                "isolement_recent": {y_param: bool(inp.get("isolement_recent", False))},
+            }
+        },
         "menages": {"men": menage},
     }
     sim = Simulation(situation=sit)

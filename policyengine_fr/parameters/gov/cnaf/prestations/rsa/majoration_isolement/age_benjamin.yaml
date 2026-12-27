@@ -1,0 +1,11 @@
+description: Âge du plus jeune enfant à charge à partir duquel la majoration pour isolement (RSA et prime d'activité) n'est plus prolongée ; au-delà, elle ne dure que douze mois après l'événement qui l'ouvre.
+values:
+  2009-06-01: 3
+metadata:
+  unit: year
+  label: Majoration pour isolement — âge limite du plus jeune enfant
+  reference:
+    - title: Article R262-2 du Code de l'action sociale et des familles (douze mois, prolongés jusqu'aux trois ans du plus jeune enfant)
+      href: https://www.legifrance.gouv.fr/codes/article_lc/LEGIARTI000020526227
+    - title: Prime d'activité, majoration pour isolement (Service Public, page vérifiée le 1er décembre 2026) ; CSS art. L842-7
+      href: https://www.service-public.gouv.fr/particuliers/vosdroits/F2882

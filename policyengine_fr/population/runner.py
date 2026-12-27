@@ -314,6 +314,7 @@ class SyntheticFrancePopulation:
         sim.set_input("thrs_locale", y_str, pop.thrs_locale)
         sim.set_input("valeur_terrain_imposable", y_str, pop.valeur_terrain_imposable)
         sim.set_input("zone_apl", y_str, pop.zone_apl)
+        sim.set_input("proprietaire_accedant", y_str, pop.proprietaire_accedant)
         for m in range(1, 13):
             sim.set_input("loyer", f"{self.year}-{m:02d}", pop.loyer)
         return sim

@@ -13,10 +13,10 @@ core:
     - Allocation de soutien familial (ASF) — taux simple, en complément différentiel de la pension alimentaire perçue (famille monoparentale)
     - Complément familial (`complement_familial`, taux de base, majoré et différentiel), allocation de base de la PAJE (`paje_base`, taux plein et partiel) et allocation de rentrée scolaire (`allocation_rentree_scolaire`)
     - Allocation aux adultes handicapés (`aah`) — individuelle, abattements de 80 % et 40 % sur les revenus d'activité ; pensions d'invalidité (`pension_invalidite`), imposées et soumises à la CSG comme les retraites
-    - Revenu de solidarité active (RSA) — montant forfaitaire (socle + majoration parent isolé), forfait logement, base ressources nette (salaires, retraites, allocations chômage nettes, ASPA, AAH, pensions alimentaires, revenus du capital et fonciers nets, complément familial non majoré, PAJE de base, AF hors majoration d'âge et forfait ASF), condition d'âge/parentalité et seuil de versement de 6 €/mois
+    - Revenu de solidarité active (RSA) — montant forfaitaire (socle + majoration pour isolement jusqu'aux trois ans du plus jeune enfant), forfait logement selon le statut d'occupation, base ressources nette (salaires, retraites, allocations chômage nettes, ASPA, AAH, pensions alimentaires, revenus du capital et fonciers nets, complément familial non majoré, PAJE de base, AF hors majoration d'âge et forfait ASF), condition d'âge/parentalité et seuil de versement de 6 €/mois
     - Allocation de solidarité aux personnes âgées (ASPA) — minimum vieillesse différentiel dès 65 ans (plafonds personne seule / couple, plafonnement individuel si un seul conjoint éligible, abattement d'activité de 0,3 / 0,5 SMIC mensuel) et interrupteur `recours_aspa`
     - Allocations chômage (ARE — chaîne prélèvements sociaux et IR) — `allocation_chomage_brute` → CSG (0 % / 3,8 % / 6,2 %) et CRDS (0,5 %) avec écrêtement SMIC (CRDS écrêtée en premier, puis CSG déductible, puis CSG imposable), inclusion au barème IR avec abattement de 10 % et intégration à la base ressources RSA/ASPA
-    - Prime d'activité (PPA) — montant forfaitaire familial, bonification individuelle (59 à 120 SMIC horaires), pente de 61 % (59,85 % depuis le 1er avril 2025) sur les revenus professionnels nets, forfait logement et seuil de versement de 15 €/mois
+    - Prime d'activité (PPA) — montant forfaitaire familial, bonification individuelle (59 à 120 SMIC horaires), pente de 61 % (59,85 % depuis le 1er avril 2025) sur les revenus professionnels nets, majoration pour isolement et forfait logement (mêmes règles que le RSA) et seuil de versement de 15 €/mois
     - Aides personnelles au logement (APL, `apl`, `apl_base_ressources`) — secteur locatif ordinaire en métropole (barèmes 2024–2025 jusqu'au 1er octobre 2025), loyer plafonné par zone géographique (Zones 1–3) et composition familiale, forfait de charges, participation minimale P_0 (max plancher ou 8,5 % de L+C), taux de participation T_p = T_F + T_L(L / L_R), abattement R_0, dégressivité art. 10, minoration forfaitaire de 5 € et retenue CRDS de 0,5 % (tout ménage locataire traité comme logement conventionné sans seuil minimal de 10 € des ALS/ALF)
     - Fiscalité du capital et des hauts revenus — PFU / flat tax (12,8 % IR sur `revenus_capital`), prélèvements sociaux sur le patrimoine (17,2 % en 2024–2025 ; 18,6 % sur `revenus_capital` dès 2026 et maintien à 17,2 % sur revenus fonciers et plus-values immobilières selon LFSS 2026 art. 12), revenus fonciers nets (micro-foncier 30 % ou réel), plus-values immobilières (19 % + surtaxe art. 1609 nonies G, bases IR / PS distinctes selon la durée de détention), CEHR (3 % / 4 %) et IFI (abattement 30 % résidence principale, assujettissement > 1,3 M€, décote)
     - Fiscalité locale et foncière — taxe foncière (`taxe_fonciere_locale` + 3 % CGI art. 1641), taxe d'habitation sur les résidences secondaires (`thrs_locale` + 3 % CGI art. 1641), droits de mutation à titre onéreux annualisés (`droits_mutation_annualises` sur valeur immobilière × rotation 3,1 %/an) et taxe sur la valeur du sol (`taxe_valeur_sol`), accompagnées des réformes paramétrées (`policyengine_fr.reforms.lvt_shift` — en S3/S3_IFI les loyers sont exonérés d'IR et de prélèvements sociaux mais conservés dans le RFR et les bases ressources — et `budget_levers`)
@@ -126,17 +126,22 @@ core:
       s'applique dès le mois/année du 14e anniversaire au lieu du mois suivant.
     - >-
       Revenu de solidarité active (`rsa`) — ressources du mois, forfait
-      logement systématique (même sans aide au logement) et éligibilité simplifiée :
+      logement selon le loyer saisi et éligibilité simplifiée :
       `rsa_base_ressources` retient le salaire et l'allocation chômage du mois
       (répartis selon `mois_travailles`), et lisse sur 12 mois `pension_retraite_nette`,
       `pensions_alimentaires_percues`, `revenus_capital`,
       `revenus_capital_exoneres_ir` et `revenus_fonciers_nets` au lieu de la moyenne des trois mois précédents (CASF art. R262-7) et retient les
-      AF à leur base non modulée de tranche 1 ; le forfait logement reste appliqué
-      systématiquement à toute famille éligible même locataire sans APL (écart par
-      rapport aux art. R262-9 et R262-10) ; tout membre `ENFANT` de moins de 25 ans est
+      AF à leur base non modulée de tranche 1 ; le forfait logement (art. R262-9 et
+      R262-10) se déduit de deux entrées : sans `loyer`, le ménage est propriétaire sans emprunt ou logé
+      gratuitement (forfait entier), sauf si `proprietaire_accedant` est vrai (aucun forfait) ; une famille
+      sans la personne de référence du ménage ni son conjoint est supposée logée gratuitement, et les
+      personnes à charge de 21 à 24 ans, que l'aide au logement ne compte pas, restent dans le forfait ; tout membre `ENFANT` de moins de 25 ans est
       présumé à charge effective et permanente (art. R262-3), même avec des ressources
       propres comme l'AAH ; la majoration
-      d'isolement est accordée sans limite de durée (art. L262-9) ; le RSA jeune
+      pour isolement (art. L262-9 et R262-2, `majoration_isolement`) est due jusqu'aux trois ans du plus
+      jeune enfant ; les douze mois qui suivent une séparation ou un veuvage viennent de l'entrée
+      `isolement_recent`, fausse par défaut et dans la population de ménages, et la grossesse n'est pas
+      modélisée ; le RSA jeune
       actif (< 25 ans, art. L262-7-1), la taxation forfaitaire de 3 % de
       l'épargne non productrice (art. R132-1) et la déduction des pensions
       versées ne sont pas modélisés. Dans la population de ménages, la part des familles
@@ -148,17 +153,17 @@ core:
       pas être simulée.
     - >-
       Prime d'activité (`prime_activite`) — ressources du mois, SMIC de
-      bonification au 1er janvier, forfait logement systématique (même sans APL)
+      bonification au 1er janvier, forfait logement et majoration pour isolement comme pour le RSA,
       et plancher étudiant/apprenti non modélisé : les revenus professionnels nets
       du mois (`salaire_net_mensuel`), au lieu de la moyenne trimestrielle, et les autres ressources issues de `rsa_base_ressources`
       (dont `revenus_capital` et `revenus_fonciers_nets`, mais sans
       `revenus_capital_exoneres_ir`), lissées sur 12
       mois, sont retenus ; `ppa_bonification` lit le SMIC horaire au 1er janvier de l'année
-      (`period.this_year`) ; le forfait logement est appliqué systématiquement
-      même sans perception d'APL (CSS art. R844-4) ; le plancher
+      (`period.this_year`) ; le forfait logement (CSS art. R844-3 et
+      R844-4) et la majoration pour isolement (art. L842-7) suivent les mêmes entrées que pour le RSA ; le plancher
       de revenus d'activité (~0,78 SMIC net, CSS art. L842-2) applicable aux
-      étudiants salariés et apprentis ainsi que l'isolement temporaire hors
-      `nb_parents == 1` ne sont pas modélisés. Les pensions d'invalidité comptent comme
+      étudiants salariés et apprentis n'est pas modélisé, ni la hausse de la bonification au
+      1er avril 2026 (décret n° 2026-222). Les pensions d'invalidité comptent comme
       d'autres ressources et non comme un revenu d'activité (CSS art. L842-8).
     - >-
       Fiscalité du capital, revenus fonciers et plus-values immobilières

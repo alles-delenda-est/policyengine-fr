@@ -145,8 +145,8 @@ def compute_rsa_annual(salaires, child_ages, pension_annuelle=0, year=2024):
     """Return the openfisca-france annual `rsa` total for a housed household.
 
     Feeds constant monthly salaries across N-1..N and marks `loge_gratuitement`
-    across all 12 months so the statutory forfait logement applies identically
-    to policyengine-fr's always-applied forfait logement.
+    across all 12 months, so the full forfait logement applies in both engines
+    (no rent entered here means the same thing).
     """
     individus, parents, enfants = {}, [], []
     for i, sal in enumerate(salaires):

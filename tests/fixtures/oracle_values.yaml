@@ -8,7 +8,9 @@
 #   `salaire_declare`, `reduction_generale`) feed TRUE GROSS salaries
 #   (`salaire_brut`) and compare directly against `openfisca-france` v175.0.45
 #   (with `statut_occupation_logement = loge_gratuitement` across all 12 months
-#   so the statutory forfait logement applies identically in both engines).
+#   so the statutory forfait logement applies identically in both engines; no rent is
+#   entered here, which means the same thing). Single parents were captured with
+#   `rsa_isolement_recent = True`, hence `isolement_recent` on those rows.
 meta:
   ir_oracle: "DGFiP simulateur de l'impôt, modèle simplifié, revenus 2024"
   ir_url: "https://simulateur-ir-ifi.impots.gouv.fr/calcul_impot/2025/simplifie/index.htm"
@@ -47,8 +49,8 @@ households:
   # --- openfisca-france RSA, Prime d'activité, Payslip & Fillon (10 rows, true gross) ---
   - {id: single_0_rsa,                     variable: rsa,                         inputs: {situation: celibataire, parent_isole: false, salaires_bruts: [0],       enfants: []},             period: "2024", model: 6639.28,  official: 6639.28,  captured_on: "2026-11-27"}
   - {id: couple_0_2children_rsa,           variable: rsa,                         inputs: {situation: maries,      parent_isole: false, salaires_bruts: [0, 0],    enfants: [8, 10]},        period: "2024", model: 11831.54, official: 11831.55, captured_on: "2026-11-27"}
-  - {id: single_parent_0_1child_rsa,       variable: rsa,                         inputs: {situation: celibataire, parent_isole: true,  salaires_bruts: [0],       enfants: [8]},            period: "2024", model: 9861.37,  official: 9861.37,  captured_on: "2026-11-27"}
-  - {id: single_parent_1200pen_1child_rsa, variable: rsa,                         inputs: {situation: celibataire, parent_isole: true,  salaires_bruts: [0], pensions: [1200], enfants: [8]},period: "2024", model: 8770.83,  official: 8770.83,  captured_on: "2026-11-27"}
+  - {id: single_parent_0_1child_rsa,       variable: rsa,                         inputs: {situation: celibataire, parent_isole: true,  isolement_recent: true, salaires_bruts: [0], enfants: [8]}, period: "2024", model: 9861.37,  official: 9861.37,  captured_on: "2026-11-27"}
+  - {id: single_parent_1200pen_1child_rsa, variable: rsa,                         inputs: {situation: celibataire, parent_isole: true,  isolement_recent: true, salaires_bruts: [0], pensions: [1200], enfants: [8]}, period: "2024", model: 8770.83,  official: 8770.83,  captured_on: "2026-11-27"}
   - {id: single_6k_gross_rsa,              variable: rsa,                         inputs: {situation: celibataire, parent_isole: false, salaires_bruts: [6000],    enfants: []},             period: "2024", model: 1889.70,  official: 1889.70,  captured_on: "2026-11-27"}
   - {id: single_6k_gross_ppa,              variable: prime_activite,              inputs: {situation: celibataire, parent_isole: false, salaires_bruts: [6000],    enfants: []},             period: "2024", model: 2897.25,  official: 2897.25,  captured_on: "2026-11-27"}
   - {id: single_30k_salaire_net,           variable: salaire_net,                 inputs: {situation: celibataire, parent_isole: false, salaires_bruts: [30000],   enfants: []},             period: "2024", model: 23747.92, official: 23747.93, captured_on: "2026-11-27"}

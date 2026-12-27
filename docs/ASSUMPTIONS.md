@@ -57,7 +57,7 @@
 ### 4.2 Family & Working-Age Solidarity Benefits (`Bug B3`, `Spec 0002`, `Spec 0009`)
 
 - **AF *Complément dégressif* (`Bug B3`, CSS art. D521-1, al. 3):** Smooths both income thresholds via `max(0, montant_module − depassement / 12)`. Family resources sum current-year `salaire_imposable + pensions_imposables`.
-- **RSA (`Spec 0002`, CASF art. L262-1 et s.):** `(age_parent >= 25) | (nb_enfants_charge >= 1)` with dependent children `< 25`; `rsa_montant_forfaitaire` `607.75 / 635.71 / 646.52 €` + R262-1 weights (`+40 %` from 3rd child) and *RSA majoré*; `rsa_base_ressources` counts `/ 12` of net wages, net pensions, alimony received, capital, and net rents, plus unmodulated Tranche-1 base AF (excl. age majoration) and `min(asf, 0.225 × BMAF × nb_enfants)`.
+- **RSA (`Spec 0002`, CASF art. L262-1 et s.):** `(age_parent >= 25) | (nb_enfants_charge >= 1)` with dependent children `< 25`; `rsa_montant_forfaitaire` `607.75 / 635.71 / 646.52 €` + R262-1 weights (`+40 %` from 3rd child) and *RSA majoré*; `rsa_base_ressources` counts `/ 12` of net wages, net pensions, alimony received, capital, and net rents, plus unmodulated Tranche-1 base AF (excl. age majoration) and `min(asf, 0.225 × BMAF × nb_enfants)`. Housing deduction and duration of the *RSA majoré*: §4.21.
 - **Prime d'activité (`Spec 0009`, CSS art. L841-1 et s.):** `595.25 / 622.63 / 633.21 €`, `61 %` activity slope (`59,85 %` from 1 April 2025, décret 2025-292), individual bonification (`59 → 120 × SMIC_horaire` evaluated on Jan 1, max `0.29101 × base`), netting `ppa_non_bonifiee`, `15 €/month` floor.
 
 ### 4.3 Retirement Pensions, RFR & Banded CSG/CRDS/CASA (`Specs 0005, 0006`)
@@ -368,7 +368,7 @@ to about half a billion.
 
 **Data.** Insee's targets are those of Insee Première n° 2117 (2024).
 
-**Superseded in part.** The figures of this section are those of 26 December 2026. Sections 4.12 to 4.19
+**Superseded in part.** The figures of this section are those of 26 December 2026. Sections 4.12 to 4.21
 replace the population file, the benefits, the deductions and the pension total.
 
 ### 4.12 Benefits, and who has no work
@@ -513,7 +513,7 @@ These were the results before §4.16.
 
 ### 4.16 RSA and prime d'activité: families paid, not take-up rates
 
-**The shares and results of this section were revised with the new household file: §4.17.**
+**The shares and results of this section were revised with the new household file (§4.17), then with corrected rules (§4.21).**
 
 Added on 27 December 2026. With DREES's take-up rates both amounts were about half the official ones. The
 two causes differ:
@@ -690,7 +690,7 @@ compares jobs and pay by family with Insee's pension model.
 >
 > | Where | Students living alone |
 > |---|---|
-> | Poverty rate, Gini, D9/D1 | **Left out**, as Insee leaves out student households. With them, poverty would be 14.8 % instead of 14.3 |
+> | Poverty rate, Gini, D9/D1 | **Left out**, as Insee leaves out student households. With them, poverty would be 14.8 % instead of 14.3 (14.1 since §4.21) |
 > | Results by tenth of income | **Kept.** They are 23 % of the poorest tenth: read that line with care |
 > | National totals and yields of reforms | **Kept** |
 >
@@ -734,7 +734,7 @@ disability benefit. Under 25, those without pay first (62 % of students here; ab
 their pay; from 25 to 29, drawn. Drawing them all makes no difference (25.3 %). They receive neither the RSA (CASF art. L262-4) nor the
 in-work benefit (CSS art. L842-2). 156 records, about 20 of them aged 25 to 29.
 
-Shares of entitled families paid, set again on the same aims: people alone 0.875 for the RSA and 1 for the in-work benefit; the others unchanged.
+Shares of entitled families paid, set again on the same aims: people alone 0.875 for the RSA and 1 for the in-work benefit; the others unchanged. Set again since: §4.21, with the results that follow.
 
 | % | §4.17 | Now | Four draws | Insee |
 |---|---|---|---|---|
@@ -840,7 +840,7 @@ between model and published figures is therefore assumed to stay the same in pro
 |---|---|
 | Households, pay, pensions, unemployment benefit, property, capital income | Follow the file |
 | Taxes, and tax units at 30 % and more | Follow the law applied to the file |
-| Home loans | Follow property |
+| Home loans | Follow property. Share of owners with a loan: constant at each age |
 | Taxed and untaxed capital income | Follow the file's taxed capital income; the split between income groups stays that of the base year |
 | Overtime, untaxed pay, work expenses, retirement savings | People: follow the number of earners. Amounts: follow total pay |
 | Alimony paid and received | People: follow the number of households. Amount for each: follows pay per earner |
@@ -877,6 +877,108 @@ Over thirty years this matters a great deal:
 - The later file is one random run. Small groups move from one run to the next.
 
 A total which is nothing in one of the two files stops the calculation: its growth has no meaning. A later population cannot serve as the start of another.
+
+### 4.21 RSA and in-work benefit: housing deduction and increase for isolation
+
+Added on 27 December 2026. An expert reviewer checked typical households by hand and found two errors in the in-work benefit. Both were
+real, and the RSA had them too.
+
+**1. Housing deduction (forfait logement).** It was taken off every family. The rule now followed, for both benefits:
+
+| Situation | Deducted |
+|---|---|
+| Tenant with housing benefit | The housing benefit, up to 12, 16 or 16.5 % of the basic amount for 1, 2, 3 people or more |
+| Tenant without housing benefit | Nothing |
+| Owner still repaying the home loan (new input `proprietaire_accedant`, false by default) | Nothing |
+| Owner without a loan, or housed for free | The full amount |
+
+Without a rent, the model still takes a household as owning its home without a loan, or housed for free. **Enter the rent of a tenant, or their in-work benefit
+will be too low.** An adult child hosted by parents is taken as housed for free.
+
+**2. Increase for isolation.** Every single parent had it, whatever the age of the children. It is now due until the youngest child is three
+(`majoration_isolement`). It is also due for twelve months, within the eighteen that follow a separation, a death or the arrival of a child. The model does
+not know that date: new input `isolement_recent`, **false by default and in the household population**. Pregnancy is not modelled.
+
+The model's own example of a single parent (12,000 € gross, child of 6, no rent) loses 1,839 € a year.
+
+**What was read.** Read: the RSA rules in the decree of 15 April 2009 (CASF arts. R262-1, R262-2, R262-9, R262-10), reprinted in
+[Unédic circular 2009-20](https://www.unedic.org/ged/documents/circulars/pdf/ci200920.pdf), so in their first version; art. L262-9 in the bill adopted by the
+National Assembly in 2008 (text n° 210); the Conseil d'État's summary of its decision n° 488198 (1 October 2024: housing benefit counts up to the full deduction); Service Public,
+[RSA](https://www.service-public.gouv.fr/particuliers/vosdroits/F24613) and [in-work benefit](https://www.service-public.gouv.fr/particuliers/vosdroits/F2882)
+(checked by them on 1 December 2026: twelve months, eighteen, three years); the Government's answer to
+[oral question n° 1642](https://www.assemblee-nationale.fr/dyn/14/questions/QANR5L14QOSD1642.pdf) (2017: no deduction for owners still repaying a loan, for either benefit);
+the code of `openfisca-france`, which has the same rules. **Not read:** Légifrance, closed to our tools, so neither today's text of those articles nor
+those of the social security code on the in-work benefit (L842-1 to L842-7, R844-3, R844-4). The 2009 decree excludes from the
+deduction the people whom housing benefit does not count: not modelled (dependants of 21 to 24).
+
+**Typical households, law of 2025**, disposable income in € a year. Full-time minimum wage: 21,622 € gross, 17,116 net. Tenants at 600 € a month (private) or
+400 (social), zone 2: the result is the same at both rents, since both are above the rent ceiling of housing benefit.
+
+| | Before | Now | Change |
+|---|---|---|---|
+| Alone, minimum wage, tenant (no housing benefit) | 19,154 | 20,062 | +908 |
+| Couple, two minimum wages, children of 8 and 10, tenant (same) | 39,484 | 41,732 | +2,248 |
+| Mother alone, minimum wage, child of 8, tenant (housing benefit 2,544) | 27,721 | 26,116 | -1,605 |
+| Mother alone, minimum wage, child of 1, tenant (same) | 27,295 | 27,295 | 0 |
+| Alone, no income, tenant at 600 € (housing benefit) / 900 € (none) | 10,420 / 6,799 | 10,420 / 7,726 | 0 / +927 |
+| Mother alone, no income, child of 8, tenant | 17,992 | 16,353 | -1,639 |
+| Mother alone, no income, child of 1, tenant | 17,566 | 17,566 | 0 |
+| The first three, owners without a loan | 19,154 / 39,484 / 25,177 | 19,154 / 39,484 / 23,572 | 0 / 0 / -1,605 |
+
+By hand, alone at the minimum wage, December 2025: 633.21 + 184.27 - 40.15 % of 1,426.33 = 244.81 € a month, against 168.83 with the deduction.
+The reviewer's changes are close (+898, +2,312, -1,654). The reviewer's levels are higher than these, before and after (19,702 before, for the first), so the inputs were not the same.
+
+**In the household population.** Owners with a loan are drawn by age: 91.8 % of owners under 40, 77.8 % at 40-49, 31.0 % at 50-64, 4.3 % from 65 (our calculation from
+Insee, *Revenus et patrimoine des ménages* 2024, sheet 2.8, table 2). The draw does not depend on income or on the loans of §4.11.
+
+Shares of entitled families paid, set again on the same aims (§4.16). The new rules make more families entitled, couples with children above all:
+
+| Thousands a month, 2025 | Aim | Entitled: before | now | Share paid: before | now | Paid now |
+|---|---|---|---|---|---|---|
+| RSA: alone | 880 | 995 | 1,023 | 0.875 | 0.85 | 880 |
+| Single parent | 495 | 393 | 357 | 1 | 1 (cap) | **357** |
+| Couple | 35 | 89 | 101 | 0.36 | 0.27 | 35 |
+| Couple with children | 132 | 96 | 117 | 1 | 1 (cap) | **117** |
+| In-work benefit: alone | 2,475 | 2,479 | 2,658 | 1 | 0.93 | 2,471 |
+| Single parent | 945 | 831 | 772 | 1 | 1 (cap) | **772** |
+| Couple | 243 | 469 | 593 | 0.54 | 0.45 | 236 |
+| Couple with children | 755 | 650 | 941 | 1 | 0.80 | 764 |
+
+In bold: below the aim. Couples with children now reach it for the in-work benefit; single parents are further from it, by 28 and 18 %.
+
+**Test, not fitted: families paid the increase for isolation.** Caf publishes them
+([RSA](https://data.caf.fr/explore/dataset/rsa_s_type_sitfam_d_nat/), [in-work benefit](https://data.caf.fr/explore/dataset/ppa_s_type_sitfam_d_nat/), mean of June and December 2025,
+single parents with a child; pregnant women, about 13,000 and 19,000, left out).
+
+| Thousands a month | Caf, all | Same field as here (§4.16) | Before | Now |
+|---|---|---|---|---|
+| RSA | 194 | 163 | 393 | 124 |
+| In-work benefit | 198 | 192 | 831 | 73 |
+
+Before, two to four times too many; now too few, as expected without recent separations. **Sensitivity, not applied:** if 11.5 % of single parents, drawn at random, were in
+their twelve months, the numbers would be 165 and 187, both close to Caf's. The RSA would cost 0.08 Md€ more, the in-work benefit 0.17, and poverty
+would be 0.07 point lower (single-parent families: 0.6).
+
+**Results that move**
+
+| 2025 | Published | Before | Now |
+|---|---|---|---|
+| RSA / in-work benefit, Md€ | 12.3 / 10.6 (DREES) | 9.7 / 10.3 | 9.4 / 10.5 |
+| Poverty rate (never fitted) | 15.4 % (Insee, 2024) | 14.3 % | 14.1 % |
+| Gini | 0.302 | 0.299 | 0.299 |
+| D9/D1 | 3.48 | 3.33 | 3.35 |
+| Poverty: single-parent families | 34.0 % | 24.0 % | 26.1 % |
+| Couples with one or two children | | 10.7 % | 9.4 % |
+| Living alone, under 65 | 20.2 % | 25.2 % | 25.5 % |
+| People under 18 | 22.4 % | 18.8 % | 18.5 % |
+
+By number of children (Insee, 2021): single parent with one 22.8 % (21.3 before; 22.7), with several 29.2 (26.4; 38.6); couple with one 7.4 (9.2; 7.6), two 10.7 (11.7; 9.0), three or
+more 21.2 (21.3; 25.5). Single parents and couples with one or two children move towards Insee's figures; people alone, people under 18 and total poverty (0.2 point) move away. In 2024: poverty 14.2 % before and now, Gini 0.306,
+D9/D1 3.35 then 3.38, RSA 10.0 then 9.7 Md€, in-work benefit 11.0 then 11.2. Reform yields hardly move: CSG +1 point 15.01 Md€ (15.02), income tax +10 % 12.00 and pensions -1 % 2.93, both unchanged.
+Not run on the four draws of the population: §4.17 and §4.18 show that small groups can move by several points from one to another.
+
+**Not modelled: the rise of April 2026.** The law here is that of 2025. Since 1 April 2026 (décret n° 2026-222) the individual bonus rises between 59 and 138 hours of minimum wage
+instead of 59 and 120, up to 37.7 % of the basic amount instead of 29.1: 240.63 € a month (Service Public), against 184.27. Results for 2026 are therefore too low for people paid around the minimum wage or a little above.
 
 ## 5. Interactive Studio UI Architecture & Design Assumptions (`feat/ui-studio`, PR #33)
 
