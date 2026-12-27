@@ -13,7 +13,11 @@ from policyengine_fr.population import (
     audit_calibration,
     rake_weights,
 )
-from policyengine_fr.population.census import HOUSEHOLDS_FILE, load_households
+from policyengine_fr.population.census import (
+    HOUSEHOLDS_FILE,
+    _child_support,
+    load_households,
+)
 from policyengine_fr.population.runner import (
     INCOME_GROUP_EDGES,
     _fresh_base_system,
@@ -192,6 +196,35 @@ def test_child_support_and_family_support_allowance():
     assert share == pytest.approx(0.20, abs=0.03)
     neither = single_parent & (children_under(18) > 0) & ~paid & (received <= 0.0)
     assert 250_000.0 < w[neither].sum() < 800_000.0
+
+
+def test_child_support_with_an_empty_group():
+    """A small file may have no single parent of three children, or no childless couple."""
+    n = 4_000
+    draw = (np.arange(n) + 0.5) / n
+    lone = np.arange(n) % 2 == 0
+    allowance, support = _child_support(
+        lone, ~lone, np.ones(n, dtype=int), np.full(n, 40), draw, np.full(n, 1_000.0)
+    )
+    assert np.all(np.isfinite(support)) and support.sum() > 0.0
+    assert allowance.any() and not np.any(allowance & ~lone)
+
+    nobody = np.zeros(n, dtype=bool)
+    allowance, support = _child_support(
+        nobody, nobody, np.zeros(n, dtype=int), np.full(n, 80), draw, np.ones(n)
+    )
+    assert not allowance.any() and np.all(support == 0.0)
+
+
+def test_other_families_of_a_household_have_no_right_to_the_allowance():
+    """They are not set on Caf's number; were they given children, this would no longer hold."""
+    pop = SyntheticFrancePopulation(year=2025).pop
+    young = np.bincount(
+        pop.ind_to_fam,
+        weights=(pop.role_men == "enfant") & (pop.age < 20),
+        minlength=pop.n_familles,
+    )
+    assert np.all(young[pop.n_households :] == 0)
 
 
 def test_poverty_rises_with_the_number_of_children():

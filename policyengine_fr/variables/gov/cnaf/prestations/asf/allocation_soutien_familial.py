@@ -11,9 +11,13 @@ class allocation_soutien_familial(Variable):
         "enfant privé du soutien d'un de ses parents (CSS art. L523-1 et s.). "
         "Au taux simple, le montant vaut 0,422 BMAF par enfant à charge "
         "(art. R523-7), versé dès le premier enfant et sans condition de "
-        "ressources. Le périmètre MVP infère le droit du seul fait que la "
-        "famille n'a qu'un parent.\n\n"
+        "ressources. Le droit est inféré du fait que la famille n'a qu'un "
+        "parent et de l'entrée `recours_asf` (vraie par défaut) : fausse, elle "
+        "ramène l'ASF à zéro.\n\n"
         "Limitations MVP (départs explicites du droit, voir modelled_policies.yaml):\n"
+        "- La condition de l'art. L523-1 (parent qui se soustrait à ses obligations "
+        "d'entretien ou hors d'état d'y faire face) n'est pas calculée : elle est "
+        "portée, avec la demande de l'allocation, par `recours_asf`.\n"
         "- Taux majoré « orphelin de deux parents » non modélisé (un seul taux).\n"
         "- ASF versée en complément différentiel : la pension alimentaire perçue "
         "(pensions_alimentaires_percues, ramenée au mois) est défalquée de l'ASF "
@@ -40,7 +44,7 @@ class allocation_soutien_familial(Variable):
         ouvre_droit = est_enfant & (age >= 0) & (age < age_limite)
         nb_enfants = famille.sum(ouvre_droit)
 
-        # Proxy MVP du droit: la famille n'a qu'un seul parent.
+        # Proxy MVP du droit: la famille n'a qu'un seul parent (et `recours_asf`, ci-dessous).
         parent_unique = famille.nb_persons(Famille.PARENT) == 1
 
         asf_pleine = bmaf * asf.taux_orphelin_un_parent * nb_enfants

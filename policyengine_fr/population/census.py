@@ -265,13 +265,15 @@ def _child_support(
     def place(who: np.ndarray) -> np.ndarray:
         """Rank of the draw among these households: totals are met whatever the draw."""
         out = np.full(w.size, np.nan)
-        out[who] = weighted_rank(draw[who], w[who])
+        if who.any():
+            out[who] = weighted_rank(draw[who], w[who])
         return out
 
     allowance = np.zeros(w.size, dtype=bool)
     for size, families in enumerate(SUPPORT_ALLOWANCE_FAMILIES, start=1):
         who = parent & (np.minimum(minors, 3) == size)
-        allowance |= place(who) < families / np.sum(w[who])
+        if who.any():
+            allowance |= place(who) < families / np.sum(w[who])
     kinds = (
         parent,
         couple & has_minor,
@@ -284,10 +286,15 @@ def _child_support(
     for who, part, monthly in zip(kinds, ALIMONY_SPLIT, ALIMONY_MONTHLY_EUR):
         # Among those who are not paid the allowance
         free = who & ~allowance
+        if not free.any():
+            continue
         receives = place(free) >= 1.0 - part * ALIMONY_PEOPLE / np.sum(w[free])
+        if not receives.any():
+            continue
         mean = np.average(size[receives], weights=w[receives])
         support[receives] = 12.0 * monthly * size[receives] / mean
-    return allowance, support * (ALIMONY_MEUR * 1e6 / np.sum(w * support))
+    received = np.sum(w * support)
+    return allowance, support * (ALIMONY_MEUR * 1e6 / received if received else 0.0)
 
 
 def build_population_arrays(
@@ -553,6 +560,7 @@ def build_population_arrays(
         patrimoine_immobilier_autre=main_unit(other),
         dettes_immobilieres=main_unit(loan),
         recours_aspa=family_draw("aspa") < CLAIM_ASPA,
+        # The other families of a household have no child under 20 here, so no right to the ASF
         recours_asf=np.concatenate([allowance, np.ones(n_fam - n, dtype=bool)]),
         recours_rsa=family_draw("rsa") < paid_rsa,
         recours_prime_activite=family_draw("ppa") < paid_ppa,

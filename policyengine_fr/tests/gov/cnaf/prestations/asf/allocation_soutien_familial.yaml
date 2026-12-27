@@ -171,3 +171,18 @@
         recours_asf: false
   output:
     allocation_soutien_familial: 0
+
+- name: "`recours_asf` faux et pension inférieure à l'ASF — aucun complément"
+  absolute_error_margin: 0.01
+  period: 2024-01
+  input:
+    individus:
+      parent_1: {pensions_alimentaires_percues: 1_200}
+      enfant_1: {age: 4}
+    familles:
+      famille_1:
+        parents: [parent_1]
+        enfants: [enfant_1]
+        recours_asf: false
+  output:
+    allocation_soutien_familial: 0
