@@ -368,7 +368,7 @@ to about half a billion.
 
 **Data.** Insee's targets are those of Insee Première n° 2117 (2024).
 
-**Superseded in part.** The figures of this section are those of 26 December 2026. Sections 4.12 to 4.17
+**Superseded in part.** The figures of this section are those of 26 December 2026. Sections 4.12 to 4.18
 replace the population file, the benefits, the deductions and the pension total.
 
 ### 4.12 Benefits, and who has no work
@@ -681,6 +681,57 @@ high for couples with two (2 to 4) and for people living alone (7 to 9): their m
 with the number of children, with no setting for it. Single parents have a limit of their own (12 points, 16 with several children; 10 for
 other groups): a known gap, not an accepted result. `france-2040-sim` tests the household file itself, and `Destinie-test-engine`
 compares jobs and pay by family with Insee's pension model.
+
+### 4.18 People living alone: students
+
+Added on 27 December 2026. People under 65 living alone were too often poor: 28.9 % (27.1 to 28.9 over four draws) for 20.2 %
+(Insee, 2024). Three explanations were tested:
+
+| Explanation | Result |
+|---|---|
+| Students with a small job counted as poor workers | **Yes, about 3 points.** Corrected here. |
+| Insee's low yearly pay (first decile 6.4 times below the median) applied to household heads only, young people at home added on top | No: 6.3 for everyone with pay, at home or not |
+| Pay by age: too low at 25-49 (by 6 %), too high from 55 (by 10 %) against Insee, 2023 | Real, but worth under half a point here. Not corrected. |
+
+**How many students.** Insee leaves out of its poverty figures the households whose reference person is a student. Here only people under 25 with
+no pay at all were left out (470,000); the others stayed, with a few weeks' pay. Now 740,000 people are left out, 665,000 under 25 and
+75,000 from 25 to 29:
+
+- **What sets the number:** Insee's poverty table holds 6.57 million people under 65 living alone (1.327 million poor, 20.2 %). On the
+  same field, this population has about 7.31 million, students included (7.46 less 2 % for the difference in field, a calculation).
+- **Cross-check:** 28.7 % of students of mainland France live alone (2022 census), or about 0.8 million, one in ten aged 25 or more (one
+  region). Some are apprentices, whom the survey counts as at work.
+- **The two sources do not count alike.** In the survey itself, only 6.3 % of people aged 18-24 are left out as students at the head of a household
+  (Insee, 2018), about 0.33 million. The likely reason, *not verified*: many students who live alone in the census are counted with their parents in the
+  survey. If so, those parents' living standards are lower there than here, which would explain a small part of the gap for families.
+
+Under 25, students are those with the lowest pay; from 25 to 29, drawn among those who do not work all year. *Assumed.* They receive neither the
+RSA (CASF art. L262-4) nor the in-work benefit (CSS art. L842-2: only above 78 % of the minimum wage, taken here as nobody). Shares of
+entitled families paid, set again on the same aims: people alone 0.875 for the RSA and 1 for the in-work benefit; the others unchanged.
+
+| % | §4.17 | Now | Four draws | Insee |
+|---|---|---|---|---|
+| Living alone under 65: poor | 28.9 | 26.1 | 24.5 to 26.1 | 20.2 (2024) |
+| of whom at work or looking for work | 21.7 | 18.0 | 17 to 18 | 13 (2021) |
+| others | 55.7 | 55.9 | 54 to 57 | 41 to 42 (2021) |
+| Share neither at work nor looking (not fitted) | 20.9 | 21.4 | 19.7 to 21.4 | 20.4 (2021) |
+| Median living standard, € | 22,300 | 23,400 | | 24,980 (2024) |
+| Everyone: poor | 14.5 | 14.3 | 14.0 to 14.3 | 15.4 (2024) |
+| Gini | 0.301 | 0.298 | 0.297 to 0.298 | 0.302 (2024) |
+| D9/D1 | 3.36 | 3.33 | 3.31 to 3.37 | 3.48 (2024) |
+
+**The overall figures move away from Insee's** (poverty by 0.2 point): too many poor among people living alone was partly making up for too few among families.
+Reform yields do not move: CSG +1 point 15.02 Md€, income tax +10 % 12.00, pensions -1 % 2.93, land value tax S1 -1.19.
+
+**Still wrong: 4 to 6 points too many**, a little under half from people neither at work nor looking. Known or likely causes, not corrected:
+
+- the supplement to the AAH for people who live independently (majoration pour la vie autonome, 104.77 € a month) is not modelled; people alone on the AAH
+  are just below the poverty line here. Upper bound, if all those who also receive housing benefit had it: 0.9 point;
+- the number of RSA recipients is set on Caf's files. Insee's survey sees fewer of them (about 20 % in 2018, §4.16), so part of the
+  gap may be on its side.
+
+**Ranges are wider than four draws show for small groups.** While testing, a small change in the pay of people over 58 took poverty among single parents of
+two children or more from 25 to 30 %, outside the range of §4.17 (23.7 to 27.1).
 
 ## 5. Interactive Studio UI Architecture & Design Assumptions (`feat/ui-studio`, PR #33)
 

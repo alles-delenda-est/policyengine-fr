@@ -257,6 +257,58 @@ def test_poverty_rises_with_the_number_of_children():
     assert pair == pytest.approx([0.076, 0.090, 0.255], abs=0.12)
 
 
+def test_students_living_alone():
+    """Fitted: their number. Insee leaves them out of poverty figures."""
+    model = SyntheticFrancePopulation(year=2025)
+    pop, w0 = model.pop, model.pop.prior_weights
+    head = pop.role_men == "personne_de_reference"
+    age = pop.age[head][np.argsort(pop.ind_to_hh[head])]
+    student, alone = pop.is_student, pop.persons == 1
+    assert np.all(alone[student]) and np.all(age[student] < 30)
+    assert w0[student & (age < 25)].sum() == pytest.approx(665_000.0, rel=0.03)
+    assert w0[student & (age >= 25)].sum() == pytest.approx(75_000.0, rel=0.10)
+    # Under 25, students are those with the lowest pay
+    pay = np.bincount(
+        pop.ind_to_hh, weights=pop.salaire_brut, minlength=pop.n_households
+    )
+    young = alone & (age < 25)
+    assert pay[student & young].max() <= pay[~student & young].min()
+    # No RSA nor in-work benefit (CASF art. L262-4, CSS art. L842-2)
+    arrays = model.evaluate().household_arrays
+    for name in ("rsa", "prime_activite"):
+        assert np.all(arrays[name][student] == 0.0), name
+
+
+def test_people_living_alone_against_insee():
+    """Insee, people under 65 living alone, students left out: 6.57 million in 2024 (n° 2117).
+    In 2021, 20.4 % neither worked nor looked for a job, and 41 to 42 % of these were poor, against 13 %
+    of the others (Insee, 7941403). Only the first number is fitted."""
+    model = SyntheticFrancePopulation(year=2025)
+    pop, w, run = model.pop, model.weights, model.evaluate()
+    line = model.insee_measures(run)["poverty_line_60pct_eur"]
+    arrays = run.household_arrays
+    standard = arrays["revenu_disponible"] + arrays["taxe_fonciere"] + arrays["thrs"]
+    head = pop.role_men == "personne_de_reference"
+    age = pop.age[head][np.argsort(pop.ind_to_hh[head])]
+
+    def of(values: np.ndarray) -> np.ndarray:
+        return np.bincount(pop.ind_to_hh, weights=values, minlength=pop.n_households)
+
+    group = (pop.persons == 1) & (age < 65) & ~pop.is_student
+    active = (of(pop.salaire_brut) > 0.0) | (of(pop.allocation_chomage_brute) > 0.0)
+    # The households described are 2 to 3 % more than on Insee's field
+    assert w[group].sum() == pytest.approx(6.57e6, rel=0.04)
+    out_of_work = np.average(~active[group], weights=w[group])
+    assert out_of_work == pytest.approx(0.204, abs=0.03)
+
+    def poor(who: np.ndarray) -> float:
+        return float(np.average(standard[who] < line, weights=w[who]))
+
+    # Known gaps, over four draws: 17 to 18 % for 13, 54 to 57 % for 41 to 42
+    assert 0.13 < poor(group & active) < 0.21
+    assert 0.41 < poor(group & ~active) < 0.60
+
+
 def test_poverty_falls_on_the_right_households():
     """Not fitted: poverty by type of household against Insee Première n° 2117 (2024)."""
     for year in (2024, 2025):
@@ -267,6 +319,9 @@ def test_poverty_falls_on_the_right_households():
             if name == "famille_monoparentale":
                 # Known gap, 9 to 11 points over four draws of the population
                 assert row["published"] - 0.12 < row["model"] < row["published"], name
+            elif name == "personne_seule_moins_65":
+                # Known gap, 4 to 6 points over four draws
+                assert row["published"] < row["model"] < row["published"] + 0.08, name
             else:
                 assert row["model"] == pytest.approx(row["published"], abs=0.10), name
         # The former population had 35 % of retired households poor and 2 % of single parents

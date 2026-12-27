@@ -1,0 +1,1 @@
+In the household population, 740,000 students living alone are left out of poverty and inequality figures, as Insee does, instead of the 470,000 without any pay; they receive neither the RSA nor the prime d'activité. Poverty among people under 65 living alone falls from 29 to 26 % (Insee: 20 %), overall poverty from 14.5 to 14.3 % (Insee: 15.4). See docs/ASSUMPTIONS.md §4.18.

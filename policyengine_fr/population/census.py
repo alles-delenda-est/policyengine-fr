@@ -61,8 +61,8 @@ EXECUTIVE_WAGE_EUR = 46_000.0
 # RSA and 48 to 52 % the in-work benefit (ER n° 1370 and 1379), but surveys, and this population,
 # miss as many entitled families (docs/ASSUMPTIONS.md §4.16).
 RSA_DEPENDANT_AGE = 25
-PAID_RSA = (0.84, 1.00, 0.36, 1.00)
-PAID_PPA = (0.965, 1.00, 0.54, 1.00)
+PAID_RSA = (0.875, 1.00, 0.36, 1.00)
+PAID_PPA = (1.00, 1.00, 0.54, 1.00)
 # ASPA: half of single people entitled to it do not claim (DREES, 2016)
 CLAIM_ASPA = 0.50
 # Single parents paid the family support allowance (Caf, June 2025: 449,581 with one child, 291,784
@@ -86,6 +86,13 @@ ALIMONY_BY_CHILDREN = (
     4 * 8.8 / 13.5,
     5 * 8 / 13.5,
 )
+
+# Students living alone, left out of poverty and inequality as Insee does: under 25, and 25 to 29.
+# Insee's poverty table for 2024 holds 6.57 million people living alone under 65 (Insee Première
+# n° 2117: 1.327 million poor, 20.2 %), 0.74 million fewer than there are here on the same field.
+# The 2022 census gives about 0.8 million students living alone, one in ten aged 25 or more
+# (docs/ASSUMPTIONS.md §4.18).
+STUDENTS_ALONE = (665_000.0, 75_000.0)
 
 # The CSG rate of a pension follows reference income two years earlier. Pensions rose by 7.6 %
 # from 2023 to 2025 and 8.2 % from 2022 to 2024, and the model leaves about 5 % of deductible CSG
@@ -137,7 +144,7 @@ class PopulationArrays:
     has_partner: np.ndarray
     household_type: np.ndarray  # index in HOUSEHOLD_TYPES
     persons: np.ndarray
-    is_student: np.ndarray  # lives alone, under 25, no earnings: left out by Insee
+    is_student: np.ndarray  # lives alone, under 30: left out by Insee
 
     # Who belongs to what
     ind_to_hh: np.ndarray
@@ -295,6 +302,30 @@ def _child_support(
         support[receives] = 12.0 * monthly * size[receives] / mean
     received = np.sum(w * support)
     return allowance, support * (ALIMONY_MEUR * 1e6 / received if received else 0.0)
+
+
+def _students_alone(
+    alone: np.ndarray,
+    age: np.ndarray,
+    pay: np.ndarray,
+    may_study: np.ndarray,
+    draw: np.ndarray,
+    w: np.ndarray,
+) -> np.ndarray:
+    """People living alone who are students. Under 25: those with the lowest pay, none first. From
+    25 to 29: drawn among ``may_study``, people who do not work all year."""
+    student = np.zeros(w.size, dtype=bool)
+    groups = (
+        (alone & (age < 25), pay, STUDENTS_ALONE[0]),
+        (alone & (age >= 25) & (age < 30) & may_study, draw, STUDENTS_ALONE[1]),
+    )
+    for who, by, people in groups:
+        if who.any():
+            # Equal pay (none, above all): the draw decides
+            order = np.flatnonzero(who)[np.lexsort((draw[who], by[who]))]
+            middle = np.cumsum(w[order]) - 0.5 * w[order]
+            student[order[middle < people]] = True
+    return student
 
 
 def build_population_arrays(
@@ -470,6 +501,18 @@ def build_population_arrays(
         w=w[ind_hh],
     )
 
+    student = _students_alone(
+        ~partner & (n_children == 0),
+        c["age_a"],
+        c["wage_a"],
+        (c["months_a"] < 12.0) & ~handicap[:n] & (invalidity[:n] == 0.0),
+        c["draw_support"],
+        w,
+    )
+    # Students have no right to the RSA, nor to the in-work benefit unless they earn more than 78 %
+    # of the minimum wage (CASF art. L262-4, CSS art. L842-2), taken here as none
+    no_student = np.concatenate([~student, np.ones(n_fam - n, dtype=bool)])
+
     # Pay left out of tax returns and deductions (declared pay is about gross pay / wage_gross_up)
     growth = declared_wages_meur / DECLARED_WAGES_2024_MEUR
     on_pay = draw_pay_deductions(
@@ -500,10 +543,7 @@ def build_population_arrays(
         has_partner=partner,
         household_type=_household_types(partner, unrelated, n_children, c["age_a"]),
         persons=persons.astype(np.int32),
-        is_student=~partner
-        & (n_children == 0)
-        & (c["age_a"] < 25)
-        & (c["wage_a"] == 0),
+        is_student=student,
         ind_to_hh=ind_hh,
         ind_to_ff=ind_ff,
         ind_to_fam=np.concatenate([hh, fam_b[b], fam_kid]).astype(np.int32),
@@ -562,8 +602,8 @@ def build_population_arrays(
         recours_aspa=family_draw("aspa") < CLAIM_ASPA,
         # The other families of a household have no child under 20 here, so no right to the ASF
         recours_asf=np.concatenate([allowance, np.ones(n_fam - n, dtype=bool)]),
-        recours_rsa=family_draw("rsa") < paid_rsa,
-        recours_prime_activite=family_draw("ppa") < paid_ppa,
+        recours_rsa=(family_draw("rsa") < paid_rsa) & no_student,
+        recours_prime_activite=(family_draw("ppa") < paid_ppa) & no_student,
         taxe_fonciere_locale=(PROPERTY_TAX_ON_LAND * land).astype(np.float32),
         thrs_locale=np.where(other > 50_000.0, SECOND_HOME_TAX * other, 0.0).astype(
             np.float32
