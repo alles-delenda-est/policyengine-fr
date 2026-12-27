@@ -552,7 +552,7 @@ In bold: the aim is not reached, by 11 to 18 %, although every entitled family i
 **RSA recipients the population does not describe** are added to national totals and to the yield of reforms, like
 care homes (§4.14), not to poverty, inequality or results by tenth: overseas departments (1.28 Md€, Caf, less
 0.2 already in the file) and people without ordinary housing (10 % of the rest, 1.10 Md€). They are counted as 320,000 people alone without other
-income, which gives 2.2 Md€; it is a way to carry the amount, not a number of families. The prime d'activité of the same people (about 0.6 Md€) is not added.
+income, which gives 2.2 Md€; it is a way to carry the amount, not a number of families. It follows the RSA rate in reforms. The prime d'activité of the same people (about 0.6 Md€) is not added.
 
 | 2025, Md€ | Official (DREES) | Before | Now | Four draws |
 |---|---|---|---|---|

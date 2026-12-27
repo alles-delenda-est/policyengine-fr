@@ -152,9 +152,7 @@ def test_poverty_falls_on_the_right_households():
         assert rows["retraites"]["model"] == pytest.approx(0.104, abs=0.025)
         for name, row in rows.items():
             # Wide: the gaps are listed in docs/ASSUMPTIONS.md §4.11
-            # Single-parent families are 10 points too low: §4.16
-            wide = 0.12 if name == "famille_monoparentale" else 0.10
-            assert row["model"] == pytest.approx(row["published"], abs=wide), name
+            assert row["model"] == pytest.approx(row["published"], abs=0.10), name
         # The former population had 35 % of retired households poor and 2 % of single parents
         assert rows["famille_monoparentale"]["model"] > 2 * rows["retraites"]["model"]
 

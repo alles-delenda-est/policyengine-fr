@@ -263,7 +263,7 @@
     # min(1 033,32 − 500 ; 0,3 × 1 033,32)
     aah: 310.00
 
-# Même résultat que 12 000 € de salaire déclaré : 971,37 - (0,2 × 530,09 + 0,6 × 469,91)
+# Même montant que « 1 000 € de salaire mensuel » plus haut : 971,37 - (0,2 × 530,09 + 0,6 × 469,91)
 - name: AAH — les rémunérations exonérées d'impôt ne comptent pas
   absolute_error_margin: 0.01
   period: 2024-01
@@ -278,3 +278,18 @@
       m: {personnes_de_reference: [a1]}
   output:
     aah: 583.41
+
+- name: AAH — exonérations supérieures au salaire déclaré, revenu d'activité nul et non négatif
+  absolute_error_margin: 0.01
+  period: 2024-01
+  input:
+    individus:
+      a1: {age: 40, handicap_aah: true, salaire_declare: 1_000, remunerations_exonerees_ir: 1_200}
+    foyers_fiscaux:
+      f: {declarants: [a1]}
+    familles:
+      fam: {parents: [a1]}
+    menages:
+      m: {personnes_de_reference: [a1]}
+  output:
+    aah: 971.37

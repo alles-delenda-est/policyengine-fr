@@ -218,7 +218,11 @@ enumerated below and mirrored 1-for-1 under `simplifications:` in
     such as the AAH; single-parent *RSA
     majoré* has no duration cap (art. L262-9); *RSA jeune actif* (< 25 with 2
     years of work, art. L262-7-1), the 3 % imputed return on dormant liquid
-    savings (art. R132-1), and paid-alimony deductions are not modelled.
+    savings (art. R132-1), and paid-alimony deductions are not modelled. In the household
+    population, the share of entitled families paid the RSA and the prime d'activité (`recours_rsa`,
+    `recours_prime_activite`) is fitted by type of family to the number of families paid (Caf and MSA, 2025,
+    also used for 2024), capped at 1 for single parents and, for the RSA, couples with children: it is
+    not DREES's take-up rate (ER n° 1370 and 1379), and a take-up reform cannot be simulated.
 12. **Prime d'activité counts the month's pay, not a quarterly average, reads 1-January SMIC in
     bonification, applies *forfait logement* unconditionally, and omits the
     student/apprentice floor.** Monthly activity income (`salaire_net_mensuel`) and
