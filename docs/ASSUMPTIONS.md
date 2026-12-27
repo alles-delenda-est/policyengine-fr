@@ -378,7 +378,7 @@ Added on 27 December 2026. The RSA was less than half its official amount. Two c
 - **Benefits were missing**: disability benefit (AAH), disability pensions, complément familial, the
   basic PAJE allowance and the back-to-school grant. Together 34.6 Md€ in 2025 (DREES).
 - **Almost nobody was out of work all year** in the household file: 1.5 million people aged 25-64 with
-  neither work nor a pension, now 3.9. Corrected in `france-2040-sim`, where months worked now average to
+  neither work nor a retirement pension, now 3.9 (0.65 of them receive a disability pension). Corrected in `france-2040-sim`, where months worked now average to
   Insee's employment rates.
 
 The RSA and the prime d'activité now follow the pay of the month (`mois_travailles`), not of the year.
@@ -391,16 +391,20 @@ with a disability pension, around the published mean of 53; spread of their amou
 
 | Md€, 2025 | Official (DREES) | Before | Now |
 |---|---|---|---|
-| AAH | 14.5 | 0 | 14.2 |
-| Disability pensions | 12.4 | 0 | 11.5 |
-| Allocations familiales | 13.8 | 11.8 | 11.9 |
-| Complément familial / PAJE basic / back to school | 2.6 / 2.9 / 2.2 | 0 | 1.8 / 2.0 / 1.7 |
-| RSA | 12.3 | 5.2 | 5.5 |
-| Prime d'activité | 10.6 | 7.3 | 5.9 |
-| Housing benefit | 16.4 | 12.4 | 14.3 |
-| ASPA | 4.9 | 0.7 | 0.9 |
+| AAH | 14.5 | 0 | 14.9 |
+| Disability pensions (held) | 12.4 | 0 | 12.4 |
+| Allocations familiales | 13.8 | 11.8 | 11.8 |
+| Complément familial / PAJE basic / back to school | 2.6 / 2.9 / 2.2 | 0 | 1.6 / 1.9 / 1.6 |
+| RSA | 12.3 | 5.2 | 5.3 |
+| Prime d'activité | 10.6 | 7.3 | 5.8 |
+| Housing benefit | 16.4 | 12.4 | 14.0 |
+| ASPA | 4.9 | 0.7 | 0.7 |
 
-None of these amounts is a target. The disability pension total is reached before the weights are adjusted.
+Disability pensions are fitted: set on the published total, then held there by the weights. No other amount in
+this table is a target. Over four draws of the population, the AAH ranges from 13.8 to 15.1 and the RSA from 5.3 to 6.1.
+
+The AAH income ceiling rises by half for each dependent child (CSS art. D821-2), the amount does not. Family
+benefits count wages, pensions, taxed capital income and net rents, less alimony paid.
 
 **Still wrong.** The RSA and the prime d'activité remain about half the official amounts. The RSA reaches
 about 590,000 people without a partner or child, against 1.05 million (Caf). Two leads, not tested:
@@ -445,6 +449,9 @@ when they exceed the 10 % allowance (their median and spread are set to give bot
 retirement savings more often as income rises; alimony by men living alone (minor children) and people of
 45 to 67 (adult children).
 
+**Fitted totals.** Overtime, work expenses, retirement savings and alimony are set on the published totals, and
+the weights hold them there.
+
 **Test.** On weights not yet adjusted, income tax before credits is 111 Md€ in 2025, 9 % above the
 published 101.7. With the former 5.5 %, the same households give 119. On the former population file, the
 same change brought it from 107 to 99.5 in 2024, against 98.8 published. Still missing: extra half-shares
@@ -469,6 +476,8 @@ They receive 14.1 Md€ of pensions in 2025 and pay 0.6 of income tax and 0.9 of
 **How they count.** In every national total, and in the yield of reforms. Not in poverty, inequality or results
 by tenth, like Insee. The household weights are adjusted to the national totals less the residents' part.
 
+*Assumed:* half of the residents entitled to the ASPA claim it, as for other people living alone; none receives the RSA.
+
 **Left out:** students in residences, workers' hostels, prisons, barracks and religious communities, about 1.5 million people with
 the largest households; residents' savings income; housing benefit in homes (about 1 Md€).
 
@@ -476,31 +485,31 @@ the largest households; residents' savings income; housing benefit in homes (abo
 
 | 2025, measured as Insee does, never fitted | Insee, 2024 | 26 Dec. | Now | Four draws |
 |---|---|---|---|---|
-| Gini | 0.302 | 0.300 | 0.306 | 0.305 to 0.308 |
-| Poverty rate | 15.4 % | 15.9 % | 15.3 % | 15.0 to 15.8 % |
-| D9/D1 | 3.48 | 3.42 | 3.51 | 3.50 to 3.57 |
-| Poverty: retired people | 10.4 % | 10.7 % | 8.8 % | 8.4 to 9.3 % |
-| Poverty: single-parent families, parent under 65 | 34.0 % | 29.7 % | 28.5 % | 27.1 to 30.7 % |
-| Poverty: people under 18 | 22.4 % | 19.2 % | 17.7 % | |
-| Poverty: living alone, under 65 | 20.2 % | 26.2 % | 29.3 % | |
+| Gini | 0.302 | 0.300 | 0.303 | 0.303 to 0.305 |
+| Poverty rate | 15.4 % | 15.9 % | 14.9 % | 14.8 to 15.4 % |
+| D9/D1 | 3.48 | 3.42 | 3.44 | 3.44 to 3.50 |
+| Poverty: retired people | 10.4 % | 10.7 % | 8.8 % | 8.6 to 9.5 % |
+| Poverty: single-parent families, parent under 65 | 34.0 % | 29.7 % | 26.5 % | 25.9 to 28.7 % |
+| Poverty: people under 18 | 22.4 % | 19.2 % | 16.7 % | |
+| Poverty: living alone, under 65 | 20.2 % | 26.2 % | 29.9 % | |
 | Poverty: couples without children, under 65 | 6.9 % | 13.0 % | 13.4 % | |
 
 Insee starts from tax returns, so pay that is not on them (§4.13) is now left out of this measure. With it, the
-Gini index is 0.309 and the poverty rate 16.4 %.
+Gini index is 0.307 and the poverty rate 16.2 %.
 
-**Poverty by type of household has not improved**: too many poor among people living alone, too few among
+**Poverty by type of household has not improved, and is worse for families**: too many poor among people living alone, too few among
 families. The total is right partly by compensation.
 
 | 2025, Md€ | 26 Dec. | Now | Four draws |
 |---|---|---|---|
-| Income tax +10 % | 12.15 | 11.98 | 11.96 to 11.99 |
-| CSG +1 point | 15.00 | 15.17 | 15.16 to 15.17 |
-| Pensions -1 % | 2.82 | 2.91 | 2.90 to 2.91 |
-| Land value tax S1 / S2 / S3, household taxes | -0.97 / -0.03 / -4.86 | -1.60 / -0.76 / -5.76 | S1 -1.60 to -1.08, S3 -5.76 to -4.69 |
+| Income tax +10 % | 12.15 | 12.01 | 11.99 to 12.02 |
+| CSG +1 point | 15.00 | 15.18 | 15.16 to 15.19 |
+| Pensions -1 % | 2.82 | 2.91 | 2.91 to 2.92 |
+| Land value tax S1 / S2 / S3, household taxes | -0.97 / -0.03 / -4.86 | -1.60 / -0.76 / -5.75 | S1 -1.60 to -1.07, S3 -5.75 to -4.69 |
 | Broad wealth tax at 1 % | 21.1 | 21.0 | |
-| Share lost to behaviour: income tax +10 % / CSG +1 point | 45 / 14 % | 45 / 21 % | 45 to 46 / 13 to 25 % |
+| Share lost to behaviour: income tax +10 % / CSG +1 point | 45 / 14 % | 46 / 19 % | 46 / 19 to 26 % |
 
-CSG on pensions is 28.1 Md€ against 25.4 (CCSS): too few small pensions, as before.
+CSG on pensions is 28.2 Md€ against 25.4 (CCSS): too few small pensions, as before.
 
 ## 5. Interactive Studio UI Architecture & Design Assumptions (`feat/ui-studio`, PR #33)
 

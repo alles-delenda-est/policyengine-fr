@@ -202,6 +202,7 @@ PRESTATIONS_FAMILIALES = (
 
 FAMILLE_MONTH_SUM_VARS = (
     *PRESTATIONS_FAMILIALES,
+    "aspa",
     "rsa",
     "prime_activite",
     "apl",
@@ -489,6 +490,7 @@ def _extract_metrics(
 
     prestations_totales = round(
         sum(fam_vals[v] for v in PRESTATIONS_FAMILIALES)
+        + fam_vals["aspa"]
         + fam_vals["rsa"]
         + fam_vals["prime_activite"],
         2,

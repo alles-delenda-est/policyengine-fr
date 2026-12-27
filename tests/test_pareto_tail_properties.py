@@ -18,7 +18,9 @@ def test_p6_tail_aggregation_float64_and_lorenz_nesting():
     fsum_ndv = math.fsum((w * ndv).tolist()) / 1e6
     np_ndv = float(np.sum(w * ndv, dtype=np.float64)) / 1e6
     assert abs(fsum_ndv - np_ndv) / max(abs(fsum_ndv), 1.0) <= 1e-10
-    assert abs(fsum_ndv - run.aggregates_meur["revenu_disponible_meur"]) <= 1e-6
+    outside = run.outside_households_meur["revenu_disponible_meur"]
+    national = run.aggregates_meur["revenu_disponible_meur"]
+    assert abs(fsum_ndv + outside - national) <= 1e-6
 
     decile_hh = math.fsum(d["households"] for d in run.deciles)
     assert (

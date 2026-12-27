@@ -33,6 +33,7 @@ PENSION_LEVELS = 10
 SPECIALISED_HOMES = 30_420.0
 OTHER_HOMES = 110_000.0
 DISABLED_AGE = 45
+CLAIM_ASPA = 0.50  # as other people living alone (DREES, 2016)
 
 
 @dataclass(frozen=True)
@@ -44,6 +45,7 @@ class Residents:
     pension: np.ndarray
     disabled: np.ndarray
     reduced_benefit: np.ndarray  # AAH cut to 30 %
+    claims_aspa: np.ndarray
 
 
 def _pension_levels() -> np.ndarray:
@@ -63,17 +65,21 @@ def build_residents(year: int) -> Residents:
     levels = _pension_levels() * CARE_HOME_PENSION[2024 if year <= 2024 else 2025]
     people = np.array(CARE_HOME_WOMEN, dtype=float) + np.array(CARE_HOME_MEN)
     n = people.size * PENSION_LEVELS
+    weight = np.repeat(people / PENSION_LEVELS, PENSION_LEVELS)
+    age = np.repeat(CARE_HOME_AGES, PENSION_LEVELS)
+    pension = np.tile(levels, people.size)
+    # Each line twice: those who claim the ASPA if entitled, and those who do not
     return Residents(
         weight=np.concatenate(
             [
-                np.repeat(people / PENSION_LEVELS, PENSION_LEVELS),
+                CLAIM_ASPA * weight,
+                (1.0 - CLAIM_ASPA) * weight,
                 [SPECIALISED_HOMES, OTHER_HOMES],
             ]
         ),
-        age=np.concatenate(
-            [np.repeat(CARE_HOME_AGES, PENSION_LEVELS), [DISABLED_AGE] * 2]
-        ).astype(np.int32),
-        pension=np.concatenate([np.tile(levels, people.size), [0.0, 0.0]]),
-        disabled=np.arange(n + 2) >= n,
-        reduced_benefit=np.arange(n + 2) == n,
+        age=np.concatenate([age, age, [DISABLED_AGE] * 2]).astype(np.int32),
+        pension=np.concatenate([pension, pension, [0.0, 0.0]]),
+        disabled=np.arange(2 * n + 2) >= 2 * n,
+        reduced_benefit=np.arange(2 * n + 2) == 2 * n,
+        claims_aspa=np.arange(2 * n + 2) < n,
     )

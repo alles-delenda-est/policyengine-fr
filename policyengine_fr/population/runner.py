@@ -426,7 +426,11 @@ class SyntheticFrancePopulation:
         sim = sb.build(tbs)
         y = str(self.year)
         for m in range(1, 13):
-            sim.set_input("age", f"{self.year}-{m:02d}", r.age)
+            month = f"{self.year}-{m:02d}"
+            sim.set_input("age", month, r.age)
+            sim.set_input("recours_aspa", month, r.claims_aspa)
+            # The home feeds and houses them: no RSA on top of what is left of the AAH
+            sim.set_input("recours_rsa", month, np.zeros(n, dtype=bool))
         sim.set_input("pension_retraite", y, r.pension.astype(np.float32))
         sim.set_input("handicap_aah", y, r.disabled)
         sim.set_input("en_etablissement_60_jours", y, r.reduced_benefit)
@@ -442,15 +446,18 @@ class SyntheticFrancePopulation:
             "csg_retraite": yearly("csg_retraite"),
             "aspa": yearly("aspa"),
             "aah": yearly("aah"),
-            "rsa": yearly("rsa"),
         }
 
     def _held_counts(self) -> list[np.ndarray]:
-        """Counts taken from the census tables, which the weights must not change."""
+        """What the weights must not change: counts from the census tables, and amounts already
+        set on published totals (M€)."""
         pop = self.pop
 
         def people(mask: np.ndarray) -> np.ndarray:
             return _aggregate_to_hh(mask, pop.ind_to_hh, pop.n_households)
+
+        def amount(values: np.ndarray, to_hh: np.ndarray) -> np.ndarray:
+            return _aggregate_to_hh(values, to_hh, pop.n_households) / 1e6
 
         # One type is left out: it follows from the others and the number of households.
         types = [pop.household_type == t for t in range(1, len(HOUSEHOLD_TYPES))]
@@ -465,6 +472,11 @@ class SyntheticFrancePopulation:
             people(pop.handicap_aah),
             people(pop.pension_invalidite > 0.0),
             pop.is_owner.astype(np.float64),
+            amount(pop.pension_invalidite, pop.ind_to_hh),
+            amount(pop.heures_supplementaires, pop.ind_to_hh),
+            amount(pop.frais_reels, pop.ind_to_hh),
+            amount(pop.versements_epargne_retraite, pop.ff_to_hh),
+            amount(pop.pensions_alimentaires_versees, pop.ff_to_hh),
         ]
 
     def _calibrate(self) -> None:

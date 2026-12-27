@@ -147,3 +147,50 @@
     impot_revenu: 0
     csg_retraite: 0
     revenu_disponible: 12_058.56
+
+- name: AAH — deux enfants, plafond doublé, montant maximal malgré 1 500 € de salaire
+  absolute_error_margin: 0.01
+  period: 2024-01
+  input:
+    individus:
+      a1: {age: 40, handicap_aah: true, salaire_declare: 18_000}
+      e1: {age: 8}
+      e2: {age: 10}
+    foyers_fiscaux:
+      f: {declarants: [a1], personnes_a_charge: [e1, e2]}
+    familles:
+      fam: {parents: [a1], enfants: [e1, e2]}
+  output:
+    # ressources 0,2 × 530,09 + 0,6 × 969,91 = 687,97 ; plafond 971,37 × 2 = 1 942,74.
+    # Sans enfant : 283,40
+    aah: [971.37, 0, 0]
+
+- name: AAH — deux enfants et 3 000 € de salaire, montant réduit
+  absolute_error_margin: 0.01
+  period: 2024-01
+  input:
+    individus:
+      a1: {age: 40, handicap_aah: true, salaire_declare: 36_000}
+      e1: {age: 8}
+      e2: {age: 10}
+    foyers_fiscaux:
+      f: {declarants: [a1], personnes_a_charge: [e1, e2]}
+    familles:
+      fam: {parents: [a1], enfants: [e1, e2]}
+  output:
+    # 1 942,74 − (106,02 + 0,6 × 2 469,91)
+    aah: [354.77, 0, 0]
+
+- name: AAH — un enfant et une pension d'invalidité, déduite du montant maximal
+  absolute_error_margin: 0.01
+  period: 2024-01
+  input:
+    individus:
+      a1: {age: 40, handicap_aah: true, pension_invalidite: 6_000}
+      e1: {age: 8}
+    foyers_fiscaux:
+      f: {declarants: [a1], personnes_a_charge: [e1]}
+    familles:
+      fam: {parents: [a1], enfants: [e1]}
+  output:
+    aah: [471.37, 0]

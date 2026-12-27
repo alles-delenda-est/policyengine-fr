@@ -247,6 +247,11 @@ def test_non_vat_levers_have_zero_statutory_vat_offset(pop_2025):
             )
             / 1e6
         )
+        # People in care homes also pay, or lose, their share
+        expected_r_stat -= (
+            ref_run.outside_households_meur["revenu_disponible_meur"]
+            - base_run.outside_households_meur["revenu_disponible_meur"]
+        )
         ev = evaluate_behavioral_reform(
             pop_model=pop_model,
             base_run=base_run,

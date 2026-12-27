@@ -8,7 +8,9 @@ class aah(Variable):
     unit = EUR
     documentation = (
         "AAH mensuelle (CSS art. L821-1 et s.) : complète les ressources de la personne "
-        "jusqu'au montant maximal. Individuelle depuis le 1er octobre 2023 : les revenus "
+        "jusqu'à un plafond, égal au montant maximal et relevé de moitié par enfant à "
+        "charge (CSS art. D821-2), sans dépasser le montant maximal ni, avec une pension "
+        "d'invalidité, la différence entre les deux. Individuelle depuis le 1er octobre 2023 : les revenus "
         "du conjoint ne comptent plus. Les revenus d'activité sont retenus pour 20 % "
         "jusqu'à 0,3 SMIC brut et pour 60 % au-delà (CSS art. D821-9) ; les pensions, "
         "l'allocation chômage et les revenus du capital et fonciers imposables le sont en "
@@ -51,7 +53,22 @@ class aah(Variable):
             + foncier
         ) / 12
 
-        montant = max_(p.montant - activite_retenue - autres, 0)
+        # The ceiling rises with the children of the recipient, not the amount
+        famille = individu.famille
+        age_enfants = famille.members("age", period)
+        limite = parameters(period).gov.cnaf.prestations.af.age_limite
+        enfants = famille.sum(
+            famille.members.has_role(Famille.ENFANT)
+            & (age_enfants >= 0)
+            & (age_enfants < limite)
+        )
+        enfants = where(individu.has_role(Famille.PARENT), enfants, 0)
+        plafond = p.montant * (1 + p.majoration_enfant * enfants)
+        invalidite = individu("pension_invalidite", annee) / 12
+        montant = min_(
+            max_(plafond - activite_retenue - autres, 0),
+            max_(p.montant - invalidite, 0),
+        )
         en_etablissement = individu("en_etablissement_60_jours", annee)
         montant = montant * where(en_etablissement, p.taux_en_etablissement, 1)
         age_ok = individu("age", period) >= p.age_minimum

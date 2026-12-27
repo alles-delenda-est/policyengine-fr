@@ -129,7 +129,8 @@ core:
       AF à leur base non modulée de tranche 1 ; le forfait logement reste appliqué
       systématiquement à toute famille éligible même locataire sans APL (écart par
       rapport aux art. R262-9 et R262-10) ; tout membre `ENFANT` de moins de 25 ans est
-      présumé à charge effective et permanente (art. R262-3) ; la majoration
+      présumé à charge effective et permanente (art. R262-3), même avec des ressources
+      propres comme l'AAH ; la majoration
       d'isolement est accordée sans limite de durée (art. L262-9) ; le RSA jeune
       actif (< 25 ans, art. L262-7-1), la taxation forfaitaire de 3 % de
       l'épargne non productrice (art. R132-1) et la déduction des pensions
@@ -314,7 +315,9 @@ core:
       2023, ne sont pas modélisés ; l'AAH d'une personne âgée exclut l'ASPA.
     - >-
       Complément familial, PAJE et rentrée scolaire — revenus de l'année en cours au lieu
-      de l'avant-dernière, plafonds des enfants nés depuis avril 2018, enfants de 6 à 17
+      de l'avant-dernière (salaires, pensions, revenus du capital et fonciers des parents,
+      moins les pensions alimentaires versées ; revenus des enfants et plus-values non
+      comptés), plafonds des enfants nés depuis avril 2018, enfants de 6 à 17
       ans tous scolarisés, prime à la naissance, majorations d'outre-mer et cumul de
       plusieurs allocations de base (naissances multiples) non modélisés ; montants bruts
       de CRDS (0,5 %).

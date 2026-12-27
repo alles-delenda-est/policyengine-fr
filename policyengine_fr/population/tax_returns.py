@@ -3,7 +3,7 @@
 The amounts and numbers of people come from DGFiP's national file of every box of the 2042 form
 (« L'impôt sur le revenu : les déclarations nationales », revenus 2024, data.economie.gouv.fr,
 7 April 2026) and from Dares for employee savings. Who claims what is drawn at random, by simple
-rules: the file gives totals only. The rules are assumptions (docs/ASSUMPTIONS.md §4.12).
+rules: the file gives totals only. The rules are assumptions (docs/ASSUMPTIONS.md §4.13).
 """
 
 from __future__ import annotations

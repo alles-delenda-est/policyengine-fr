@@ -223,3 +223,19 @@
   output:
     # 466,44 × 0,8972 − (27 400 − 20 878 × 1,3)
     allocation_rentree_scolaire: 159.89
+
+- name: PAJE — les revenus du capital comptent, les pensions alimentaires versées se déduisent
+  absolute_error_margin: 0.01
+  period: 2024-01
+  input:
+    individus:
+      a1: {age: 40, salaire_declare: {2024: 20_000}, revenus_capital: {2024: 15_000}}
+      e1: {age: 1}
+    foyers_fiscaux:
+      f: {declarants: [a1], personnes_a_charge: [e1], pensions_alimentaires_versees: {2024: 1_000}}
+    familles:
+      fam: {parents: [a1], enfants: [e1]}
+  output:
+    # 18 000 + 15 000 − 1 000 ; plafond d'un parent isolé 29 120 + 9 363
+    ressources_prestations_familiales: {2024: 32_000}
+    paje_base: 185.7298

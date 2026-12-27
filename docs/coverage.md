@@ -214,7 +214,8 @@ enumerated below and mirrored 1-for-1 under `simplifications:` in
     `revenus_capital`, `revenus_capital_exoneres_ir`, and `revenus_fonciers_nets` by 12 instead of the average of the last
     three months (CASF art. R262-7) and counts AF at its unmodulated Tranche-1
     base; *forfait logement* is deducted for every eligible household; every
-    `ENFANT` under 25 is treated as *à charge* (art. R262-3); single-parent *RSA
+    `ENFANT` under 25 is treated as *à charge* (art. R262-3), even with income of their own
+    such as the AAH; single-parent *RSA
     majoré* has no duration cap (art. L262-9); *RSA jeune actif* (< 25 with 2
     years of work, art. L262-7-1), the 3 % imputed return on dormant liquid
     savings (art. R132-1), and paid-alimony deductions are not modelled.
@@ -356,7 +357,9 @@ enumerated below and mirrored 1-for-1 under `simplifications:` in
     calculation with the partner's income, kept by some since October 2023, are not modelled;
     an older person on AAH receives no ASPA.
 25. **Complément familial, PAJE and back-to-school grant read the current year's income**, not
-    the year before last, with the ceilings for children born since April 2018. All children of
+    the year before last, with the ceilings for children born since April 2018. Income is
+    that of the parents: taxed wages and pensions, capital income and net rents, less alimony
+    paid; children's income and property gains are not counted. All children of
     6 to 17 count as at school. The birth grant, overseas rules and several basic allowances
     after multiple births are not modelled; amounts are gross of 0,5 % CRDS.
 

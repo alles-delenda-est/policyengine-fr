@@ -11,8 +11,10 @@ class ressources_prestations_familiales(Variable):
     documentation = (
         "Ressources annuelles de l'allocataire et de son conjoint retenues pour les "
         "prestations familiales (CSS art. R532-3) : salaires et allocation chômage "
-        "imposables, heures supplémentaires exonérées comprises, et pensions imposables. Revenus de l'année en cours au lieu de "
-        "l'avant-dernière ; revenus des enfants, du capital et fonciers non comptés."
+        "imposables, heures supplémentaires exonérées comprises, pensions, revenus du "
+        "capital et fonciers imposables, moins les pensions alimentaires versées. Revenus "
+        "de l'année en cours au lieu de l'avant-dernière ; revenus des enfants et "
+        "plus-values non comptés."
     )
     definition_period = YEAR
     reference = "https://www.service-public.fr/particuliers/vosdroits/F13213"
@@ -37,8 +39,17 @@ class ressources_prestations_familiales(Variable):
         pensions_foyer = individus.foyer_fiscal("pensions_imposables", period)
         parent_declarant = est_parent & individus.has_role(FoyerFiscal.DECLARANT)
         nb_parents_declarants = max_(individus.foyer_fiscal.sum(parent_declarant), 1)
-        par_foyer = pensions_foyer / nb_parents_declarants
-        return salaires + famille.sum(where(parent_declarant, par_foyer, 0))
+        par_foyer = (
+            pensions_foyer
+            + individus.foyer_fiscal("revenus_fonciers_nets", period)
+            - individus.foyer_fiscal("pensions_alimentaires_versees", period)
+        ) / nb_parents_declarants
+        capital = famille.sum(
+            where(est_parent, individus("revenus_capital", period), 0)
+        )
+        return max_(
+            salaires + capital + famille.sum(where(parent_declarant, par_foyer, 0)), 0
+        )
 
 
 class parent_isole_ou_biactif(Variable):
