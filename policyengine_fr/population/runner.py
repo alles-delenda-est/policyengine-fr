@@ -25,6 +25,8 @@ from .census import (
     HOUSEHOLD_TYPES,
     PopulationArrays,
     build_population_arrays,
+    growth_between,
+    load_households,
     weighted_rank,
 )
 from .consumption import ConsumptionResult, evaluate_consumption_and_vat
@@ -176,7 +178,26 @@ _AMOUNT_NAMES = {"impot_revenu": "ir_brut_avant_credits_meur"}
 class SyntheticFrancePopulation:
     """Simulated households of France, with weights adjusted to published totals."""
 
-    def __init__(self, year: int = 2025) -> None:
+    def __init__(
+        self,
+        year: int = 2025,
+        *,
+        households: dict[str, np.ndarray] | None = None,
+        start: SyntheticFrancePopulation | None = None,
+    ) -> None:
+        """``households``: the same population some years later, in the format of the household
+        file, for example from ``france-2040-sim``. The law stays that of ``year``, so amounts must be
+        given net of the growth that thresholds and benefits are assumed to follow. ``start`` is then required:
+        the population of the base year, whose published totals are carried forward by the growth
+        found between the two files, tax by tax."""
+        if (households is None) != (start is None):
+            raise ValueError("give both households and start, or neither")
+        if start is not None and start.year != int(year):
+            raise ValueError(f"start is for {start.year}, not {year}")
+        self.start = start
+        base_file = load_households() if start is None else start.households
+        self.households = base_file if households is None else households
+        self.growth = growth_between(base_file, self.households)
         self.year = int(year)
         self.targets_doc = load_calibration_targets()
         self.year_targets = self.targets_doc["years"][str(self.year)]
@@ -188,6 +209,8 @@ class SyntheticFrancePopulation:
         self.residents = build_residents(self.year)
         self.pop: PopulationArrays = build_population_arrays(
             year=self.year,
+            households=self.households,
+            growth=self.growth,
             menages_total=goal["menages_total"],
             declared_wages_meur=goal["salaires_declares_meur"],
             pensions_meur=goal["pensions_brutes_meur"]
@@ -529,8 +552,19 @@ class SyntheticFrancePopulation:
             if k in RAKED_AMOUNTS
         }
 
-        def goal(name: str) -> float:
-            return float(self.hard_targets[name]["target"]) - elsewhere.get(name, 0.0)
+        # Totals before any adjustment: a later year's targets are the published ones, moved as
+        # these totals move
+        self._unadjusted = {k: float(np.sum(w0 * v)) for k, v in vecs.items()}
+        for edge, name in FLAT_TAX_AT_THE_TOP:
+            top = group >= INCOME_GROUP_EDGES.index(edge)
+            self._unadjusted[name] = float(np.sum(w0 * vecs["pfu_ir"] * top))
+
+        def goal(name: str, vector: str) -> float:
+            target = float(self.hard_targets[name]["target"])
+            if self.start is None:
+                return target - elsewhere.get(name, 0.0)
+            moved = self._unadjusted[vector] / self.start._unadjusted[vector]
+            return (target - elsewhere.get(name, 0.0)) * moved
 
         cols = [(group == g).astype(np.float64) for g in range(n_groups)]
         targets = [float(x) for x in sizes]
@@ -539,14 +573,14 @@ class SyntheticFrancePopulation:
             targets.append(float(np.sum(w0 * column)))
         for name, target in RAKED_AMOUNTS.items():
             cols.append(vecs[name] / 1e6)
-            targets.append(goal(target))
+            targets.append(goal(target, name))
         for edge, name in FLAT_TAX_AT_THE_TOP:
             top = group >= INCOME_GROUP_EDGES.index(edge)
             cols.append(np.where(top, vecs["pfu_ir"], 0.0) / 1e6)
-            targets.append(goal(name))
+            targets.append(goal(name, name))
         for name in RAKED_TAX_UNITS:
             cols.append(vecs[name])
-            targets.append(goal(name))
+            targets.append(goal(name, name))
 
         res = rake_weights(
             w0,
@@ -563,6 +597,11 @@ class SyntheticFrancePopulation:
         # The groups keep their size, so this only settles ranks inside each group.
         self.pop = replace(self.pop, p_mid=weighted_rank(vecs["ndv_uc"], res.weights))
 
+        if (
+            self.start is not None
+        ):  # households spend the same share of income as in the base year
+            self._baseline_conso_scale = self.start._baseline_conso_scale
+            return
         # Fix baseline Insee CN consumption perimeter scaling factor
         conso_base = evaluate_consumption_and_vat(
             tbs=tbs,
