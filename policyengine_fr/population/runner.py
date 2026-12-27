@@ -173,6 +173,8 @@ class SyntheticFrancePopulation:
         self.year_targets = self.targets_doc["years"][str(self.year)]
         self.hard_targets = self.year_targets["hard_targets"]
         goal = {k: float(v["target"]) for k, v in self.hard_targets.items()}
+        parameters = _fresh_base_system().parameters(f"{self.year}-01-01")
+        allowance = parameters.gov.dgfip.ir.abattement_salaires
         self.pop: PopulationArrays = build_population_arrays(
             year=self.year,
             menages_total=goal["menages_total"],
@@ -180,6 +182,11 @@ class SyntheticFrancePopulation:
             pensions_meur=goal["pensions_brutes_meur"],
             unemployment_benefits_meur=goal["are_brute_meur"],
             land_meur=goal["sol_menages_meur"],
+            work_expense_allowance=(
+                float(allowance.taux),
+                float(allowance.plancher),
+                float(allowance.plafond),
+            ),
         )
         self._calibration: CalibrationResult | None = None
         self._weights: np.ndarray | None = None
@@ -223,7 +230,15 @@ class SyntheticFrancePopulation:
             "pensions_alimentaires_percues", y_str, pop.pensions_alimentaires_percues
         )
 
-        for name in ("parent_isole", "autres_deductions_ir", "rapport_rfr_n_2"):
+        for name in (
+            "heures_supplementaires",
+            "remunerations_exonerees_ir",
+            "frais_reels",
+            "versements_epargne_retraite",
+            "pensions_alimentaires_versees",
+            "parent_isole",
+            "rapport_rfr_n_2",
+        ):
             sim.set_input(name, y_str, getattr(pop, name))
         sim.set_input("revenus_fonciers_bruts", y_str, pop.revenus_fonciers_bruts)
         sim.set_input("regime_micro_foncier", y_str, pop.regime_micro_foncier)

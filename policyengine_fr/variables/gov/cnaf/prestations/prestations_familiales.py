@@ -11,7 +11,7 @@ class ressources_prestations_familiales(Variable):
     documentation = (
         "Ressources annuelles de l'allocataire et de son conjoint retenues pour les "
         "prestations familiales (CSS art. R532-3) : salaires et allocation chômage "
-        "imposables, pensions imposables. Revenus de l'année en cours au lieu de "
+        "imposables, heures supplémentaires exonérées comprises, et pensions imposables. Revenus de l'année en cours au lieu de "
         "l'avant-dernière ; revenus des enfants, du capital et fonciers non comptés."
     )
     definition_period = YEAR
@@ -21,7 +21,12 @@ class ressources_prestations_familiales(Variable):
         individus = famille.members
         est_parent = individus.has_role(Famille.PARENT)
         salaires = famille.sum(
-            where(est_parent, individus("salaire_imposable", period), 0)
+            where(
+                est_parent,
+                individus("salaire_imposable", period)
+                + individus("heures_supplementaires_exonerees", period),
+                0,
+            )
         )
         # `pensions_imposables` est calculé au niveau du foyer fiscal (abattement
         # de 10 % plafonné par foyer) : il est réparti à parts égales entre les
@@ -30,11 +35,10 @@ class ressources_prestations_familiales(Variable):
         # quand aucun foyer n'est saisi) ni des grands-parents ne diluent ou
         # n'ajoutent de part.
         pensions_foyer = individus.foyer_fiscal("pensions_imposables", period)
-        autres_foyer = individus.foyer_fiscal("autres_deductions_ir", period)
         parent_declarant = est_parent & individus.has_role(FoyerFiscal.DECLARANT)
         nb_parents_declarants = max_(individus.foyer_fiscal.sum(parent_declarant), 1)
-        par_foyer = (pensions_foyer - autres_foyer) / nb_parents_declarants
-        return max_(salaires + famille.sum(where(parent_declarant, par_foyer, 0)), 0)
+        par_foyer = pensions_foyer / nb_parents_declarants
+        return salaires + famille.sum(where(parent_declarant, par_foyer, 0))
 
 
 class parent_isole_ou_biactif(Variable):

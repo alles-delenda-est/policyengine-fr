@@ -17,6 +17,12 @@ from pathlib import Path
 import numpy as np
 
 from .disability import draw_disability
+from .tax_returns import (
+    DECLARED_WAGES_2024_MEUR,
+    draw_alimony_paid,
+    draw_pay_deductions,
+    draw_retirement_savings,
+)
 
 HOUSEHOLDS_FILE = (
     Path(__file__).resolve().parent.parent / "data" / "census-households.csv.gz"
@@ -58,10 +64,6 @@ CLAIM_ASPA = 0.50
 SUPPORT_ALLOWANCE_SHARE = 0.46
 CHILD_SUPPORT_EUR_PER_CHILD = 2_400.0
 
-# Pay that bears social levies but is not on tax returns, or is offset by actual work expenses:
-# this share of declared wages brings reference incomes to 1,356 Md€ in 2025, as on tax returns
-# (IRCOM, 1,375 Md€ in 2024, +0.7 %, less incomes left out here)
-UNTAXED_PAY = 0.055
 # The CSG rate of a pension follows reference income two years earlier. Pensions rose by 7.6 %
 # from 2023 to 2025 and 8.2 % from 2022 to 2024, and the model leaves about 5 % of deductible CSG
 # in reference income. Tax units without a pension keep 1: a jobseeker's income two years
@@ -139,9 +141,13 @@ class PopulationArrays:
     revenus_capital: np.ndarray
     revenus_capital_exoneres_ir: np.ndarray
     pensions_alimentaires_percues: np.ndarray
+    heures_supplementaires: np.ndarray
+    remunerations_exonerees_ir: np.ndarray
+    frais_reels: np.ndarray
     # Tax units
     parent_isole: np.ndarray
-    autres_deductions_ir: np.ndarray
+    versements_epargne_retraite: np.ndarray
+    pensions_alimentaires_versees: np.ndarray
     rapport_rfr_n_2: np.ndarray
     revenus_fonciers_bruts: np.ndarray
     regime_micro_foncier: np.ndarray
@@ -234,6 +240,7 @@ def build_population_arrays(
     pensions_meur: float,
     unemployment_benefits_meur: float,
     land_meur: float,
+    work_expense_allowance: tuple[float, float, float],
 ) -> PopulationArrays:
     """The population for the law of ``year``. The arguments are that year's published totals."""
     c = load_households()
@@ -387,6 +394,22 @@ def build_population_arrays(
         on_benefit=benefit > 0.0,
         w=w[ind_hh],
     )
+
+    # Pay left out of tax returns and deductions (declared pay is about gross pay / wage_gross_up)
+    growth = declared_wages_meur / DECLARED_WAGES_2024_MEUR
+    on_pay = draw_pay_deductions(
+        wage / wage_gross_up, w[ind_hh], growth, work_expense_allowance
+    )
+    unit_income = unit_wages / wage_gross_up + unit_pensions
+    age_a, comfortable = c["age_a"][ff_hh], unit_income > 15_000.0
+    main = np.arange(n_ff) < n
+    lone_man = (~partner & (n_children == 0) & (c["woman_a"] == 0))[ff_hh]
+    alimony = draw_alimony_paid(
+        main & comfortable & lone_man & (age_a >= 28) & (age_a < 60),
+        main & comfortable & (age_a >= 45) & (age_a < 68),
+        w[ff_hh],
+        growth,
+    )
     return PopulationArrays(
         year=year,
         n_households=n,
@@ -439,9 +462,13 @@ def build_population_arrays(
         **capital_by_person,
         pensions_alimentaires_percues=person(support, np.zeros(n)).astype(np.float32),
         parent_isole=main_unit(~partner & attached).astype(bool),
-        autres_deductions_ir=(UNTAXED_PAY * unit_wages / wage_gross_up).astype(
-            np.float32
-        ),
+        heures_supplementaires=on_pay.overtime.astype(np.float32),
+        remunerations_exonerees_ir=on_pay.untaxed.astype(np.float32),
+        frais_reels=on_pay.work_expenses.astype(np.float32),
+        versements_epargne_retraite=draw_retirement_savings(
+            unit_income, w[ff_hh], growth
+        ).astype(np.float32),
+        pensions_alimentaires_versees=alimony.astype(np.float32),
         rapport_rfr_n_2=np.where(
             unit_pensions > 0.0,
             RFR_TWO_YEARS_EARLIER[2024 if year <= 2024 else 2025],
