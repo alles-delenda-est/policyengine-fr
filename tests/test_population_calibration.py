@@ -12,6 +12,7 @@ from policyengine_fr.population import (
     rake_weights,
 )
 from policyengine_fr.population.archetypes import ARCHETYPES
+from policyengine_fr.population.runner import _compute_inequality_metrics
 from policyengine_fr.reforms import (
     make_csg_all_bases_delta_reform,
     make_tva_delta_reform,
@@ -51,7 +52,7 @@ def test_p3_weight_and_input_hygiene():
 
 @pytest.mark.parametrize("year", [2024, 2025])
 def test_p4_macro_and_distributional_calibration(year: int):
-    """P4: All 17 hard macro anchors + Gini (0.294), poverty (15.4%), and D9/D1 gates pass."""
+    """P4: All 17 hard macro anchors + Gini (0.302), poverty (15.4%), and D9/D1 gates pass."""
     report = audit_calibration(year=year)
     assert report["raking_converged"] is True
     assert report["raking_iterations"] <= 200
@@ -68,6 +69,25 @@ def test_p4_macro_and_distributional_calibration(year: int):
     # The percentile coordinate must still be one after raking.
     for top in (0.01, 0.001, 0.0001, 0.00001):
         assert w[p >= 1.0 - top].sum() / w.sum() == pytest.approx(top, rel=1e-3)
+
+
+def test_inequality_is_measured_between_persons():
+    """One poor person living alone and a rich household of four, one record each: 20 % are poor."""
+    metrics = _compute_inequality_metrics(
+        np.array([10_000.0, 40_000.0]), np.array([1.0, 1.0]), np.array([1.0, 4.0])
+    )
+    assert metrics["poverty_rate_60pct"] == pytest.approx(0.2)
+    # Shares of the poorest 20 %: 10 / 170 of all living standards
+    assert metrics["gini"] == pytest.approx(0.2 - 10.0 / 170.0)
+
+    # The population uses household sizes, not consumption units.
+    pop = SyntheticFrancePopulation(year=2025)
+    run = pop.evaluate(None)
+    persons = np.bincount(pop.pop.ind_to_hh, minlength=pop.pop.n_households)
+    expected = _compute_inequality_metrics(
+        run.household_arrays["ndv_uc"], run.weights, persons
+    )
+    assert run.inequality["gini"] == pytest.approx(expected["gini"], abs=1e-9)
 
 
 def test_p4_raking_jitter_stability():

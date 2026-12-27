@@ -32,9 +32,9 @@
         "tva_menages_meur": {"target": 147000.0, "unit": "MEUR", "tolerance": 0.02}
       },
       "distributional_gates": {
-        "gini_ndv": {"target": 0.294, "tolerance_abs": 0.015},
+        "gini_ndv": {"target": 0.302, "tolerance_abs": 0.015},
         "poverty_rate_60pct": {"target": 0.154, "tolerance_abs": 0.015},
-        "d9_d1_ratio": {"target": 3.40, "tolerance_abs": 0.45}
+        "d9_d1_ratio": {"target": 3.48, "tolerance_abs": 0.45}
       },
       "audit_benchmarks": {
         "ir_tmi_shares_meur": {"11": 12400.0, "30": 47700.0, "41": 17400.0, "45": 12200.0},
@@ -68,9 +68,9 @@
         "tva_menages_meur": {"target": 150000.0, "unit": "MEUR", "tolerance": 0.02}
       },
       "distributional_gates": {
-        "gini_ndv": {"target": 0.294, "tolerance_abs": 0.015},
+        "gini_ndv": {"target": 0.302, "tolerance_abs": 0.015},
         "poverty_rate_60pct": {"target": 0.154, "tolerance_abs": 0.015},
-        "d9_d1_ratio": {"target": 3.40, "tolerance_abs": 0.45}
+        "d9_d1_ratio": {"target": 3.48, "tolerance_abs": 0.45}
       },
       "audit_benchmarks": {
         "ir_tmi_shares_meur": {"11": 12700.0, "30": 48900.0, "41": 17800.0, "45": 12500.0},

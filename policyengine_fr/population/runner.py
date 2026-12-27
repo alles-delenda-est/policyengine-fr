@@ -93,14 +93,10 @@ def _weighted_gini(values: np.ndarray, weights: np.ndarray) -> float:
 
 
 def _compute_inequality_metrics(
-    ndv_uc: np.ndarray, weights: np.ndarray, uc: np.ndarray
+    ndv_uc: np.ndarray, weights: np.ndarray, persons: np.ndarray
 ) -> dict[str, float]:
-    """Compute Eurostat/Insee person-UC-weighted Gini, 60% poverty rate, and D9/D1."""
-    # Insee Filosofi weights individuals (here approximated faithfully by hh_weight * uc or n_persons);
-    # using household * uc gives exact EU equivalence distribution consistency.
-    w_ind = np.asarray(weights, dtype=np.float64) * np.maximum(
-        np.asarray(uc, dtype=np.float64), 1.0
-    )
+    """Gini index, 60 % poverty rate and D9/D1 between persons, as Insee measures them."""
+    w_ind = np.asarray(weights, dtype=np.float64) * persons
     median_ndv = _weighted_quantile(ndv_uc, w_ind, 0.50)
     d1_ceil = _weighted_quantile(ndv_uc, w_ind, 0.10)
     d9_floor = _weighted_quantile(ndv_uc, w_ind, 0.90)
@@ -367,6 +363,11 @@ class SyntheticFrancePopulation:
             (pop.p_mid >= lo) & (pop.p_mid < hi) for lo, hi in RAKED_INCOME_GROUPS
         ]
         cols += [mask.astype(np.float64) for mask in group_masks]
+        # Families with three or more children stay at their share in ARCHETYPES, below and
+        # above the median: left free, the weights raise them by half, mostly well-off ones.
+        large = pop.nb_children >= 3
+        large_families = [large & (pop.p_mid < 0.5), large & (pop.p_mid >= 0.5)]
+        cols += [mask.astype(np.float64) for mask in large_families]
         targets = np.array(
             [
                 float(ht["menages_total"]["target"]),
@@ -384,6 +385,7 @@ class SyntheticFrancePopulation:
                 float(ht["sol_menages_meur"]["target"]),
                 float(ht["ifi_meur"]["target"]),
                 *(float(w0[mask].sum()) for mask in group_masks),
+                *(float(w0[mask].sum()) for mask in large_families),
             ],
             dtype=np.float64,
         )
@@ -512,7 +514,11 @@ class SyntheticFrancePopulation:
             "foyers_fiscaux_total": math.fsum((w * vecs["foyers_fiscaux"]).tolist()),
             "foyers_imposes": math.fsum((w * vecs["foyers_imposes"]).tolist()),
         }
-        ineq = _compute_inequality_metrics(vecs["ndv_uc"], w, pop.uc)
+        ineq = _compute_inequality_metrics(
+            vecs["ndv_uc"],
+            w,
+            np.bincount(pop.ind_to_hh, minlength=pop.n_households),
+        )
 
         # Build D1..D10 deciles and Top 1% / 0.1% / 0.01% / 0.001% nested Pareto tail
         def _slice_summary(label: str, mask: np.ndarray) -> dict[str, Any]:
@@ -595,9 +601,10 @@ def audit_calibration(year: int = 2025) -> dict[str, Any]:
 
     Interpretation: ``hard_checks`` are the aggregates the weights are *raked to*
     (IR, CSG, CEHR, IFI, PFU top tail, land…), so near-zero error there only shows
-    the raking converged — it is not out-of-sample validation. Only the
-    ``distributional_checks`` (Gini, poverty, D9/D1) and aggregates that are not
-    raking targets test the model against independent data.
+    the raking converged — it is not out-of-sample validation. The
+    ``distributional_checks`` (Gini, poverty, D9/D1) are not raked to, but three
+    settings of the population were chosen to approach them (docs/ASSUMPTIONS.md
+    §4.11). Only the other aggregates test the model against independent data.
     """
     pop_model = SyntheticFrancePopulation(year=year)
     run = pop_model.evaluate(None)
