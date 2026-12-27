@@ -129,6 +129,33 @@ def test_capital_and_wealth_diagnostic_reforms():
     )
 
 
+def test_broad_wealth_tax_deducts_property_loans():
+    from policyengine_fr import Simulation
+
+    def tax(loans: float) -> float:
+        sim = Simulation(
+            situation={
+                "individus": {"a1": {"revenus_capital": {"2024": 40_000.0}}},
+                "foyers_fiscaux": {
+                    "ff1": {
+                        "declarants": ["a1"],
+                        "patrimoine_immobilier_autre": {"2024": 1_000_000.0},
+                        "dettes_immobilieres": {"2024": loans},
+                    }
+                },
+                "familles": {"fam1": {"parents": ["a1"], "enfants": []}},
+                "menages": {"m1": {"personnes_de_reference": ["a1"]}},
+            },
+            reform=make_broad_wealth_tax_reform(0.01, threshold_eur=1_300_000),
+        )
+        return float(sim.calculate("ifi", "2024")[0])
+
+    # Property 1,000,000 + 40,000 x 25 of financial wealth - 1,300,000 = 700,000, at 1 %
+    assert tax(0.0) == pytest.approx(7_000.0, abs=0.1)
+    assert tax(200_000.0) == pytest.approx(5_000.0, abs=0.1)
+    assert tax(5_000_000.0) == 0.0
+
+
 def test_are_mois_chomage_default_vs_explicit_spell():
     """Pin documented bias: omitted mois_chomage defaults to 12 and exempts < 12 SMIC."""
     from policyengine_fr import Simulation

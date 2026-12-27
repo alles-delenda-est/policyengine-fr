@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import importlib.util
 import json
+from decimal import Decimal
 import math
 from pathlib import Path
 
@@ -116,10 +117,20 @@ def _differences(a, b, path=""):
             d for i, x in enumerate(a) for d in _differences(x, b[i], f"{path}/{i}")
         ]
     if isinstance(a, float):
-        same = math.isclose(a, b, rel_tol=5e-4, abs_tol=1e-6)
+        # One unit of the last decimal written: -10.895 can be rounded either way
+        unit = 10.0 ** min(Decimal(str(v)).as_tuple().exponent for v in (a, b))
+        same = math.isclose(a, b, rel_tol=5e-4, abs_tol=max(1.01 * unit, 1e-6))
     else:
         same = a == b
     return [] if same else [f"{path}: {a} != {b}"]
+
+
+def test_differences_forgives_rounding_only():
+    assert _differences({"x": [-10.9]}, {"x": [-10.89]}) == []
+    assert _differences({"x": 3.39}, {"x": 3.38}) == []
+    assert _differences({"x": 3.40}, {"x": 3.38}) != []
+    assert _differences({"x": 0.2769}, {"x": 0.2773}) != []
+    assert _differences({"x": 5_748.12}, {"x": 5_760.0}) != []
 
 
 def test_committed_snapshot_matches_the_code(tmp_path: Path):
