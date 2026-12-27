@@ -15,8 +15,7 @@ class aah(Variable):
         "entier. Exonérée d'impôt sur le revenu et de CSG.\n\n"
         "Simplifications : revenus de l'année en cours ÷ 12, au lieu de l'avant-dernière "
         "année ou des trois derniers mois ; ni majoration pour la vie autonome, ni "
-        "complément de ressources ; abattements propres aux ESAT, réduction à 30 % en "
-        "établissement et ancien calcul avec les revenus du conjoint non modélisés."
+        "complément de ressources ; abattements propres aux ESAT et ancien calcul avec les revenus du conjoint non modélisés."
     )
     definition_period = MONTH
     reference = [
@@ -53,5 +52,7 @@ class aah(Variable):
         ) / 12
 
         montant = max_(p.montant - activite_retenue - autres, 0)
+        en_etablissement = individu("en_etablissement_60_jours", annee)
+        montant = montant * where(en_etablissement, p.taux_en_etablissement, 1)
         age_ok = individu("age", period) >= p.age_minimum
         return where(individu("handicap_aah", annee) & age_ok, montant, 0)

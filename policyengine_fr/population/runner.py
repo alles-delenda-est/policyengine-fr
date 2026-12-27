@@ -25,6 +25,7 @@ from .census import (
     weighted_rank,
 )
 from .consumption import ConsumptionResult, evaluate_consumption_and_vat
+from .institutions import build_residents
 
 _DATA_DIR = Path(__file__).resolve().parent.parent / "data"
 
@@ -55,6 +56,8 @@ class MicroSimRun:
     pareto_tail: list[dict[str, Any]]
     inequality: dict[str, float]
     wedges_meur: dict[str, Any]
+    # Part of ``aggregates_meur`` that belongs to people in care homes and the like
+    outside_households_meur: dict[str, float]
     consumption: ConsumptionResult
 
 
@@ -164,6 +167,9 @@ RAKED_TAX_UNITS = (
 )
 
 
+_AMOUNT_NAMES = {"impot_revenu": "ir_brut_avant_credits_meur"}
+
+
 class SyntheticFrancePopulation:
     """Simulated households of France, with weights adjusted to published totals."""
 
@@ -175,11 +181,13 @@ class SyntheticFrancePopulation:
         goal = {k: float(v["target"]) for k, v in self.hard_targets.items()}
         parameters = _fresh_base_system().parameters(f"{self.year}-01-01")
         allowance = parameters.gov.dgfip.ir.abattement_salaires
+        self.residents = build_residents(self.year)
         self.pop: PopulationArrays = build_population_arrays(
             year=self.year,
             menages_total=goal["menages_total"],
             declared_wages_meur=goal["salaires_declares_meur"],
-            pensions_meur=goal["pensions_brutes_meur"],
+            pensions_meur=goal["pensions_brutes_meur"]
+            - float(np.sum(self.residents.weight * self.residents.pension)) / 1e6,
             unemployment_benefits_meur=goal["are_brute_meur"],
             land_meur=goal["sol_menages_meur"],
             work_expense_allowance=(
@@ -400,6 +408,43 @@ class SyntheticFrancePopulation:
             "sol_menages": np.asarray(pop.valeur_terrain_imposable, dtype=np.float64),
         }
 
+    def _residents_vectors(self, tbs: TaxBenefitSystem) -> dict[str, np.ndarray]:
+        """The law applied to people outside ordinary households, each on their own."""
+        r = self.residents
+        n = r.weight.size
+        sb = SimulationBuilder()
+        sb.create_entities(tbs)
+        ids = np.arange(n, dtype=np.int32)
+        sb.declare_person_entity("individu", ids)
+        for entity, role in (
+            ("foyer_fiscal", "declarant"),
+            ("famille", "parent"),
+            ("menage", "personne_de_reference"),
+        ):
+            sb.declare_entity(entity, ids)
+            sb.join_with_persons(sb.populations[entity], ids, np.repeat(role, n))
+        sim = sb.build(tbs)
+        y = str(self.year)
+        for m in range(1, 13):
+            sim.set_input("age", f"{self.year}-{m:02d}", r.age)
+        sim.set_input("pension_retraite", y, r.pension.astype(np.float32))
+        sim.set_input("handicap_aah", y, r.disabled)
+        sim.set_input("en_etablissement_60_jours", y, r.reduced_benefit)
+
+        def yearly(name: str) -> np.ndarray:
+            return np.asarray(sim.calculate_add(name, y), dtype=np.float64)
+
+        return {
+            "revenu_disponible": yearly("revenu_disponible"),
+            "pensions_brutes": r.pension,
+            "impot_revenu": yearly("impot_revenu"),
+            "cehr": yearly("cehr"),
+            "csg_retraite": yearly("csg_retraite"),
+            "aspa": yearly("aspa"),
+            "aah": yearly("aah"),
+            "rsa": yearly("rsa"),
+        }
+
     def _held_counts(self) -> list[np.ndarray]:
         """Counts taken from the census tables, which the weights must not change."""
         pop = self.pop
@@ -440,8 +485,15 @@ class SyntheticFrancePopulation:
         median = _weighted_quantile(standard, w0, 0.5)
         sizes = np.diff([*INCOME_GROUP_EDGES, 1.0]) * w0.sum()
 
+        residents = self._residents_vectors(tbs)
+        elsewhere = {
+            RAKED_AMOUNTS[k]: float(np.sum(self.residents.weight * v)) / 1e6
+            for k, v in residents.items()
+            if k in RAKED_AMOUNTS
+        }
+
         def goal(name: str) -> float:
-            return float(self.hard_targets[name]["target"])
+            return float(self.hard_targets[name]["target"]) - elsewhere.get(name, 0.0)
 
         cols = [(group == g).astype(np.float64) for g in range(n_groups)]
         targets = [float(x) for x in sizes]
@@ -600,6 +652,18 @@ class SyntheticFrancePopulation:
             "conso_menages_meur": conso.consumption_meur,
             "tva_menages_meur": conso.vat_households_meur,
         }
+        # People in care homes and the like: part of national totals, not of any household figure
+        outside = {
+            _AMOUNT_NAMES.get(k, f"{k}_meur"): math.fsum(
+                (self.residents.weight * v).tolist()
+            )
+            / 1e6
+            for k, v in self._residents_vectors(tbs).items()
+        }
+        for name, amount in outside.items():
+            aggs[name] += amount
+        aggs["csg_totale_modeled_meur"] += outside["csg_retraite_meur"]
+
         counts = {
             "menages_total": math.fsum(w.tolist()),
             "foyers_fiscaux_total": math.fsum((w * vecs["foyers_fiscaux"]).tolist()),
@@ -669,13 +733,15 @@ class SyntheticFrancePopulation:
             pareto_tail=pareto_tail,
             inequality=ineq,
             wedges_meur=wedges,
+            outside_households_meur=outside,
             consumption=conso,
         )
 
     def insee_measures(self, run: MicroSimRun) -> dict[str, Any]:
         """Inequality as Insee publishes it: living standards before property taxes, students
-        living alone left out. ``MicroSimRun.inequality`` counts property taxes, so that reforms
-        of them show."""
+        living alone left out, and without the pay that is not on tax returns (placed
+        profit-sharing and the like), since Insee starts from tax returns.
+        ``MicroSimRun.inequality`` counts property taxes, so that reforms of them show."""
         pop, arrays = self.pop, run.household_arrays
         property_taxes = (
             arrays["taxe_fonciere"]
@@ -684,7 +750,10 @@ class SyntheticFrancePopulation:
             + arrays["taxe_valeur_sol"]
             + arrays["ifi"]
         )
-        standard = arrays["ndv_uc"] + property_taxes / pop.uc
+        unseen = _aggregate_to_hh(
+            pop.remunerations_exonerees_ir, pop.ind_to_hh, pop.n_households
+        )
+        standard = arrays["ndv_uc"] + (property_taxes - unseen) / pop.uc
         w = run.weights * ~pop.is_student
         out: dict[str, Any] = _compute_inequality_metrics(standard, w, pop.persons)
         poor = standard < out["poverty_line_60pct_eur"]

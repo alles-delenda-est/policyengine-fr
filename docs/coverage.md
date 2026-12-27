@@ -297,8 +297,7 @@ enumerated below and mirrored 1-for-1 under `simplifications:` in
     27 September 2019 arrêté).
     `apl_base_ressources` sums current-year (`period.this_year`) net categorical
     incomes across `Famille.PARENT` (`salaire_imposable`, `pensions_imposables`,
-    `revenus_capital`, `revenus_fonciers_nets` minus `pensions_alimentaires_versees`
-    and `autres_deductions_ir`),
+    `revenus_capital`, `revenus_fonciers_nets` minus `pensions_alimentaires_versees`),
     rounded up to the next 100 €, rather than the rolling 12-month quarterly R2
     resource window (CCH art. R822-3), and omits income neutralisation for RSA
     recipients, > 2-month uncompensated unemployment/ASS, and parental leave
@@ -345,13 +344,12 @@ enumerated below and mirrored 1-for-1 under `simplifications:` in
     eight years, then 7,5 % or 12,8 %) is not computed. Social levies on PEA,
     employee savings and unit-linked life insurance fall due at withdrawal; here
     they are paid every year (steady-state approximation).
-23. **Untaxed pay and actual work expenses (`autres_deductions_ir`) are an input, not
-    computed.** Actual work expenses above the 10 % allowance (CGI art. 83, 3°) and
-    exempt pay such as profit-sharing placed in a savings plan (CGI art. 81, 18° bis)
-    are taken off taxable income, RFR and the resources for AF and APL, after the 10 %
-    allowance. Zero by default; in the household population, 5.5 % of each tax
-    unit's declared pay, a balancing amount that brings total RFR to that of tax returns.
-
+23. **Deductions on pay are inputs (`heures_supplementaires`, `remunerations_exonerees_ir`,
+    `frais_reels`, `versements_epargne_retraite`)**, zero by default. The exempt value-sharing
+    bonus should be added back to the RFR; ceilings on retirement savings and the lower
+    contributions on overtime are not computed. In the household population, totals and
+    numbers of people are those of 2024 tax returns, who gets what is drawn by simple
+    rules, and 3.2 % of pay, of unknown nature, is treated as untaxed for everyone.
 24. **AAH reads the current year's income.** Annual income divided by 12 replaces the year
     before last or the last three months (CSS art. R821-4 and R821-4-1). Recognition of the
     disability is an input (`handicap_aah`). Allowances for sheltered work and the former

@@ -159,6 +159,11 @@ def evaluate_behavioral_reform(
     d_vat_stat = _statutory_vat_delta(base_run, ref_run)
     # Static budget balance impact across direct taxes, benefits & statutory VAT rate changes
     r_stat = math.fsum((w * (-d_ndv + d_vat_stat)).tolist()) / 1e6
+    # and on people in care homes and the like
+    r_stat -= (
+        ref_run.outside_households_meur["revenu_disponible_meur"]
+        - base_run.outside_households_meur["revenu_disponible_meur"]
+    )
 
     m_eff: dict[str, float] = {}
     t_real: dict[str, float] = {}

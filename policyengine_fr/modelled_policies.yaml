@@ -297,13 +297,14 @@ core:
       des unités de compte, dus au retrait, sont traités comme un flux annuel
       (approximation en régime permanent).
     - >-
-      Rémunérations hors déclaration et frais réels (`autres_deductions_ir`) — montant
-      saisi, non calculé : frais professionnels réels au-delà de 10 % (CGI art. 83, 3°)
-      et rémunérations exonérées comme l'intéressement placé (CGI art. 81, 18° bis),
-      retranchés après l'abattement de 10 % du revenu imposable, du RFR et des
-      ressources des allocations familiales et de l'APL. Nul par défaut ; dans la
-      population, 5,5 % des salaires déclarés de chaque foyer, un montant d'équilibre
-      qui ramène le total des RFR à celui des déclarations.
+      Déductions sur salaires, montants saisis (`heures_supplementaires`,
+      `remunerations_exonerees_ir`, `frais_reels`, `versements_epargne_retraite`) — nuls
+      par défaut. L'exonération de la prime de partage de la valeur devrait être
+      réintégrée au RFR ; les plafonds de l'épargne retraite et la réduction de cotisations
+      sur les heures supplémentaires ne sont pas calculés. Dans la population, les totaux
+      et le nombre de personnes sont ceux des déclarations de 2024, les personnes sont
+      tirées au sort selon des règles simples, et 3,2 % des salaires, dont l'origine n'est
+      pas connue, sont traités comme non déclarés pour tous.
     - >-
       Allocation aux adultes handicapés (`aah`) — revenus de l'année en cours : le
       modèle retient les revenus de l'année ÷ 12 au lieu de l'avant-dernière année ou des
