@@ -23,7 +23,7 @@
         "csg_activite_meur": {"target": 107900.0, "unit": "MEUR", "tolerance": 0.015},
         "csg_patrimoine_meur": {"target": 17627.0, "unit": "MEUR", "tolerance": 0.025},
         "sol_menages_meur": {"target": 4180000.0, "unit": "MEUR", "tolerance": 0.01},
-        "ifi_meur": {"target": 2280.0, "unit": "MEUR", "tolerance": 0.03},
+        "ifi_meur": {"target": 2159.0, "unit": "MEUR", "tolerance": 0.03},
         "are_brute_meur": {"target": 36500.0, "unit": "MEUR", "tolerance": 0.03},
         "conso_menages_meur": {"target": 1515000.0, "unit": "MEUR", "tolerance": 0.02},
         "tva_menages_meur": {"target": 147000.0, "unit": "MEUR", "tolerance": 0.02},
@@ -31,6 +31,12 @@
         "foyers_tranche_41_plus": {"target": 490000.0, "unit": "count", "tolerance": 0.02},
         "foyers_tranche_45": {"target": 60000.0, "unit": "count", "tolerance": 0.02}
       },
+      "ifi_brackets": [
+        {"from_eur": 1300000, "payers": 137710, "mean_tax_eur": 5336},
+        {"from_eur": 2570000, "payers": 38149, "mean_tax_eur": 17462},
+        {"from_eur": 5000000, "payers": 8188, "mean_tax_eur": 49124},
+        {"from_eur": 10000000, "payers": 2121, "mean_tax_eur": 168878}
+      ],
       "distributional_gates": {
         "gini_ndv": {"target": 0.302, "tolerance_abs": 0.015},
         "poverty_rate_60pct": {"target": 0.154, "tolerance_abs": 0.015},
@@ -84,6 +90,12 @@
         "foyers_tranche_41_plus": {"target": 490000.0, "unit": "count", "tolerance": 0.02},
         "foyers_tranche_45": {"target": 60000.0, "unit": "count", "tolerance": 0.02}
       },
+      "ifi_brackets": [
+        {"from_eur": 1300000, "payers": 142511, "mean_tax_eur": 5400},
+        {"from_eur": 2570000, "payers": 40164, "mean_tax_eur": 17487},
+        {"from_eur": 5000000, "payers": 8621, "mean_tax_eur": 49194},
+        {"from_eur": 10000000, "payers": 2304, "mean_tax_eur": 189200}
+      ],
       "distributional_gates": {
         "gini_ndv": {"target": 0.302, "tolerance_abs": 0.015},
         "poverty_rate_60pct": {"target": 0.154, "tolerance_abs": 0.015},

@@ -197,6 +197,17 @@ class prelevements_sociaux_patrimoine(Variable):
         )
 
 
+def ifi_due(assiette, p):
+    """IFI dû sur une assiette nette taxable (`p` : paramètres `gov.dgfip.ifi`)."""
+    brut = p.bareme.calc(assiette)
+    decote = where(
+        (assiette > p.seuil_imposition) & (assiette < p.decote_seuil),
+        max_(p.decote_base - p.decote_taux * assiette, 0),
+        0,
+    )
+    return where(assiette > p.seuil_imposition, max_(brut - decote, 0), 0)
+
+
 class ifi(Variable):
     value_type = float
     entity = FoyerFiscal
@@ -207,7 +218,7 @@ class ifi(Variable):
         "des scénarios S2_IFI et S3_IFI de LVTShift). Assiette égale à la "
         "résidence principale après abattement de 30 % (art. 973 I) augmentée "
         "des autres biens immobiliers nets, moins les `dettes_immobilieres` saisies "
-        "(art. 974) ; assujettissement lorsque l'assiette "
+        "(art. 974) et corrigée de `ecart_assiette_ifi` ; assujettissement lorsque l'assiette "
         "excède strictement 1 300 000 € (art. 964), barème progressif dès "
         "800 000 € (0,50 % à 1,50 %), et décote `17 500 − 1,25 % × assiette` "
         "entre 1,3 M€ (exclu) et 1,4 M€ (art. 977 II). Hors plafonnement IFI à "
@@ -222,13 +233,8 @@ class ifi(Variable):
         p = parameters(period).gov.dgfip.ifi
 
         dettes = foyer_fiscal("dettes_immobilieres", period)
+        ecart = foyer_fiscal("ecart_assiette_ifi", period)
         assiette = max_(
-            rp * (1 - p.abattement_residence_principale) + autre - dettes, 0
+            rp * (1 - p.abattement_residence_principale) + autre - dettes + ecart, 0
         )
-        brut = p.bareme.calc(assiette)
-        decote = where(
-            (assiette > p.seuil_imposition) & (assiette < p.decote_seuil),
-            max_(p.decote_base - p.decote_taux * assiette, 0),
-            0,
-        )
-        return where(assiette > p.seuil_imposition, max_(brut - decote, 0), 0)
+        return ifi_due(assiette, p)

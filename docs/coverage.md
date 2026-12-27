@@ -77,7 +77,8 @@ employer `cout_du_travail`.
   `revenus_fonciers_nets` and `plus_values_immobilieres` stay at 17,2 %).
 - **IFI (`ifi`)** — 30 % principal-residence abatement, strict `> 1 300 000 €`
   entry threshold (CGI art. 964) with progressive brackets from 800 k€, and
-  1,3–1,4 M€ décote.
+  1,3–1,4 M€ décote. `ecart_assiette_ifi` (0 by default) corrects the base in the household
+  population only.
 - **Local & land taxes (`taxe_fonciere`, `taxe_habitation_residence_secondaire`,
   `droits_mutation_annualises`, `taxe_valeur_sol`)** — local bills (`taxe_fonciere_locale`, `thrs_locale`)
   plus the 3 % State management fee (CGI art. 1641), steady-state annualised DMTO

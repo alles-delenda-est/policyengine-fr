@@ -23,6 +23,7 @@ from policyengine_fr.population.runner import (
     _fresh_base_system,
     _compute_inequality_metrics,
 )
+from policyengine_fr.population.wealth_tax import published_bases
 from policyengine_fr.reforms import (
     make_csg_all_bases_delta_reform,
     make_pension_indexation_reform,
@@ -105,6 +106,70 @@ def test_home_loans_do_not_raise_the_wealth_tax_base():
     with_loan = 0.7 * home + other - loan
     without = 0.7 * (home - loan) + other
     assert np.all(with_loan <= without + 1.0)
+
+
+def test_wealth_tax_bases_keep_their_order():
+    """Fitted bases rise with property, reach each bracket's number and mean, and spare the others."""
+
+    def due(base: np.ndarray) -> np.ndarray:
+        return np.where(base > 100.0, 0.01 * base, 0.0)
+
+    own = np.random.default_rng(1).permutation(np.arange(1.0, 1_001.0))
+    brackets = [
+        {"from_eur": 1_000.0, "payers": 200.0, "mean_tax_eur": 20.0},
+        {"from_eur": 5_000.0, "payers": 50.0, "mean_tax_eur": 90.0},
+    ]
+    got = published_bases(own, np.ones(own.size), due, brackets)
+    order = np.argsort(own)
+    assert np.all(np.diff(got[order]) >= 0.0)
+    high, middle = got > 5_000.0, (got > 1_000.0) & (got <= 5_000.0)
+    assert (high.sum(), middle.sum()) == (50, 200)
+    assert due(got[high]).mean() == pytest.approx(90.0, rel=1e-6)
+    assert due(got[middle]).mean() == pytest.approx(20.0, rel=1e-6)
+    assert np.array_equal(got[order][:750], own[order][:750])
+    # A mean that no base of the bracket can give
+    brackets[0]["mean_tax_eur"] = 60.0
+    with pytest.raises(ValueError, match="out of reach"):
+        published_bases(own, np.ones(own.size), due, brackets)
+
+
+@pytest.mark.parametrize("year", [2024, 2025])
+def test_wealth_tax_by_bracket_and_by_income(year: int):
+    """Fitted: payers and tax by bracket of taxable property (DGFiP Statistiques n° 33 and n° 45).
+    Not fitted, and known to be wrong: who they are by income (docs/ASSUMPTIONS.md §4.19)."""
+    model = SyntheticFrancePopulation(year=year)
+    pop, period = model.pop, str(year)
+    sim = model._build_simulation(_fresh_base_system())
+    w = model.weights[pop.ff_to_hh]
+    tax, income = (
+        np.asarray(sim.calculate(name, period), dtype=np.float64)
+        for name in ("ifi", "revenu_fiscal_de_reference")
+    )
+    payer = tax > 0.0
+    assert w[payer].sum() == pytest.approx(
+        {2024: 186_094, 2025: 193_600}[year], rel=0.01
+    )
+    base = (
+        0.7 * pop.patrimoine_immobilier_rp
+        + pop.patrimoine_immobilier_autre
+        - pop.dettes_immobilieres
+        + pop.ecart_assiette_ifi
+    )
+    published = model.year_targets["ifi_brackets"]
+    bracket = np.searchsorted([b["from_eur"] for b in published], base)
+    for number, row in enumerate(published, start=1):
+        who = payer & (bracket == number)
+        # To within one household: some weigh several hundred
+        assert w[who].sum() == pytest.approx(row["payers"], rel=0.08), number
+        got = np.average(tax[who], weights=w[who])
+        assert got == pytest.approx(row["mean_tax_eur"], rel=0.10), number
+
+    # The 40,700 tax units with the highest income paid 15 % of the tax in 2022 (National Assembly,
+    # report n° 3056). Here 45 %, against 68 % before: property follows income too closely.
+    order = np.argsort(-income)
+    top = order[np.cumsum(w[order]) < 40_700.0]
+    share = np.sum((w * tax)[top]) / np.sum(w * tax)
+    assert 0.15 < share < 0.50
 
 
 def test_families_of_one_household_claim_separately():
