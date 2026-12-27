@@ -187,17 +187,25 @@ class SyntheticFrancePopulation:
     ) -> None:
         """``households``: the same population some years later, in the format of the household
         file, for example from ``france-2040-sim``. The law stays that of ``year``, so amounts must be
-        given net of the growth that thresholds and benefits are assumed to follow. ``start`` is then required:
-        the population of the base year, whose published totals are carried forward by the growth
-        found between the two files, tax by tax."""
+        given net of the growth that thresholds and benefits are assumed to follow. ``start`` is then
+        required: the population of the base year, whose published totals are carried forward by the
+        growth found between the two files, tax by tax (docs/ASSUMPTIONS.md §4.20)."""
         if (households is None) != (start is None):
             raise ValueError("give both households and start, or neither")
         if start is not None and start.year != int(year):
             raise ValueError(f"start is for {start.year}, not {year}")
-        self.start = start
-        base_file = load_households() if start is None else start.households
-        self.households = base_file if households is None else households
-        self.growth = growth_between(base_file, self.households)
+        if start is None:
+            households = base_file = load_households()
+        else:
+            if start._file is None:
+                raise ValueError("start is itself a later year: give the base year")
+            base_file = start._file
+            missing = sorted(set(base_file) - set(households))
+            if missing:
+                raise ValueError(f"households lack {', '.join(missing)}")
+        # Kept by the base year only, to measure the growth of later ones
+        self._file = households if start is None else None
+        self.growth = growth_between(base_file, households)
         self.year = int(year)
         self.targets_doc = load_calibration_targets()
         self.year_targets = self.targets_doc["years"][str(self.year)]
@@ -209,7 +217,7 @@ class SyntheticFrancePopulation:
         self.residents = build_residents(self.year)
         self.pop: PopulationArrays = build_population_arrays(
             year=self.year,
-            households=self.households,
+            households=households,
             growth=self.growth,
             menages_total=goal["menages_total"],
             declared_wages_meur=goal["salaires_declares_meur"],
@@ -229,7 +237,7 @@ class SyntheticFrancePopulation:
         self._calibration: CalibrationResult | None = None
         self._weights: np.ndarray | None = None
         self._baseline_conso_scale: float | None = None
-        self._calibrate()
+        self._calibrate(start)
 
     def _build_simulation(self, tbs: TaxBenefitSystem) -> Simulation:
         """Instantiate entities cleanly and populate contiguous NumPy inputs."""
@@ -527,7 +535,7 @@ class SyntheticFrancePopulation:
             amount(pop.pensions_alimentaires_versees, pop.ff_to_hh),
         ]
 
-    def _calibrate(self) -> None:
+    def _calibrate(self, start: SyntheticFrancePopulation | None = None) -> None:
         """Adjust the weights to published totals, keeping families and income groups as they are.
 
         Poverty, the Gini index and D9/D1 are not among the targets: they test the population.
@@ -561,9 +569,12 @@ class SyntheticFrancePopulation:
 
         def goal(name: str, vector: str) -> float:
             target = float(self.hard_targets[name]["target"])
-            if self.start is None:
+            if start is None:
                 return target - elsewhere.get(name, 0.0)
-            moved = self._unadjusted[vector] / self.start._unadjusted[vector]
+            before = start._unadjusted[vector]
+            if before <= 0.0:
+                raise ValueError(f"{vector}: nothing at the start, growth unknown")
+            moved = self._unadjusted[vector] / before
             return (target - elsewhere.get(name, 0.0)) * moved
 
         cols = [(group == g).astype(np.float64) for g in range(n_groups)]
@@ -597,10 +608,9 @@ class SyntheticFrancePopulation:
         # The groups keep their size, so this only settles ranks inside each group.
         self.pop = replace(self.pop, p_mid=weighted_rank(vecs["ndv_uc"], res.weights))
 
-        if (
-            self.start is not None
-        ):  # households spend the same share of income as in the base year
-            self._baseline_conso_scale = self.start._baseline_conso_scale
+        if start is not None:
+            # Households spend the same share of income as in the base year
+            self._baseline_conso_scale = start._baseline_conso_scale
             return
         # Fix baseline Insee CN consumption perimeter scaling factor
         conso_base = evaluate_consumption_and_vat(
