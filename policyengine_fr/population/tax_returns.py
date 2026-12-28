@@ -63,14 +63,21 @@ def _between(pay: np.ndarray, bounds: tuple[float, float]) -> np.ndarray:
 
 
 def draw_pay_deductions(
-    pay: np.ndarray, w: np.ndarray, scale: float, allowance: tuple[float, float, float]
+    pay: np.ndarray,
+    w: np.ndarray,
+    scale: float,
+    allowance: tuple[float, float, float],
+    people: float = 1.0,
 ) -> PayDeductions:
-    """Deductions on each individual's declared pay (euros). ``scale``: growth of pay since 2024.
-    ``allowance``: rate, floor and cap of the standard deduction for work expenses."""
+    """Deductions on each individual's declared pay (euros). ``scale``: growth of total pay since 2024.
+    ``allowance``: rate, floor and cap of the standard deduction for work expenses. ``people``:
+    growth of the numbers of people."""
     rng = np.random.default_rng(SEED)
     n = pay.size
 
-    who = choose(rng.random(w.size), _between(pay, OVERTIME_PAY_EUR), w, OVERTIME[0])
+    who = choose(
+        rng.random(w.size), _between(pay, OVERTIME_PAY_EUR), w, people * OVERTIME[0]
+    )
     raw = np.where(who, pay * _spread(rng, n, 0.9), 0.0)
 
     def overtime_at(k: float) -> np.ndarray:
@@ -82,7 +89,10 @@ def draw_pay_deductions(
     overtime = overtime_at(k)
 
     who = choose(
-        rng.random(w.size), _between(pay, PLACED_SAVINGS_PAY_EUR), w, PLACED_SAVINGS[0]
+        rng.random(w.size),
+        _between(pay, PLACED_SAVINGS_PAY_EUR),
+        w,
+        people * PLACED_SAVINGS[0],
     )
     placed = np.where(who, pay * _spread(rng, n, 0.8), 0.0)
     cap = 0.3 * pay
@@ -94,7 +104,10 @@ def draw_pay_deductions(
     )
     placed = np.minimum(k * placed, cap)
     who = choose(
-        rng.random(w.size), _between(pay, SHARING_BONUS_PAY_EUR), w, SHARING_BONUS[0]
+        rng.random(w.size),
+        _between(pay, SHARING_BONUS_PAY_EUR),
+        w,
+        people * SHARING_BONUS[0],
     )
     bonus = to_total(np.where(who, pay, 0.0), w, scale * SHARING_BONUS[1])
     untaxed = placed + bonus + OTHER_UNTAXED_SHARE * pay
@@ -113,7 +126,7 @@ def draw_pay_deductions(
     def median_for(sigma: float) -> float:
         return solve(
             lambda m: float(np.sum(w[claims(m, sigma) > 0.0])),
-            WORK_EXPENSES[0],
+            people * WORK_EXPENSES[0],
             1.0,
             1e5,
         )
@@ -128,12 +141,12 @@ def draw_pay_deductions(
 
 
 def draw_retirement_savings(
-    income: np.ndarray, w: np.ndarray, scale: float
+    income: np.ndarray, w: np.ndarray, scale: float, people: float = 1.0
 ) -> np.ndarray:
     """Deductible retirement savings of each tax unit (euros), more frequent as income rises."""
     rng = np.random.default_rng(SEED + 1)
     propensity = np.maximum(income - RETIREMENT_SAVINGS_FROM_EUR, 0.0)
-    who = choose(rng.random(w.size), propensity, w, RETIREMENT_SAVINGS[0])
+    who = choose(rng.random(w.size), propensity, w, people * RETIREMENT_SAVINGS[0])
     amount = np.where(who, income * _spread(rng, income.size, 0.8), 0.0)
     return to_total(np.minimum(amount, 200_000.0), w, scale * RETIREMENT_SAVINGS[1])
 
@@ -143,15 +156,18 @@ def draw_alimony_paid(
     may_have_adults: np.ndarray,
     w: np.ndarray,
     scale: float,
+    people: float = 1.0,
 ) -> np.ndarray:
     """Alimony paid by each tax unit (euros), among those who may have children elsewhere."""
     rng = np.random.default_rng(SEED + 2)
     out = np.zeros(w.size)
-    for eligible, (people, total) in (
+    for eligible, (payers, total) in (
         (may_have_minors, ALIMONY_MINORS),
         (may_have_adults, ALIMONY_ADULTS),
     ):
-        who = choose(rng.random(w.size), eligible.astype(np.float64), w, people)
+        who = choose(
+            rng.random(w.size), eligible.astype(np.float64), w, people * payers
+        )
         amount = np.where(who, _spread(rng, w.size, 0.6), 0.0)
         out += to_total(amount, w, scale * total)
     return out

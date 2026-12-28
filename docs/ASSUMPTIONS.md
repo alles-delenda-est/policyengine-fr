@@ -842,6 +842,58 @@ and S3_IFI about 2.2 Md€ instead of 3.0, before any change in the land they ow
 
 **Also left out:** some published payers live abroad; here all are resident households.
 
+### 4.20 The same population in later years
+
+Added on 27 December 2026. `france-2040-sim` ages the household file year by year. A file of a later year can now go through the
+law of the base year: `SyntheticFrancePopulation(2025, households=later_file, start=base_population)`. Without these two arguments
+nothing changes. This is a projection under assumptions, not a forecast; no published figure exists to check it against.
+
+**How totals are carried forward.** For each tax or income that the weights are adjusted to, the law is applied to both files before any adjustment. The
+published total of the base year is multiplied by the ratio of the two results. The weights of the later year are then adjusted as usual. The gap
+between model and published figures is therefore assumed to stay the same in proportion.
+
+| What | In a later year |
+|---|---|
+| Households, pay, pensions, unemployment benefit, property, capital income | Follow the file |
+| Taxes, and tax units at 30 % and more | Follow the law applied to the file |
+| Home loans | Follow property |
+| Taxed and untaxed capital income | Follow the file's taxed capital income; the split between income groups stays that of the base year |
+| Overtime, untaxed pay, work expenses, retirement savings | People: follow the number of earners. Amounts: follow total pay |
+| Alimony paid and received | People: follow the number of households. Amount for each: follows pay per earner |
+| Families paid the family support allowance (931,000) | Follow the number of single parents with a child under 20 |
+| Students living alone (740,000) | Follow the number of people aged 18 to 29 |
+| Wealth tax (§4.19) | Bases follow property per household, thresholds follow pay: more property brings more payers and more tax |
+| Disability benefit and disability pensions | People: follow the number aged 20 to 64. Amount of a pension: follows pay, as thresholds do |
+| Shares of entitled families paid the RSA, the in-work benefit and the ASPA | Constant |
+| Share of income spent, by income group, and its scale | Constant: total consumption is not set again on a published figure |
+| People in care homes and homes for disabled people, RSA recipients whom the file does not describe | **Constant, number and amounts** |
+
+**Care homes.** `france-2040-sim` now sends people to a care home at published rates (626,000 residents in 2026, 892,000 in 2056, its run of 28 December)
+and takes them out of its households. Poverty and results by tenth therefore leave them out in every year, as Insee does. National totals here
+still count the 602,900 residents of the base year: in later years, their pensions and benefits are up to about a third too low, which is about 0.5 %
+of all pensions.
+
+**The assumption that matters: thresholds follow average pay.** The law stays that of the base year, in its euros. The caller divides
+amounts by the growth of average pay, which amounts to raising every threshold, benefit and rent as fast as pay. In law most of them follow prices.
+Over thirty years this matters a great deal:
+
+- if thresholds followed prices, more income would be taxed at higher rates, and benefits would fall behind pay: more tax, less
+  spending on benefits and more poverty than shown here;
+- to test it, give amounts net of the growth of prices only: thresholds then follow prices, but so do rents and the pay limits below.
+
+**What is wrong with it.**
+
+- Rents paid (330 or 480 € and 80 € a person) and the pay limits used to choose people (executives, overtime, disability benefit) are fixed amounts, so
+  they too follow pay. Rents have an index of their own.
+- The CSG rate of a pension uses the income of two years earlier, with the growth of pensions of 2023 to 2025, when inflation was high. With lower inflation, some
+  pensioners would pay a higher rate.
+- Pensions of people in care homes keep pace with pay. In the file, the mean pension falls by about 10 % against pay by 2056: up to about 1.4 Md€ too much, out of 446.
+- Behaviour, health and claiming are those of the base year at a given age. The number of students depends only on the number of young people, though
+  many more of them live alone in the file of 2040 (2.9 million under 30, for 1.9 in 2026).
+- The later file is one random run. Small groups move from one run to the next.
+
+A total which is nothing in one of the two files stops the calculation: its growth has no meaning. A later population cannot serve as the start of another.
+
 ## 5. Interactive Studio UI Architecture & Design Assumptions (`feat/ui-studio`, PR #33)
 
 1. **Zero-Extra-Dependency Python Microsimulation Server (`policyengine_fr/studio.py`):**

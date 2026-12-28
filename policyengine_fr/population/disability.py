@@ -64,9 +64,10 @@ def draw_disability(
     pension: np.ndarray,
     on_benefit: np.ndarray,
     w: np.ndarray,
+    people_growth: float = 1.0,
 ) -> tuple[np.ndarray, np.ndarray]:
     """For each individual: meets the conditions of the AAH; gross disability pension (euros a
-    year). ``pay``: declared pay. ``on_benefit``: receives unemployment benefit."""
+    year). ``pay``: declared pay. ``on_benefit``: receives unemployment benefit. ``people_growth``: of the number of recipients since ``year``."""
     year = 2024 if year <= 2024 else 2025
     rng = np.random.default_rng(SEED)
     n = age.size
@@ -81,7 +82,9 @@ def draw_disability(
         return choose(draw, pool.astype(float), w, people)
 
     counts = AAH_RECIPIENTS * (
-        (AAH_ALL_SCHEMES[year] - AAH_IN_INSTITUTIONS) / AAH_RECIPIENTS.sum()
+        people_growth
+        * (AAH_ALL_SCHEMES[year] - AAH_IN_INSTITUTIONS)
+        / AAH_RECIPIENTS.sum()
     )
     aah = np.zeros(n, dtype=bool)
     band = np.searchsorted(AAH_FROM_AGE, age, side="right") - 1
@@ -97,7 +100,7 @@ def draw_disability(
     band = np.searchsorted(INVALIDITY_FROM_AGE, age, side="right") - 1
     may = ~aah & ~on_benefit & (pension == 0.0) & (age <= INVALIDITY_LAST_AGE)
     for b, share in enumerate(INVALIDITY_AGE_SHARE):
-        people = INVALIDITY_PEOPLE * share
+        people = INVALIDITY_PEOPLE * share * people_growth
         for at_work, a in (
             (True, INVALIDITY_AT_WORK),
             (False, 1.0 - INVALIDITY_AT_WORK),
@@ -106,4 +109,4 @@ def draw_disability(
             pool &= pay < INVALIDITY_MAX_PAY_EUR
             invalid |= pick(pool, people * a)
     amount = np.where(invalid, np.exp(INVALIDITY_SPREAD * rng.standard_normal(n)), 0.0)
-    return aah, to_total(amount, w, INVALIDITY_MEUR[year])
+    return aah, to_total(amount, w, INVALIDITY_MEUR[year] * people_growth)

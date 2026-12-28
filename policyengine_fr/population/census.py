@@ -262,6 +262,67 @@ def _household_types(
     ).astype(np.int32)
 
 
+@dataclass(frozen=True)
+class Growth:
+    """How far the same population has moved some years later: 1 for no change.
+
+    Amounts first, then numbers of people: numbers published for the base year are kept in proportion
+    to the group they are drawn from (docs/ASSUMPTIONS.md §4.20)."""
+
+    households: float = 1.0
+    wages: float = 1.0
+    pensions: float = 1.0
+    unemployment_benefits: float = 1.0
+    land: float = 1.0
+    capital_income: float = 1.0
+    earners: float = 1.0
+    young_adults: float = 1.0  # 18 to 29
+    working_age: float = 1.0  # 20 to 64
+    single_parents: float = 1.0  # with a child under 20
+
+    @property
+    def pay(self) -> float:
+        """Pay per earner."""
+        return self.wages / self.earners
+
+
+def growth_between(
+    start: dict[str, np.ndarray], later: dict[str, np.ndarray]
+) -> Growth:
+    """Growth of each total from one household file to another, in the files' own amounts."""
+    children = range(1, MAX_CHILDREN + 1)
+    wages = ("wage_a", "wage_b", *(f"child_wage_{j}" for j in children))
+    pensions = ("pension_a", "pension_b", *(f"child_pension_{j}" for j in children))
+    child_ages = tuple(f"child_age_{j}" for j in children)
+    ages = ("age_a", "age_b", *child_ages)
+
+    def totals(c: dict[str, np.ndarray]) -> dict[str, float]:
+        def aged(low: int, high: int, names: tuple[str, ...] = ages) -> np.ndarray:
+            a = np.stack([c[x] for x in names])
+            return np.sum((a >= low) & (a < high), axis=0)
+
+        by_household = {
+            "households": 1.0,
+            "wages": sum(c[x] for x in wages),
+            "pensions": sum(c[x] for x in pensions),
+            "unemployment_benefits": c["jobless_a"] + c["jobless_b"],
+            "land": c["property"],
+            "capital_income": c["capital_income"],
+            "earners": np.sum([c[x] > 0.0 for x in wages], axis=0),
+            "young_adults": aged(18, 30),
+            "working_age": aged(20, 65),
+            "single_parents": (c["age_b"] < 0)
+            & (aged(0, OWN_TAX_UNIT_AGE, child_ages) > 0),
+        }
+        return {k: float(np.sum(c["weight"] * x)) for k, x in by_household.items()}
+
+    before, after = totals(start), totals(later)
+    for name, amount in before.items():
+        if (amount > 0.0) != (after[name] > 0.0):
+            raise ValueError(f"{name}: nothing in one of the two files, growth unknown")
+    return Growth(**{k: after[k] / x if x > 0.0 else 1.0 for k, x in before.items()})
+
+
 def _child_support(
     single_parent: np.ndarray,
     couple: np.ndarray,
@@ -269,6 +330,7 @@ def _child_support(
     age: np.ndarray,
     draw: np.ndarray,
     w: np.ndarray,
+    growth: Growth = Growth(),
 ) -> tuple[np.ndarray, np.ndarray]:
     """Who is paid the family support allowance, and alimony received by household (euros a year).
 
@@ -288,7 +350,7 @@ def _child_support(
     for size, families in enumerate(SUPPORT_ALLOWANCE_FAMILIES, start=1):
         who = parent & (np.minimum(minors, 3) == size)
         if who.any():
-            allowance |= place(who) < families / np.sum(w[who])
+            allowance |= place(who) < families * growth.single_parents / np.sum(w[who])
     kinds = (
         parent,
         couple & has_minor,
@@ -296,6 +358,7 @@ def _child_support(
         couple & ~has_minor & (age < 65),
         single_parent & ~has_minor,
     )
+    people = ALIMONY_PEOPLE * growth.households
     support = np.zeros(w.size)
     size = np.array(ALIMONY_BY_CHILDREN)[minors]
     for who, part, monthly in zip(kinds, ALIMONY_SPLIT, ALIMONY_MONTHLY_EUR):
@@ -303,13 +366,14 @@ def _child_support(
         free = who & ~allowance
         if not free.any():
             continue
-        receives = place(free) >= 1.0 - part * ALIMONY_PEOPLE / np.sum(w[free])
+        receives = place(free) >= 1.0 - part * people / np.sum(w[free])
         if not receives.any():
             continue
         mean = np.average(size[receives], weights=w[receives])
         support[receives] = 12.0 * monthly * size[receives] / mean
     received = np.sum(w * support)
-    return allowance, support * (ALIMONY_MEUR * 1e6 / received if received else 0.0)
+    amount = ALIMONY_MEUR * 1e6 * growth.households * growth.pay
+    return allowance, support * (amount / received if received else 0.0)
 
 
 def _students_alone(
@@ -318,10 +382,11 @@ def _students_alone(
     may_study: np.ndarray,
     draw: np.ndarray,
     w: np.ndarray,
+    young_adults: float = 1.0,
 ) -> np.ndarray:
     """Students among ``may_study``, people living alone who do not work all year and have no
     benefit of their own. Under 25, those without pay first (seven students in ten have no job);
-    the others, at any age, are drawn whatever their pay."""
+    the others, at any age, are drawn whatever their pay. ``young_adults``: growth of their number."""
     student = np.zeros(w.size, dtype=bool)
     young = may_study & (age < 25)
     older = may_study & (age >= 25) & (age < 30)
@@ -333,13 +398,15 @@ def _students_alone(
         if who.any():
             order = np.flatnonzero(who)[np.lexsort((draw[who], turn[who]))]
             middle = np.cumsum(w[order]) - 0.5 * w[order]
-            student[order[middle < people]] = True
+            student[order[middle < people * young_adults]] = True
     return student
 
 
 def build_population_arrays(
     year: int = 2025,
     *,
+    households: dict[str, np.ndarray] | None = None,
+    growth: Growth = Growth(),
     menages_total: float,
     declared_wages_meur: float,
     pensions_meur: float,
@@ -351,8 +418,19 @@ def build_population_arrays(
     main_home_abatement: float,
 ) -> PopulationArrays:
     """The population for the law of ``year``. The arguments are that year's published totals and
-    the rules needed to draw it."""
-    c = load_households()
+    the rules needed to draw it.
+
+    ``households``: another file in the same format, for example the same population some years later;
+    ``growth`` then says how far each total has moved from the base-year file."""
+    c = load_households() if households is None else households
+    menages_total *= growth.households
+    pensions_meur *= growth.pensions
+    unemployment_benefits_meur *= growth.unemployment_benefits
+    land_meur *= growth.land
+    wealth_tax_brackets = [
+        bracket | {"payers": bracket["payers"] * growth.households}
+        for bracket in wealth_tax_brackets
+    ]
     n = c["weight"].size
     hh = np.arange(n)
     w = c["weight"] * (menages_total / c["weight"].sum())
@@ -418,11 +496,15 @@ def build_population_arrays(
     main_home = np.maximum(c["property"] - other, 0.0)
     age_weight = LOAN_WEIGHTS[np.searchsorted(LOAN_AGES, c["age_a"], side="right") - 1]
     loan = main_home * age_weight
-    loan = loan * (HOME_LOANS_MEUR / total(loan))
+    loan = loan * (HOME_LOANS_MEUR * growth.land / total(loan))
     main_home = main_home + loan
     # The wealth tax is due on other values than local taxes: its base alone is corrected
     own_base = (1.0 - main_home_abatement) * main_home + other - loan
-    taxed_base = published_bases(own_base, w, wealth_tax_due, wealth_tax_brackets)
+    # In a later year, brackets are set at the base year's property, which then grows
+    richer = growth.land / growth.households
+    taxed_base = richer * published_bases(
+        own_base / richer, w, wealth_tax_due, wealth_tax_brackets
+    )
     floors = [bracket["from_eur"] for bracket in wealth_tax_brackets]
     land = main_home + other
     land = land * (land_meur / total(land))
@@ -441,7 +523,12 @@ def build_population_arrays(
         + c["rents"]
     )
     p = weighted_rank(income / uc, w)
-    groups = CAPITAL_INCOME_BY_GROUP_MEUR[2024 if year <= 2024 else 2025]
+    groups = {
+        name: tuple(growth.capital_income * x for x in amounts)
+        for name, amounts in CAPITAL_INCOME_BY_GROUP_MEUR[
+            2024 if year <= 2024 else 2025
+        ].items()
+    }
     share_b = np.where(partner, 0.35, 0.0)
     savings = c["financial_wealth"]
     taxed = np.where(p < CAPITAL_GROUP_BOUNDS[0], savings, c["capital_income"])
@@ -470,6 +557,7 @@ def build_population_arrays(
         c["age_a"],
         c["draw_support"],
         w,
+        growth,
     )
 
     # Each family decides for itself: the file has one number per household, and the others are
@@ -504,7 +592,7 @@ def build_population_arrays(
     unit_pensions = np.bincount(ind_ff, weights=ind_pension, minlength=n_ff)
     unit_wages = np.bincount(ind_ff, weights=wage, minlength=n_ff)
     ind_wages_meur = float(np.sum(w[ind_hh] * wage)) / 1e6
-    wage_gross_up = ind_wages_meur / declared_wages_meur
+    wage_gross_up = ind_wages_meur / (declared_wages_meur * growth.wages)
     benefit = jobless_scale * person(c["jobless_a"], c["jobless_b"])
     ind_age = person(c["age_a"], c["age_b"], kids_age).astype(np.int32)
     couple = partner & ~unrelated
@@ -516,6 +604,7 @@ def build_population_arrays(
         pension=ind_pension,
         on_benefit=benefit > 0.0,
         w=w[ind_hh],
+        people_growth=growth.working_age,
     )
 
     student = _students_alone(
@@ -532,15 +621,21 @@ def build_population_arrays(
         # its high end, so that very few students living alone also receive alimony
         c["draw_support"],
         w,
+        growth.young_adults,
     )
     # Students have no right to the RSA, nor to the in-work benefit at this pay (CASF art. L262-4,
     # CSS art. L842-2)
     no_student = np.concatenate([~student, np.ones(n_fam - n, dtype=bool)])
 
     # Pay left out of tax returns and deductions (declared pay is about gross pay / wage_gross_up)
-    growth = declared_wages_meur / DECLARED_WAGES_2024_MEUR
+    pay_since_2024 = declared_wages_meur / DECLARED_WAGES_2024_MEUR
+    since_2024 = pay_since_2024 * growth.wages
     on_pay = draw_pay_deductions(
-        wage / wage_gross_up, w[ind_hh], growth, work_expense_allowance
+        wage / wage_gross_up,
+        w[ind_hh],
+        since_2024,
+        work_expense_allowance,
+        growth.earners,
     )
     unit_income = unit_wages / wage_gross_up + unit_pensions
     age_a, comfortable = c["age_a"][ff_hh], unit_income > 15_000.0
@@ -550,7 +645,8 @@ def build_population_arrays(
         main & comfortable & lone_man & (age_a >= 28) & (age_a < 60),
         main & comfortable & (age_a >= 45) & (age_a < 68),
         w[ff_hh],
-        growth,
+        pay_since_2024 * growth.households * growth.pay,
+        growth.households,
     )
     return PopulationArrays(
         year=year,
@@ -605,7 +701,7 @@ def build_population_arrays(
         remunerations_exonerees_ir=on_pay.untaxed.astype(np.float32),
         frais_reels=on_pay.work_expenses.astype(np.float32),
         versements_epargne_retraite=draw_retirement_savings(
-            unit_income, w[ff_hh], growth
+            unit_income, w[ff_hh], since_2024, growth.earners
         ).astype(np.float32),
         pensions_alimentaires_versees=alimony.astype(np.float32),
         rapport_rfr_n_2=np.where(
