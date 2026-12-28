@@ -9,7 +9,7 @@
 #   (`salaire_brut`) and compare directly against `openfisca-france` v175.0.45
 #   (with `statut_occupation_logement = loge_gratuitement` across all 12 months
 #   so the statutory forfait logement applies identically in both engines; no rent is
-#   entered here, which means the same thing). Single parents were captured with
+#   entered there, which means the same thing). Single parents were captured with
 #   `rsa_isolement_recent = True`, hence `isolement_recent` on those rows.
 meta:
   ir_oracle: "DGFiP simulateur de l'impôt, modèle simplifié, revenus 2024"
@@ -65,3 +65,13 @@ households:
   - {id: aspa_couple_wage_pension,         variable: aspa,                        inputs: {situation: maries,      parent_isole: false, age: [68, 67], salaires_bruts: [13200, 0], pensions_retraite: [6000, 3600], enfants: []}, period: "2024-01", model: 554.64, official: 554.65, captured_on: "2026-12-02"}
   - {id: are_23k_2025_capped_csg,          variable: csg_chomage,                 inputs: {situation: celibataire, parent_isole: false, are_brut: [23000],           enfants: []},             period: "2025",    model: 1377.92, official: 1377.92, captured_on: "2026-12-02"}
   - {id: aspa_couple_mixte_3k_pension,     variable: aspa,                        inputs: {situation: maries,      parent_isole: false, age: [67, 61], pensions_retraite: [3000, 0], enfants: []}, period: "2024-01", model: 1012.02, official: 1012.02, captured_on: "2026-12-02"}
+  # --- openfisca-france forfait logement by housing situation, isolation increase (../.venv-of312) ---
+  # In-work benefit: August 2024, when the scales of the month are those of openfisca's three reference months
+  - {id: single_parent_child8_not_recent_rsa, variable: rsa, inputs: {situation: celibataire, parent_isole: true, salaires_bruts: [0], enfants: [8]}, period: "2024", model: 8260.70, official: 8260.70, captured_on: "2026-12-28"}
+  - {id: single_parent_child2_not_recent_rsa, variable: rsa, inputs: {situation: celibataire, parent_isole: true, salaires_bruts: [0], enfants: [2]}, period: "2024", model: 7555.73, official: 7555.73, captured_on: "2026-12-28"}
+  - {id: single_tenant_no_apl_rsa, variable: rsa, inputs: {situation: celibataire, parent_isole: false, salaires_bruts: [0], loyer: 1500, apl: 0, enfants: []}, period: "2024", model: 7544.64, official: 7544.64, captured_on: "2026-12-28"}
+  - {id: single_tenant_53_apl_rsa, variable: rsa, inputs: {situation: celibataire, parent_isole: false, salaires_bruts: [0], loyer: 1500, apl: 636, enfants: []}, period: "2024", model: 6908.64, official: 6908.64, captured_on: "2026-12-28"}
+  - {id: single_22k_housed_free_ppa, variable: prime_activite, inputs: {situation: celibataire, parent_isole: false, salaires_bruts: [22000], enfants: []}, period: "2024-08", model: 163.11, official: 163.11, captured_on: "2026-12-28"}
+  - {id: single_22k_tenant_ppa, variable: prime_activite, inputs: {situation: celibataire, parent_isole: false, salaires_bruts: [22000], loyer: 1500, enfants: []}, period: "2024-08", model: 237.83, official: 237.83, captured_on: "2026-12-28"}
+  - {id: single_22k_tenant_53_apl_ppa, variable: prime_activite, inputs: {situation: celibataire, parent_isole: false, salaires_bruts: [22000], loyer: 1500, apl: 636, enfants: []}, period: "2024-08", model: 184.83, official: 184.83, captured_on: "2026-12-28"}
+  - {id: single_parent_22k_not_recent_tenant_ppa, variable: prime_activite, inputs: {situation: celibataire, parent_isole: true, salaires_bruts: [22000], loyer: 1500, apl: 0, enfants: [8]}, period: "2024-08", model: 444.20, official: 444.19, captured_on: "2026-12-28"}

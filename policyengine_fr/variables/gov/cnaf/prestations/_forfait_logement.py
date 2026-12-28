@@ -15,7 +15,9 @@ def forfait_logement_retenu(famille, period, montant_de_base, rsa):
     - owner without a loan, or family housed by others: the full amount.
 
     A family that includes neither the household's reference person nor their partner is taken as
-    housed for free.
+    housed for free. Housing benefit goes to the reference person's family: a partner in another
+    family has neither benefit nor deduction. Dependants of 21 to 24 count as people here, but not
+    for housing benefit.
     """
     age = famille.members("age", period)
     est_enfant = famille.members.has_role(Famille.ENFANT)

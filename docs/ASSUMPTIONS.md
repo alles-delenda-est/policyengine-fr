@@ -82,16 +82,16 @@
 | `budget_fr_sim_test` (`review/day0`, `day1`) | `app/src/engine/ir-tranches.js`, `app/src/engine/levers.js`, `app/src/engine/params.js` | `cehr`, `pfu_ir`, `prelevements_sociaux_patrimoine`, `revenus_fonciers_nets`, `reforms/budget_levers.py` | CEHR (`3 % / 4 %`), PFU (`12.8 %` IR + `17.2 % / 18.6 %` PS), micro-foncier/réel + `6.8 %` deductible CSG, plus `ir_rate_change`, `ir_freeze_brackets`, and `csg_delta` reforms. |
 | `budget_fr_sim_test` (`day1`) | `app/docs/policyengine-fr-linkage.md`, `app/src/engine/params.js` (**Decision D-P6**) | `reforms/budget_levers.py` (`make_d_p6_targeted_pension_underindexation_reform`) + `tests/test_reforms.py` | Under-indexes strictly the excess `max(pension - threshold, 0)` above `threshold_annual` (`24 k€` default) and propagates `pension_retraite_effective` through CSG, CRDS, CASA, IR, RFR, and `revenu_disponible`; confirms mechanical clawback sits in `[0.35, 0.45]` at `48 k€`. |
 
-### 4.6 Independent Oracle Validation Scope (`25/25` Live 2024 Rows Passing)
+### 4.6 Independent Oracle Validation Scope (`40/40` Live Rows Passing)
 
-All 25 rows in `tests/fixtures/oracle_values.yaml` have `official != null` (`0` skipped) and pass in `tests/test_oracle.py`:
+All 40 rows in `tests/fixtures/oracle_values.yaml` have `official != null` (`0` skipped) and pass in `tests/test_oracle.py`:
 
 | Module | Oracle Source | Rows | Caveats / Uncovered Modules |
 |---|---|---|---|
 | `impot_revenu` (2024) | Official DGFiP IR Simulator | 10 (`Δ ≤ 0.52 €`) | Feeds `salaire_declare` directly (bypasses payslip stage). |
 | `allocations_familiales` + `asf` (2024) | `openfisca-france` `175.0.45` | 5 (`Δ ≤ 0.02 €`) | Covers tranches 1–3 + differential ASF; *complément dégressif* cross-checked manually (`127.36` vs `127.37 €`). |
-| `rsa` (2024) | `openfisca-france` `175.0.45` | 5 (`Δ ≤ 0.01 €`) | Covers 0 € single/couple/single-parent and `6 k€` gross. |
-| `prime_activite` (2024) | `openfisca-france` `175.0.45` | 1 (`Δ = 0.00 €`) | Live oracle covers `6 k€`; bonification cases (`15 k€`, `SMIC`) cross-checked in YAML comments. |
+| `rsa` (2024) | `openfisca-france` `175.0.45` | 9 (`Δ ≤ 0.01 €`) | Covers 0 € single/couple/single-parent and `6 k€` gross; tenant without housing benefit or with less than the deduction; single parent without recent separation, youngest child 2 or 8. |
+| `prime_activite` (2024) | `openfisca-france` `175.0.45` | 5 (`Δ ≤ 0.01 €`) | Live oracle covers `6 k€`, and `22 k€` in August 2024 (housed for free, tenant with or without housing benefit, single parent). Not a whole year above `6 k€`: openfisca-france averages the three months before, as the law does (CSS art. L843-4), this model computes each month on its own scales (about 70 € a year more at the minimum wage in 2024). Bonification cases (`15 k€`, `SMIC`) cross-checked in YAML comments. |
 | `salaire_net` & `salaire_declare` (2024) | `openfisca-france` `175.0.45` | 3 (`Δ ≤ 1.44 €`) | Covers `30 k€` net and `60 k€` non-cadre / cadre declared. |
 | `reduction_generale` (2024) | `openfisca-france` `175.0.45` | 1 (`Δ = 0.00 €`) | Full-time SMIC baseline; gross `cotisations_patronales`, **2025**, pensions/CSG, patrimonial/IFI, and **reforms** have YAML/property tests only (no automated oracle rows yet). |
 

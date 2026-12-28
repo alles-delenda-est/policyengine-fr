@@ -69,6 +69,16 @@ def _live_model_value(row: dict) -> float:
     if kids:
         menage["enfants"] = kids
 
+    if "loyer" in inp:
+        menage["loyer"] = {y_param: inp["loyer"]}
+    famille = {
+        "parents": adults,
+        "enfants": kids,
+        "isolement_recent": {y_param: bool(inp.get("isolement_recent", False))},
+    }
+    if "apl" in inp:
+        famille["apl"] = {y_param: inp["apl"]}
+
     sit = {
         "individus": individus,
         "foyers_fiscaux": {
@@ -78,13 +88,7 @@ def _live_model_value(row: dict) -> float:
                 "parent_isole": {y_param: bool(inp.get("parent_isole", False))},
             }
         },
-        "familles": {
-            "fam": {
-                "parents": adults,
-                "enfants": kids,
-                "isolement_recent": {y_param: bool(inp.get("isolement_recent", False))},
-            }
-        },
+        "familles": {"fam": famille},
         "menages": {"men": menage},
     }
     sim = Simulation(situation=sit)
