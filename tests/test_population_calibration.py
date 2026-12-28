@@ -131,6 +131,10 @@ def test_wealth_tax_bases_keep_their_order():
     rich = published_bases(own + 1_500.0, np.ones(own.size), due, brackets)
     assert (rich > 1_000.0).sum() == 250
     assert np.sort(rich)[749] <= 1_000.0 - 50.0
+    with pytest.raises(ValueError, match="no payers"):
+        published_bases(
+            own, np.ones(own.size), due, [brackets[0] | {"payers": 0.0}, brackets[1]]
+        )
     # A mean that no base of the bracket can give
     brackets[0]["mean_tax_eur"] = 60.0
     with pytest.raises(ValueError, match="out of reach"):
@@ -143,7 +147,9 @@ def test_wealth_tax_by_bracket_and_by_income(year: int):
     Not fitted, and known to be wrong: who they are by income (docs/ASSUMPTIONS.md §4.19)."""
     model = SyntheticFrancePopulation(year=year)
     pop, period = model.pop, str(year)
-    sim = model._build_simulation(_fresh_base_system())
+    system = _fresh_base_system()
+    sim = model._build_simulation(system)
+    law = system.parameters(f"{year}-01-01").gov.dgfip.ifi
     w = model.weights[pop.ff_to_hh]
     tax, income = (
         np.asarray(sim.calculate(name, period), dtype=np.float64)
@@ -154,7 +160,7 @@ def test_wealth_tax_by_bracket_and_by_income(year: int):
         {2024: 186_094, 2025: 193_600}[year], rel=0.01
     )
     base = (
-        0.7 * pop.patrimoine_immobilier_rp
+        (1.0 - law.abattement_residence_principale) * pop.patrimoine_immobilier_rp
         + pop.patrimoine_immobilier_autre
         - pop.dettes_immobilieres
         + pop.ecart_assiette_ifi
