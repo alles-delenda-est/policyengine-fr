@@ -500,7 +500,11 @@ def build_population_arrays(
     main_home = main_home + loan
     # The wealth tax is due on other values than local taxes: its base alone is corrected
     own_base = (1.0 - main_home_abatement) * main_home + other - loan
-    taxed_base = published_bases(own_base, w, wealth_tax_due, wealth_tax_brackets)
+    # In a later year, brackets are set at the base year's property, which then grows
+    richer = growth.land / growth.households
+    taxed_base = richer * published_bases(
+        own_base / richer, w, wealth_tax_due, wealth_tax_brackets
+    )
     floors = [bracket["from_eur"] for bracket in wealth_tax_brackets]
     land = main_home + other
     land = land * (land_meur / total(land))

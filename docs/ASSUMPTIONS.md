@@ -846,16 +846,16 @@ between model and published figures is therefore assumed to stay the same in pro
 | Alimony paid and received | People: follow the number of households. Amount for each: follows pay per earner |
 | Families paid the family support allowance (931,000) | Follow the number of single parents with a child under 20 |
 | Students living alone (740,000) | Follow the number of people aged 18 to 29 |
-| Payers of the wealth tax, by bracket (§4.19) | Follow the number of households; their mean tax follows pay |
-| Disability benefit and disability pensions | People: follow the number aged 20 to 64. Amount of a pension: constant |
+| Wealth tax (§4.19) | Bases follow property per household, thresholds follow pay: more property brings more payers and more tax |
+| Disability benefit and disability pensions | People: follow the number aged 20 to 64. Amount of a pension: follows pay, as thresholds do |
 | Shares of entitled families paid the RSA, the in-work benefit and the ASPA | Constant |
 | Share of income spent, by income group, and its scale | Constant: total consumption is not set again on a published figure |
 | People in care homes and homes for disabled people, RSA recipients whom the file does not describe | **Constant, number and amounts** |
 
-**Why care homes do not grow.** The number of people aged 85 or over in the file goes from 1.9 million in 2026 to 4.7 in 2056 (our run of 27 December). But
-`france-2040-sim` sends nobody to a care home in later years: future residents, and their pensions, are already among its
-households. Making the 602,900 residents grow as well would count them twice. The consequence: national totals include them, but so
-do poverty and results by tenth in later years, whereas Insee leaves them out.
+**Care homes.** `france-2040-sim` now sends people to a care home at published rates (626,000 residents in 2026, 892,000 in 2056, its run of 28 December)
+and takes them out of its households. Poverty and results by tenth therefore leave them out in every year, as Insee does. National totals here
+still count the 602,900 residents of the base year: in later years, their pensions and benefits are up to about a third too low, which is about 0.5 %
+of all pensions.
 
 **The assumption that matters: thresholds follow average pay.** The law stays that of the base year, in its euros. The caller divides
 amounts by the growth of average pay, which amounts to raising every threshold, benefit and rent as fast as pay. In law most of them follow prices.

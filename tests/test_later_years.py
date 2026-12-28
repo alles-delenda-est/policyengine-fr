@@ -92,6 +92,26 @@ def test_targets_move_with_the_totals_before_adjustment(start):
         adjusted = np.sum(later.weights * y) / np.sum(start.weights * x)
         assert adjusted == pytest.approx(unadjusted, rel=1e-4), name
     assert later.growth.pensions > 1.2 > 1.0 > later.growth.earners
+    # Each number set on a published figure follows its own group, not the number of households
+    g = later.growth
+
+    def people(model, who: np.ndarray, to_household: np.ndarray) -> float:
+        return float(np.sum(model.pop.prior_weights[to_household] * who))
+
+    def ratio(field: str, to_household: str) -> float:
+        now, then = (
+            people(m, getattr(m.pop, field), getattr(m.pop, to_household))
+            for m in (later, start)
+        )
+        return now / then
+
+    homes = np.arange(start.pop.n_households)
+    students = people(later, later.pop.is_student, homes) / people(
+        start, start.pop.is_student, homes
+    )
+    assert students == pytest.approx(g.young_adults, rel=0.02)
+    assert ratio("handicap_aah", "ind_to_hh") == pytest.approx(g.working_age, rel=0.02)
+    assert g.households - g.working_age > 0.05  # so that the two can be told apart
     # Households keep the base year's scale of spending
     assert after.consumption.conso_scale == before.consumption.conso_scale
 
@@ -108,6 +128,15 @@ def test_wrong_arguments(start):
     later = SyntheticFrancePopulation(2025, households=file, start=start)
     with pytest.raises(ValueError, match="itself a later year"):
         SyntheticFrancePopulation(2025, households=file, start=later)
+
+
+def test_wealth_tax_grows_with_property(start):
+    """Thresholds do not move with property: a fifth more of it brings much more than a fifth."""
+    later = SyntheticFrancePopulation(
+        2025, households=changed(("property", "rents"), 1.2), start=start
+    )
+    now, before = (in_households(m, "ifi") for m in (later, start))
+    assert 1.25 < now / before < 1.6
 
 
 def test_growth_from_nothing_is_refused():
