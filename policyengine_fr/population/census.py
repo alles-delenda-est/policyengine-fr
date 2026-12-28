@@ -636,6 +636,8 @@ def build_population_arrays(
         & (benefit[:n] == 0.0)
         & ~handicap[:n]
         & (invalidity[:n] == 0.0),
+        # Same draw as child support, on purpose: students come from its low end and alimony goes to
+        # its high end, so that very few students living alone also receive alimony
         c["draw_support"],
         w,
         growth.young_adults,

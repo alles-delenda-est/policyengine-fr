@@ -197,16 +197,17 @@ class SyntheticFrancePopulation:
         if start is not None and start.year != int(year):
             raise ValueError(f"start is for {start.year}, not {year}")
         if start is None:
-            households = base_file = (
-                load_households() if households is None else households
-            )
+            standard = load_households()
+            columns = set(standard)
+            households = base_file = standard if households is None else households
         else:
             if start._file is None:
                 raise ValueError("start is itself a later year: give the base year")
             base_file = start._file
-            missing = sorted(set(base_file) - set(households))
-            if missing:
-                raise ValueError(f"households lack {', '.join(missing)}")
+            columns = set(base_file)
+        missing = sorted(columns - set(households))
+        if missing:
+            raise ValueError(f"households lack {', '.join(missing)}")
         # Kept by the base year only, to measure the growth of later ones
         self._file = households if start is None else None
         self.growth = growth_between(base_file, households)

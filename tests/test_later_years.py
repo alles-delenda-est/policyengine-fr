@@ -125,6 +125,8 @@ def test_wrong_arguments(start):
     without_rents = {k: x for k, x in file.items() if k != "rents"}
     with pytest.raises(ValueError, match="households lack rents"):
         SyntheticFrancePopulation(2025, households=without_rents, start=start)
+    with pytest.raises(ValueError, match="households lack rents"):
+        SyntheticFrancePopulation(2025, households=without_rents)
     later = SyntheticFrancePopulation(2025, households=file, start=start)
     with pytest.raises(ValueError, match="itself a later year"):
         SyntheticFrancePopulation(2025, households=file, start=later)
