@@ -220,7 +220,12 @@ class SyntheticFrancePopulation:
         for m in range(1, 13):
             m_str = f"{self.year}-{m:02d}"
             sim.set_input("age", m_str, pop.age)
-            for name in ("recours_aspa", "recours_rsa", "recours_prime_activite"):
+            for name in (
+                "recours_asf",
+                "recours_aspa",
+                "recours_rsa",
+                "recours_prime_activite",
+            ):
                 sim.set_input(name, m_str, getattr(pop, name))
 
         sim.set_input("salaire_brut", y_str, pop.salaire_brut)

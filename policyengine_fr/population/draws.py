@@ -28,3 +28,12 @@ def choose(
 
 def to_total(amount: np.ndarray, w: np.ndarray, total_meur: float) -> np.ndarray:
     return amount * (total_meur * 1e6 / float(np.sum(w * amount)))
+
+
+def weighted_rank(x: np.ndarray, w: np.ndarray) -> np.ndarray:
+    """Share of the total weight below each value, its own weight counted half."""
+    order = np.argsort(x, kind="stable")
+    cum = np.cumsum(w[order])
+    out = np.empty(x.size, dtype=np.float64)
+    out[order] = (cum - 0.5 * w[order]) / cum[-1]
+    return out

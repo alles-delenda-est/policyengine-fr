@@ -16,6 +16,7 @@ from pathlib import Path
 
 import numpy as np
 
+from .draws import weighted_rank
 from .disability import draw_disability
 from .tax_returns import (
     DECLARED_WAGES_2024_MEUR,
@@ -55,19 +56,36 @@ EXECUTIVE_WAGE_EUR = 46_000.0
 # Shares of entitled families that are paid the RSA and the in-work benefit, by type of family:
 # alone, single parent, couple, couple with children. They aim at the numbers of families paid (Caf,
 # mean of June and December 2025, and MSA), brought to the households described here. Where the
-# share is capped at 1, 11 to 18 % of these families are missing.
+# share is capped at 1, 12 to 29 % of these families are missing (§4.17).
 # They are NOT take-up rates: DREES finds that 33 to 37 % of entitled families do not claim the
 # RSA and 48 to 52 % the in-work benefit (ER n° 1370 and 1379), but surveys, and this population,
 # miss as many entitled families (docs/ASSUMPTIONS.md §4.16).
 RSA_DEPENDANT_AGE = 25
-PAID_RSA = (0.93, 1.00, 0.40, 1.00)
-PAID_PPA = (0.99, 1.00, 0.51, 0.865)
+PAID_RSA = (0.84, 1.00, 0.36, 1.00)
+PAID_PPA = (0.965, 1.00, 0.54, 1.00)
 # ASPA: half of single people entitled to it do not claim (DREES, 2016)
 CLAIM_ASPA = 0.50
-# Single parents: 46 % receive the family support allowance (Caf du Nord, 2023); the others are
-# given child support just above it, so that the law pays them none
-SUPPORT_ALLOWANCE_SHARE = 0.46
-CHILD_SUPPORT_EUR_PER_CHILD = 2_400.0
+# Single parents paid the family support allowance (Caf, June 2025: 449,581 with one child, 291,784
+# with two, 189,908 with more). The same families do not receive child support here; in reality
+# 13 % of them receive a little (Cnaf, June 2023).
+SUPPORT_ALLOWANCE_FAMILIES = (449_581.0, 291_784.0, 189_908.0)
+# Alimony received: people and amount, boxes 1AO and 1BO of tax returns, 2024 income (DGFiP)
+ALIMONY_PEOPLE, ALIMONY_MEUR = 1_188_000.0, 5_231.0
+# Who receives it, and how much a month in 2018 (Insee Analyses Bourgogne-Franche-Comté n° 91; one
+# region, the only split found): single parents, couples with children, people alone, childless
+# couples, others. One single parent in five receives some, there as in Occitanie (Insee, 4241048).
+ALIMONY_SPLIT = (0.485, 0.302, 0.128, 0.028, 0.057)
+ALIMONY_MONTHLY_EUR = (280.0, 270.0, 420.0, 340.0, 330.0)
+# Between families, by number of children: 13.5 % of the other parent's income for one, 11.5 % each for
+# two, 10 % each for three, 8.8 and 8 % beyond (reference table of the Ministry of Justice)
+ALIMONY_BY_CHILDREN = (
+    1.0,
+    1.0,
+    2 * 11.5 / 13.5,
+    3 * 10 / 13.5,
+    4 * 8.8 / 13.5,
+    5 * 8 / 13.5,
+)
 
 # The CSG rate of a pension follows reference income two years earlier. Pensions rose by 7.6 %
 # from 2023 to 2025 and 8.2 % from 2022 to 2024, and the model leaves about 5 % of deductible CSG
@@ -163,6 +181,7 @@ class PopulationArrays:
     dettes_immobilieres: np.ndarray
     # Families
     recours_aspa: np.ndarray
+    recours_asf: np.ndarray
     recours_rsa: np.ndarray
     recours_prime_activite: np.ndarray
     # Households
@@ -199,15 +218,6 @@ def load_households() -> dict[str, np.ndarray]:
     return out
 
 
-def weighted_rank(x: np.ndarray, w: np.ndarray) -> np.ndarray:
-    """Share of the total weight below each value, its own weight counted half."""
-    order = np.argsort(x, kind="stable")
-    cum = np.cumsum(w[order])
-    out = np.empty(x.size, dtype=np.float64)
-    out[order] = (cum - 0.5 * w[order]) / cum[-1]
-    return out
-
-
 def _share_out(
     total_by_group: tuple[float, ...], key: np.ndarray, p: np.ndarray, w: np.ndarray
 ) -> np.ndarray:
@@ -235,6 +245,56 @@ def _household_types(
         [5, 8, 1, 6, 0, 4, 3, 7],
         default=2,
     ).astype(np.int32)
+
+
+def _child_support(
+    single_parent: np.ndarray,
+    couple: np.ndarray,
+    minors: np.ndarray,
+    age: np.ndarray,
+    draw: np.ndarray,
+    w: np.ndarray,
+) -> tuple[np.ndarray, np.ndarray]:
+    """Who is paid the family support allowance, and alimony received by household (euros a year).
+
+    A single parent has one, or the other, or neither: shared custody, nothing asked for, nothing
+    paid. ``minors``: children counted for family benefits, under 20."""
+    has_minor = minors > 0
+    parent = single_parent & has_minor
+
+    def place(who: np.ndarray) -> np.ndarray:
+        """Rank of the draw among these households: totals are met whatever the draw."""
+        out = np.full(w.size, np.nan)
+        if who.any():
+            out[who] = weighted_rank(draw[who], w[who])
+        return out
+
+    allowance = np.zeros(w.size, dtype=bool)
+    for size, families in enumerate(SUPPORT_ALLOWANCE_FAMILIES, start=1):
+        who = parent & (np.minimum(minors, 3) == size)
+        if who.any():
+            allowance |= place(who) < families / np.sum(w[who])
+    kinds = (
+        parent,
+        couple & has_minor,
+        ~single_parent & ~couple & (age < 65),
+        couple & ~has_minor & (age < 65),
+        single_parent & ~has_minor,
+    )
+    support = np.zeros(w.size)
+    size = np.array(ALIMONY_BY_CHILDREN)[minors]
+    for who, part, monthly in zip(kinds, ALIMONY_SPLIT, ALIMONY_MONTHLY_EUR):
+        # Among those who are not paid the allowance
+        free = who & ~allowance
+        if not free.any():
+            continue
+        receives = place(free) >= 1.0 - part * ALIMONY_PEOPLE / np.sum(w[free])
+        if not receives.any():
+            continue
+        mean = np.average(size[receives], weights=w[receives])
+        support[receives] = 12.0 * monthly * size[receives] / mean
+    received = np.sum(w * support)
+    return allowance, support * (ALIMONY_MEUR * 1e6 / received if received else 0.0)
 
 
 def build_population_arrays(
@@ -355,10 +415,13 @@ def build_population_arrays(
     single_parent = ~partner & (n_children > 0)
     minors = np.sum(child & (kids_age < OWN_TAX_UNIT_AGE), axis=1)
     attached = np.any(child & ~own_unit, axis=1)
-    support = np.where(
-        single_parent & (c["draw_support"] >= SUPPORT_ALLOWANCE_SHARE),
-        CHILD_SUPPORT_EUR_PER_CHILD * minors,
-        0.0,
+    allowance, support = _child_support(
+        single_parent,
+        partner & ~unrelated,
+        minors,
+        c["age_a"],
+        c["draw_support"],
+        w,
     )
 
     # Each family decides for itself: the file has one number per household, and the others are
@@ -497,6 +560,8 @@ def build_population_arrays(
         patrimoine_immobilier_autre=main_unit(other),
         dettes_immobilieres=main_unit(loan),
         recours_aspa=family_draw("aspa") < CLAIM_ASPA,
+        # The other families of a household have no child under 20 here, so no right to the ASF
+        recours_asf=np.concatenate([allowance, np.ones(n_fam - n, dtype=bool)]),
         recours_rsa=family_draw("rsa") < paid_rsa,
         recours_prime_activite=family_draw("ppa") < paid_ppa,
         taxe_fonciere_locale=(PROPERTY_TAX_ON_LAND * land).astype(np.float32),

@@ -199,10 +199,13 @@ enumerated below and mirrored 1-for-1 under `simplifications:` in
    55 % of the SMIC × 169 h a month stops being *à charge*, CSS art. R512-2): a
    working child always counts as a dependent.
 9. **ASF is computed at the family total on a single-parent proxy.** Eligibility
-   is inferred solely from `nb_parents == 1`, and the differential offset
+   is inferred from `nb_parents == 1` and the input `recours_asf`, and the differential offset
    (`max(asf_pleine - pension/12, 0)`) is netted at the family level rather than
    child by child. Orphan *taux majoré*, defaulting parent within a couple, and
-   CAF↔debtor recovery are not modelled.
+   CAF↔debtor recovery are not modelled. The other parent's contribution is an input (`recours_asf`,
+   true by default); in the household population it is set on the number of families paid by Caf.
+   There, a single parent has the ASF or alimony, never both, so the top-up above low alimony is
+   missing, and every child of the family opens the right (3.7 Md€ for 3.3 published).
 10. **Family and solidarity benefits are paid gross of 0,5 % CRDS, and AF age-14
     majoration starts on the birthday period.** AF, ASF, and Prime d'activité are
     credited gross in `revenu_disponible`, and the AF age-14 supplement starts on
