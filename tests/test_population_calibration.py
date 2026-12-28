@@ -127,6 +127,10 @@ def test_wealth_tax_bases_keep_their_order():
     assert due(got[high]).mean() == pytest.approx(90.0, rel=1e-6)
     assert due(got[middle]).mean() == pytest.approx(20.0, rel=1e-6)
     assert np.array_equal(got[order][:750], own[order][:750])
+    # More property than payers: the others stay under the threshold, tax rounding included
+    rich = published_bases(own + 1_500.0, np.ones(own.size), due, brackets)
+    assert (rich > 1_000.0).sum() == 250
+    assert np.sort(rich)[749] <= 1_000.0 - 50.0
     # A mean that no base of the bracket can give
     brackets[0]["mean_tax_eur"] = 60.0
     with pytest.raises(ValueError, match="out of reach"):

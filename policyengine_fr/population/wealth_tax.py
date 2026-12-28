@@ -70,5 +70,6 @@ def published_bases(
         out[who] = curve(_bisect(mean, float(bracket["mean_tax_eur"]), lo, hi))
         top, ceiling = bottom, float(bracket["from_eur"])
     others = above >= top
-    out[others] = np.minimum(out[others], ceiling)
+    # Below the threshold with a margin: amounts are stored in single precision
+    out[others] = np.minimum(out[others], ceiling - FLOOR_MARGIN_EUR)
     return out
