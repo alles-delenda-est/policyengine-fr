@@ -77,7 +77,8 @@ employer `cout_du_travail`.
   `revenus_fonciers_nets` and `plus_values_immobilieres` stay at 17,2 %).
 - **IFI (`ifi`)** — 30 % principal-residence abatement, strict `> 1 300 000 €`
   entry threshold (CGI art. 964) with progressive brackets from 800 k€, and
-  1,3–1,4 M€ décote.
+  1,3–1,4 M€ décote. `ecart_assiette_ifi` (0 by default) corrects the base in the household
+  population only.
 - **Local & land taxes (`taxe_fonciere`, `taxe_habitation_residence_secondaire`,
   `droits_mutation_annualises`, `taxe_valeur_sol`)** — local bills (`taxe_fonciere_locale`, `thrs_locale`)
   plus the 3 % State management fee (CGI art. 1641), steady-state annualised DMTO
@@ -260,7 +261,10 @@ enumerated below and mirrored 1-for-1 under `simplifications:` in
     exceptional-income smoothing, and IFI models the 30 % principal-residence
     abatement, strict `> 1 300 000 €` threshold (CGI art. 964), and 1,3–1,4 M€
     décote without charitable-gift reductions (CGI art. 978) or the 75 % income
-    cap (*plafonnement*, CGI art. 979). Property debt entered in
+    cap (*plafonnement*, CGI art. 979). In the household population, bases are set on
+    the published tax, net of both (`ecart_assiette_ifi`): they absorb these cuts, which
+    then wrongly move with the scale in a reform, and the other errors of the household file on
+    this base. Surplus tax units sit just under the threshold: a reform that lowers it cannot be simulated. Property debt entered in
     `dettes_immobilieres` is deducted in full, without the limits of CGI art. 974
     (interest-only and family loans, half of the excess above 60 % beyond 5 M€).
 15. **Local property taxes take household local tax bills as direct inputs.**

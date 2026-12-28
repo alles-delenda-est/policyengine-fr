@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import copy
 from dataclasses import dataclass, replace
+from functools import partial
 import json
 import math
 from pathlib import Path
@@ -16,6 +17,7 @@ from policyengine_core.simulations import Simulation, SimulationBuilder
 from policyengine_core.taxbenefitsystems import TaxBenefitSystem
 
 from policyengine_fr import CountryTaxBenefitSystem
+from policyengine_fr.variables.gov.dgfip.patrimoine_et_hauts_revenus import ifi_due
 
 from .calibration import CalibrationResult, rake_weights
 from .census import (
@@ -182,6 +184,7 @@ class SyntheticFrancePopulation:
         goal = {k: float(v["target"]) for k, v in self.hard_targets.items()}
         parameters = _fresh_base_system().parameters(f"{self.year}-01-01")
         allowance = parameters.gov.dgfip.ir.abattement_salaires
+        wealth_tax = parameters.gov.dgfip.ifi
         self.residents = build_residents(self.year)
         self.pop: PopulationArrays = build_population_arrays(
             year=self.year,
@@ -196,6 +199,9 @@ class SyntheticFrancePopulation:
                 float(allowance.plancher),
                 float(allowance.plafond),
             ),
+            wealth_tax_brackets=self.year_targets["ifi_brackets"],
+            wealth_tax_due=partial(ifi_due, p=wealth_tax),
+            main_home_abatement=float(wealth_tax.abattement_residence_principale),
         )
         self._calibration: CalibrationResult | None = None
         self._weights: np.ndarray | None = None
@@ -268,6 +274,7 @@ class SyntheticFrancePopulation:
         )
 
         sim.set_input("dettes_immobilieres", y_str, pop.dettes_immobilieres)
+        sim.set_input("ecart_assiette_ifi", y_str, pop.ecart_assiette_ifi)
         sim.set_input("taxe_fonciere_locale", y_str, pop.taxe_fonciere_locale)
         sim.set_input("thrs_locale", y_str, pop.thrs_locale)
         sim.set_input("valeur_terrain_imposable", y_str, pop.valeur_terrain_imposable)
@@ -468,6 +475,10 @@ class SyntheticFrancePopulation:
         def amount(values: np.ndarray, to_hh: np.ndarray) -> np.ndarray:
             return _aggregate_to_hh(values, to_hh, pop.n_households) / 1e6
 
+        def wealth_tax_units(bracket: int) -> np.ndarray:
+            units = pop.wealth_tax_bracket == bracket
+            return _aggregate_to_hh(units, pop.ff_to_hh, pop.n_households)
+
         # One type is left out: it follows from the others and the number of households.
         types = [pop.household_type == t for t in range(1, len(HOUSEHOLD_TYPES))]
         return [
@@ -482,6 +493,10 @@ class SyntheticFrancePopulation:
             people(pop.pension_invalidite > 0.0),
             pop.is_owner.astype(np.float64),
             pop.is_student.astype(np.float64),
+            *(
+                wealth_tax_units(b)
+                for b in range(1, 1 + int(pop.wealth_tax_bracket.max()))
+            ),
             amount(pop.pension_invalidite, pop.ind_to_hh),
             amount(pop.heures_supplementaires, pop.ind_to_hh),
             amount(pop.frais_reels, pop.ind_to_hh),

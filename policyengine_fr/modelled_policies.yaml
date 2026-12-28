@@ -190,7 +190,14 @@ core:
       applique l'abattement de 30 % sur la résidence principale, le seuil strict
       `> 1 300 000 €` (CGI art. 964) et la décote (1,3–1,4 M€), mais n'applique
       pas la réduction pour dons (CGI art. 978) ni le plafonnement à 75 % des
-      revenus (CGI art. 979).
+      revenus (CGI art. 979). Dans la population de ménages, les assiettes sont
+      calées sur l'impôt publié, donc après dons et plafonnement
+      (`ecart_assiette_ifi`) : elles absorbent ces deux baisses, qui varient alors
+      à tort avec le barème et le seuil dans une réforme, ainsi que les autres erreurs
+      du fichier de ménages sur cette assiette. Les foyers en trop sont placés juste sous
+      le seuil : une réforme qui l'abaisse n'est pas simulable. Cet écart est un montant
+      fixe en euros, établi avec la loi en vigueur : il ne suit pas une réforme de
+      l'abattement sur la résidence principale.
       Les `dettes_immobilieres` saisies sont déduites en entier : les limites de l'art. 974
       (prêts in fine, prêts familiaux, moitié de l'excédent au-delà de 60 % pour un
       patrimoine supérieur à 5 M€) ne sont pas appliquées.

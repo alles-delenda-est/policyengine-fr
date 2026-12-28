@@ -172,6 +172,22 @@ class dettes_immobilieres(Variable):
     reference = "https://www.legifrance.gouv.fr/codes/id/LEGISCTA000036385052/"
 
 
+class ecart_assiette_ifi(Variable):
+    value_type = float
+    entity = FoyerFiscal
+    label = "Écart d'assiette de l'IFI (calage de la population seulement)"
+    unit = EUR
+    documentation = (
+        "Montant, positif ou négatif, ajouté à l'assiette de l'IFI seule. Sert à la "
+        "population de ménages, dont les assiettes sont mises au niveau publié par "
+        "tranche (DGFiP) sans modifier les valeurs qui portent les impôts locaux et les "
+        "droits de mutation. Sans base légale. L'impôt publié étant net des dons (CGI "
+        "art. 978) et du plafonnement (art. 979), l'écart les absorbe ; il reste fixe en "
+        "euros dans une réforme. Vaut 0 par défaut : ne pas saisir pour un cas type."
+    )
+    definition_period = YEAR
+
+
 class taxe_fonciere_locale(Variable):
     value_type = float
     entity = Menage

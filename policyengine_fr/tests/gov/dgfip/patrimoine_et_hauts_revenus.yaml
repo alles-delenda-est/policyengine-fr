@@ -384,3 +384,23 @@
         dettes_immobilieres: 9_000_000
   output:
     ifi: 0
+
+- name: IFI — écart d'assiette (population de ménages), sans effet sur les droits de mutation
+  absolute_error_margin: 0.05
+  period: 2024
+  input:
+    individus:
+      d1: {}
+    foyers_fiscaux:
+      f1:
+        declarants: [d1]
+        patrimoine_immobilier_autre: 1_000_000
+        ecart_assiette_ifi: 500_000
+    menages:
+      m1:
+        personnes_de_reference: [d1]
+  output:
+    # 1 500 000 : 0,5 % × 500 000 + 0,7 % × 200 000 = 3 900 €
+    ifi: 3_900
+    # 1 000 000 × (4,5 % × 1,0237 + 1,2 %) × 3,1 % : sur la valeur des biens seule
+    droits_mutation_annualises: 1_800.06

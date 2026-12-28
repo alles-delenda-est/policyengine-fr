@@ -9,10 +9,12 @@ those of the file) and shares out capital income. The weights are then adjusted 
 
 from __future__ import annotations
 
+from collections.abc import Callable
 from dataclasses import dataclass
 from functools import lru_cache
 import gzip
 from pathlib import Path
+from typing import Any
 
 import numpy as np
 
@@ -24,6 +26,7 @@ from .tax_returns import (
     draw_pay_deductions,
     draw_retirement_savings,
 )
+from .wealth_tax import published_bases
 
 HOUSEHOLDS_FILE = (
     Path(__file__).resolve().parent.parent / "data" / "census-households.csv.gz"
@@ -189,6 +192,8 @@ class PopulationArrays:
     patrimoine_immobilier_rp: np.ndarray
     patrimoine_immobilier_autre: np.ndarray
     dettes_immobilieres: np.ndarray
+    ecart_assiette_ifi: np.ndarray
+    wealth_tax_bracket: np.ndarray  # 0 without wealth tax, then 1 to 4
     # Families
     recours_aspa: np.ndarray
     recours_asf: np.ndarray
@@ -341,8 +346,12 @@ def build_population_arrays(
     unemployment_benefits_meur: float,
     land_meur: float,
     work_expense_allowance: tuple[float, float, float],
+    wealth_tax_brackets: list[dict[str, Any]],
+    wealth_tax_due: Callable[[np.ndarray], np.ndarray],
+    main_home_abatement: float,
 ) -> PopulationArrays:
-    """The population for the law of ``year``. The arguments are that year's published totals."""
+    """The population for the law of ``year``. The arguments are that year's published totals and
+    the rules needed to draw it."""
     c = load_households()
     n = c["weight"].size
     hh = np.arange(n)
@@ -411,6 +420,10 @@ def build_population_arrays(
     loan = main_home * age_weight
     loan = loan * (HOME_LOANS_MEUR / total(loan))
     main_home = main_home + loan
+    # The wealth tax is due on other values than local taxes: its base alone is corrected
+    own_base = (1.0 - main_home_abatement) * main_home + other - loan
+    taxed_base = published_bases(own_base, w, wealth_tax_due, wealth_tax_brackets)
+    floors = [bracket["from_eur"] for bracket in wealth_tax_brackets]
     land = main_home + other
     land = land * (land_meur / total(land))
 
@@ -610,6 +623,8 @@ def build_population_arrays(
         patrimoine_immobilier_rp=main_unit(main_home),
         patrimoine_immobilier_autre=main_unit(other),
         dettes_immobilieres=main_unit(loan),
+        ecart_assiette_ifi=main_unit(taxed_base - own_base),
+        wealth_tax_bracket=main_unit(np.searchsorted(floors, taxed_base)),
         recours_aspa=family_draw("aspa") < CLAIM_ASPA,
         # The other families of a household have no child under 20 here, so no right to the ASF
         recours_asf=np.concatenate([allowance, np.ones(n_fam - n, dtype=bool)]),

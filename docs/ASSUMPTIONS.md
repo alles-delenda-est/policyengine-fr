@@ -368,7 +368,7 @@ to about half a billion.
 
 **Data.** Insee's targets are those of Insee Première n° 2117 (2024).
 
-**Superseded in part.** The figures of this section are those of 26 December 2026. Sections 4.12 to 4.18
+**Superseded in part.** The figures of this section are those of 26 December 2026. Sections 4.12 to 4.19
 replace the population file, the benefits, the deductions and the pension total.
 
 ### 4.12 Benefits, and who has no work
@@ -761,6 +761,86 @@ Reform yields do not move: CSG +1 point 15.02 Md€, income tax +10 % 12.00, pen
 
 **Ranges are wider than four draws show for small groups.** While testing, a small change in the pay of people over 58 took poverty among single parents of
 two children or more from 25 to 30 %, outside the range of §4.17 (23.7 to 27.1).
+
+### 4.19 The property wealth tax (IFI), by bracket
+
+Added on 27 December 2026. The yield was right, but it came from too few people with too much property. The land value tax reforms that
+abolish the tax (S2_IFI, S3_IFI) then looked like a much larger gain at the very top than they are.
+
+**What changed.** Payers are the tax units with the most taxable property, in the same order as in the household file. The size of their
+base is set so that each bracket has the published number of payers and mean tax (`population/wealth_tax.py`). The weights then hold the
+number of payers in each bracket; they still converge (5 steps, factors within 0.25 to 4).
+
+**Only the base of this tax moves.** Property values also carry the yearly transfer duties (DMTO), which all land value tax reforms abolish. The
+correction is therefore a separate input, `ecart_assiette_ifi` (0 by default). Land, local taxes and transfer duties do not change.
+The diagnostic broad wealth tax does not use it either.
+
+| 2025, taxable property | Published: payers, thousands / mean tax, € | Before | Now |
+|---|---|---|---|
+| 1.3 to 2.57 M€ | 142.5 / 5,400 | 120.0 / 4,584 | 142.9 / 5,591 |
+| 2.57 to 5 M€ | 40.2 / 17,487 *(estimate)* | 19.3 / 22,744 | 40.0 / 17,205 |
+| 5 to 10 M€ | 8.6 / 49,194 *(estimate)* | 5.5 / 56,888 | 8.5 / 48,838 |
+| over 10 M€ | 2.3 / 189,200 | 3.1 / 332,917 | 2.3 / 187,049 |
+| All payers | 193.6 | 147.8 | 193.7 |
+| Yield, M€ | 2,332 | 2,332 | 2,332 |
+
+**Sources.** 2024: DGFiP Statistiques n° 33 (186,094 payers, 2,159 M€, shares and mean tax by bracket), as already used in
+`france-2040-sim`. The brackets add up to 186,168 because the published shares are rounded. 2025: [n° 45](https://www.impots.gouv.fr/sites/default/files/media/9_statistiques/0_etudes_et_stats/0_publications/dgfip_statistiques/2026/num45_04/dgfip_stat_45_ifi_2025.pdf) (April 2026): 193,600 payers, 2,332 M€; first bracket 33 % of the tax,
+5,400 € on average; above 10 M€, 436 M€ and 189,200 €. *Estimate:* the two middle brackets share the rest in their proportions of 2024.
+
+**Checked on 28 December 2026** (search by Gemini, then by Claude). The file of n° 33 still cannot be opened (maintenance), so the mean tax to the euro and the exact number of payers of 2024 were not read again.
+What was read agrees:
+
+| | Published | Here |
+|---|---|---|
+| 2024, all (n° 45, which compares both years) | 186,100 payers; 2,159 M€; 11,600 € on average | 186,094; 2,159; 11,602 |
+| 2024, share of payers by bracket ([Vie publique](https://www.vie-publique.fr/en-bref/298327-impot-sur-la-fortune-immobiliere-186-000-foyers-redevables-en-2024), from n° 33) | 74 / 20.5 / 4.4 / 1.1 % | 74.0 / 20.5 / 4.4 / 1.14 % |
+| 2024, share of the tax | 34 / 30.8 / 18.5 / 16.6 % | 34.0 / 30.8 / 18.6 / 16.6 % |
+| 2024, mean tax, thousands of € | 5 / 17 / 49 / 169 | 5.3 / 17.5 / 49.1 / 168.9 |
+| 2025, middle brackets (n° 45): mean tax | over 17,000 / about 49,000 € | 17,487 / 49,194 € |
+| 2025, share of the tax: 2.57 to 5 M€ / over 5 M€ | 30 / 37 % | 30.1 / 36.9 % |
+
+One published figure does not fit: n° 33 gives a mean tax of 10,900 € for 2024, as quoted by Vie publique and the press. It does not follow from its own total (2.2 Md€ for 186,000 payers) nor from its shares
+by bracket, and n° 45 gives 11,600. It is not used.
+
+The 2024 total was 2,280 M€, with no source; it is now 2,159. The published tax is after gifts and the 75 % cap, which the model does not apply: the
+bases absorb them, so the largest are a little too low. They also absorb every other error of the household file on this base. Tax units with more property than the
+number of payers allows are placed just under the threshold (1,299,900 €): **a reform that lowers the threshold would tax them all at once, so do not simulate one.**
+
+**Effect on land value tax reforms** (2025, static, gain of households in Md€; groups by living standard)
+
+| | All: before | now | Top 1 %: before | now | Top 0.1 %: before | now |
+|---|---|---|---|---|---|---|
+| S1 | 1.18 | 1.15 | 0.73 | 0.69 | 0.44 | 0.38 |
+| S3 | 5.03 | 4.79 | 3.50 | 3.25 | 2.25 | 1.93 |
+| S3_IFI | 5.67 | 5.44 | 5.51 | 5.05 | 3.85 | 2.98 |
+
+S3_IFI is worth 94,100 € a year per household of the top 0.1 %, instead of 121,300. S1 and S3 do not touch this tax; they move because the
+weights do. In total, that is less than the gap between draws of the population (§4.15).
+
+**Who the payers are by income: still wrong.** This was tested, not fitted.
+
+| | Published | Before | Now |
+|---|---|---|---|
+| Share paid by the 40,700 tax units with the highest income | **15 %** (2022) | 68 % | **45 %** |
+| Tax units both in the top 0.1 % by income and by property, thousands | 6.9 (2022) | 19.9 | 19.3 |
+| Mean income of payers, thousands of € | 322 (2025) | 389 | 328 |
+| Income below which are 20 / 40 / 60 / 80 % of payers, thousands of € | 62 / 98 / 146 / 257 (2022) | | 80 / 101 / 179 / 340 |
+| Mean income by bracket, thousands of € | 208 / 411 / 858 / 2,539 (2022) | | 149 / 472 / 1,197 / 5,684 |
+| Share paid by the top 1 % by income | not found | 88 % | 75 % |
+| Share paid by the top 1 % / 0.1 % by living standard | not found | 92 / 71 % | 83 / 47 % |
+
+Sources, read directly: National Assembly, inquiry report n° 3056 (2026), pp. 21 and 143-144 (15 %; 6,900); Comité d'évaluation des réformes de la fiscalité du
+capital, final report, October 2023, tables A17 and A23 (income of payers, DGFiP). The 322 is DGFiP n° 45: declared income,
+where the model has reference income.
+
+*Why:* the household file gives the most property to the people with the most income far more often than in reality. Keeping each household's rank cannot
+correct that. It has to be done where the file is made, in `france-2040-sim`, and it bears on land as well.
+
+*What it changes, our calculation:* if the top 0.1 % paid 15 % of the tax instead of 47 %, abolishing it would bring them 0.35 Md€ instead of 1.11,
+and S3_IFI about 2.2 Md€ instead of 3.0, before any change in the land they own. **Do not publish the gain of the top 0.1 % from S2_IFI or S3_IFI without this warning.**
+
+**Also left out:** some published payers live abroad; here all are resident households.
 
 ## 5. Interactive Studio UI Architecture & Design Assumptions (`feat/ui-studio`, PR #33)
 
