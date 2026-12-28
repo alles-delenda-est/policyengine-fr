@@ -795,7 +795,7 @@ What was read agrees:
 |---|---|---|
 | 2024, all (n° 45, which compares both years) | 186,100 payers; 2,159 M€; 11,600 € on average | 186,094; 2,159; 11,602 |
 | 2024, share of payers by bracket ([Vie publique](https://www.vie-publique.fr/en-bref/298327-impot-sur-la-fortune-immobiliere-186-000-foyers-redevables-en-2024), from n° 33) | 74 / 20.5 / 4.4 / 1.1 % | 74.0 / 20.5 / 4.4 / 1.14 % |
-| 2024, share of the tax | 34 / 30.8 / 18.5 / 16.6 % | 34.0 / 30.9 / 18.6 / 16.6 % |
+| 2024, share of the tax | 34 / 30.8 / 18.5 / 16.6 % | 34.0 / 30.8 / 18.6 / 16.6 % |
 | 2024, mean tax, thousands of € | 5 / 17 / 49 / 169 | 5.3 / 17.5 / 49.1 / 168.9 |
 | 2025, middle brackets (n° 45): mean tax | over 17,000 / about 49,000 € | 17,487 / 49,194 € |
 | 2025, share of the tax: 2.57 to 5 M€ / over 5 M€ | 30 / 37 % | 30.1 / 36.9 % |
