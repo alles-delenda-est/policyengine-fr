@@ -54,6 +54,11 @@ CAPITAL_GAINS_ON_OTHER_PROPERTY = 0.012  # a year, above 100,000 €
 HOME_LOANS_MEUR = 1_300_000.0
 LOAN_AGES = (18, 40, 50, 60, 70)
 LOAN_WEIGHTS = np.array([1.0, 0.6, 0.25, 0.08, 0.02])
+# Owners still repaying the loan on their main home, by age (under 40, 40-49, 50-64, 65 and over):
+# our calculation from Insee, Revenus et patrimoine des ménages 2024, sheet 2.8, table 2 (survey of
+# 2020-2021). 37.8 % of owners have a loan; 35.7 % of them are under 40, for 14.7 % of all owners, etc.
+OWNERS_WITH_LOAN_AGES = (40, 50, 65)
+OWNERS_WITH_LOAN = (0.918, 0.778, 0.310, 0.043)
 EXECUTIVE_WAGE_EUR = 46_000.0
 
 # Shares of entitled families that are paid the RSA and the in-work benefit, by type of family:
@@ -64,8 +69,8 @@ EXECUTIVE_WAGE_EUR = 46_000.0
 # RSA and 48 to 52 % the in-work benefit (ER n° 1370 and 1379), but surveys, and this population,
 # miss as many entitled families (docs/ASSUMPTIONS.md §4.16).
 RSA_DEPENDANT_AGE = 25
-PAID_RSA = (0.875, 1.00, 0.36, 1.00)
-PAID_PPA = (1.00, 1.00, 0.54, 1.00)
+PAID_RSA = (0.85, 1.00, 0.27, 1.00)
+PAID_PPA = (0.93, 1.00, 0.45, 0.80)
 # ASPA: half of single people entitled to it do not claim (DREES, 2016)
 CLAIM_ASPA = 0.50
 # Single parents paid the family support allowance (Caf, June 2025: 449,581 with one child, 291,784
@@ -204,6 +209,7 @@ class PopulationArrays:
     thrs_locale: np.ndarray
     valeur_terrain_imposable: np.ndarray
     loyer: np.ndarray  # monthly, 0 for owners
+    proprietaire_accedant: np.ndarray  # owner still repaying the loan
     zone_apl: np.ndarray
 
 
@@ -374,6 +380,19 @@ def _child_support(
     received = np.sum(w * support)
     amount = ALIMONY_MEUR * 1e6 * growth.households * growth.pay
     return allowance, support * (amount / received if received else 0.0)
+
+
+def _owners_with_loan(
+    owner: np.ndarray, age: np.ndarray, draw: np.ndarray, w: np.ndarray
+) -> np.ndarray:
+    """Owners who still repay their home loan: the published share of each age group."""
+    group = np.searchsorted(OWNERS_WITH_LOAN_AGES, age, side="right")
+    out = np.zeros(w.size, dtype=bool)
+    for g, share in enumerate(OWNERS_WITH_LOAN):
+        who = owner & (group == g)
+        if who.any():
+            out[who] = weighted_rank(draw[who], w[who]) < share
+    return out
 
 
 def _students_alone(
@@ -732,5 +751,7 @@ def build_population_arrays(
         ),
         valeur_terrain_imposable=land.astype(np.float32),
         loyer=np.where(owner, 0.0, rent).astype(np.float32),
+        # The draw of the ASPA serves again: it concerns people over 65, few of whom have a loan
+        proprietaire_accedant=_owners_with_loan(owner, c["age_a"], c["draw_aspa"], w),
         zone_apl=c["zone"].astype(np.int32),
     )

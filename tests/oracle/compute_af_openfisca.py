@@ -141,12 +141,28 @@ def compute_asf_differentielle_annual(child_ages, pension_annuelle, year=2024):
     return sum(float(sim.calculate("asf", f"{year}-{m:02d}")[0]) for m in range(1, 13))
 
 
-def compute_rsa_annual(salaires, child_ages, pension_annuelle=0, year=2024):
-    """Return the openfisca-france annual `rsa` total for a housed household.
+def compute_rsa_annual(
+    salaires,
+    child_ages,
+    pension_annuelle=0,
+    year=2024,
+    *,
+    variable="rsa",
+    isolement_recent=True,
+    statut="loge_gratuitement",
+    loyer=0,
+    aide_logement=None,
+    months=range(1, 13),
+):
+    """Return the openfisca-france annual `rsa` (or `ppa`) total for a household.
 
-    Feeds constant monthly salaries across N-1..N and marks `loge_gratuitement`
-    across all 12 months so the statutory forfait logement applies identically
-    to policyengine-fr's always-applied forfait logement.
+    Feeds constant monthly salaries across N-1..N. By default the household is
+    housed for free for all 12 months, so the full forfait logement applies in
+    both engines (no rent entered here means the same thing), and a single parent
+    separated recently. `aide_logement` sets the monthly housing benefit; left
+    out, openfisca-france works it out. `months`: those added up. openfisca-france
+    computes the `ppa` on the scales of the three months before, policyengine-fr on
+    those of the month: compare them in August 2024, when both are the same.
     """
     individus, parents, enfants = {}, [], []
     for i, sal in enumerate(salaires):
@@ -176,13 +192,22 @@ def compute_rsa_annual(salaires, child_ages, pension_annuelle=0, year=2024):
     famille = {"parents": parents, "enfants": enfants}
     if len(parents) == 1 and len(enfants) >= 1:
         famille["rsa_isolement_recent"] = {
-            f"{year}-{m:02d}": True for m in range(1, 13)
+            f"{year}-{m:02d}": isolement_recent for m in range(1, 13)
+        }
+    if aide_logement is not None:
+        famille["aide_logement"] = {
+            f"{y}-{m:02d}": aide_logement
+            for y in (year - 1, year)
+            for m in range(1, 13)
         }
     menage = {
         "personne_de_reference": [parents[0]],
         "enfants": enfants,
         "statut_occupation_logement": {
-            f"{year}-{m:02d}": "loge_gratuitement" for m in range(1, 13)
+            f"{y}-{m:02d}": statut for y in (year - 1, year) for m in range(1, 13)
+        },
+        "loyer": {
+            f"{y}-{m:02d}": loyer for y in (year - 1, year) for m in range(1, 13)
         },
     }
     if len(parents) > 1:
@@ -196,7 +221,7 @@ def compute_rsa_annual(salaires, child_ages, pension_annuelle=0, year=2024):
         "menages": {"men": menage},
     }
     sim = SimulationBuilder().build_from_entities(tbs, situation)
-    return sum(float(sim.calculate("rsa", f"{year}-{m:02d}")[0]) for m in range(1, 13))
+    return sum(float(sim.calculate(variable, f"{year}-{m:02d}")[0]) for m in months)
 
 
 if __name__ == "__main__":
@@ -217,3 +242,29 @@ if __name__ == "__main__":
         f"{'single_parent_1200pen_rsa':<28} "
         f"rsa={compute_rsa_annual([0], [8], pension_annuelle=1_200):.2f}"
     )
+    # Forfait logement by housing situation, isolation increase limited in time
+    wage = 22_000
+    not_recent = {"isolement_recent": False}
+    tenant = {"statut": "locataire_vide", "loyer": 1_500}
+    ppa = {"variable": "ppa", "months": [8]}
+    for name, salaires, child_ages, options in (
+        ("single_parent_child8_not_recent_rsa", [0], [8], not_recent),
+        ("single_parent_child2_not_recent_rsa", [0], [2], not_recent),
+        ("single_tenant_no_apl_rsa", [0], [], tenant | {"aide_logement": 0}),
+        ("single_tenant_53_apl_rsa", [0], [], tenant | {"aide_logement": 53}),
+        ("single_22k_housed_free_ppa", [wage], [], ppa),
+        ("single_22k_tenant_ppa", [wage], [], ppa | tenant),
+        (
+            "single_22k_tenant_53_apl_ppa",
+            [wage],
+            [],
+            ppa | tenant | {"aide_logement": 53},
+        ),
+        (
+            "single_parent_22k_not_recent_tenant_ppa",
+            [wage],
+            [8],
+            ppa | tenant | not_recent | {"aide_logement": 0},
+        ),
+    ):
+        print(f"{name:<42} {compute_rsa_annual(salaires, child_ages, **options):.2f}")

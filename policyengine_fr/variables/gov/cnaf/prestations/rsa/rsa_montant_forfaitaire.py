@@ -12,12 +12,11 @@ class rsa_montant_forfaitaire(Variable):
         "composition du foyer : +50 % pour la 2e personne, +30 % pour la 3e, "
         "+40 % par personne supplémentaire (la 4e personne n'ouvre +40 % que "
         "pour un parent isolé, sinon +30 %, conformément à l'implémentation "
-        "openfisca-france de l'art. R262-1). Pour un parent isolé avec enfant(s) "
-        "à charge, le RSA majoré s'applique : base × (1,28412 + 0,42804 × "
+        "openfisca-france de l'art. R262-1). Quand la majoration pour isolement est "
+        "due (`majoration_isolement` : plus jeune enfant de moins de 3 ans, ou "
+        "isolement récent), le montant est : base × (1,28412 + 0,42804 × "
         "nombre d'enfants) (CASF L262-9).\n\n"
-        "Simplifications MVP : le RSA majoré est appliqué dès qu'un parent isolé "
-        "a au moins un enfant à charge ; la limite de durée (12 mois, prolongée "
-        "jusqu'aux 3 ans du plus jeune enfant) n'est pas modélisée. La règle de "
+        "Simplification MVP : la règle de "
         "l'art. R262-1 pour les familles de 4 personnes et plus est approchée "
         "comme dans openfisca-france. Métropole uniquement."
     )
@@ -52,10 +51,10 @@ class rsa_montant_forfaitaire(Variable):
         )
         montant_non_majore = base * taux
 
-        # RSA majoré (parent isolé avec enfant) : base × (A + B × nb_enfants).
+        # RSA majoré : base × (A + B × nb_enfants).
         a = rsa.majoration_isolement.montant_de_base
         b = rsa.majoration_isolement.par_enfant
         montant_majore = base * (a + b * nb_enfants)
 
-        applique_majore = isole & (nb_enfants >= 1)
-        return where(applique_majore, montant_majore, montant_non_majore)
+        majore = famille("majoration_isolement", period)
+        return where(majore, montant_majore, montant_non_majore)

@@ -8,8 +8,8 @@ class ppa_montant_forfaitaire(Variable):
     unit = EUR
     documentation = (
         "Montant forfaitaire mensuel de la prime d'activité selon la "
-        "composition de la famille et la majoration pour isolement (CSS art. "
-        "L842-3, R842-1, D843-1). Applique au montant de base PPA la même "
+        "composition de la famille et la majoration pour isolement, si elle est "
+        "due (`majoration_isolement` ; CSS art. L842-3, L842-7, D843-1). Applique au montant de base PPA la même "
         "échelle d'équivalence (+50 % 2e personne, +30 % 3e, +40 % au-delà) "
         "et les mêmes coefficients d'isolement (1,28412 + 0,42804 × enfants) "
         "que le RSA."
@@ -47,4 +47,5 @@ class ppa_montant_forfaitaire(Variable):
         b = rsa.majoration_isolement.par_enfant
         montant_majore = base * (a + b * nb_enfants)
 
-        return where(isole & (nb_enfants >= 1), montant_majore, montant_non_majore)
+        majore = famille("majoration_isolement", period)
+        return where(majore, montant_majore, montant_non_majore)

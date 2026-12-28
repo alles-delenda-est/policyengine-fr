@@ -106,8 +106,8 @@ employer `cout_du_travail`.
 - **Disability** — `aah`, individual since October 2023, with 80 % then 40 % of earned
   income left out; `pension_invalidite`, taxed and subject to CSG like a retirement pension.
 - **Revenu de solidarité active (`rsa`)** — `rsa_montant_forfaitaire` (including
-  *RSA majoré* for single parents and +40 % from the 3rd child),
-  `rsa_forfait_logement`, `rsa_base_ressources` (pay and unemployment benefit of the
+  *RSA majoré* for single parents until the youngest child is three, `majoration_isolement`, and +40 %
+  from the 3rd child), `rsa_forfait_logement` (by housing status: §4.21 of `ASSUMPTIONS.md`), `rsa_base_ressources` (pay and unemployment benefit of the
   month, `aah`, `complement_familial_non_majore`, `paje_base`,
   `pension_retraite_nette`, `pensions_alimentaires_percues`, `revenus_capital`,
   `revenus_fonciers_nets`, AF excluding age majorations per CASF art. R262-11,
@@ -116,7 +116,7 @@ employer `cout_du_travail`.
   threshold (art. R262-39).
 - **Prime d'activité (`prime_activite`)** — `ppa_montant_forfaitaire`, individual
   `ppa_bonification` ramping linearly between 59 and 120 hourly SMIC, 61 % slope (59,85 % from 1 April 2025)
-  on professional income, `ppa_forfait_logement`, netting off non-bonified RSA,
+  on professional income, `ppa_forfait_logement` and `majoration_isolement` as for the RSA, netting off non-bonified RSA,
   and 15 €/month minimum payment threshold.
 - **Housing benefits (`apl`, `apl_base_ressources`)** — ordinary metropolitan
   rental sector (`loyer`, `zone_apl` 1–3, 2024–2025 schedules up to 1 Oct 2025):
@@ -211,16 +211,21 @@ enumerated below and mirrored 1-for-1 under `simplifications:` in
     majoration starts on the birthday period.** AF, ASF, and Prime d'activité are
     credited gross in `revenu_disponible`, and the AF age-14 supplement starts on
     the 14th-birthday period rather than the following month.
-11. **RSA counts the month's income, applies *forfait logement*
-    unconditionally, and simplifies eligibility.** `rsa_base_ressources` takes the pay and
+11. **RSA counts the month's income, reads *forfait logement* from the
+    rent entered, and simplifies eligibility.** `rsa_base_ressources` takes the pay and
     unemployment benefit of the month (spread by `mois_travailles`) and divides annual
     `pension_retraite_nette`, `pensions_alimentaires_percues`,
     `revenus_capital`, `revenus_capital_exoneres_ir`, and `revenus_fonciers_nets` by 12 instead of the average of the last
     three months (CASF art. R262-7) and counts AF at its unmodulated Tranche-1
-    base; *forfait logement* is deducted for every eligible household; every
+    base; *forfait logement* follows two inputs: without `loyer`, the household is an owner without a loan or
+    housed for free (full amount), unless `proprietaire_accedant` is true (nothing); a family
+    without the household's reference person or their partner is taken as housed for free, and dependants of 21 to 24,
+    whom housing benefit does not count, stay in its size; every
     `ENFANT` under 25 is treated as *à charge* (art. R262-3), even with income of their own
     such as the AAH; single-parent *RSA
-    majoré* has no duration cap (art. L262-9); *RSA jeune actif* (< 25 with 2
+    majoré* (arts. L262-9, R262-2) lasts until the youngest child is three; the twelve months after a separation come from
+    the input `isolement_recent`, false by default and in the household population; pregnancy, the shorter increase of a late claim (after six months) and a
+    partner living abroad are not modelled; *RSA jeune actif* (< 25 with 2
     years of work, art. L262-7-1), the 3 % imputed return on dormant liquid
     savings (art. R132-1), and paid-alimony deductions are not modelled. In the household
     population, the share of entitled families paid the RSA and the prime d'activité (`recours_rsa`,
@@ -228,12 +233,13 @@ enumerated below and mirrored 1-for-1 under `simplifications:` in
     also used for 2024), capped at 1 for single parents and, for the RSA, couples with children: it is
     not DREES's take-up rate (ER n° 1370 and 1379), and a take-up reform cannot be simulated.
 12. **Prime d'activité counts the month's pay, not a quarterly average, reads 1-January SMIC in
-    bonification, applies *forfait logement* unconditionally, and omits the
+    bonification, treats *forfait logement* and isolation as the RSA does, and omits the
     student/apprentice floor.** Monthly activity income (`salaire_net_mensuel`) and
     other resources from `rsa_base_ressources` (including `revenus_capital` and
     `revenus_fonciers_nets`, but not `revenus_capital_exoneres_ir`) are annual figures divided by 12; `ppa_bonification`
     evaluates the hourly SMIC as of 1 January (`period.this_year`); *forfait
-    logement* is applied unconditionally; disability pensions count as other income, not as
+    logement* (CSS arts. R844-3, R844-4) and the increase for isolation (art. L842-7) follow the same inputs as the RSA; the rise of the
+    bonification on 1 April 2026 (décret 2026-222) is not modelled; disability pensions count as other income, not as
     earned income (CSS art. L842-8); and the ~0,78 SMIC net activity-income
     floor for working students and apprentices (CSS art. L842-2) is not
     enforced (in the household population, students living alone receive none).

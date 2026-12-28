@@ -87,7 +87,7 @@
   "single_parent_25k_1child": {
     "revenu_net_imposable": 18452.03,
     "impot_revenu": 0.0,
-    "revenu_disponible": 26609.7,
+    "revenu_disponible": 25041.96,
     "cotisations_salariales": 2827.5,
     "salaire_declare": 20502.25,
     "salaire_net": 19789.94,
@@ -99,12 +99,12 @@
     "allocations_familiales": 0.0,
     "allocation_soutien_familial": 2336.09,
     "rsa": 0.0,
-    "prime_activite": 4065.19
+    "prime_activite": 2497.45
   },
   "single_parent_18k_2children": {
     "revenu_net_imposable": 13285.46,
     "impot_revenu": 0.0,
-    "revenu_disponible": 26424.61,
+    "revenu_disponible": 23910.73,
     "cotisations_salariales": 2035.8,
     "salaire_declare": 14761.62,
     "salaire_net": 14248.75,
@@ -116,7 +116,7 @@
     "allocations_familiales": 1771.44,
     "allocation_soutien_familial": 4672.17,
     "rsa": 0.0,
-    "prime_activite": 5313.75
+    "prime_activite": 2799.87
   },
   "couple_60k_0child": {
     "revenu_net_imposable": 44355.26,

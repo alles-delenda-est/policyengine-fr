@@ -194,3 +194,120 @@
       famille_1: {parents: [adulte_1], enfants: [], recours_prime_activite: false}
   output:
     prime_activite: 0
+
+# --- Forfait logement selon le statut d'occupation, et majoration pour isolement (décembre 2025) ---
+# Base 633,21 ; SMIC net 1 426,3267 €/mois ; bonification 184,2704 ; part gardée 1 − 0,5985 = 0,4015.
+
+- name: Personne seule au SMIC, locataire sans aide au logement (aucun forfait logement)
+  absolute_error_margin: 0.02
+  period: 2025-12
+  input:
+    individus:
+      adulte_1: {age: 30, salaire_brut: {"2025": 21_622}}
+    familles:
+      famille_1: {parents: [adulte_1], enfants: []}
+    menages:
+      menage_1: {personnes_de_reference: [adulte_1], loyer: 600, zone_apl: {"2025": 2}}
+  output:
+    apl: 0
+    ppa_forfait_logement: 0
+    # 633,21 + 184,2704 − 0,4015 × 1 426,3267 = 244,81 (168,83 avec le forfait)
+    prime_activite: 244.81
+
+- name: Locataire dont l'aide au logement est inférieure au forfait (l'aide seule est comptée)
+  absolute_error_margin: 0.02
+  period: 2025-12
+  input:
+    individus:
+      adulte_1: {age: 30, salaire_brut: {"2025": 18_000}}
+    familles:
+      famille_1: {parents: [adulte_1], enfants: []}
+    menages:
+      menage_1: {personnes_de_reference: [adulte_1], loyer: 600, zone_apl: {"2025": 2}}
+  output:
+    apl: 53
+    ppa_forfait_logement: 53
+    # 633,21 + 123,7004 − 0,4015 × 1 187,3962 − 53
+    prime_activite: 227.17
+
+- name: Personne seule, propriétaire qui rembourse encore son emprunt (aucun forfait logement)
+  absolute_error_margin: 0.02
+  period: 2025-12
+  input:
+    individus:
+      adulte_1: {age: 30, salaire_brut: {"2025": 21_622}}
+    familles:
+      famille_1: {parents: [adulte_1], enfants: []}
+    menages:
+      menage_1: {personnes_de_reference: [adulte_1], proprietaire_accedant: {"2025": true}}
+  output:
+    ppa_forfait_logement: 0
+    prime_activite: 244.81
+
+- name: Couple au SMIC, deux enfants, locataire sans aide au logement
+  absolute_error_margin: 0.03
+  period: 2025-12
+  input:
+    individus:
+      adulte_1: {age: 35, salaire_brut: {"2025": 21_622}}
+      adulte_2: {age: 35, salaire_brut: {"2025": 21_622}}
+      enfant_1: {age: 8}
+      enfant_2: {age: 10}
+    familles:
+      famille_1: {parents: [adulte_1, adulte_2], enfants: [enfant_1, enfant_2]}
+    menages:
+      menage_1:
+        personnes_de_reference: [adulte_1]
+        conjoints: [adulte_2]
+        enfants: [enfant_1, enfant_2]
+        loyer: 700
+        zone_apl: {"2025": 2}
+  output:
+    apl: 0
+    ppa_forfait_logement: 0
+    # 633,21 × 2,1 + 2 × 184,2704 − 0,4015 × 2 852,6534 − AF 0,32 × 474,37 (151,7984)
+    prime_activite: 401.14
+
+- name: Parent isolé au SMIC, un enfant de 8 ans (sans majoration)
+  absolute_error_margin: 0.02
+  period: 2025-12
+  input:
+    individus:
+      adulte_1: {age: 35, salaire_brut: {"2025": 21_622}}
+      enfant_1: {age: 8}
+    familles:
+      famille_1: {parents: [adulte_1], enfants: [enfant_1]}
+  output:
+    # 633,21 × 1,5
+    ppa_montant_forfaitaire: 949.815
+    # 949,815 + 184,2704 − 572,6702 − forfait logement 151,9704 − ASF 0,225 × 474,37 (106,7333)
+    prime_activite: 302.71
+
+- name: Parent isolé au SMIC, un enfant de 1 an (majoration jusqu'aux 3 ans)
+  absolute_error_margin: 0.02
+  period: 2025-12
+  input:
+    individus:
+      adulte_1: {age: 35, salaire_brut: {"2025": 21_622}}
+      enfant_1: {age: 1}
+    familles:
+      famille_1: {parents: [adulte_1], enfants: [enfant_1]}
+  output:
+    # 633,21 × 1,71216
+    ppa_montant_forfaitaire: 1084.1568
+    # + 184,2704 − 572,6702 − 151,9704 − 106,7333 − PAJE 0,4165 × 474,37 (197,5751)
+    prime_activite: 239.48
+
+- name: Parent isolé au SMIC, un enfant de 8 ans, séparation de moins de douze mois (majoration)
+  absolute_error_margin: 0.02
+  period: 2025-12
+  input:
+    individus:
+      adulte_1: {age: 35, salaire_brut: {"2025": 21_622}}
+      enfant_1: {age: 8}
+    familles:
+      famille_1: {parents: [adulte_1], enfants: [enfant_1], isolement_recent: true}
+  output:
+    ppa_montant_forfaitaire: 1084.1568
+    # 302,71 + 633,21 × (1,71216 − 1,5)
+    prime_activite: 437.05
