@@ -4,7 +4,7 @@
 > **Date:** 2026-11-27
 > **Active Repository:** `C:\Users\patri\projects\PolicyEngineFR\policyengine-fr` (`https://github.com/alles-delenda-est/policyengine-fr.git`)
 > **Mainline & Active PR:** `main` at `4b73099` (squash-merged PR #32) · Active branch `feat/ui-studio` ([PR #33](https://github.com/alles-delenda-est/policyengine-fr/pull/33))
-> **Verification Status:** `161` YAML tests + `62` `pytest` tests + `4` Vitest tests (`25/25` live 2024 DGFiP & `openfisca-france` v175.0.45 oracle rows, `0` skips, `ruff==0.17.4` clean, `eslint` clean, `check_doc_currency.py` in sync).
+> **Verification Status at that date** (current counts: `CLAUDE.md`): `161` YAML tests + `62` `pytest` tests + `4` Vitest tests (`25/25` live 2024 DGFiP & `openfisca-france` v175.0.45 oracle rows, `0` skips, `ruff==0.17.4` clean, `eslint` clean, `check_doc_currency.py` in sync).
 
 ---
 
@@ -976,6 +976,8 @@ By number of children (Insee, 2021): single parent with one 22.8 % (21.3 before;
 more 21.2 (21.3; 25.5). Single parents and couples with one or two children move towards Insee's figures; people alone, people under 18 and total poverty (0.2 point) move away. In 2024: poverty 14.2 % before and now, Gini 0.306,
 D9/D1 3.35 then 3.38, RSA 10.0 then 9.7 Md€, in-work benefit 11.0 then 11.2. Reform yields hardly move: CSG +1 point 15.01 Md€ (15.02), income tax +10 % 12.00 and pensions -1 % 2.93, both unchanged.
 Not run on the four draws of the population: §4.17 and §4.18 show that small groups can move by several points from one to another.
+
+**In the Studio** neither input can be entered yet: an owner repaying a loan still gets the full deduction, and a parent separated for less than a year no increase.
 
 **Not modelled: the rise of April 2026.** The law here is that of 2025. Since 1 April 2026 (décret n° 2026-222) the individual bonus rises between 59 and 138 hours of minimum wage
 instead of 59 and 120, up to 37.7 % of the basic amount instead of 29.1: 240.63 € a month (Service Public), against 184.27. Results for 2026 are therefore too low for people paid around the minimum wage or a little above.

@@ -9,7 +9,9 @@ def forfait_logement_retenu(famille, period, montant_de_base, rsa):
     the value given to a home owned or lent for free (CASF art. R262-9, CSS art. R844-3):
 
     - housing benefit received: that benefit, up to the full amount;
-    - rent paid without housing benefit, or a home loan still being repaid: nothing;
+    - rent paid without housing benefit, or a home loan still being repaid: nothing
+      (the articles do not name the loan: the Government confirmed it in its answer to oral
+      question n° 1642, 2017);
     - owner without a loan, or family housed by others: the full amount.
 
     A family that includes neither the household's reference person nor their partner is taken as

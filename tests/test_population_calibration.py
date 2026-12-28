@@ -225,6 +225,7 @@ def test_rsa_and_in_work_benefit_against_caf():
     # Official amounts, all France: 12.3 and 10.6 Md€. The gaps are listed there. The lower bound of
     # the RSA was 9,500 until single parents stopped having the increase for isolation for
     # good; it is 9,446 now, 0.08 Md€ short for want of recent separations (§4.21)
+    # Lower bound: set just under the result (9,446), so it guards against a change, not against Caf
     assert 9_400.0 < rsa < 12_300.0
     assert 9_500.0 < ppa < 10_800.0
     # Recipients whom the households do not describe: national totals only
