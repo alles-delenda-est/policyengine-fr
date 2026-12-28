@@ -907,9 +907,15 @@ National Assembly in 2008 (text n° 210); the Conseil d'État's summary of its d
 [RSA](https://www.service-public.gouv.fr/particuliers/vosdroits/F24613) and [in-work benefit](https://www.service-public.gouv.fr/particuliers/vosdroits/F2882)
 (checked by them on 1 December 2026: twelve months, eighteen, three years); the Government's answer to
 [oral question n° 1642](https://www.assemblee-nationale.fr/dyn/14/questions/QANR5L14QOSD1642.pdf) (2017: no deduction for owners still repaying a loan, for either benefit);
-the code of `openfisca-france`, which has the same rules. **Not read:** Légifrance, closed to our tools, so neither today's text of those articles nor
-those of the social security code on the in-work benefit (L842-1 to L842-7, R844-3, R844-4). The 2009 decree excludes from the
-deduction the people whom housing benefit does not count: not modelled (dependants of 21 to 24).
+the code of `openfisca-france`, which has the same rules. **Current text, 28 December 2026.** Gemini read the
+articles in force on Légifrance and reported them clause by clause, in its own words, at Patrick's request: CASF [R262-9](https://www.legifrance.gouv.fr/codes/article_lc/LEGIARTI000048841599) (since 31 December 2023) and
+[R262-10](https://www.legifrance.gouv.fr/codes/article_lc/LEGIARTI000038928638) (1 September 2019); CSS [R844-3](https://www.legifrance.gouv.fr/codes/article_lc/LEGIARTI000048841687) (31 December 2023), [R844-4](https://www.legifrance.gouv.fr/codes/article_lc/LEGIARTI000038929265) (1 September 2019),
+[L842-7](https://www.legifrance.gouv.fr/codes/article_lc/LEGIARTI000031077047) (1 January 2016) and [R842-5](https://www.legifrance.gouv.fr/codes/article_lc/LEGIARTI000033979182) (3 February 2017). They match the rules above. Claude could open only R844-4, which says the same;
+the others remain a second-hand reading. Three clauses are not modelled:
+
+- people whom housing benefit does not count (dependants of 21 to 24) are left out of the deduction of families paid that benefit (R262-10, R844-4);
+- the increase is shorter when it is claimed more than six months after the event (R842-5);
+- a parent whose partner lives abroad is not isolated (L842-7).
 
 **Typical households, law of 2025**, disposable income in € a year. Full-time minimum wage: 21,622 € gross, 17,116 net. Tenants at 600 € a month (private) or
 400 (social), zone 2: the result is the same at both rents, since both are above the rent ceiling of housing benefit.

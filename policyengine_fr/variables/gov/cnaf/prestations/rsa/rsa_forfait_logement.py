@@ -19,10 +19,10 @@ class rsa_forfait_logement(Variable):
         "(`proprietaire_accedant`), n'a pas de forfait. Métropole uniquement."
     )
     definition_period = MONTH
-    # CASF art. R262-9; IPP's table names it with art. R262-10, for families with housing benefit
+    # CASF art. R262-9 and R262-10
     reference = [
-        "https://www.legifrance.gouv.fr/codes/article_lc/LEGIARTI000020526192",
-        "https://www.ipp.eu/baremes-ipp/prestations-sociales/prestations_sociales.solidarite_insertion.minima_sociaux.rsa.rsa_fl/table",
+        "https://www.legifrance.gouv.fr/codes/article_lc/LEGIARTI000048841599",
+        "https://www.legifrance.gouv.fr/codes/article_lc/LEGIARTI000038928638",
     ]
 
     def formula(famille, period, parameters):

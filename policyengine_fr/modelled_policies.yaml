@@ -140,8 +140,8 @@ core:
       propres comme l'AAH ; la majoration
       pour isolement (art. L262-9 et R262-2, `majoration_isolement`) est due jusqu'aux trois ans du plus
       jeune enfant ; les douze mois qui suivent une séparation ou un veuvage viennent de l'entrée
-      `isolement_recent`, fausse par défaut et dans la population de ménages, et la grossesse n'est pas
-      modélisée ; le RSA jeune
+      `isolement_recent`, fausse par défaut et dans la population de ménages ; ni la grossesse, ni la durée
+      réduite d'une demande tardive (plus de six mois), ni le conjoint à l'étranger ne sont modélisés ; le RSA jeune
       actif (< 25 ans, art. L262-7-1), la taxation forfaitaire de 3 % de
       l'épargne non productrice (art. R132-1) et la déduction des pensions
       versées ne sont pas modélisés. Dans la population de ménages, la part des familles

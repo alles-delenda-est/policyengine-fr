@@ -9,12 +9,14 @@ class majoration_isolement(Variable):
         "Un parent sans conjoint, avec au moins un enfant à charge, a droit au montant majoré "
         "jusqu'aux trois ans du plus jeune enfant, ou pendant douze mois après la séparation, le "
         "veuvage ou la prise en charge de l'enfant (CASF art. L262-9 et R262-2 ; CSS art. "
-        "L842-7). Ces douze mois viennent de l'entrée `isolement_recent`, fausse par défaut. "
+        "L842-7 et R842-5). Ces douze mois viennent de l'entrée `isolement_recent`, fausse par défaut. "
         "Femme enceinte isolée non modélisée."
     )
     definition_period = MONTH
     reference = [
         "https://www.legifrance.gouv.fr/codes/article_lc/LEGIARTI000020526227",
+        "https://www.legifrance.gouv.fr/codes/article_lc/LEGIARTI000031077047",
+        "https://www.legifrance.gouv.fr/codes/article_lc/LEGIARTI000033979182",
         "https://www.service-public.gouv.fr/particuliers/vosdroits/F2882",
     ]
 

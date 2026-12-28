@@ -224,7 +224,8 @@ enumerated below and mirrored 1-for-1 under `simplifications:` in
     `ENFANT` under 25 is treated as *à charge* (art. R262-3), even with income of their own
     such as the AAH; single-parent *RSA
     majoré* (arts. L262-9, R262-2) lasts until the youngest child is three; the twelve months after a separation come from
-    the input `isolement_recent`, false by default and in the household population; pregnancy is not modelled; *RSA jeune actif* (< 25 with 2
+    the input `isolement_recent`, false by default and in the household population; pregnancy, the shorter increase of a late claim (after six months) and a
+    partner living abroad are not modelled; *RSA jeune actif* (< 25 with 2
     years of work, art. L262-7-1), the 3 % imputed return on dormant liquid
     savings (art. R132-1), and paid-alimony deductions are not modelled. In the household
     population, the share of entitled families paid the RSA and the prime d'activité (`recours_rsa`,
