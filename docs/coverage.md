@@ -269,7 +269,8 @@ enumerated below and mirrored 1-for-1 under `simplifications:` in
     décote without charitable-gift reductions (CGI art. 978) or the 75 % income
     cap (*plafonnement*, CGI art. 979). In the household population, bases are set on
     the published tax, net of both (`ecart_assiette_ifi`): they absorb these cuts, which
-    then wrongly move with the scale in a reform. Property debt entered in
+    then wrongly move with the scale in a reform, and the other errors of the household file on
+    this base. Surplus tax units sit just under the threshold: a reform that lowers it cannot be simulated. Property debt entered in
     `dettes_immobilieres` is deducted in full, without the limits of CGI art. 974
     (interest-only and family loans, half of the excess above 60 % beyond 5 M€).
 15. **Local property taxes take household local tax bills as direct inputs.**
