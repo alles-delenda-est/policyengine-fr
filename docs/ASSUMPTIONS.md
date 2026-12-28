@@ -785,11 +785,27 @@ The diagnostic broad wealth tax does not use it either.
 | Yield, M€ | 2,332 | 2,332 | 2,332 |
 
 **Sources.** 2024: DGFiP Statistiques n° 33 (186,094 payers, 2,159 M€, shares and mean tax by bracket), as already used in
-`france-2040-sim`; not read again here, the tax administration's site being closed for maintenance. The brackets add up to 186,168 because the published shares are rounded. 2025: n° 45 (April 2026) as
-reported by [LégiFiscal](https://www.legifiscal.fr/actualites-fiscales/4486-impot-fortune-immobiliere-ifi-recettes-hausse-8.html): 193,600 payers; first bracket 33 % of the tax,
+`france-2040-sim`. The brackets add up to 186,168 because the published shares are rounded. 2025: [n° 45](https://www.impots.gouv.fr/sites/default/files/media/9_statistiques/0_etudes_et_stats/0_publications/dgfip_statistiques/2026/num45_04/dgfip_stat_45_ifi_2025.pdf) (April 2026): 193,600 payers, 2,332 M€; first bracket 33 % of the tax,
 5,400 € on average; above 10 M€, 436 M€ and 189,200 €. *Estimate:* the two middle brackets share the rest in their proportions of 2024.
+
+**Checked on 28 December 2026** (search by Gemini, then by Claude). The file of n° 33 still cannot be opened (maintenance), so the mean tax to the euro and the exact number of payers of 2024 were not read again.
+What was read agrees:
+
+| | Published | Here |
+|---|---|---|
+| 2024, all (n° 45, which compares both years) | 186,100 payers; 2,159 M€; 11,600 € on average | 186,094; 2,159; 11,602 |
+| 2024, share of payers by bracket ([Vie publique](https://www.vie-publique.fr/en-bref/298327-impot-sur-la-fortune-immobiliere-186-000-foyers-redevables-en-2024), from n° 33) | 74 / 20.5 / 4.4 / 1.1 % | 74.0 / 20.5 / 4.4 / 1.14 % |
+| 2024, share of the tax | 34 / 30.8 / 18.5 / 16.6 % | 34.0 / 30.9 / 18.6 / 16.6 % |
+| 2024, mean tax, thousands of € | 5 / 17 / 49 / 169 | 5.3 / 17.5 / 49.1 / 168.9 |
+| 2025, middle brackets (n° 45): mean tax | over 17,000 / about 49,000 € | 17,487 / 49,194 € |
+| 2025, share of the tax: 2.57 to 5 M€ / over 5 M€ | 30 / 37 % | 30.1 / 36.9 % |
+
+One published figure does not fit: n° 33 gives a mean tax of 10,900 € for 2024, as quoted by Vie publique and the press. It does not follow from its own total (2.2 Md€ for 186,000 payers) nor from its shares
+by bracket, and n° 45 gives 11,600. It is not used.
+
 The 2024 total was 2,280 M€, with no source; it is now 2,159. The published tax is after gifts and the 75 % cap, which the model does not apply: the
-bases absorb them, so the largest are a little too low.
+bases absorb them, so the largest are a little too low. They also absorb every other error of the household file on this base. Tax units with more property than the
+number of payers allows are placed just under the threshold (1,299,900 €): **a reform that lowers the threshold would tax them all at once, so do not simulate one.**
 
 **Effect on land value tax reforms** (2025, static, gain of households in Md€; groups by living standard)
 
@@ -815,7 +831,7 @@ weights do. In total, that is less than the gap between draws of the population 
 | Share paid by the top 1 % / 0.1 % by living standard | not found | 92 / 71 % | 83 / 47 % |
 
 Sources, read directly: National Assembly, inquiry report n° 3056 (2026), pp. 21 and 143-144 (15 %; 6,900); Comité d'évaluation des réformes de la fiscalité du
-capital, final report, October 2023, tables A17 and A23 (income of payers, DGFiP). The 322 is DGFiP n° 45 as reported by LégiFiscal: declared income,
+capital, final report, October 2023, tables A17 and A23 (income of payers, DGFiP). The 322 is DGFiP n° 45: declared income,
 where the model has reference income.
 
 *Why:* the household file gives the most property to the people with the most income far more often than in reality. Keeping each household's rank cannot
