@@ -193,7 +193,9 @@ core:
       revenus (CGI art. 979). Dans la population de ménages, les assiettes sont
       calées sur l'impôt publié, donc après dons et plafonnement
       (`ecart_assiette_ifi`) : elles absorbent ces deux baisses, qui varient alors
-      à tort avec le barème et le seuil dans une réforme. Cet écart est un montant
+      à tort avec le barème et le seuil dans une réforme, ainsi que les autres erreurs
+      du fichier de ménages sur cette assiette. Les foyers en trop sont placés juste sous
+      le seuil : une réforme qui l'abaisse n'est pas simulable. Cet écart est un montant
       fixe en euros, établi avec la loi en vigueur : il ne suit pas une réforme de
       l'abattement sur la résidence principale.
       Les `dettes_immobilieres` saisies sont déduites en entier : les limites de l'art. 974
