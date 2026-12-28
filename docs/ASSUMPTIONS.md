@@ -785,7 +785,7 @@ The diagnostic broad wealth tax does not use it either.
 | Yield, M€ | 2,332 | 2,332 | 2,332 |
 
 **Sources.** 2024: DGFiP Statistiques n° 33 (186,094 payers, 2,159 M€, shares and mean tax by bracket), as already used in
-`france-2040-sim`; not read again here, the tax administration's site being closed for maintenance. 2025: n° 45 (April 2026) as
+`france-2040-sim`; not read again here, the tax administration's site being closed for maintenance. The brackets add up to 186,168 because the published shares are rounded. 2025: n° 45 (April 2026) as
 reported by [LégiFiscal](https://www.legifiscal.fr/actualites-fiscales/4486-impot-fortune-immobiliere-ifi-recettes-hausse-8.html): 193,600 payers; first bracket 33 % of the tax,
 5,400 € on average; above 10 M€, 436 M€ and 189,200 €. *Estimate:* the two middle brackets share the rest in their proportions of 2024.
 The 2024 total was 2,280 M€, with no source; it is now 2,159. The published tax is after gifts and the 75 % cap, which the model does not apply: the

@@ -46,6 +46,8 @@ def published_bases(
     for bracket in reversed(brackets):
         floor = float(bracket["from_eur"]) + FLOOR_MARGIN_EUR
         bottom = top + float(bracket["payers"])
+        if bottom <= top:
+            raise ValueError(f"no payers in the bracket from {floor:.0f} €")
         who = (above >= top) & (above < bottom) & (base > 0.0)
         if not who.any():
             raise ValueError(f"no tax unit for the bracket from {floor:.0f} €")
