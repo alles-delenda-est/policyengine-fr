@@ -102,6 +102,21 @@ def test_snapshot_schema_presets_castypes_and_invariants():
             assert math.isfinite(val)
 
 
+def test_snapshot_says_who_the_poor_students_are():
+    """The note goes with the figures: its numbers are those of the snapshot's population."""
+    data = json.loads(SNAPSHOT_PATH.read_text(encoding="utf-8"))
+    students = data["baseline"]["students_living_alone"]
+    assert students["households"] == 740_000
+    left_out, counted = (
+        students["poverty_rate_pct_left_out"],
+        students["poverty_rate_pct_counted"],
+    )
+    assert left_out < counted < left_out + 1.0
+    assert 10 <= students["share_of_first_tenth_pct"] <= 35
+    for number in ("740 000", f"{left_out} %", f"{counted} %"):
+        assert number.replace(".", ",") in students["note"], number
+
+
 def _differences(a, b, path=""):
     """Paths where two snapshots differ, beyond the rounding noise between processors."""
     if type(a) is not type(b):

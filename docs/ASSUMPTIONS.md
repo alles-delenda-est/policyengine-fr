@@ -368,7 +368,7 @@ to about half a billion.
 
 **Data.** Insee's targets are those of Insee Première n° 2117 (2024).
 
-**Superseded in part.** The figures of this section are those of 26 December 2026. Sections 4.12 to 4.17
+**Superseded in part.** The figures of this section are those of 26 December 2026. Sections 4.12 to 4.18
 replace the population file, the benefits, the deductions and the pension total.
 
 ### 4.12 Benefits, and who has no work
@@ -675,12 +675,92 @@ In bold: below the aim, by 12 to 29 %, although every entitled family is paid.
 billion, so the change is within what another draw can do. The part due to ownership by type of household was not isolated.
 
 **Still wrong.** Poverty is too low for single parents of several children (11 to 15 points) and couples with three or more (5 to 10), too
-high for couples with two (2 to 4) and for people living alone (7 to 9): their median living standard is 22,200 € for 25,000 (Insee, 2024).
+high for couples with two (2 to 4) and for people living alone (7 to 9): their median living standard is 22,300 € for 25,000 (Insee, 2024).
 
 **Tests.** `tests/test_population_calibration.py`: ASF and alimony against Caf and tax returns; poverty must rise
 with the number of children, with no setting for it. Single parents have a limit of their own (12 points, 16 with several children; 10 for
 other groups): a known gap, not an accepted result. `france-2040-sim` tests the household file itself, and `Destinie-test-engine`
 compares jobs and pay by family with Insee's pension model.
+
+### 4.18 People living alone: students
+
+> **The "poor students" in plain words.** About 740,000 students living alone are in the population. The model gives all of them an income
+> below the poverty line, because it sees neither help from parents nor grants: only wages, a housing benefit, and no RSA, to which they have
+> no right. **This says nothing about how students really live.**
+>
+> | Where | Students living alone |
+> |---|---|
+> | Poverty rate, Gini, D9/D1 | **Left out**, as Insee leaves out student households. With them, poverty would be 14.8 % instead of 14.3 |
+> | Results by tenth of income | **Kept.** They are 23 % of the poorest tenth: read that line with care |
+> | National totals and yields of reforms | **Kept** |
+>
+> Their number is an assumption, confirmed by Patrick on 27 December 2026: it brings people living alone to the number in Insee's table, but Insee's survey
+> itself leaves out fewer students. With the smaller number, poverty among people living alone would be 28.5 % instead of 25.2.
+> The same note, in French, goes with the figures in `microsim-snapshot.json` (`baseline.students_living_alone`).
+
+Added on 27 December 2026. People under 65 living alone were too often poor: 28.9 % (27.1 to 28.9 over four draws) for 20.2 %
+(Insee, 2024). Three explanations were tested:
+
+| Explanation | Result |
+|---|---|
+| Too few students left out; those with a small job counted as poor workers | **Yes, 3 to 4 points,** if the number below is right. Corrected here. |
+| Insee's low yearly pay (first decile 6.4 times below the median) applied to household heads only, young people at home added on top | No: 6.3 for everyone with pay, at home or not |
+| Pay by age: too low at 25-49 (by 6 %), too high from 55 (by 10 %) against Insee, 2023 | Real, but worth under half a point here. Not corrected. |
+
+**How many students: the assumption that matters.** Insee leaves out of its poverty figures the households whose reference person is a
+student. Here only people under 25 with no pay at all were left out (404,000, or 467,000 once weighted). Now 740,000 people are, before and
+after weighting: 665,000 under 25 and 75,000 from 25 to 29.
+
+- **What sets the number: a difference.** Insee's poverty table holds 6.57 million people under 65 living alone (1.327 million poor,
+  20.2 %). On the same field this population has about 7.31 million, students included: 7.46 less 2 % for the difference in field (66.3 million
+  people here, about 65 in ordinary housing in mainland France: an estimate). With 3 %, the number would be 660,000.
+- **Cross-check:** 28.7 % of students of mainland France live alone, student residences not included (2022 census), or about 0.8 million, one in ten
+  aged 25 or more (one region). Some are apprentices, whom the survey counts as at work.
+- **More than Insee's survey itself leaves out:** 6.3 % of people aged 18-24 (2018), about 0.33 million. A likely reason, *not verified*: many students
+  who live alone in the census are counted with their parents in the survey. If so, those parents' living standards are lower there than here, a small
+  part of the gap for families. Another possible reading is that too many young people live alone here. Either way, Insee's group has 6.57 million
+  people, and the rate is compared with that group.
+
+| People left out | Living alone, poor, % | Everyone, poor, % |
+|---|---|---|
+| None | 32.3 | 14.8 |
+| 405,000 (the survey's number, and 75,000 from 25 to 29) | 28.5 | 14.5 |
+| 660,000 | 26.1 | 14.4 |
+| **740,000** | **25.2** | **14.3** |
+| 800,000 | 24.7 | 14.2 |
+
+**Who they are.** People alone who do not work all year, earn less than 78 % of the minimum wage and have neither unemployment nor
+disability benefit. Under 25, those without pay first (62 % of students here; about seven in ten have no job in the census), then drawn whatever
+their pay; from 25 to 29, drawn. Drawing them all makes no difference (25.3 %). They receive neither the RSA (CASF art. L262-4) nor the
+in-work benefit (CSS art. L842-2). 156 records, about 20 of them aged 25 to 29.
+
+Shares of entitled families paid, set again on the same aims: people alone 0.875 for the RSA and 1 for the in-work benefit; the others unchanged.
+
+| % | §4.17 | Now | Four draws | Insee |
+|---|---|---|---|---|
+| Living alone under 65: poor | 28.9 | 25.2 | 24.1 to 25.2 | 20.2 (2024) |
+| of whom at work or looking for work | 21.7 | 17.3 | 16 to 17 | 13 (2021) |
+| others | 55.7 | 54.7 | 52 to 56 | 41 to 42 (2021) |
+| Share neither at work nor looking (not fitted) | 20.9 | 21.3 | 20 to 21 | 20.4 (2021) |
+| Median living standard, € | 22,300 | 23,400 | | 24,980 (2024) |
+| Everyone: poor | 14.5 | 14.3 | 14.0 to 14.3 | 15.4 (2024) |
+| Gini | 0.301 | 0.299 | 0.298 to 0.299 | 0.302 (2024) |
+| D9/D1 | 3.36 | 3.33 | 3.31 to 3.37 | 3.48 (2024) |
+
+With the law of 2024: living alone 22.8 %, everyone 14.2 %.
+
+**The overall figures move away from Insee's** (poverty by 0.2 point): too many poor among people living alone was partly making up for too few among families.
+Reform yields do not move: CSG +1 point 15.02 Md€, income tax +10 % 12.00, pensions -1 % 2.93, land value tax S1 -1.18.
+
+**Still wrong: 4 to 5 points too many**, a little under half from people neither at work nor looking. Known or likely causes, not corrected:
+
+- the supplement to the AAH for people who live independently (majoration pour la vie autonome, 104.77 € a month) is not modelled; people alone on the AAH
+  are just below the poverty line here. Upper bound, if all those who also receive housing benefit had it: 0.8 point;
+- the number of RSA recipients is set on Caf's files. Insee's survey sees fewer of them (about 20 % in 2018, §4.16), so part of the
+  gap may be on its side.
+
+**Ranges are wider than four draws show for small groups.** While testing, a small change in the pay of people over 58 took poverty among single parents of
+two children or more from 25 to 30 %, outside the range of §4.17 (23.7 to 27.1).
 
 ## 5. Interactive Studio UI Architecture & Design Assumptions (`feat/ui-studio`, PR #33)
 
