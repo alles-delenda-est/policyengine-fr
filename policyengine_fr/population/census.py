@@ -64,13 +64,13 @@ EXECUTIVE_WAGE_EUR = 46_000.0
 # Shares of entitled families that are paid the RSA and the in-work benefit, by type of family:
 # alone, single parent, couple, couple with children. They aim at the numbers of families paid (Caf,
 # mean of June and December 2025, and MSA), brought to the households described here. Where the
-# share is capped at 1, 12 to 29 % of these families are missing (§4.17).
+# share is capped at 1, 16 to 18 % of these families are missing (§4.22).
 # They are NOT take-up rates: DREES finds that 33 to 37 % of entitled families do not claim the
 # RSA and 48 to 52 % the in-work benefit (ER n° 1370 and 1379), but surveys, and this population,
 # miss as many entitled families (docs/ASSUMPTIONS.md §4.16).
 RSA_DEPENDANT_AGE = 25
-PAID_RSA = (0.85, 1.00, 0.27, 1.00)
-PAID_PPA = (0.93, 1.00, 0.45, 0.80)
+PAID_RSA = (0.825, 1.00, 0.26, 1.00)
+PAID_PPA = (0.873, 1.00, 0.383, 0.788)
 # ASPA: half of single people entitled to it do not claim (DREES, 2016)
 CLAIM_ASPA = 0.50
 # Single parents paid the family support allowance (Caf, June 2025: 449,581 with one child, 291,784
@@ -99,8 +99,10 @@ ALIMONY_BY_CHILDREN = (
 # a difference: Insee's poverty table for 2024 holds 6.57 million people living alone under 65
 # (Insee Première n° 2117: 1.327 million poor, 20.2 %), 0.74 million fewer than there are here on the
 # same field. Insee's survey itself leaves out fewer students; the 2022 census gives about 0.8
-# million living alone, one in ten aged 25 or more (docs/ASSUMPTIONS.md §4.18).
-STUDENTS_ALONE = (665_000.0, 75_000.0)
+# million living alone, one in ten aged 25 or more (docs/ASSUMPTIONS.md §4.18). Under 25, 665,000 would
+# be needed; the file holds only 560,000 who could be students, since too many of the under-25s
+# living alone work there: 550,000 are taken.
+STUDENTS_ALONE = (550_000.0, 75_000.0)
 # Above 78 % of the minimum wage (21,622 € a year gross in 2025), a student has a right to the
 # in-work benefit (CSS art. L842-2); nobody above it is taken as a student
 STUDENT_MAX_PAY_EUR = 0.78 * 21_622.0

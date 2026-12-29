@@ -588,6 +588,11 @@ class SyntheticFrancePopulation:
         for column in self._held_counts():
             cols.append(column)
             targets.append(float(np.sum(w0 * column)))
+        # Wealth tax of the top bracket: a few hundred records with very unequal amounts
+        top = self.pop.wealth_tax_bracket == self.pop.wealth_tax_bracket.max()
+        top = _aggregate_to_hh(top, self.pop.ff_to_hh, self.pop.n_households) > 0
+        cols.append(np.where(top, vecs["ifi"], 0.0) / 1e6)
+        targets.append(float(np.sum(w0 * cols[-1])))
         for name, target in RAKED_AMOUNTS.items():
             cols.append(vecs[name] / 1e6)
             targets.append(goal(target, name))

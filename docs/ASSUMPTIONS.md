@@ -513,7 +513,7 @@ These were the results before §4.16.
 
 ### 4.16 RSA and prime d'activité: families paid, not take-up rates
 
-**The shares and results of this section were revised with the new household file (§4.17), then with corrected rules (§4.21).**
+**The shares and results of this section were revised with the new household file (§4.17), then with corrected rules (§4.21) and a file with homes by income (§4.22).**
 
 Added on 27 December 2026. With DREES's take-up rates both amounts were about half the official ones. The
 two causes differ:
@@ -684,6 +684,8 @@ compares jobs and pay by family with Insee's pension model.
 
 ### 4.18 People living alone: students
 
+**Revised in §4.22: 625,000 students instead of 740,000.** The figures below are those of 27 December.
+
 > **The "poor students" in plain words.** About 740,000 students living alone are in the population. The model gives all of them an income
 > below the poverty line, because it sees neither help from parents nor grants: only wages, a housing benefit, and no RSA, to which they have
 > no right. **This says nothing about how students really live.**
@@ -818,7 +820,7 @@ number of payers allows are placed just under the threshold (1,299,900 €): **a
 S3_IFI is worth 94,100 € a year per household of the top 0.1 %, instead of 121,300. S1 and S3 do not touch this tax; they move because the
 weights do. In total, that is less than the gap between draws of the population (§4.15).
 
-**Who the payers are by income: still wrong.** This was tested, not fitted.
+**Who the payers are by income: wrong here, largely corrected in §4.22.** This was tested, not fitted.
 
 | | Published | Before | Now |
 |---|---|---|---|
@@ -838,7 +840,7 @@ where the model has reference income.
 correct that. It has to be done where the file is made, in `france-2040-sim`, and it bears on land as well.
 
 *What it changes, our calculation:* if the top 0.1 % paid 15 % of the tax instead of 47 %, abolishing it would bring them 0.35 Md€ instead of 1.11,
-and S3_IFI about 2.2 Md€ instead of 3.0, before any change in the land they own. **Do not publish the gain of the top 0.1 % from S2_IFI or S3_IFI without this warning.**
+and S3_IFI about 2.2 Md€ instead of 3.0, before any change in the land they own. The corrected file gives 0.74 Md€ for S3_IFI (§4.22).
 
 **Also left out:** some published payers live abroad; here all are resident households.
 
@@ -861,7 +863,7 @@ between model and published figures is therefore assumed to stay the same in pro
 | Overtime, untaxed pay, work expenses, retirement savings | People: follow the number of earners. Amounts: follow total pay |
 | Alimony paid and received | People: follow the number of households. Amount for each: follows pay per earner |
 | Families paid the family support allowance (931,000) | Follow the number of single parents with a child under 20 |
-| Students living alone (740,000) | Follow the number of people aged 18 to 29 |
+| Students living alone (625,000 since §4.22) | Follow the number of people aged 18 to 29 |
 | Wealth tax (§4.19) | Bases follow property per household, thresholds follow pay: more property brings more payers and more tax |
 | Disability benefit and disability pensions | People: follow the number aged 20 to 64. Amount of a pension: follows pay, as thresholds do |
 | Shares of entitled families paid the RSA, the in-work benefit and the ASPA | Constant |
@@ -1003,6 +1005,68 @@ Not run on the four draws of the population: §4.17 and §4.18 show that small g
 
 **Not modelled: the rise of April 2026.** The law here is that of 2025. Since 1 April 2026 (décret n° 2026-222) the individual bonus rises between 59 and 138 hours of minimum wage
 instead of 59 and 120, up to 37.7 % of the basic amount instead of 29.1: 240.63 € a month (Service Public), against 184.27. Results for 2026 are therefore too low for people paid around the minimum wage or a little above.
+
+### 4.22 Property and homes by income: the household file of 29 December
+
+Added on 29 December 2026. The file used until now dated from 27 December. It gave the largest properties and the highest incomes to the same households (§4.19), and
+`france-2040-sim` has changed since: work before 25, savings by age, care homes, property and financial wealth no longer in the same order. While
+bringing it up to date, another fault was found there and corrected (it never reached this repository): one close link between income and wealth left 15 % of owners
+in the poorest quarter of households, for 36 % published.
+
+**What changed.** `france-2040-sim` (commit `b0aca6d`, `docs/HOUSEHOLD_POPULATION.md` there) now ties wealth to income loosely for most people and closely at the top.
+Households with the most property have more records of their own: 196 above 10 M€, for 2,300 tax units.
+
+| | Published | Before | Now |
+|---|---|---|---|
+| Owners, from the poorest to the richest quarter, % (here: households ranked by income before tax per consumption unit, in the file) | 36 / 53 / 69 / 82 (Insee, 2015, by living standard) | 37 / 61 / 65 / 75 | 33 / 58 / 64 / 82 |
+| Housing benefit, Md€ (never fitted) | 16.4 (2025) | 14.8 | 16.1 |
+| Wealth tax paid by the 40,700 tax units with the highest income | 15 % (2022) | 45 % | **23 %** |
+| Tax units both in the top 0.1 % by income and by property, thousands | 6.9 (2022) | 18.8 | 5.0 |
+| Income below which are 20 / 40 / 60 / 80 % of payers, thousands of € | 62 / 98 / 146 / 257 (2022) | 80 / 101 / 179 / 340 | 66 / 92 / 131 / 212 |
+| Mean income of payers, thousands of € | 322 (2025) | 328 | 214 |
+| Mean income by bracket, thousands of € | 208 / 411 / 858 / 2,539 (2022) | 149 / 472 / 1,197 / 5,686 | 168 / 248 / 473 / 1,454 |
+
+Owners by quarter and the two lines on the 40,700 were used to set the link in `france-2040-sim`; the three on payers' incomes were not. The link was too close, and is now a little too loose for payers of the upper brackets.
+
+**What it changes most: the gain of the top 0.1 % from a land value tax.** 2025, static, groups by living standard:
+
+| Gain, Md€ | All: before | now | Top 1 %: before | now | Top 0.1 %: before | now |
+|---|---|---|---|---|---|---|
+| S1 | 1.15 | 1.29 | 0.69 | 0.29 | 0.38 | 0.10 |
+| S3 | 4.79 | 5.43 | 3.25 | 1.48 | 1.93 | 0.54 |
+| S3_IFI | 5.44 | 6.07 | 5.05 | 1.98 | 2.98 | 0.74 |
+
+S3_IFI is worth 23,200 € a year per household of the top 0.1 %, instead of 94,100. The warning of §4.19 on this gain no longer applies as written, but the
+figure still depends on a link known from few published numbers. The totals move by less than the gap between draws (§4.17).
+
+**Shares of entitled families paid, set again on the same aims (§4.16)**
+
+| Thousands a month, 2025 | Aim | Entitled | Share paid | Paid |
+|---|---|---|---|---|
+| RSA: alone / single parent / couple / couple with children | 880 / 495 / 35 / 132 | 1,108 / 412 / 109 / 109 | 0.825 / 1 / 0.26 / 1 | 879 / **407** / 37 / **109** |
+| Prime d'activité: same | 2,475 / 945 / 243 / 755 | 2,836 / 801 / 602 / 978 | 0.873 / 1 / 0.383 / 0.788 | 2,474 / **798** / 243 / 751 |
+
+In bold: below the aim, by 16 to 18 %.
+
+**Students living alone: 625,000 instead of 740,000.** Since 28 December, more people under 25 work in the file, as Insee's rates by finer age imply, but these
+rates are applied alike to those who live alone and to the others. Only 560,000 people under 25 living alone could then be students, for 665,000 needed. 550,000 are taken, and
+75,000 from 25 to 29. People under 65 living alone are therefore 4 % more than on Insee's field (6.86 million for 6.57). **To correct in the household file:** work by age
+and by type of household together. In a later year, their number follows people aged 18 to 29 (§4.20), and nearly all those who could be students are already taken: it can then fall short.
+
+**Tests that are never fitted, 2025**
+
+| | Published | Before | Now |
+|---|---|---|---|
+| RSA / prime d'activité, Md€ | 12.3 / 10.6 | 9.4 / 10.5 | 9.7 / 10.8 |
+| Poverty rate | 15.4 % (Insee, 2024) | 14.1 % | 14.1 % (13.5 to 14.5 over five draws) |
+| Gini / D9/D1 | 0.302 / 3.48 | 0.299 / 3.35 | 0.300 / 3.37 |
+| Poverty: living alone, under 65 | 20.2 % | 25.5 % | 22.8 % |
+| Single-parent families | 34.0 % | 26.1 % | 27.4 % |
+| Couples without children, under 65 | 6.9 % | 11.8 % | 11.8 % |
+| Retired | 10.4 % | 8.8 % | 8.7 % |
+| People under 18 | 22.4 % | 18.5 % | 18.6 % |
+
+**Weights.** They now also hold the tax paid above 10 M€ of property: with their number alone held, it fell by 12 % (2025) and 16 % (2024) once the weights were adjusted.
 
 ## 5. Interactive Studio UI Architecture & Design Assumptions (`feat/ui-studio`, PR #33)
 
