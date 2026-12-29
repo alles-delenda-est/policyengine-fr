@@ -1014,7 +1014,7 @@ bringing it up to date, another fault was found there and corrected (it never re
 in the poorest quarter of households, for 36 % published.
 
 **What changed.** `france-2040-sim` (commit `b0aca6d`, `docs/HOUSEHOLD_POPULATION.md` there) now ties wealth to income loosely for most people and closely at the top.
-Households with the most property have more records of their own: 196 above 10 M€, for 2,300 tax units.
+Households with the most property have more records of their own: 196 above 10 M€ of taxable property, for 2,300 tax units (274 above 10 M€ at market value, for 4,100 households).
 
 | | Published | Before | Now |
 |---|---|---|---|
@@ -1026,7 +1026,7 @@ Households with the most property have more records of their own: 196 above 10 M
 | Mean income of payers, thousands of € | 322 (2025) | 328 | 214 |
 | Mean income by bracket, thousands of € | 208 / 411 / 858 / 2,539 (2022) | 149 / 472 / 1,197 / 5,686 | 168 / 248 / 473 / 1,454 |
 
-Owners by quarter and the two lines on the 40,700 were used to set the link in `france-2040-sim`; the three on payers' incomes were not. The link was too close, and is now a little too loose for payers of the upper brackets.
+Owners by quarter and the two lines on the 40,700 were used to set the link in `france-2040-sim`; the three on payers' incomes were not. The link was too close, and is now a little too loose for payers of the upper brackets. It is provisional: one bend in the link between income and wealth cannot fit both the 15 % paid by the highest incomes and the high mean income of payers. Heirs and high earners would have to be described apart.
 
 **What it changes most: the gain of the top 0.1 % from a land value tax.** 2025, static, groups by living standard:
 
@@ -1051,7 +1051,7 @@ In bold: below the aim, by 16 to 18 %.
 **Students living alone: 625,000 instead of 740,000.** Since 28 December, more people under 25 work in the file, as Insee's rates by finer age imply, but these
 rates are applied alike to those who live alone and to the others. Only 560,000 people under 25 living alone could then be students, for 665,000 needed. 550,000 are taken, and
 75,000 from 25 to 29. People under 65 living alone are therefore 4 % more than on Insee's field (6.86 million for 6.57). **To correct in the household file:** work by age
-and by type of household together. In a later year, their number follows people aged 18 to 29 (§4.20), and nearly all those who could be students are already taken: it can then fall short.
+and by type of household together. In a later year, their number follows people aged 18 to 29 (§4.20), and nearly all those who could be students are already taken. It then falls short, without a warning: 497,000 under 25 in 2040 where 560,000 are asked for (one run; Gemini's review).
 
 **Tests that are never fitted, 2025**
 
