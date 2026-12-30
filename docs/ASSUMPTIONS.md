@@ -1066,7 +1066,7 @@ and by type of household together. The 665,000 was a difference with the number 
 shortage of students: there may be too many people of 25 to 64 living alone here, or young people alone whom the survey counts with their parents. Not settled.
 
 *How:* 28.7 % of students of mainland France live alone (census 2022, Insee 9010481), of 2.8 million students of 18-24 (their share by age in 2024, Insee 8612518): 810,000, or
-720,000 if one in ten is taken off for those aged 25 or more. 29 % of students who live alone have a job, 23 % as part of their course (Provence-Alpes-Côte d'Azur, census 2022, Insee 8985522: **one region**). Those alone who no longer study
+720,000 if one in ten is taken off, because the 28.7 % covers students of all ages and those of 25 and over live alone more often. 29 % of students who live alone have a job, 23 % as part of their course (Provence-Alpes-Côte d'Azur, census 2022, Insee 8985522: **one region**). Those alone who no longer study
 are taken as at work in 67 to 78 % of cases: 67 % is our calculation for all who have left both school and their parents (status in 2024, 8612518; shares living with their parents in 2018, 6047721); 78 % is an assumption, since people alone
 work more often than young parents.
 
