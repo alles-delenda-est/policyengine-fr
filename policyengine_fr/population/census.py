@@ -99,9 +99,10 @@ ALIMONY_BY_CHILDREN = (
 # a difference: Insee's poverty table for 2024 holds 6.57 million people living alone under 65
 # (Insee Première n° 2117: 1.327 million poor, 20.2 %), 0.74 million fewer than there are here on the
 # same field. Insee's survey itself leaves out fewer students; the 2022 census gives about 0.8
-# million living alone, one in ten aged 25 or more (docs/ASSUMPTIONS.md §4.18). Under 25, 665,000 would
-# be needed; the file holds only 560,000 who could be students, since too many of the under-25s
-# living alone work there: 550,000 are taken.
+# million living alone, one in ten aged 25 or more (docs/ASSUMPTIONS.md §4.18). That difference asks
+# for 665,000 under 25. 550,000 are taken: a calculation from the census (job
+# shares: one region) gives 550,000 to 620,000 with no job or a small one; the others are mostly
+# apprentices, who count as at work (§4.22).
 STUDENTS_ALONE = (550_000.0, 75_000.0)
 # Above 78 % of the minimum wage (21,622 € a year gross in 2025), a student has a right to the
 # in-work benefit (CSS art. L842-2); nobody above it is taken as a student

@@ -1052,8 +1052,27 @@ In bold: below the aim, by 16 to 18 %.
 
 **Students living alone: 625,000 instead of 740,000.** Since 28 December, more people under 25 work in the file, as Insee's rates by finer age imply, but these
 rates are applied alike to those who live alone and to the others. Only 560,000 people under 25 living alone could then be students, for 665,000 needed. 550,000 are taken, and
-75,000 from 25 to 29. People under 65 living alone are therefore 4 % more than on Insee's field (6.86 million for 6.57). **To correct in the household file:** work by age
-and by type of household together. In a later year, their number follows people aged 18 to 29 (§4.20), and nearly all those who could be students are already taken. It then falls short, without a warning: 497,000 under 25 in 2040 where 560,000 are asked for (one run; Gemini's review).
+75,000 from 25 to 29. People under 65 living alone are therefore 4 % more than on Insee's field (6.86 million for 6.57).
+
+**Checked on 30 December against the census: 550,000 is at the low end of what it gives, 665,000 was too many.**
+
+| People of 18-24 living alone | Census and labour force survey (calculation) | Household file, two draws |
+|---|---|---|
+| Number | 1.14 million | 1.09 and 1.21 |
+| Students with no job, or a small one | 550,000 to 620,000 | 560,000 could be |
+| Students in work as part of their course, apprentices above all | 165,000 to 185,000 | not told apart: they count as at work |
+| At work at a given date | 40 to 47 % | 48 and 49 % |
+
+So too many people under 25 living alone do work here, as we had written, but by 1 to 9 points: 10,000 to 100,000 people, about 50,000 in the middle. **Still to correct in the household file:** work by age
+and by type of household together. The 665,000 was a difference with the number of people living alone in Insee's poverty table. What remains of the difference, 0.3 million, is therefore not mainly a
+shortage of students: there may be too many people of 25 to 64 living alone here, or young people alone whom the survey counts with their parents. Not settled.
+
+*How:* 28.7 % of students of mainland France live alone (census 2022, Insee 9010481), of 2.8 million students of 18-24 (their share by age in 2024, Insee 8612518): 810,000, or
+720,000 if one in ten is taken off, because the 28.7 % covers students of all ages and those of 25 and over live alone more often. 29 % of students who live alone have a job, 23 % as part of their course (Provence-Alpes-Côte d'Azur, census 2022, Insee 8985522: **one region**). Those alone who no longer study
+are taken as at work in 67 to 78 % of cases: 67 % is our calculation for all who have left both school and their parents (status in 2024, 8612518; shares living with their parents in 2018, 6047721); 78 % is an assumption, since people alone
+work more often than young parents.
+
+In a later year, their number follows people aged 18 to 29 (§4.20), and nearly all those who could be students are already taken. It then falls short, without a warning: 497,000 under 25 in 2040 where 560,000 are asked for (one run; Gemini's review).
 
 **Tests that are never fitted, 2025**
 
