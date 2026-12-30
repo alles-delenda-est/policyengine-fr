@@ -92,8 +92,10 @@ All 40 rows in `tests/fixtures/oracle_values.yaml` have `official != null` (`0` 
 | `allocations_familiales` + `asf` (2024) | `openfisca-france` `175.0.45` | 5 (`Δ ≤ 0.02 €`) | Covers tranches 1–3 + differential ASF; *complément dégressif* cross-checked manually (`127.36` vs `127.37 €`). |
 | `rsa` (2024) | `openfisca-france` `175.0.45` | 9 (`Δ ≤ 0.01 €`) | Covers 0 € single/couple/single-parent and `6 k€` gross; tenant without housing benefit or with less than the deduction; single parent without recent separation, youngest child 2 or 8. |
 | `prime_activite` (2024) | `openfisca-france` `175.0.45` | 5 (`Δ ≤ 0.01 €`) | Live oracle covers `6 k€`, and `22 k€` in August 2024 (housed for free, tenant with or without housing benefit, single parent). Not a whole year above `6 k€`: openfisca-france averages the three months before, as the law does (CSS art. L843-4), this model computes each month on its own scales (about 70 € a year more at the minimum wage in 2024). Bonification cases (`15 k€`, `SMIC`) cross-checked in YAML comments. |
+| `aspa` (January 2024) | `openfisca-france` `175.0.45` | 3 (`Δ ≤ 0.01 €`) | Person alone; couple with a wage and two pensions; couple with one partner under 65. |
+| `csg_chomage` + `crds_chomage` (2024, one row 2025) | `openfisca-france` `175.0.45` | 4 (`Δ ≤ 0.01 €`) | CSG: normal, reduced and capped (2025) rates. CRDS: normal rate only. |
 | `salaire_net` & `salaire_declare` (2024) | `openfisca-france` `175.0.45` | 3 (`Δ ≤ 1.44 €`) | Covers `30 k€` net and `60 k€` non-cadre / cadre declared. |
-| `reduction_generale` (2024) | `openfisca-france` `175.0.45` | 1 (`Δ = 0.00 €`) | Full-time SMIC baseline; gross `cotisations_patronales`, **2025**, pensions/CSG, patrimonial/IFI, and **reforms** have YAML/property tests only (no automated oracle rows yet). |
+| `reduction_generale` (2024) | `openfisca-france` `175.0.45` | 1 (`Δ = 0.00 €`) | Full-time SMIC baseline; gross `cotisations_patronales`, **2025** (except one row of `csg_chomage`), CSG on pensions, patrimonial/IFI, and **reforms** have YAML/property tests only (no automated oracle rows yet). |
 
 ---
 
