@@ -273,6 +273,12 @@ enumerated below and mirrored 1-for-1 under `simplifications:` in
     this base. Surplus tax units sit just under the threshold: a reform that lowers it cannot be simulated. Property debt entered in
     `dettes_immobilieres` is deducted in full, without the limits of CGI art. 974
     (interest-only and family loans, half of the excess above 60 % beyond 5 M€).
+    The tax is computed by tax unit: unmarried partners living together, taxed jointly
+    by law (CGI art. 964), are taxed apart if each one's property is entered separately.
+    Enter all of it on one tax unit, as the household population does; it also pools, wrongly,
+    the property of unrelated people who share a home. The base correction of the household
+    population is a fixed amount in euros: it does not follow a reform of the main-home
+    abatement. Payers living abroad, counted in the published tax, are not represented.
 15. **Local property taxes take household local tax bills as direct inputs.**
     `taxe_fonciere` and `taxe_habitation_residence_secondaire` add the 3 % State
     management fee (CGI art. 1641) to input `taxe_fonciere_locale` and

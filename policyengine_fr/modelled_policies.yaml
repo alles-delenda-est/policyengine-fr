@@ -206,6 +206,12 @@ core:
       Les `dettes_immobilieres` saisies sont déduites en entier : les limites de l'art. 974
       (prêts in fine, prêts familiaux, moitié de l'excédent au-delà de 60 % pour un
       patrimoine supérieur à 5 M€) ne sont pas appliquées.
+      L'impôt est calculé par foyer fiscal : des concubins notoires, que l'art. 964 soumet
+      à une imposition commune, sont taxés chacun sur ses biens si leur patrimoine est saisi
+      séparément. Il faut alors saisir tout le patrimoine sur un seul foyer, comme le fait la
+      population de ménages ; celle-ci réunit aussi, à tort, les biens de personnes sans lien
+      familial qui partagent un logement. Les redevables domiciliés à l'étranger, comptés dans l'impôt
+      publié, ne sont pas représentés.
     - >-
       Fiscalité locale (`taxe_fonciere`, `taxe_habitation_residence_secondaire`,
       `taxe_valeur_sol`) — montants locaux saisis directement hors calcul de
