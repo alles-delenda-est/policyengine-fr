@@ -1,0 +1,93 @@
+# 104,77 € par mois : AAH à taux plein, incapacité d'au moins 80 %, aide au logement, pas de salaire
+- name: MVA — locataire à l'AAH à taux plein, incapacité de 80 %
+  absolute_error_margin: 0.01
+  period: 2025-06
+  input:
+    individus:
+      a1: {age: 40, handicap_aah: {2025: true}, incapacite_80_pour_cent: {2025: true}}
+    foyers_fiscaux:
+      f: {declarants: [a1]}
+    familles:
+      fam: {parents: [a1], apl: 250}
+    menages:
+      m: {personnes_de_reference: [a1]}
+  output:
+    aah: 1_033.32
+    majoration_vie_autonome: 104.77
+
+- name: MVA — incapacité de 50 à 79 %, rien
+  absolute_error_margin: 0.01
+  period: 2025-06
+  input:
+    individus:
+      a1: {age: 40, handicap_aah: {2025: true}}
+    foyers_fiscaux:
+      f: {declarants: [a1]}
+    familles:
+      fam: {parents: [a1], apl: 250}
+    menages:
+      m: {personnes_de_reference: [a1]}
+  output:
+    majoration_vie_autonome: 0
+
+- name: MVA — sans aide au logement, rien
+  absolute_error_margin: 0.01
+  period: 2025-06
+  input:
+    individus:
+      a1: {age: 40, handicap_aah: {2025: true}, incapacite_80_pour_cent: {2025: true}}
+    foyers_fiscaux:
+      f: {declarants: [a1]}
+    familles:
+      fam: {parents: [a1], apl: 0}
+    menages:
+      m: {personnes_de_reference: [a1]}
+  output:
+    majoration_vie_autonome: 0
+
+- name: MVA — avec un salaire, rien, même si l'AAH reste à taux plein ou presque
+  absolute_error_margin: 0.01
+  period: 2025-06
+  input:
+    individus:
+      a1: {age: 40, handicap_aah: {2025: true}, incapacite_80_pour_cent: {2025: true}, salaire_declare: {2025: 1_200}}
+    foyers_fiscaux:
+      f: {declarants: [a1]}
+    familles:
+      fam: {parents: [a1], apl: 250}
+    menages:
+      m: {personnes_de_reference: [a1]}
+  output:
+    majoration_vie_autonome: 0
+
+- name: MVA — AAH en complément d'une pension d'invalidité de 500 € par mois
+  absolute_error_margin: 0.01
+  period: 2025-06
+  input:
+    individus:
+      a1: {age: 50, handicap_aah: {2025: true}, incapacite_80_pour_cent: {2025: true}, pension_invalidite: {2025: 6_000}}
+    foyers_fiscaux:
+      f: {declarants: [a1]}
+    familles:
+      fam: {parents: [a1], apl: 250}
+    menages:
+      m: {personnes_de_reference: [a1]}
+  output:
+    aah: 533.32
+    majoration_vie_autonome: 104.77
+
+- name: MVA — AAH réduite par une allocation chômage, rien
+  absolute_error_margin: 0.01
+  period: 2025-06
+  input:
+    individus:
+      a1: {age: 50, handicap_aah: {2025: true}, incapacite_80_pour_cent: {2025: true}, allocation_chomage_declaree: {2025: 2_400}}
+    foyers_fiscaux:
+      f: {declarants: [a1]}
+    familles:
+      fam: {parents: [a1], apl: 250}
+    menages:
+      m: {personnes_de_reference: [a1]}
+  output:
+    aah: 833.32
+    majoration_vie_autonome: 0

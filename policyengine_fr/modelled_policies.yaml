@@ -347,6 +347,10 @@ core:
       elle est versée à tout âge à partir de 20 ans et exclut l'ASPA. Les revenus sont
       retenus avant la déduction de 10 %. L'allocation chômage
       compte en entier, sans les abattements des revenus d'activité (openfisca les applique).
+      Majoration pour la vie autonome (`majoration_vie_autonome`) : le taux d'incapacité est une
+      donnée (`incapacite_80_pour_cent`), le logement est supposé indépendant dès qu'il donne
+      droit à l'APL ; le complément de ressources, fermé depuis décembre 2019, et la majoration
+      versée avec l'allocation supplémentaire d'invalidité ne sont pas modélisés.
     - >-
       Complément familial, PAJE et rentrée scolaire — revenus de l'année en cours au lieu
       de l'avant-dernière (salaires, pensions, revenus du capital et fonciers des parents,

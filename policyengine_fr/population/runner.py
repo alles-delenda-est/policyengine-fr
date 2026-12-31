@@ -274,6 +274,7 @@ class SyntheticFrancePopulation:
         sim.set_input("pension_retraite", y_str, pop.pension_retraite)
         sim.set_input("pension_invalidite", y_str, pop.pension_invalidite)
         sim.set_input("handicap_aah", y_str, pop.handicap_aah)
+        sim.set_input("incapacite_80_pour_cent", y_str, pop.incapacite_80)
         sim.set_input("allocation_chomage_brute", y_str, pop.allocation_chomage_brute)
         sim.set_input("mois_chomage", y_str, pop.mois_chomage)
         sim.set_input("mois_travailles", y_str, pop.mois_travailles)
@@ -445,7 +446,10 @@ class SyntheticFrancePopulation:
             "prime_activite": by_family("prime_activite"),
             "aspa": by_family("aspa"),
             "aah": _aggregate_to_hh(
-                sim.calculate_add("aah", y_str), pop.ind_to_hh, n_hh
+                sim.calculate_add("aah", y_str)
+                + sim.calculate_add("majoration_vie_autonome", y_str),
+                pop.ind_to_hh,
+                n_hh,
             ),
             "pensions_invalidite": _aggregate_to_hh(
                 pop.pension_invalidite, pop.ind_to_hh, n_hh

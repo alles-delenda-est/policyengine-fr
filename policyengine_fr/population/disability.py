@@ -37,9 +37,13 @@ AAH_ALL_SCHEMES = {2024: 1_375_300.0, 2025: 1_414_700.0}
 # at the end of 2022 (DREES, ES-Handicap), some of them by day only
 AAH_IN_INSTITUTIONS = 140_000.0
 AAH_IN_COUPLES = 0.22  # Caf, June 2025 (`s_sitfam_d_nat`)
-AAH_AT_WORK = 0.17  # assumed
+AAH_AT_WORK = 0.17  # end of 2020 (DREES, Le handicap en chiffres 2024, sheet 7.2)
+# Incapacity of 80 % or more, end of 2022 (same sheet: 647,700 of 1,294,700), taken as the same
+# whatever the home, age and work
+AAH_SEVERE = 0.50
 AAH_MAX_PAY_EUR = 18_000.0  # assumed, declared pay a year
 AAH_MAX_PENSION_EUR = 12_000.0
+AAH_SMALL_INTEREST_EUR = 200.0  # taxed interest a year, assumed
 
 # Disability pensions: 915,000 people declared one in 2024 (DGFiP, 2042 form, boxes 1AZ to 1DZ).
 # Public schemes and insurers paid 11.9 Md€ in 2024 and 12.4 in 2025 (DREES, social protection
@@ -65,9 +69,9 @@ def draw_disability(
     on_benefit: np.ndarray,
     w: np.ndarray,
     people_growth: float = 1.0,
-) -> tuple[np.ndarray, np.ndarray]:
-    """For each individual: meets the conditions of the AAH; gross disability pension (euros a
-    year). ``pay``: declared pay. ``on_benefit``: receives unemployment benefit. ``people_growth``: of the number of recipients since ``year``."""
+) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
+    """For each individual: meets the conditions of the AAH; has an incapacity of 80 % or more; gross
+    disability pension (euros a year). ``pay``: declared pay. ``on_benefit``: receives unemployment benefit. ``people_growth``: of the number of recipients since ``year``."""
     year = 2024 if year <= 2024 else 2025
     rng = np.random.default_rng(SEED)
     n = age.size
@@ -109,4 +113,11 @@ def draw_disability(
             pool &= pay < INVALIDITY_MAX_PAY_EUR
             invalid |= pick(pool, people * a)
     amount = np.where(invalid, np.exp(INVALIDITY_SPREAD * rng.standard_normal(n)), 0.0)
-    return aah, to_total(amount, w, INVALIDITY_MEUR[year] * people_growth)
+    # Another generator: the draws above stay the same
+    draw = np.ones(n)
+    if aah.any():
+        draw[aah] = weighted_rank(
+            np.random.default_rng(SEED + 1).random(int(aah.sum())), w[aah]
+        )
+    severe = aah & (draw < AAH_SEVERE)
+    return aah, severe, to_total(amount, w, INVALIDITY_MEUR[year] * people_growth)

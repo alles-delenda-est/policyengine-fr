@@ -19,7 +19,7 @@ from typing import Any
 import numpy as np
 
 from .draws import weighted_rank
-from .disability import draw_disability
+from .disability import AAH_SMALL_INTEREST_EUR, draw_disability
 from .tax_returns import (
     DECLARED_WAGES_2024_MEUR,
     draw_alimony_paid,
@@ -178,6 +178,7 @@ class PopulationArrays:
     pension_retraite: np.ndarray
     pension_invalidite: np.ndarray
     handicap_aah: np.ndarray
+    incapacite_80: np.ndarray
     allocation_chomage_brute: np.ndarray
     mois_chomage: np.ndarray
     mois_travailles: np.ndarray
@@ -618,7 +619,7 @@ def build_population_arrays(
     benefit = jobless_scale * person(c["jobless_a"], c["jobless_b"])
     ind_age = person(c["age_a"], c["age_b"], kids_age).astype(np.int32)
     couple = partner & ~unrelated
-    handicap, invalidity = draw_disability(
+    handicap, severe, invalidity = draw_disability(
         year=year,
         age=ind_age,
         in_couple=person(couple, couple) > 0,
@@ -628,6 +629,10 @@ def build_population_arrays(
         w=w[ind_hh],
         people_growth=growth.working_age,
     )
+    # Small savings of these people are taken as held in exempt accounts: a few euros of taxed
+    # interest would take them off the full rate, which 60 % of recipients have (DREES)
+    small = handicap & (capital_by_person["revenus_capital"] < AAH_SMALL_INTEREST_EUR)
+    capital_by_person["revenus_capital"][small] = 0.0
 
     student = _students_alone(
         c["age_a"],
@@ -709,6 +714,7 @@ def build_population_arrays(
         pension_retraite=ind_pension.astype(np.float32),
         pension_invalidite=invalidity.astype(np.float32),
         handicap_aah=handicap,
+        incapacite_80=severe,
         allocation_chomage_brute=benefit.astype(np.float32),
         # Benefit is paid in the months without work, all year to those who did not work
         mois_chomage=np.where((benefit > 0.0) & works, 12.0 - months, 12.0).astype(

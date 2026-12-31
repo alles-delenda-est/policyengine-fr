@@ -104,7 +104,10 @@ class revenu_disponible(Variable):
         rsa = sum_famille_add("rsa")
         prime_activite = sum_famille_add("prime_activite")
         aspa = sum_famille_add("aspa")
-        aah = menage.sum(menage.members("aah", period, options=[ADD]))
+        aah = menage.sum(
+            menage.members("aah", period, options=[ADD])
+            + menage.members("majoration_vie_autonome", period, options=[ADD])
+        )
         apl = sum_famille_add("apl")
 
         return (

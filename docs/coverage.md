@@ -384,6 +384,10 @@ enumerated below and mirrored 1-for-1 under `simplifications:` in
     tops up the ASPA for others; here it is paid at any age from 20 and excludes the ASPA.
     Income is taken before the 10 % deduction.
     Unemployment benefit counts in full, without the allowances on earnings (openfisca applies them).
+    Supplement for independent living (`majoration_vie_autonome`): an incapacity of 80 % or more is an
+    input (`incapacite_80_pour_cent`), and a home is taken as independent when it receives housing
+    benefit. The older income supplement, closed to newcomers since December 2019, and the supplement
+    paid with the disability top-up (ASI) are not modelled.
 25. **Complément familial, PAJE and back-to-school grant read the current year's income**, not
     the year before last, with the ceilings for children born since April 2018. Income is
     that of the parents: taxed wages and pensions, capital income and net rents, less alimony

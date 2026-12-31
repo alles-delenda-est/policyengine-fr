@@ -388,8 +388,17 @@ The RSA and the prime d'activité now follow the pay of the month (`mois_travail
 **Who receives disability benefits.** AAH: Caf's counts by age (June 2025), brought to all schemes
 (DREES), less 140,000 people in institutions; 22 % live in a couple (Caf). Disability pensions: 915,000
 people (boxes 1AZ to 1DZ, 2024), 12.4 Md€ in 2025 with those of insurers; 27 % at work, the share of the
-first category (DREES, EIR 2020). *Assumed:* 17 % of AAH recipients work, for low pay; ages of people
+first category (DREES, EIR 2020). 17 % of AAH recipients work (DREES, end of 2020), *assumed* for low pay. Also *assumed:* ages of people
 with a disability pension, around the published mean of 53; spread of their amounts.
+
+**Supplement to the AAH** (majoration pour la vie autonome, 104.77 € a month; added on 31 December 2026). Half of the recipients have an incapacity
+of 80 % or more (DREES, end of 2022), drawn at random here. It goes to those on the full rate, with housing benefit and no pay. Taxed interest under 200 € a
+year is dropped for AAH recipients (*assumed*: small savings are in exempt accounts); otherwise nearly nobody would be on the full rate. Not fitted, 2025:
+
+| | Model | Published |
+|---|---|---|
+| Recipients on the full rate | 62 % | 60 % (DREES, end of 2023) |
+| People with the supplement | 193,000 | about 216,000, with the older supplement (a third of those with 80 % or more, DREES) |
 
 | Md€, 2025 | Official (DREES) | Before | Now |
 |---|---|---|---|
@@ -758,8 +767,7 @@ Reform yields do not move: CSG +1 point 15.02 Md€, income tax +10 % 12.00, pen
 
 **Still wrong: 4 to 5 points too many**, a little under half from people neither at work nor looking. Known or likely causes, not corrected:
 
-- the supplement to the AAH for people who live independently (majoration pour la vie autonome, 104.77 € a month) is not modelled; people alone on the AAH
-  are just below the poverty line here. Upper bound, if all those who also receive housing benefit had it: 0.8 point;
+- the supplement to the AAH for people who live independently was not modelled. Added since (§4.12): 0.2 point fewer poor, no more;
 - the number of RSA recipients is set on Caf's files. Insee's survey sees fewer of them (about 20 % in 2018, §4.16), so part of the
   gap may be on its side.
 
