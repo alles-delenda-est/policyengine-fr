@@ -1,4 +1,5 @@
 from policyengine_fr.model_api import *
+from policyengine_fr.variables.gov.urssaf._presence import share_of_year_worked
 
 
 class cotisations_salariales(Variable):
@@ -27,7 +28,8 @@ class cotisations_salariales(Variable):
         "(réduction générale) sont côté employeur (spec 0008). Variable "
         "annuelle (`YEAR`) : `parameters(period)` lit les taux et le PASS en "
         "vigueur au 1er janvier de l'année simulée (sans proratisation "
-        "infra-annuelle)."
+        "infra-annuelle). Le PASS est réduit à proportion des `mois_travailles` "
+        "(CSS art. R242-2)."
     )
     definition_period = YEAR
     reference = (
@@ -38,7 +40,8 @@ class cotisations_salariales(Variable):
         brut = individu("salaire_brut", period)
         cadre = individu("cadre", period)
         c = parameters(period).gov.urssaf.cotisations_salariales
-        pass_annuel = parameters(period).gov.urssaf.plafond_securite_sociale
+        presence = share_of_year_worked(individu, period)
+        pass_annuel = parameters(period).gov.urssaf.plafond_securite_sociale * presence
 
         # Bases par tranche.
         tranche_1 = min_(brut, pass_annuel)  # 0-1 PASS

@@ -101,3 +101,13 @@
     crds: 911.63
     salaire_declare: 153_537.83
     salaire_net: 148_250.38
+
+- name: Six mois à 100 000 € en 2025 — abattement 1,75 % plafonné à 4 PASS au prorata (94 200 €)
+  absolute_error_margin: 0.02
+  period: 2025
+  input:
+    salaire_brut: 100_000
+    mois_travailles: 6
+  output:
+    # la moitié du cas à 200 000 € sur l'année
+    assiette_csg_crds_salaire: 98_351.50

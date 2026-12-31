@@ -8,7 +8,8 @@ class mois_travailles(Variable):
     label = "Nombre de mois travaillés dans l'année"
     unit = "month"
     documentation = (
-        "Nombre de mois, de 1 à 12, sur lesquels `salaire_net` est réparti pour le RSA et "
+        "Nombre de mois, de 1 à 12, au prorata desquels sont pris les plafonds de cotisations et le "
+        "SMIC des allègements, et sur lesquels `salaire_net` est réparti pour le RSA et "
         "la prime d'activité, qui dépendent des ressources des derniers mois et non de "
         "l'année. Les mois travaillés sont les premiers de l'année ; l'allocation chômage "
         "tombe sur les autres. Vaut 12 par défaut : salaire et allocation sont alors "

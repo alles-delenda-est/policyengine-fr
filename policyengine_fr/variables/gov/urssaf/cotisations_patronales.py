@@ -1,4 +1,5 @@
 from policyengine_fr.model_api import *
+from policyengine_fr.variables.gov.urssaf._presence import share_of_year_worked
 
 
 class cotisations_patronales(Variable):
@@ -30,7 +31,8 @@ class cotisations_patronales(Variable):
         "(sans proratisation infra-annuelle des évolutions en cours d'année "
         "telles que l'AGS au 1er juil. 2024, le SMIC anticipé au 1er nov. 2024 "
         "ou l'assurance chômage au 1er mai 2025, qui prennent effet dans le "
-        "modèle au 1er janvier suivant). Hors champ : versement mobilité local, "
+        "modèle au 1er janvier suivant). Le PASS et le SMIC de référence sont "
+        "réduits à proportion des mois travaillés (CSS art. R242-2). Hors champ : versement mobilité local, "
         "taxe d'apprentissage/formation, forfait social."
     )
     definition_period = YEAR
@@ -46,7 +48,8 @@ class cotisations_patronales(Variable):
 
         cp = parameters(period).gov.urssaf.cotisations_patronales
         rg = parameters(period).gov.urssaf.reduction_generale
-        pass_annuel = parameters(period).gov.urssaf.plafond_securite_sociale
+        presence = share_of_year_worked(individu, period)
+        pass_annuel = parameters(period).gov.urssaf.plafond_securite_sociale * presence
         smic = parameters(period).gov.smic
 
         tranche_1 = min_(brut, pass_annuel)
@@ -59,7 +62,10 @@ class cotisations_patronales(Variable):
         # et non le SMIC courant. Le plancher « 2 SMIC courants » n'est pas
         # contraignant (2 × 21 203 € < 2,5 × 20 966 €) et n'est pas modélisé.
         smic_annuel_reference = (
-            cp.smic_horaire_reference_taux_reduits * smic.heures_mensuelles * 12
+            cp.smic_horaire_reference_taux_reduits
+            * smic.heures_mensuelles
+            * 12
+            * presence
         )
         taux_maladie = where(
             brut <= cp.maladie_seuil_smic * smic_annuel_reference,

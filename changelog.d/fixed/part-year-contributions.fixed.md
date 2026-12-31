@@ -1,0 +1,1 @@
+Contribution ceilings (PASS) and the minimum wage used in employers' reliefs are reduced in proportion to the months worked (`mois_travailles`), as the law does for people who are not employed all year.

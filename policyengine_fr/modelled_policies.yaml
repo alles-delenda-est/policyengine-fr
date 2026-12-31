@@ -42,8 +42,8 @@ core:
       l'APEC) sans mutuelle obligatoire d'entreprise, heures supplémentaires
       exonérées, apprentissage, ni régimes spéciaux, fonction publique ou
       Alsace-Moselle ; la CSG d'activité est au taux plein de 9,2 % (assiette
-      98,25 % jusqu'à 4 PASS annuels sans proratisation infra-annuelle ni temps
-      partiel, 100 % au-delà), et les paramètres annuels (`YEAR`) sont lus au
+      98,25 % jusqu'à 4 PASS annuels, 100 % au-delà ; plafonds au prorata des
+      `mois_travailles`, mais non du temps partiel), et les paramètres annuels (`YEAR`) sont lus au
       1er janvier de l'année simulée.
     - >-
       Cotisations patronales et réduction générale (`cotisations_patronales`,
@@ -53,7 +53,8 @@ core:
       changements en cours d'année tels que l'AGS à 0,25 % au 2024-07-01, le
       SMIC à 11,88 € au 2024-11-01 ou le chômage à 4,00 % au 2025-05-01 prennent
       effet au 1er janvier suivant) ; le SMIC annuel retenu correspond à un
-      temps plein (1 820 h), hors versement mobilité local, forfait social, DFS
+      temps plein (1 820 h), au prorata des `mois_travailles` : un temps partiel payé
+      moins que le SMIC compte comme un temps plein ; hors versement mobilité local, forfait social, DFS
       et exonérations zonées (ZRR, ZFU, JEI, LODEOM).
     - >-
       CSG, CRDS et CASA sur les pensions de retraite (`taux_csg_pension`) — RFR

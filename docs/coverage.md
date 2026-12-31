@@ -146,8 +146,8 @@ enumerated below and mirrored 1-for-1 under `simplifications:` in
    private-sector employee (`cadre=False` by default, `cadre=True` for APEC)
    without mandatory *mutuelle*, exempt overtime, apprenticeship, civil-service
    or Alsace-Moselle rules; activity CSG is flat 9,2 % (98,25 % assiette capped
-   at 4 annual PASS on a full-year, full-time basis without part-time or
-   part-year proration, 100 % above), and `YEAR` parameters are evaluated on
+   at 4 annual PASS, 100 % above), all ceilings reduced in proportion to `mois_travailles`
+   but not for part-time work, and `YEAR` parameters are evaluated on
    1 January of the simulated year.
 2. **Employer cotisations and *réduction générale* evaluate rates and SMIC on
    1 January without infra-annual proration.** Because `cotisations_patronales`
@@ -155,7 +155,8 @@ enumerated below and mirrored 1-for-1 under `simplifications:` in
    values in force on 1 January (so mid-year updates such as AGS 0,25 % on
    `2024-07-01`, SMIC 11,88 € on `2024-11-01`, or chômage 4,00 % on `2025-05-01`
    take effect on 1 January of the following year); annual SMIC assumes full-time
-   1 820 h and omits local *versement mobilité*, *forfait social*, DFS, and
+   1 820 h, reduced in proportion to `mois_travailles` (CSS art. D241-7), so someone paid less than
+   the SMIC for part-time work counts as full-time; it omits local *versement mobilité*, *forfait social*, DFS, and
    geographic exemptions (ZRR, ZFU, JEI, LODEOM).
 3. **Pension CSG/CRDS/CASA uses current-year RFR instead of N-2.** The four-tier
    replacement CSG schedule (0 % / 3,8 % / 6,6 % / 8,3 %; CSS art. L136-8 III)
