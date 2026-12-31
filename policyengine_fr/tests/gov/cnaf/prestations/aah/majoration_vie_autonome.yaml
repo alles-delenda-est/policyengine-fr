@@ -91,3 +91,19 @@
   output:
     aah: 833.32
     majoration_vie_autonome: 0
+
+- name: MVA — pension d'invalidité et autres revenus, l'AAH reste un complément
+  absolute_error_margin: 0.01
+  period: 2025-06
+  input:
+    individus:
+      a1: {age: 50, handicap_aah: {2025: true}, incapacite_80_pour_cent: {2025: true}, pension_invalidite: {2025: 6_000}, allocation_chomage_declaree: {2025: 1_200}}
+    foyers_fiscaux:
+      f: {declarants: [a1]}
+    familles:
+      fam: {parents: [a1], apl: 250}
+    menages:
+      m: {personnes_de_reference: [a1]}
+  output:
+    aah: 433.32
+    majoration_vie_autonome: 104.77

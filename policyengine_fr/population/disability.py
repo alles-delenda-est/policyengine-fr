@@ -113,11 +113,7 @@ def draw_disability(
             pool &= pay < INVALIDITY_MAX_PAY_EUR
             invalid |= pick(pool, people * a)
     amount = np.where(invalid, np.exp(INVALIDITY_SPREAD * rng.standard_normal(n)), 0.0)
-    # Another generator: the draws above stay the same
-    draw = np.ones(n)
-    if aah.any():
-        draw[aah] = weighted_rank(
-            np.random.default_rng(SEED + 1).random(int(aah.sum())), w[aah]
-        )
-    severe = aah & (draw < AAH_SEVERE)
+    # Another generator: the draws above stay the same. One number per person, so that the answer does
+    # not depend on who else receives the AAH
+    severe = aah & (np.random.default_rng(SEED + 1).random(n) < AAH_SEVERE)
     return aah, severe, to_total(amount, w, INVALIDITY_MEUR[year] * people_growth)

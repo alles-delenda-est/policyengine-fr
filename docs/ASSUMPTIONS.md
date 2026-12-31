@@ -393,12 +393,12 @@ with a disability pension, around the published mean of 53; spread of their amou
 
 **Supplement to the AAH** (majoration pour la vie autonome, 104.77 € a month; added on 31 December 2026). Half of the recipients have an incapacity
 of 80 % or more (DREES, end of 2022), drawn at random here. It goes to those on the full rate, with housing benefit and no pay. Taxed interest under 200 € a
-year is dropped for AAH recipients (*assumed*: small savings are in exempt accounts); otherwise nearly nobody would be on the full rate. Not fitted, 2025:
+year is left out for AAH recipients (*assumed*); otherwise nearly nobody would be on the full rate. The AAH total now includes the supplement, as DREES's does. Not fitted, 2025:
 
 | | Model | Published |
 |---|---|---|
 | Recipients on the full rate | 62 % | 60 % (DREES, end of 2023) |
-| People with the supplement | 193,000 | about 216,000, with the older supplement (a third of those with 80 % or more, DREES) |
+| People with the supplement | 209,000 (a few dozen records) | about 216,000, with the older supplement (a third of those with 80 % or more, DREES) |
 
 | Md€, 2025 | Official (DREES) | Before | Now |
 |---|---|---|---|

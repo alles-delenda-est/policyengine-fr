@@ -24,8 +24,9 @@ class majoration_vie_autonome(Variable):
         p = parameters(period).gov.cnaf.prestations.aah
         annee = period.this_year
         aah = individu("aah", period)
-        invalidite = individu("pension_invalidite", annee) / 12
-        taux_plein = (aah > 0) & (aah + invalidite >= p.montant - 0.01)
+        # With a disability pension, any top-up counts: the full rate is asked of the others only
+        pension = individu("pension_invalidite", annee) > 0
+        taux_plein = (aah > 0) & (pension | (aah >= p.montant - 0.01))
         sans_activite = (
             individu("salaire_brut", annee) + individu("salaire_declare", annee) <= 0
         )

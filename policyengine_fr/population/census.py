@@ -629,8 +629,8 @@ def build_population_arrays(
         w=w[ind_hh],
         people_growth=growth.working_age,
     )
-    # Small savings of these people are taken as held in exempt accounts: a few euros of taxed
-    # interest would take them off the full rate, which 60 % of recipients have (DREES)
+    # Small taxed interest is left out for these people: a few euros would take them off the full
+    # rate, which 60 % of recipients have (DREES). The weights restore the national total
     small = handicap & (capital_by_person["revenus_capital"] < AAH_SMALL_INTEREST_EUR)
     capital_by_person["revenus_capital"][small] = 0.0
 
