@@ -138,3 +138,52 @@
       m: {personnes_de_reference: [a1]}
   output:
     majoration_vie_autonome: 0
+
+- name: MVA — adulte à charge de ses parents, qui ont l'APL, rien
+  absolute_error_margin: 0.01
+  period: 2025-06
+  input:
+    individus:
+      a1: {age: 60}
+      e1: {age: 30, handicap_aah: {2025: true}, incapacite_80_pour_cent: {2025: true}}
+    foyers_fiscaux:
+      f: {declarants: [a1, e1]}
+    familles:
+      fam: {parents: [a1], enfants: [e1], apl: 250}
+    menages:
+      m: {personnes_de_reference: [a1], enfants: [e1]}
+  output:
+    majoration_vie_autonome: [0, 0]
+
+- name: MVA — avant la revalorisation d'avril, taux plein de 1 016,05 €
+  absolute_error_margin: 0.01
+  period: 2025-02
+  input:
+    individus:
+      a1: {age: 40, handicap_aah: {2025: true}, incapacite_80_pour_cent: {2025: true}}
+    foyers_fiscaux:
+      f: {declarants: [a1]}
+    familles:
+      fam: {parents: [a1], apl: 250}
+    menages:
+      m: {personnes_de_reference: [a1]}
+  output:
+    aah: 1_016.05
+    majoration_vie_autonome: 104.77
+
+- name: MVA — comptée dans les ressources du RSA, comme l'AAH
+  absolute_error_margin: 0.01
+  period: 2025-06
+  input:
+    individus:
+      a1: {age: 40, handicap_aah: {2025: true}, incapacite_80_pour_cent: {2025: true}}
+      a2: {age: 40}
+    foyers_fiscaux:
+      f: {declarants: [a1, a2]}
+    familles:
+      fam: {parents: [a1, a2], apl: 100}
+    menages:
+      m: {personnes_de_reference: [a1], conjoints: [a2]}
+  output:
+    # 1 033,32 + 104,77
+    rsa_base_ressources: 1_138.09
