@@ -1,4 +1,5 @@
 from policyengine_fr.model_api import *
+from policyengine_fr.variables.gov.urssaf._presence import share_of_year_worked
 
 
 class reduction_generale(Variable):
@@ -15,6 +16,9 @@ class reduction_generale(Variable):
         "    ratio = min(1, max((seuil × SMIC_annuel / brut - 1) / (seuil - 1), 0))\n"
         "    C = Tmin + (T - Tmin) × ratio^P    (arrondi à 4 décimales)\n"
         "    reduction_generale = min(C × brut, cotisations_patronales)\n\n"
+        "Le SMIC est réduit à proportion des `mois_travailles` (art. D241-7) ; "
+        "le temps partiel n'est pas connu : un salaire inférieur au SMIC est "
+        "traité comme un temps plein.\n\n"
         "Variable annuelle (`YEAR`) : les taux, le SMIC et les coefficients "
         "sont lus au 1er janvier de l'année simulée."
     )
@@ -28,7 +32,12 @@ class reduction_generale(Variable):
 
         rg = parameters(period).gov.urssaf.reduction_generale
         smic = parameters(period).gov.smic
-        smic_annuel = smic.horaire_brut * smic.heures_mensuelles * 12
+        smic_annuel = (
+            smic.horaire_brut
+            * smic.heures_mensuelles
+            * 12
+            * share_of_year_worked(individu, period)
+        )
 
         t_max = where(effectif < rg.seuil_effectif, rg.t_moins_50, rg.t_50_et_plus)
         t_min = rg.t_min

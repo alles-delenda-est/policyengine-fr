@@ -63,3 +63,13 @@
     cotisations_salariales: 0
     salaire_declare: 0
     salaire_net: 0
+
+- name: Six mois à 30 000 € — PASS au prorata, la moitié du cas à 60 000 € sur l'année
+  absolute_error_margin: 0.01
+  period: 2024
+  input:
+    salaire_brut: 30_000
+    mois_travailles: 6
+  output:
+    # et non 3 393,00 €, sans prorata (30 000 € sous le PASS annuel)
+    cotisations_salariales: 3_353.89
