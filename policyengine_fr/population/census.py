@@ -630,7 +630,8 @@ def build_population_arrays(
         people_growth=growth.working_age,
     )
     # Small taxed interest is left out for these people: a few euros would take them off the full
-    # rate, which 60 % of recipients have (DREES). The weights restore the national total
+    # rate, which 60 % of recipients have (DREES). That takes 44 M€ of 65,859 off before
+    # weighting; the weights then bring the national total back to its target
     small = handicap & (capital_by_person["revenus_capital"] < AAH_SMALL_INTEREST_EUR)
     capital_by_person["revenus_capital"][small] = 0.0
 

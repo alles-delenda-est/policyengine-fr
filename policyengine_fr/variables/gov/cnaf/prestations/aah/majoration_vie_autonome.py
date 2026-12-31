@@ -16,8 +16,9 @@ class majoration_vie_autonome(Variable):
         "supplémentaire d'invalidité, n'ouvrent pas droit ici ; le complément de ressources "
         "(179,31 €, fermé aux nouveaux bénéficiaires depuis décembre 2019) n'est pas modélisé ; "
         "l'absence de revenu d'activité est jugée sur l'année, et non mois par mois, et sur les seuls "
-        "salaires (le modèle n'a pas de revenu d'indépendant) ; la majoration n'entre dans les "
-        "ressources d'aucune autre prestation du modèle, RSA compris."
+        "salaires (le modèle n'a pas de revenu d'indépendant) ; l'APL n'est attribuée qu'à la famille de la "
+        "personne de référence du ménage, donc un colocataire qui n'est pas cette personne n'a jamais la majoration ; "
+        "elle compte dans les ressources du RSA et de la prime d'activité, pas dans celles de l'ASPA."
     )
     definition_period = MONTH
     reference = [

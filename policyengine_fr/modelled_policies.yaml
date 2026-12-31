@@ -351,7 +351,9 @@ core:
       donnée (`incapacite_80_pour_cent`), le logement est supposé indépendant dès qu'il donne
       droit à l'APL ; le complément de ressources, fermé depuis décembre 2019, et la majoration
       versée avec l'allocation supplémentaire d'invalidité ne sont pas modélisés. L'absence de
-      salaire est jugée sur l'année, et non mois par mois.
+      salaire est jugée sur l'année, et non mois par mois. L'APL va à la famille de la
+      personne de référence : un colocataire qui n'est pas cette personne ne la reçoit jamais.
+      Elle compte dans les ressources du RSA et de la prime d'activité, pas dans celles de l'ASPA.
     - >-
       Complément familial, PAJE et rentrée scolaire — revenus de l'année en cours au lieu
       de l'avant-dernière (salaires, pensions, revenus du capital et fonciers des parents,

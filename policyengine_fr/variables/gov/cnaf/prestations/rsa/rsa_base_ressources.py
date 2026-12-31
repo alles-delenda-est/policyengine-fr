@@ -12,7 +12,7 @@ class rsa_base_ressources(Variable):
         "- salaire net du mois des membres (`salaire_net_mensuel`) ;\n"
         "- pension de retraite nette (`pension_retraite_nette`) ÷ 12 ;\n"
         "- allocation chômage nette du mois (`allocation_chomage_nette_mensuelle`) et ASPA (`aspa`, subsidiarité CASF L262-10) ;\n"
-        "- AAH (`aah`, CASF art. R262-6) ;\n"
+        "- AAH (`aah`, CASF art. R262-6) et majoration pour la vie autonome (`majoration_vie_autonome`), absente de la liste des ressources exclues (art. R262-11) ;\n"
         "- pensions alimentaires perçues ÷ 12 ;\n"
         "- revenus de capitaux mobiliers perçus (`revenus_capital`, "
         "et `revenus_capital_exoneres_ir` car le RSA compte les ressources de "
@@ -54,7 +54,9 @@ class rsa_base_ressources(Variable):
         )
         chomage = famille.sum(individus("allocation_chomage_nette_mensuelle", period))
         aspa = famille("aspa", period)
-        aah = famille.sum(individus("aah", period))
+        aah = famille.sum(
+            individus("aah", period) + individus("majoration_vie_autonome", period)
+        )
         pensions = (
             famille.sum(individus("pensions_alimentaires_percues", period.this_year))
             / 12

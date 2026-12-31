@@ -108,7 +108,7 @@ employer `cout_du_travail`.
 - **Revenu de solidarité active (`rsa`)** — `rsa_montant_forfaitaire` (including
   *RSA majoré* for single parents until the youngest child is three, `majoration_isolement`, and +40 %
   from the 3rd child), `rsa_forfait_logement` (by housing status: §4.21 of `ASSUMPTIONS.md`), `rsa_base_ressources` (pay and unemployment benefit of the
-  month, `aah`, `complement_familial_non_majore`, `paje_base`,
+  month, `aah`, `majoration_vie_autonome`, `complement_familial_non_majore`, `paje_base`,
   `pension_retraite_nette`, `pensions_alimentaires_percues`, `revenus_capital`,
   `revenus_fonciers_nets`, AF excluding age majorations per CASF art. R262-11,
   and forfaitised ASF `min(asf, 0,225 BMAF)` per art. R262-10-1), age ≥ 25 or
@@ -388,7 +388,9 @@ enumerated below and mirrored 1-for-1 under `simplifications:` in
     input (`incapacite_80_pour_cent`), and a home is taken as independent when it receives housing
     benefit. The older income supplement, closed to newcomers since December 2019, and the supplement
     paid with the disability top-up (ASI) are not modelled. The absence of pay is judged over the year,
-    not month by month.
+    not month by month. Housing benefit goes to the family of the
+    household's reference person, so a flatmate who is not that person never gets the supplement. It
+    counts in the resources of the RSA and the in-work benefit, but not in those of the ASPA.
 25. **Complément familial, PAJE and back-to-school grant read the current year's income**, not
     the year before last, with the ceilings for children born since April 2018. Income is
     that of the parents: taxed wages and pensions, capital income and net rents, less alimony
