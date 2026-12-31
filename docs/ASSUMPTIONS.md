@@ -52,7 +52,7 @@
 
 - **True-Gross Input Convention (`salaire_brut`):** Strictly annual gross pay before employee contributions. `salaire_declare` (`1AJ`) deducts `cotisations_salariales` + `csg_deductible`; `salaire_net` deducts `csg` + `crds` on `assiette_csg_crds_salaire = brut − min(brut, 4 × PASS) × 1.75 %` (CSS art. L136-2 I).
 - **1-January Annual Parameter Convention (`YEAR` variables):** `cotisations_salariales`, `cotisations_patronales`, and `reduction_generale` read `parameters(period)` on 1 January without infra-annual proration. Mid-year updates (`AGS` `0.25 %` `2024-07-01`, `SMIC` `11.88 €` `2024-11-01`, `chômage` `4.00 %` `2025-05-01`) take effect on 1 January of the following year.
-- **Rates & Ceilings:** `PASS` = `46,368 €` (2024) / `47,100 €` (2025). Employee per-risk rates: vieillesse `6.90 %` (`1 PASS`) + `0.40 %`, AGIRC-ARRCO `3.15 %` / `8.64 %`, CEG `0.86 %` / `1.08 %`, CET `0.14 %` (`0–8 PASS` when `> 1 PASS`, all employees), APEC `0.024 %` (`0–4 PASS`, `cadre=True`). Employer contributions include 2024/2025 LFSS SMIC bandeaux and Fillon *réduction générale* (`T = 0.3194 / 0.3234` in 2024, `0.3193 / 0.3233` in 2025, full-time `1,820 h/yr` SMIC).
+- **Rates & Ceilings:** `PASS` = `46,368 €` (2024) / `47,100 €` (2025). Employee per-risk rates: vieillesse `6.90 %` (`1 PASS`) + `0.40 %`, AGIRC-ARRCO `3.15 %` / `8.64 %`, CEG `0.86 %` / `1.08 %`, CET `0.14 %` (`0–8 PASS` when `> 1 PASS`, all employees), APEC `0.024 %` (`0–4 PASS`, `cadre=True`). Employer contributions include 2024/2025 LFSS SMIC bandeaux and Fillon *réduction générale* (`T = 0.3194 / 0.3234` in 2024, `0.3193 / 0.3233` in 2025, full-time `1,820 h/yr` SMIC). Ceilings (CSS R242-2) and this SMIC (D241-7) are reduced in proportion to `mois_travailles`.
 
 ### 4.2 Family & Working-Age Solidarity Benefits (`Bug B3`, `Spec 0002`, `Spec 0009`)
 
@@ -383,7 +383,7 @@ Added on 27 December 2026. The RSA was less than half its official amount. Two c
   neither work nor a retirement pension, now 3.9 (0.65 of them receive a disability pension). Corrected in `france-2040-sim`, where months worked now average to
   Insee's employment rates.
 
-The RSA and the prime d'activité now follow the pay of the month (`mois_travailles`), not of the year.
+The RSA and the prime d'activité now follow the pay of the month (`mois_travailles`), not of the year. So do the ceilings of contributions and the minimum wage used in employers' reliefs: the relief on pay falls from 55.0 to 52.6 Md€.
 
 **Who receives disability benefits.** AAH: Caf's counts by age (June 2025), brought to all schemes
 (DREES), less 140,000 people in institutions; 22 % live in a couple (Caf). Disability pensions: 915,000
