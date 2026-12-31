@@ -20,8 +20,8 @@ class aah(Variable):
         "l'allocation chômage et les revenus du capital et fonciers imposables le sont en "
         "entier, moins les pensions alimentaires versées. Exonérée d'impôt sur le revenu et de CSG.\n\n"
         "Simplifications : revenus de l'année en cours ÷ 12, au lieu de l'avant-dernière "
-        "année ou des trois derniers mois ; ni majoration pour la vie autonome, ni "
-        "complément de ressources ; fin de l'AAH à l'âge de la retraite pour une incapacité de 50 à 79 % non modélisée, ni l'ouverture du droit dès 16 ans ; revenus avant la déduction de 10 % ; allocation chômage sans les abattements des revenus d'activité, qu'openfisca lui applique ; abattements propres aux ESAT et ancien calcul avec les revenus du conjoint non modélisés."
+        "année ou des trois derniers mois ; majoration pour la vie autonome à part "
+        "(`majoration_vie_autonome`), complément de ressources non modélisé ; fin de l'AAH à l'âge de la retraite pour une incapacité de 50 à 79 % non modélisée, ni l'ouverture du droit dès 16 ans ; revenus avant la déduction de 10 % ; allocation chômage sans les abattements des revenus d'activité, qu'openfisca lui applique ; abattements propres aux ESAT et ancien calcul avec les revenus du conjoint non modélisés."
     )
     definition_period = MONTH
     reference = [

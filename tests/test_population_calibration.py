@@ -702,3 +702,14 @@ def test_disability_benefits_reach_as_many_people_as_published():
     assert np.sum(w[pop.pop.pension_invalidite > 0]) == pytest.approx(0.915e6, rel=0.02)
     # Not a target: 14.5 Md€ in 2025 (DREES)
     assert pop.evaluate().aggregates_meur["aah_meur"] == pytest.approx(14_515, rel=0.10)
+    sim = pop._build_simulation(_fresh_base_system())
+    # Not targets either: 60 % on the full rate (DREES, end of 2023)
+    on_aah = pop.pop.handicap_aah
+    full = np.average(
+        sim.calculate("aah", "2025-06")[on_aah] >= 1_033.0, weights=w[on_aah]
+    )
+    assert full == pytest.approx(0.60, abs=0.06)
+    # A third of those with an incapacity of 80 % or more have a supplement, about 216,000 people
+    # with the older kind, not modelled here. A few dozen records: a wide range
+    supplement = sim.calculate_add("majoration_vie_autonome", "2025")
+    assert 130e3 < np.sum(w[supplement > 0]) < 260e3
