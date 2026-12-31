@@ -15,10 +15,15 @@ class majoration_vie_autonome(Variable):
         "l'APL ; l'AAH qui complète une pension de retraite ou une rente d'accident du travail, et l'allocation "
         "supplémentaire d'invalidité, n'ouvrent pas droit ici ; le complément de ressources "
         "(179,31 €, fermé aux nouveaux bénéficiaires depuis décembre 2019) n'est pas modélisé ; "
-        "la majoration n'entre dans les ressources d'aucune autre prestation du modèle."
+        "l'absence de revenu d'activité est jugée sur l'année, et non mois par mois, et sur les seuls "
+        "salaires (le modèle n'a pas de revenu d'indépendant) ; la majoration n'entre dans les "
+        "ressources d'aucune autre prestation du modèle, RSA compris."
     )
     definition_period = MONTH
-    reference = "https://www.service-public.gouv.fr/particuliers/vosdroits/F2914"
+    reference = [
+        "https://www.legifrance.gouv.fr/codes/article_lc/LEGIARTI000038834491",
+        "https://www.service-public.gouv.fr/particuliers/vosdroits/F2914",
+    ]
 
     def formula(individu, period, parameters):
         p = parameters(period).gov.cnaf.prestations.aah

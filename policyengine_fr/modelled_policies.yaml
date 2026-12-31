@@ -350,7 +350,8 @@ core:
       Majoration pour la vie autonome (`majoration_vie_autonome`) : le taux d'incapacité est une
       donnée (`incapacite_80_pour_cent`), le logement est supposé indépendant dès qu'il donne
       droit à l'APL ; le complément de ressources, fermé depuis décembre 2019, et la majoration
-      versée avec l'allocation supplémentaire d'invalidité ne sont pas modélisés.
+      versée avec l'allocation supplémentaire d'invalidité ne sont pas modélisés. L'absence de
+      salaire est jugée sur l'année, et non mois par mois.
     - >-
       Complément familial, PAJE et rentrée scolaire — revenus de l'année en cours au lieu
       de l'avant-dernière (salaires, pensions, revenus du capital et fonciers des parents,

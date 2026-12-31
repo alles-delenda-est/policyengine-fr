@@ -1,11 +1,13 @@
 description: Montant mensuel de la majoration pour la vie autonome (MVA), versée en plus de l'AAH.
 values:
-  2023-01-01: 104.77
+  2008-01-01: 104.77
 metadata:
   unit: currency-EUR
   label: Majoration pour la vie autonome
   reference:
-    - title: Service-public.gouv.fr, « Handicap - majoration pour la vie autonome (MVA) », vérifié le 22 avril 2026 (CSS art. L821-1-2)
+    - title: Article L821-1-2 du Code de la sécurité sociale (conditions)
+      href: https://www.legifrance.gouv.fr/codes/article_lc/LEGIARTI000038834491
+    - title: Service-public.gouv.fr, « Handicap - majoration pour la vie autonome (MVA) », vérifié le 22 avril 2026
       href: https://www.service-public.gouv.fr/particuliers/vosdroits/F2914
     - title: DREES, Minima sociaux et prestations de solidarité, édition 2025, fiche 26
       href: https://drees.solidarites-sante.gouv.fr/sites/default/files/2025-12/MS2025%20-%20Fiche%2026%20-%20L%27allocation%20aux%20adultes%20handicap%C3%A9s%20%28AAH%29.pdf

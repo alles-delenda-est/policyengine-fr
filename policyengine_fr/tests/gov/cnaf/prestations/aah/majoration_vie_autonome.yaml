@@ -107,3 +107,34 @@
   output:
     aah: 433.32
     majoration_vie_autonome: 104.77
+
+- name: MVA — couple, un à l'AAH, l'autre au travail, rien ne change pour le premier
+  absolute_error_margin: 0.01
+  period: 2025-06
+  input:
+    individus:
+      a1: {age: 40, handicap_aah: {2025: true}, incapacite_80_pour_cent: {2025: true}}
+      a2: {age: 40, salaire_declare: {2025: 12_000}}
+    foyers_fiscaux:
+      f: {declarants: [a1, a2]}
+    familles:
+      fam: {parents: [a1, a2], apl: 100}
+    menages:
+      m: {personnes_de_reference: [a1], conjoints: [a2]}
+  output:
+    majoration_vie_autonome: [104.77, 0]
+
+- name: MVA — en établissement depuis plus de 60 jours, rien
+  absolute_error_margin: 0.01
+  period: 2025-06
+  input:
+    individus:
+      a1: {age: 40, handicap_aah: {2025: true}, incapacite_80_pour_cent: {2025: true}, en_etablissement_60_jours: {2025: true}}
+    foyers_fiscaux:
+      f: {declarants: [a1]}
+    familles:
+      fam: {parents: [a1], apl: 250}
+    menages:
+      m: {personnes_de_reference: [a1]}
+  output:
+    majoration_vie_autonome: 0
