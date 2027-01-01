@@ -1168,7 +1168,7 @@ but it moves the problem to the third tenth (0.63 for large couples). We kept th
 | School-start allowance / complément familial, Md€ | 2.2 / 2.6 | 1.7 / 1.9 | 1.9 / 2.0 |
 | ASPA, Md€ | 4.9 | 0.9 | **0.8** |
 
-In bold: further from the published figure. Poverty at 65 and over was right before by accident: the file has too few poor there.
+In bold: further from the published figure. Poverty of people of 65 and over living alone is measured on few records: it varies by several points between draws of the file.
 
 **Shares of entitled families paid, set again on the same aims (§4.16)**
 
@@ -1178,7 +1178,7 @@ In bold: further from the published figure. Poverty at 65 and over was right bef
 | Prime d'activité: same | 2,475 / 945 / 243 / 755 | 2,560 / 732 / 432 / 1,099 | 0.978 / 1 / 0.526 / 0.708 | 2,484 / **726** / 241 / 759 |
 
 **Still open.** The cause, too much income tax on the file's weights, is only contained: extra half-shares are one known part (§4.13). Poor couples without children are too many.
-The ASPA is far too low and too few people of 65 and over are poor, because small pensions are too few.
+The ASPA is far too low: about 240,000 households for 754,000 recipients (DREES, end of 2024). Likely cause: too few people of 65 and over with a very small pension or none.
 
 ## 5. Interactive Studio UI Architecture & Design Assumptions (`feat/ui-studio`, PR #33)
 
