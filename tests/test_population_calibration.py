@@ -204,9 +204,8 @@ def test_rsa_and_in_work_benefit_against_caf():
     family_type = 2 * (by_family(pop.role_fam == "parent") > 1) + children
     w = model.weights[pop.fam_to_hh]
     # Thousands a month: alone, single parent, couple, couple with children. Aims, except where all
-    # entitled families are paid and still too few: 407 for 495 and 109 for 132 (RSA), 798 for 945
-    # (in-work benefit)
-    expected = {"rsa": (880, 407, 35, 109), "prime_activite": (2_475, 798, 243, 755)}
+    # entitled families are paid and still too few: 349 for 495 (RSA) and 698 for 945 (in-work benefit)
+    expected = {"rsa": (880, 349, 35, 132), "prime_activite": (2_475, 698, 243, 755)}
     # Paid the increase for isolation, in thousands: Caf, all France, single parents with a child,
     # mean of June and December 2025. Never fitted. Here only those with a child under three have it,
     # so fewer: the twelve months after a separation are not known (§4.21)
@@ -234,7 +233,8 @@ def test_rsa_and_in_work_benefit_against_caf():
     # Lower bound: set just under the result (9,446 then, 9,707 now), so it guards against a change, not against Caf
     # (aim 12.3 Md€). To raise again once recent separations are in the population (ASSUMPTIONS §4.21)
     assert 9_400.0 < rsa < 12_300.0
-    # Not fitted, and moves with the draw: 10,445 to 10,875 over five draws of the household file
+    # Not fitted, and moves with the draw: 10,445 to 10,875 over five draws of the household
+    # file of December; 9,773 with that of 1 January 2027, for an official 10,600 (§4.23)
     assert 9_500.0 < ppa < 11_000.0
     # Recipients whom the households do not describe: national totals only
     assert result.outside_households_meur["rsa_meur"] == pytest.approx(
@@ -379,8 +379,8 @@ def test_students_living_alone():
     student, alone = pop.is_student, pop.persons == 1
     assert np.all(alone[student]) and np.all(age[student] < 30)
     for w in (pop.prior_weights, model.weights):
-        # 665,000 are needed, the file does not hold as many who could be students
-        assert w[student & (age < 25)].sum() == pytest.approx(550_000.0, rel=0.02)
+        # 550,000 are asked for, the file holds fewer who could be students (§4.23)
+        assert w[student & (age < 25)].sum() == pytest.approx(530_000.0, rel=0.02)
         assert w[student & (age >= 25)].sum() == pytest.approx(75_000.0, rel=0.06)
 
     pay = of(pop.salaire_brut)
@@ -392,9 +392,10 @@ def test_students_living_alone():
     assert not np.any(student & own_benefit)
     # 78 % of the minimum wage: above it a student has a right to the in-work benefit
     assert pay[student].max() < 0.78 * 21_622.0
-    # Under 25, all those without pay or benefit; seven students in ten have no job (census)
+    # Under 25, all those without pay or benefit; seven students in ten have no job on a
+    # given day (census), fewer have had no pay all year, now that work during part of the year is drawn
     assert np.all(student[alone & (age < 25) & (pay == 0.0) & ~own_benefit])
-    assert 0.5 < np.average(pay[student] == 0.0, weights=model.weights[student]) < 0.8
+    assert 0.4 < np.average(pay[student] == 0.0, weights=model.weights[student]) < 0.8
     # No RSA nor in-work benefit (CASF art. L262-4, CSS art. L842-2)
     arrays = model.evaluate().household_arrays
     for name in ("rsa", "prime_activite"):

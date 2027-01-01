@@ -231,7 +231,7 @@ enumerated below and mirrored 1-for-1 under `simplifications:` in
     savings (art. R132-1), and paid-alimony deductions are not modelled. In the household
     population, the share of entitled families paid the RSA and the prime d'activité (`recours_rsa`,
     `recours_prime_activite`) is fitted by type of family to the number of families paid (Caf and MSA, 2025,
-    also used for 2024), capped at 1 for single parents and, for the RSA, couples with children: it is
+    also used for 2024), capped at 1 for single parents: it is
     not DREES's take-up rate (ER n° 1370 and 1379), and a take-up reform cannot be simulated.
 12. **Prime d'activité counts the month's pay, not a quarterly average, reads 1-January SMIC in
     bonification, treats *forfait logement* and isolation as the RSA does, and omits the

@@ -149,7 +149,7 @@ core:
       éligibles qui perçoivent le RSA et la prime d'activité (`recours_rsa`,
       `recours_prime_activite`) est calée par type de famille sur le nombre de familles
       payées (Caf et MSA, 2025, aussi appliquée à 2024), plafonnée à 1 pour les parents
-      isolés et, pour le RSA, les couples avec enfants : ce n'est pas le taux de recours de
+      isolés : ce n'est pas le taux de recours de
       la DREES (Études et Résultats n° 1370 et 1379), et une réforme du recours ne peut
       pas être simulée.
     - >-

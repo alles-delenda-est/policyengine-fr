@@ -1,0 +1,1 @@
+Household file of 1 January 2027: pay by age, work during part of the year, parents without a job. Poverty among single parents and couples without children is closer to Insee, poverty under 18 slightly further; housing benefit, in-work benefit and complément familial are lower.

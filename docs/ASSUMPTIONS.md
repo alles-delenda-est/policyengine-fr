@@ -524,7 +524,7 @@ These were the results before §4.16.
 
 ### 4.16 RSA and prime d'activité: families paid, not take-up rates
 
-**The shares and results of this section were revised with the new household file (§4.17), then with corrected rules (§4.21) and a file with homes by income (§4.22).**
+**The shares and results of this section were revised with the new household file (§4.17), then with corrected rules (§4.21) and a file with homes by income (§4.22); shares paid set again in §4.23.**
 
 Added on 27 December 2026. With DREES's take-up rates both amounts were about half the official ones. The
 two causes differ:
@@ -695,7 +695,7 @@ compares jobs and pay by family with Insee's pension model.
 
 ### 4.18 People living alone: students
 
-**Revised in §4.22: 625,000 students instead of 740,000.** The figures below are those of 27 December.
+**Revised in §4.22 (625,000 students instead of 740,000) and §4.23 (610,000).** The figures below are those of 27 December.
 
 > **The "poor students" in plain words.** About 740,000 students living alone are in the population. The model gives all of them an income
 > below the poverty line, because it sees neither help from parents nor grants: only wages, a housing benefit, and no RSA, to which they have
@@ -873,7 +873,7 @@ between model and published figures is therefore assumed to stay the same in pro
 | Overtime, untaxed pay, work expenses, retirement savings | People: follow the number of earners. Amounts: follow total pay |
 | Alimony paid and received | People: follow the number of households. Amount for each: follows pay per earner |
 | Families paid the family support allowance (931,000) | Follow the number of single parents with a child under 20 |
-| Students living alone (625,000 since §4.22) | Follow the number of people aged 18 to 29 |
+| Students living alone (610,000 since §4.23) | Follow the number of people aged 18 to 29 |
 | Wealth tax (§4.19) | Bases follow property per household, thresholds follow pay: more property brings more payers and more tax |
 | Disability benefit and disability pensions | People: follow the number aged 20 to 64. Amount of a pension: follows pay, as thresholds do |
 | Shares of entitled families paid the RSA, the in-work benefit and the ASPA | Constant |
@@ -1096,6 +1096,40 @@ In a later year, their number follows people aged 18 to 29 (§4.20), and nearly 
 | People under 18 | 22.4 % | 18.5 % | 18.6 % |
 
 **Weights.** They now also hold the tax paid above 10 M€ of property: with their number alone held, it fell by 12 % (2025) and 16 % (2024) once the weights were adjusted.
+
+### 4.23 Low pay, part of the year and parents without a job: the household file of 1 January 2027
+
+`france-2040-sim` (`docs/HOUSEHOLD_POPULATION.md` there, 30 December to 1 January) has corrected since §4.22: how couples form and part, ages of mothers and lone parents, pay by age,
+work during part of the year (20 % of those at work at 24 to 62 instead of 10), survivors' pensions by sex, and the number of children whose parents have no job. Poverty is not fitted there.
+
+**Tests that are never fitted, 2025**
+
+| | Published | Before | Now |
+|---|---|---|---|
+| Poverty rate | 15.4 % (Insee, 2024) | 14.1 % | 14.0 % |
+| Single-parent families | 34.0 % | 27.3 % | 29.7 % |
+| Couples without children, under 65 | 6.9 % | 11.8 % | 10.6 % |
+| Living alone, under 65 / 65 and over | 20.2 / 17.0 % | 22.6 / 16.3 % | 22.5 / 17.0 % |
+| Couples, 65 and over | 6.7 % | 4.0 % | 4.9 % |
+| People under 18 | 22.4 % | 18.6 % | 18.2 % |
+| Gini / D9/D1 | 0.302 / 3.48 | 0.300 / 3.37 | 0.299 / 3.34 |
+| RSA / prime d'activité, Md€ | 12.3 / 10.6 | 9.7 / 10.8 | 9.7 / **9.8** |
+| Housing benefit, Md€ | 16.4 | 16.1 | **14.9** |
+| Complément familial / PAJE base, Md€ | 2.6 / 2.9 | 2.2 / 1.9 | **1.9** / 2.1 |
+
+**Better for poverty among single parents, couples without children and people of 65 and over; worse (in bold) for three benefits.** Poverty in all and under 18, the Gini and D9/D1 are also slightly further from Insee. "Before": with the supplement to the AAH and the reliefs by months worked.
+
+**Shares of entitled families paid, set again on the same aims (§4.16)**
+
+| Thousands a month, 2025 | Aim | Entitled | Share paid | Paid |
+|---|---|---|---|---|
+| RSA: alone / single parent / couple / couple with children | 880 / 495 / 35 / 132 | 1,179 / 352 / 102 / 196 | 0.735 / 1 / 0.328 / 0.724 | 877 / **349** / 33 / 132 |
+| Prime d'activité: same | 2,475 / 945 / 243 / 755 | 2,682 / 703 / 420 / 936 | 0.927 / 1 / 0.529 / 0.823 | 2,475 / **698** / 246 / 756 |
+
+In bold: below the aim, by 26 to 29 %. There are fewer single parents with a child under 25 in this file (2.5 million, 2.7 before).
+"Paid" is drawn family by family, so it differs a little from entitled × share.
+
+**Students living alone: 610,000.** Of the 550,000 under 25 asked for, the file holds 530,000 who could be students.
 
 ## 5. Interactive Studio UI Architecture & Design Assumptions (`feat/ui-studio`, PR #33)
 
