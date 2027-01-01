@@ -88,7 +88,7 @@ def test_weights_keep_families_and_income_groups():
     standard = pop._extract_household_vectors(pop._build_simulation(tbs), tbs)["ndv_uc"]
     group = income_group(weighted_rank(standard, w0))
     held = pop._held_counts(group)
-    assert len(held) > len(pop._held_counts(np.full_like(group, 99))) + 8 * TENTHS_HELD
+    assert len(held) > len(pop._held_counts(np.full_like(group, 99))) + 10 * TENTHS_HELD
     for column in held:
         assert np.sum(w * column) == pytest.approx(np.sum(w0 * column), rel=1e-4)
     share = np.array([w[pop.pop.p_mid >= e].sum() for e in INCOME_GROUP_EDGES])
@@ -214,8 +214,8 @@ def test_rsa_and_in_work_benefit_against_caf():
     family_type = 2 * (by_family(pop.role_fam == "parent") > 1) + children
     w = model.weights[pop.fam_to_hh]
     # Thousands a month: alone, single parent, couple, couple with children. Aims, except where all
-    # entitled families are paid and still too few: 328 for 495 (RSA) and 726 for 945 (in-work benefit)
-    expected = {"rsa": (880, 328, 35, 132), "prime_activite": (2_475, 726, 243, 755)}
+    # entitled families are paid and still too few: 349 for 495 (RSA) and 712 for 945 (in-work benefit)
+    expected = {"rsa": (880, 349, 35, 132), "prime_activite": (2_475, 712, 243, 755)}
     # Paid the increase for isolation, in thousands: Caf, all France, single parents with a child,
     # mean of June and December 2025. Never fitted. Here only those with a child under three have it,
     # so fewer: the twelve months after a separation are not known (§4.21)
@@ -434,13 +434,13 @@ def test_people_living_alone_against_insee():
     # 4 % more than on Insee's field: too few of them can be taken as students
     assert w[group].sum() == pytest.approx(6.57e6, rel=0.05)
     out_of_work = np.average(~active[group], weights=w[group])
-    # 15.7 %, as in the household file: fewer than Insee's figure for 2021
+    # 16.1 %, 15.8 in the household file: fewer than Insee's figure for 2021
     assert out_of_work == pytest.approx(0.204, abs=0.055)
 
     def poor(who: np.ndarray) -> float:
         return float(np.average(standard[who] < line, weights=w[who]))
 
-    # Since the weights hold each tenth (§4.24): 11.7 % for 13, 41.6 % for 41 to 42
+    # Since the weights hold each tenth (§4.24): 11.4 % for 13, 42.7 % for 41 to 42
     assert poor(group & active) == pytest.approx(0.13, abs=0.025)
     assert poor(group & ~active) == pytest.approx(0.415, abs=0.06)
 
@@ -484,6 +484,24 @@ def test_income_by_tenth_matches_tax_returns():
         m = (from_top <= 1.0 - tenth / 10) & (from_top > 0.9 - tenth / 10)
         got = np.average(per_share[order][m], weights=w[order][m])
         assert got == pytest.approx(euros, rel=0.10), tenth
+
+
+def test_more_people_without_pay_cost_more_rsa():
+    """The weights must not undo a loss of jobs. Nobody works in one home in twenty: the RSA rose by
+    less than 1 % when homes without income were not held in their tenth (§4.24)."""
+    households = load_households()
+    hit = np.arange(households["weight"].size) % 20 == 0
+    worse = {
+        k: np.where(hit, 0.0, v) if k in ("wage_a", "wage_b") else v
+        for k, v in households.items()
+    }
+    before, after = (
+        SyntheticFrancePopulation(year=2025, households=h)
+        .evaluate()
+        .aggregates_meur["rsa_meur"]
+        for h in (households, worse)
+    )
+    assert after > 1.06 * before
 
 
 def test_mobility_spares_large_records():
