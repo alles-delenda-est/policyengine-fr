@@ -64,13 +64,13 @@ EXECUTIVE_WAGE_EUR = 46_000.0
 # Shares of entitled families that are paid the RSA and the in-work benefit, by type of family:
 # alone, single parent, couple, couple with children. They aim at the numbers of families paid (Caf,
 # mean of June and December 2025, and MSA), brought to the households described here. Where the
-# share is capped at 1, 26 to 29 % of these families are missing (§4.23).
+# share is capped at 1, 23 to 34 % of these families are missing (§4.24).
 # They are NOT take-up rates: DREES finds that 33 to 37 % of entitled families do not claim the
 # RSA and 48 to 52 % the in-work benefit (ER n° 1370 and 1379), but surveys, and this population,
 # miss as many entitled families (docs/ASSUMPTIONS.md §4.16).
 RSA_DEPENDANT_AGE = 25
-PAID_RSA = (0.735, 1.00, 0.328, 0.724)
-PAID_PPA = (0.927, 1.00, 0.529, 0.823)
+PAID_RSA = (0.847, 1.00, 0.363, 0.619)
+PAID_PPA = (0.978, 1.00, 0.526, 0.708)
 # ASPA: half of single people entitled to it do not claim (DREES, 2016)
 CLAIM_ASPA = 0.50
 # Single parents paid the family support allowance (Caf, June 2025: 449,581 with one child, 291,784

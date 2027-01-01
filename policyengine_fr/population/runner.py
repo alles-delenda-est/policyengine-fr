@@ -149,6 +149,13 @@ def income_group(p_mid: np.ndarray) -> np.ndarray:
     return np.searchsorted(INCOME_GROUP_EDGES, p_mid, side="right") - 1
 
 
+# In each of these tenths the weights also hold each type of household, children and people at work.
+# Left free, they corrected a surplus of income tax by taking poor families for poor people alone:
+# child poverty 18 % instead of 22 in the file (docs/ASSUMPTIONS.md §4.24). The top tenth stays free:
+# its records are many and it must still absorb the corrections of taxes on high incomes.
+TENTHS_HELD = 9
+
+
 # Yearly totals (M€) and numbers of tax units the weights are adjusted to
 RAKED_AMOUNTS = {
     "salaires_declares": "salaires_declares_meur",
@@ -505,9 +512,9 @@ class SyntheticFrancePopulation:
             "rsa": yearly("rsa"),
         }
 
-    def _held_counts(self) -> list[np.ndarray]:
-        """What the weights must not change: counts from the census tables, and amounts already
-        set on published totals (M€)."""
+    def _held_counts(self, group: np.ndarray) -> list[np.ndarray]:
+        """What the weights must not change: counts from the census tables, in all and in each tenth
+        of living standard (``group``) but the top, and amounts already set on published totals (M€)."""
         pop = self.pop
 
         def people(mask: np.ndarray) -> np.ndarray:
@@ -522,18 +529,26 @@ class SyntheticFrancePopulation:
 
         # One type is left out: it follows from the others and the number of households.
         types = [pop.household_type == t for t in range(1, len(HOUSEHOLD_TYPES))]
+        children, workers = people(pop.age < 18), people(pop.salaire_brut > 0.0)
+        by_tenth = [
+            (group == t) * x
+            for t in range(TENTHS_HELD)
+            for x in (*types, children, workers)
+        ]
         return [
             *(mask.astype(np.float64) for mask in types),
-            people(pop.age < 18),
+            *(x.astype(np.float64) for x in by_tenth if np.any(x)),
+            children,
             people((pop.age >= 18) & (pop.age < 30)),
             people(pop.age >= 75),
             people(pop.is_retired),
-            people(pop.salaire_brut > 0.0),
+            workers,
             people(pop.allocation_chomage_brute > 0.0),
             people(pop.handicap_aah),
             people(pop.pension_invalidite > 0.0),
             pop.is_owner.astype(np.float64),
             pop.is_student.astype(np.float64),
+            pop.is_student * people(pop.age >= 25),
             *(
                 wealth_tax_units(b)
                 for b in range(1, 1 + int(pop.wealth_tax_bracket.max()))
@@ -548,7 +563,8 @@ class SyntheticFrancePopulation:
     def _calibrate(self, start: SyntheticFrancePopulation | None = None) -> None:
         """Adjust the weights to published totals, keeping families and income groups as they are.
 
-        Poverty, the Gini index and D9/D1 are not among the targets: they test the population.
+        Poverty, the Gini index and D9/D1 are not among the targets. They test the population, mostly
+        the household file: types of household do not move between tenths.
         """
         tbs = _fresh_base_system()
         sim = self._build_simulation(tbs)
@@ -589,7 +605,7 @@ class SyntheticFrancePopulation:
 
         cols = [(group == g).astype(np.float64) for g in range(n_groups)]
         targets = [float(x) for x in sizes]
-        for column in self._held_counts():
+        for column in self._held_counts(group):
             cols.append(column)
             targets.append(float(np.sum(w0 * column)))
         # Wealth tax of the top bracket: a few hundred records with very unequal amounts
