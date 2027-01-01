@@ -243,6 +243,10 @@ class SyntheticFrancePopulation:
                 float(allowance.plancher),
                 float(allowance.plafond),
             ),
+            aspa_ceilings=(
+                float(parameters.gov.cnav.aspa.plafond_seul),
+                float(parameters.gov.cnav.aspa.plafond_couple),
+            ),
             wealth_tax_brackets=self.year_targets["ifi_brackets"],
             wealth_tax_due=partial(ifi_due, p=wealth_tax),
             main_home_abatement=float(wealth_tax.abattement_residence_principale),

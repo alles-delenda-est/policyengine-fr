@@ -64,19 +64,18 @@ EXECUTIVE_WAGE_EUR = 46_000.0
 # Shares of entitled families that are paid the RSA and the in-work benefit, by type of family:
 # alone, single parent, couple, couple with children. They aim at the numbers of families paid (Caf,
 # mean of June and December 2025, and MSA), brought to the households described here. Where the
-# share is capped at 1, 25 to 30 % of these families are missing (§4.24).
+# share is capped at 1, about 30 % of these families are missing (§4.24, §4.25).
 # They are NOT take-up rates: DREES finds that 33 to 37 % of entitled families do not claim the
 # RSA and 48 to 52 % the in-work benefit (ER n° 1370 and 1379), but surveys, and this population,
 # miss as many entitled families (docs/ASSUMPTIONS.md §4.16).
 RSA_DEPENDANT_AGE = 25
-PAID_RSA = (0.804, 1.00, 0.415, 0.812)
-PAID_PPA = (0.937, 1.00, 0.438, 0.789)
+PAID_RSA = (0.867, 1.00, 0.419, 0.935)
+PAID_PPA = (0.945, 1.00, 0.510, 0.824)
 # ASPA: half of single people entitled to it do not claim. They are entitled to little: 77 % of those
 # who would get less than 100 euros a month do not claim, 22 % at 500 to 600 (DREES, Les retraités et les
 # retraites 2025, sheet 27, 2016 data). Straight line between the two; same rule for couples
 ASPA_AMOUNTS_EUR = (50.0, 550.0)
 ASPA_CLAIMED = (0.23, 0.78)
-ASPA_CEILING_EUR = (1_034.28, 1_605.73)  # a month, 2025: single, couple
 # Single parents paid the family support allowance (Caf, June 2025: 449,581 with one child, 291,784
 # with two, 189,908 with more). The same families do not receive child support here; in reality
 # 13 % of them receive a little (Cnaf, June 2023).
@@ -440,6 +439,7 @@ def build_population_arrays(
     unemployment_benefits_meur: float,
     land_meur: float,
     work_expense_allowance: tuple[float, float, float],
+    aspa_ceilings: tuple[float, float],
     wealth_tax_brackets: list[dict[str, Any]],
     wealth_tax_due: Callable[[np.ndarray], np.ndarray],
     main_home_abatement: float,
@@ -659,23 +659,21 @@ def build_population_arrays(
     # CSS art. L842-2)
     no_student = np.concatenate([~student, np.ones(n_fam - n, dtype=bool)])
 
-    # What the family could expect from the ASPA, a month: decides whether it claims
+    # What the family could expect from the ASPA, a month: decides whether it claims. Close to the law, not
+    # equal: without the allowance on pay, alimony, the AAH and the cap when one partner is under 65
     ind_fam = np.concatenate([hh, fam_b[b], fam_kid])
     parents = np.concatenate([np.ones(n + b.size, dtype=bool), kid_family])
+    savings_income = sum(x for x in capital_by_person.values())
     resources = np.bincount(
         ind_fam[parents],
-        weights=(ind_pension + wage + benefit)[parents],
+        weights=(ind_pension + wage + benefit + savings_income)[parents],
         minlength=n_fam,
     )
-    resources[:n] += capital_by_person["revenus_capital"][:n]
-    aspa_expected = (
-        np.where(
-            np.append(couple, np.zeros(n_fam - n, bool)),
-            ASPA_CEILING_EUR[1],
-            ASPA_CEILING_EUR[0],
-        )
-        - resources / 12.0
-    )
+    resources[:n] += c["rents"]
+    alone_ceiling, couple_ceiling = aspa_ceilings
+    ceiling = np.full(n_fam, alone_ceiling)
+    ceiling[:n][couple] = couple_ceiling
+    aspa_expected = ceiling - resources / 12.0
 
     # Pay left out of tax returns and deductions (declared pay is about gross pay / wage_gross_up)
     pay_since_2024 = declared_wages_meur / DECLARED_WAGES_2024_MEUR

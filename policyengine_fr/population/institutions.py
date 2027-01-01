@@ -42,7 +42,7 @@ DISABLED_AGE = 45
 # as many as give about 2.2 Md€: not a number of families.
 RSA_ELSEWHERE = 320_000.0
 RSA_AGE = 40
-CLAIM_ASPA = 0.50  # as other people living alone (DREES, 2016)
+CLAIM_ASPA = 0.50  # average of people living alone (DREES, 2016)
 
 
 @dataclass(frozen=True)
