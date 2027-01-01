@@ -69,10 +69,14 @@ EXECUTIVE_WAGE_EUR = 46_000.0
 # RSA and 48 to 52 % the in-work benefit (ER n° 1370 and 1379), but surveys, and this population,
 # miss as many entitled families (docs/ASSUMPTIONS.md §4.16).
 RSA_DEPENDANT_AGE = 25
-PAID_RSA = (0.838, 1.00, 0.385, 0.624)
-PAID_PPA = (0.979, 1.00, 0.523, 0.705)
-# ASPA: half of single people entitled to it do not claim (DREES, 2016)
-CLAIM_ASPA = 0.50
+PAID_RSA = (0.804, 1.00, 0.415, 0.812)
+PAID_PPA = (0.937, 1.00, 0.438, 0.789)
+# ASPA: half of single people entitled to it do not claim. They are entitled to little: 77 % of those
+# who would get less than 100 euros a month do not claim, 22 % at 500 to 600 (DREES, Les retraités et les
+# retraites 2025, sheet 27, 2016 data). Straight line between the two; same rule for couples
+ASPA_AMOUNTS_EUR = (50.0, 550.0)
+ASPA_CLAIMED = (0.23, 0.78)
+ASPA_CEILING_EUR = (1_034.28, 1_605.73)  # a month, 2025: single, couple
 # Single parents paid the family support allowance (Caf, June 2025: 449,581 with one child, 291,784
 # with two, 189,908 with more). The same families do not receive child support here; in reality
 # 13 % of them receive a little (Cnaf, June 2023).
@@ -655,6 +659,24 @@ def build_population_arrays(
     # CSS art. L842-2)
     no_student = np.concatenate([~student, np.ones(n_fam - n, dtype=bool)])
 
+    # What the family could expect from the ASPA, a month: decides whether it claims
+    ind_fam = np.concatenate([hh, fam_b[b], fam_kid])
+    parents = np.concatenate([np.ones(n + b.size, dtype=bool), kid_family])
+    resources = np.bincount(
+        ind_fam[parents],
+        weights=(ind_pension + wage + benefit)[parents],
+        minlength=n_fam,
+    )
+    resources[:n] += capital_by_person["revenus_capital"][:n]
+    aspa_expected = (
+        np.where(
+            np.append(couple, np.zeros(n_fam - n, bool)),
+            ASPA_CEILING_EUR[1],
+            ASPA_CEILING_EUR[0],
+        )
+        - resources / 12.0
+    )
+
     # Pay left out of tax returns and deductions (declared pay is about gross pay / wage_gross_up)
     pay_since_2024 = declared_wages_meur / DECLARED_WAGES_2024_MEUR
     since_2024 = pay_since_2024 * growth.wages
@@ -750,7 +772,8 @@ def build_population_arrays(
         dettes_immobilieres=main_unit(loan),
         ecart_assiette_ifi=main_unit(taxed_base - own_base),
         wealth_tax_bracket=main_unit(np.searchsorted(floors, taxed_base)),
-        recours_aspa=family_draw("aspa") < CLAIM_ASPA,
+        recours_aspa=family_draw("aspa")
+        < np.interp(aspa_expected, ASPA_AMOUNTS_EUR, ASPA_CLAIMED),
         # The other families of a household have no child under 20 here, so no right to the ASF
         recours_asf=np.concatenate([allowance, np.ones(n_fam - n, dtype=bool)]),
         recours_rsa=(family_draw("rsa") < paid_rsa) & no_student,

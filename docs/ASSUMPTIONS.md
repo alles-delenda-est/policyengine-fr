@@ -300,7 +300,7 @@ for each tenth from the fifth to the top.
 **Some details of the law were missing**, and the former population hid them by distorting the weights:
 
 - *Take-up.* Each family of a household decides for itself. New inputs `recours_rsa` and `recours_prime_activite`, true by default. In the
-  population 50 % of eligible families claim the ASPA. For the RSA and the prime d'activité, DREES's take-up
+  population 50 % of eligible families claimed the ASPA (by amount since §4.25). For the RSA and the prime d'activité, DREES's take-up
   rates were used first (Études et Résultats n° 1370 and 1379), then replaced on 27 December (§4.16).
 - *CSG on pensions* depends on reference income two years earlier. New input `rapport_rfr_n_2`,
   1 by default, 0.883 in 2025 (0.878 in 2024) for tax units with a pension: pensions rose by 7.6 %
@@ -874,7 +874,7 @@ between model and published figures is therefore assumed to stay the same in pro
 | Overtime, untaxed pay, work expenses, retirement savings | People: follow the number of earners. Amounts: follow total pay |
 | Alimony paid and received | People: follow the number of households. Amount for each: follows pay per earner |
 | Families paid the family support allowance (931,000) | Follow the number of single parents with a child under 20 |
-| Students living alone (610,000 since §4.23) | Follow the number of people aged 18 to 29 |
+| Students living alone (600,000 since §4.25) | Follow the number of people aged 18 to 29 |
 | Wealth tax (§4.19) | Bases follow property per household, thresholds follow pay: more property brings more payers and more tax |
 | Disability benefit and disability pensions | People: follow the number aged 20 to 64. Amount of a pension: follows pay, as thresholds do |
 | Shares of entitled families paid the RSA, the in-work benefit and the ASPA | Constant |
@@ -1182,7 +1182,39 @@ In bold: further from the published figure. Poverty of people of 65 and over liv
 | Prime d'activité: same | 2,475 / 945 / 243 / 755 | 2,552 / 720 / 430 / 1,097 | 0.979 / 1 / 0.523 / 0.705 | 2,474 / **712** / 240 / 753 |
 
 **Still open.** The cause, too much income tax on the file's weights, is only contained (most of it is at the top: in 2024, the 1 % with the highest reference income per share pay 25.7 Md€ on the file's weights, 22.1 after): extra half-shares are one known part (§4.13). Poor couples without children are too many.
-The ASPA is far too low: about 250,000 households for 754,000 recipients (DREES, end of 2024). Likely cause: too few people of 65 and over with a very small pension or none.
+The ASPA is far too low: about 250,000 households for 754,000 recipients (DREES, end of 2024). Likely cause: too few people of 65 and over with a very small pension or none (see §4.25).
+
+### 4.25 Small pensions, and who claims the ASPA (1 January 2027)
+
+The ASPA cost 0.8 Md€ here for 4.9 paid. Two causes, each corrected with DREES's figures (*Les retraités et les retraites*, 2025 edition). No poverty rate was used.
+
+**Too few very small pensions.** The household file (`docs/HOUSEHOLD_POPULATION.md` of `france-2040-sim`) now follows, for people already retired and living in France, the shares
+under 1,000 € (49 % of women, 15 % of men) and over 3,000 € (3 and 14 %) at the end of 2020 (sheet 5). Under 500 €, DREES counts people living abroad too; without them, about 21 % of women and 4 % of men
+[calculated, provisional]. Single and divorced people have the average of their own group (IPP), and a small pension of the wife goes with any pension of the husband (COR, October 2026).
+
+**People entitled to little rarely claim.** Half of single people entitled do not claim, but 77 % when they would get less than 100 € a month and 22 % at 500 to 600 € (sheet 27, 2016). A straight line between these two
+points replaces the flat 50 %, for couples too [assumption]. The amount expected is read from the family's pension, pay, unemployment benefit and taxed capital income.
+
+| 2025 | Published | §4.24 | Now |
+|---|---|---|---|
+| ASPA, Md€ | 4.9 | 0.8 | 1.9 |
+| Poverty rate | 15.4 % (Insee, 2024) | 14.6 % | 15.0 % |
+| Living alone / couples, 65 and over | 17.0 / 6.7 % | 12.8 / 4.6 % | 16.0 / 5.8 % |
+| Retired people | 10.4 % | 7.7 % | 9.2 % |
+| Living alone, under 65 | 20.2 % | 17.3 % | 19.4 % |
+| Couples without children, under 65 | 6.9 % | 11.2 % | **11.6 %** |
+| Single-parent families | 34.0 % | 30.1 % | **27.9 %** |
+| People under 18 | 22.4 % | 21.8 % | **21.6 %** |
+| Gini / D9/D1 | 0.302 / 3.48 | 0.305 / 3.47 | **0.308 / 3.53** |
+| RSA / prime d'activité, Md€ | 12.3 / 10.6 | 9.8 / 9.8 | **9.4 / 9.7** |
+| Housing benefit, Md€ | 16.4 | 14.8 | 15.4 |
+
+In bold: further from the published figure. Nothing about people under 60 was changed: the households are drawn again when incomes change, and single parents, few in the file, vary with the draw.
+
+**Shares of entitled families paid, set again (§4.16):** RSA 0.804 / 1 / 0.415 / 0.812, prime d'activité 0.937 / 1 / 0.438 / 0.789. Still too few single parents: 329,000 for 495,000 on the RSA, 649,000 for 945,000
+on the prime d'activité.
+
+**Still open.** About 355,000 families receive the ASPA here, for 722,500 people (sheet 27, end of 2023). People with no pension of their own are 14 % of recipients; the file has few of them.
 
 ## 5. Interactive Studio UI Architecture & Design Assumptions (`feat/ui-studio`, PR #33)
 

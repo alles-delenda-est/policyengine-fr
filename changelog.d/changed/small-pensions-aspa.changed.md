@@ -1,0 +1,1 @@
+Household file with as many very small pensions as DREES counts, and ASPA claimed according to the amount expected: it costs 1.9 Md€ instead of 0.8 (4.9 paid). Poverty of people of 65 and over is closer to Insee; the Gini, the RSA and poverty among single parents are slightly further.
