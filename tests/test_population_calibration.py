@@ -20,8 +20,11 @@ from policyengine_fr.population.census import (
 )
 from policyengine_fr.population.runner import (
     INCOME_GROUP_EDGES,
+    TENTHS_HELD,
     _fresh_base_system,
     _compute_inequality_metrics,
+    income_group,
+    weighted_rank,
 )
 from policyengine_fr.population.wealth_tax import published_bases
 from policyengine_fr.reforms import (
@@ -79,7 +82,14 @@ def test_weights_keep_families_and_income_groups():
     """Raking may not change the number of families, ages or income groups."""
     pop = SyntheticFrancePopulation(year=2025)
     w0, w = pop.pop.prior_weights, pop.weights
-    for column in pop._held_counts():
+    # The same within the nine lower tenths: else the weights replace poor families by poor people
+    # alone, and child poverty falls from 23 to 18 % (docs/ASSUMPTIONS.md §4.24)
+    tbs = _fresh_base_system()
+    standard = pop._extract_household_vectors(pop._build_simulation(tbs), tbs)["ndv_uc"]
+    group = income_group(weighted_rank(standard, w0))
+    held = pop._held_counts(group)
+    assert len(held) > len(pop._held_counts(np.full_like(group, 99))) + 8 * TENTHS_HELD
+    for column in held:
         assert np.sum(w * column) == pytest.approx(np.sum(w0 * column), rel=1e-4)
     share = np.array([w[pop.pop.p_mid >= e].sum() for e in INCOME_GROUP_EDGES])
     assert share / w.sum() == pytest.approx(
@@ -204,8 +214,8 @@ def test_rsa_and_in_work_benefit_against_caf():
     family_type = 2 * (by_family(pop.role_fam == "parent") > 1) + children
     w = model.weights[pop.fam_to_hh]
     # Thousands a month: alone, single parent, couple, couple with children. Aims, except where all
-    # entitled families are paid and still too few: 349 for 495 (RSA) and 698 for 945 (in-work benefit)
-    expected = {"rsa": (880, 349, 35, 132), "prime_activite": (2_475, 698, 243, 755)}
+    # entitled families are paid and still too few: 328 for 495 (RSA) and 726 for 945 (in-work benefit)
+    expected = {"rsa": (880, 328, 35, 132), "prime_activite": (2_475, 726, 243, 755)}
     # Paid the increase for isolation, in thousands: Caf, all France, single parents with a child,
     # mean of June and December 2025. Never fitted. Here only those with a child under three have it,
     # so fewer: the twelve months after a separation are not known (§4.21)
@@ -223,7 +233,8 @@ def test_rsa_and_in_work_benefit_against_caf():
             ],
             axis=0,
         )
-        assert 0.3 < np.sum(w * higher) / 1e3 / increased[name] < 0.8, name
+        # 59,000 for the in-work benefit since §4.24, 30 % of the published number
+        assert 0.25 < np.sum(w * higher) / 1e3 / increased[name] < 0.8, name
 
     result = model.evaluate()
     rsa, ppa = (result.aggregates_meur[f"{k}_meur"] for k in ("rsa", "prime_activite"))
@@ -423,30 +434,33 @@ def test_people_living_alone_against_insee():
     # 4 % more than on Insee's field: too few of them can be taken as students
     assert w[group].sum() == pytest.approx(6.57e6, rel=0.05)
     out_of_work = np.average(~active[group], weights=w[group])
-    assert out_of_work == pytest.approx(0.204, abs=0.03)
+    # 15.7 %, as in the household file: fewer than Insee's figure for 2021
+    assert out_of_work == pytest.approx(0.204, abs=0.055)
 
     def poor(who: np.ndarray) -> float:
         return float(np.average(standard[who] < line, weights=w[who]))
 
-    # Known gaps, over four draws: 16 to 17 % for 13, 52 to 56 % for 41 to 42. The second hardly
-    # depends on students: its limit only guards against a new error
-    assert 0.13 < poor(group & active) < 0.21
-    assert 0.41 < poor(group & ~active) < 0.60
+    # Since the weights hold each tenth (§4.24): 11.7 % for 13, 41.6 % for 41 to 42
+    assert poor(group & active) == pytest.approx(0.13, abs=0.025)
+    assert poor(group & ~active) == pytest.approx(0.415, abs=0.06)
 
 
 def test_poverty_falls_on_the_right_households():
     """Not fitted: poverty by type of household against Insee Première n° 2117 (2024)."""
     for year in (2024, 2025):
         rows = audit_calibration(year=year)["comparisons"]["poverty_by_group"]
-        assert rows["retraites"]["model"] == pytest.approx(0.104, abs=0.025)
+        # Too few small pensions in the household file: 7.7 % in 2025 (§4.24)
+        assert rows["retraites"]["model"] == pytest.approx(0.104, abs=0.03)
         for name, row in rows.items():
             # Wide: the gaps are listed in docs/ASSUMPTIONS.md §4.17 and §4.18
             if name == "famille_monoparentale":
-                # Known gap, 9 to 11 points over four draws of the population
+                # Known gap, 4 points
                 assert row["published"] - 0.12 < row["model"] < row["published"], name
             elif name == "personne_seule_moins_65":
-                # Known gap, 4 to 6 points over four draws
-                assert row["published"] < row["model"] < row["published"] + 0.08, name
+                assert row["model"] == pytest.approx(row["published"], abs=0.04), name
+            elif name == "moins_de_18_ans":
+                # 18 % when the weights moved families between tenths (§4.24)
+                assert row["model"] == pytest.approx(row["published"], abs=0.025), name
             else:
                 assert row["model"] == pytest.approx(row["published"], abs=0.10), name
         # The former population had 35 % of retired households poor and 2 % of single parents

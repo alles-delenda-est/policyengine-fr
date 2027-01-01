@@ -108,7 +108,7 @@ All 40 rows in `tests/fixtures/oracle_values.yaml` have `official != null` (`0` 
   wealth tax, land, pay, pensions, tax units by rate). A small error there only shows that the
   adjustment converged. CSG on earnings is not adjusted to; it is a real check.
 - **`distributional_checks`** (Gini, poverty rate, D9/D1, measured as Insee does): **not used to
-  set anything** since §4.11. They test the population.
+  set anything** since §4.11. They test the population, and since §4.24 mostly the household file: the weights no longer move types of household between tenths.
 - **`comparisons`**: poverty by type of household, benefits and CSG on pensions against published
   figures. Not targets either, and not all good: read them before using a result on one group.
   Two are not tests: property tax (a constant rate on land, whose total is a target) and
@@ -268,8 +268,9 @@ gross income have 2,500 records.
 **Weights.** They are adjusted to published totals (income tax before credits 101.7 Md€, CEHR, flat tax
 in all and for the top 1 % and 0.1 %, wealth tax, CSG on capital, pay, pensions, unemployment benefit, land) and to the number of tax units taxed at 30 %,
 41 % and 45 %. Types of household, ages, retired and working people, owners and the size of 14
-income groups are held at their level in the file. Weights of richer households move less.
-Half of the change factors lie between 0.83 and 1.10.
+income groups are held at their level in the file; since §4.24, types, children and people at work
+also within each of the nine lower tenths. Weights of richer households move less.
+Half of the change factors lie between 0.82 and 1.10.
 
 **Never fitted: how it compares.** "Former" is the population of the first version of this section
 (Gini and poverty then approached through three settings).
@@ -524,7 +525,7 @@ These were the results before §4.16.
 
 ### 4.16 RSA and prime d'activité: families paid, not take-up rates
 
-**The shares and results of this section were revised with the new household file (§4.17), then with corrected rules (§4.21) and a file with homes by income (§4.22); shares paid set again in §4.23.**
+**The shares and results of this section were revised with the new household file (§4.17), then with corrected rules (§4.21) and a file with homes by income (§4.22); shares paid set again in §4.23 and §4.24.**
 
 Added on 27 December 2026. With DREES's take-up rates both amounts were about half the official ones. The
 two causes differ:
@@ -1130,6 +1131,54 @@ In bold: below the aim, by 26 to 29 %. There are fewer single parents with a chi
 "Paid" is drawn family by family, so it differs a little from entitled × share.
 
 **Students living alone: 610,000.** Of the 550,000 under 25 asked for, the file holds 530,000 who could be students.
+
+### 4.24 Weights that leave families where the file puts them (1 January 2027)
+
+On the file's own weights the model gives 7.5 % more income tax than was paid (108.7 Md€ for 101.1, residents of care homes left out), and the weights absorb the surplus.
+They held the number of each type of household and the size of each income group, but each on its own. So they moved families up and people alone down:
+
+| Weight after / before, 2025 | Tenth 1 | 2 | 3 | 6 | 8 |
+|---|---|---|---|---|---|
+| Couples with three children or more | 0.61 | 0.71 | 0.85 | 1.33 | 1.37 |
+| Alone, under 65 | 1.11 | 1.12 | 1.04 | 0.93 | 0.92 |
+
+**In the file, 23 % of people under 18 are poor, as in Insee's survey (22.4 %). After the weights, 18 % were.** Four other draws of the population, in
+`france-2040-sim`, show the same.
+
+Now the weights also hold the number of each type of household, of children and of people at work in each of the nine lower tenths of living standard
+(`TENTHS_HELD`). All these ratios are then 1. The same totals are met; the factors vary a little more (standard deviation 0.24 instead of 0.19).
+
+**Is this fitting poverty?** No figure of Insee's on poverty is used: the file's own numbers are held. But this keeps poverty by type of household close to what the file gives, and we
+saw Insee's figures while choosing. Five other cuts were tried. Holding only the two lowest tenths together is closer to Insee (poverty 15.5 %, under 18 23.3 %),
+but it moves the problem to the third tenth (0.63 for large couples). We kept the one cut without such a step.
+
+| 2025 | Published | §4.23 | Now |
+|---|---|---|---|
+| Poverty rate | 15.4 % (Insee, 2024) | 14.0 % | 14.5 % |
+| People under 18 | 22.4 % | 18.2 % | 21.7 % |
+| Living alone, under 65 | 20.2 % | 22.5 % | 17.1 % |
+| - with work or unemployment benefit / with neither | 13 / 41 to 42 % (2021) | 15.4 / 47.7 % | 11.7 / 41.6 % |
+| - share with neither | 20.4 % (2021) | 17.6 % | **15.7 %** |
+| Single-parent families | 34.0 % | 29.7 % | 29.7 % |
+| Couples without children, under 65 | 6.9 % | 10.6 % | **11.1 %** |
+| Living alone / couples, 65 and over | 17.0 / 6.7 % | 17.0 / 4.9 % | **12.7 / 4.5 %** |
+| Gini / D9/D1 | 0.302 / 3.48 | 0.299 / 3.34 | 0.305 / 3.47 |
+| RSA / prime d'activité, Md€ | 12.3 / 10.6 | 9.7 / 9.8 | **9.6** / 9.9 |
+| Housing benefit, Md€ | 16.4 | 14.9 | **14.3** |
+| School-start allowance / complément familial, Md€ | 2.2 / 2.6 | 1.7 / 1.9 | 1.9 / 2.0 |
+| ASPA, Md€ | 4.9 | 0.9 | **0.8** |
+
+In bold: further from the published figure. Poverty of people of 65 and over living alone is measured on few records: it varies by several points between draws of the file.
+
+**Shares of entitled families paid, set again on the same aims (§4.16)**
+
+| Thousands a month, 2025 | Aim | Entitled | Share paid | Paid |
+|---|---|---|---|---|
+| RSA: alone / single parent / couple / couple with children | 880 / 495 / 35 / 132 | 1,032 / 332 / 101 / 233 | 0.847 / 1 / 0.363 / 0.619 | 884 / **328** / 31 / 130 |
+| Prime d'activité: same | 2,475 / 945 / 243 / 755 | 2,560 / 732 / 432 / 1,099 | 0.978 / 1 / 0.526 / 0.708 | 2,484 / **726** / 241 / 759 |
+
+**Still open.** The cause, too much income tax on the file's weights, is only contained: extra half-shares are one known part (§4.13). Poor couples without children are too many.
+The ASPA is far too low: about 240,000 households for 754,000 recipients (DREES, end of 2024). Likely cause: too few people of 65 and over with a very small pension or none.
 
 ## 5. Interactive Studio UI Architecture & Design Assumptions (`feat/ui-studio`, PR #33)
 
