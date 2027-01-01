@@ -1145,26 +1145,30 @@ They held the number of each type of household and the size of each income group
 **In the file, 23 % of people under 18 are poor, as in Insee's survey (22.4 %). After the weights, 18 % were.** Four other draws of the population, in
 `france-2040-sim`, show the same.
 
-Now the weights also hold the number of each type of household, of children and of people at work in each of the nine lower tenths of living standard
-(`TENTHS_HELD`). All these ratios are then 1. The same totals are met; the factors vary a little more (standard deviation 0.24 instead of 0.19).
+Now the weights also hold the number of each type of household, of children, of people at work, of owners and of households without any income of their own (no work, pension or
+benefit that replaces pay) in each of the nine lower tenths of living standard (`TENTHS_HELD`). All these ratios are then 1. The same totals are met; the factors vary a little more (standard deviation 0.24 instead of 0.19).
 
 **Is this fitting poverty?** No figure of Insee's on poverty is used: the file's own numbers are held. But this keeps poverty by type of household close to what the file gives, and we
 saw Insee's figures while choosing. Five other cuts were tried. Holding only the two lowest tenths together is closer to Insee (poverty 15.5 %, under 18 23.3 %),
 but it moves the problem to the third tenth (0.63 for large couples). We kept the one cut without such a step.
 
+**Owners and households without income were added a few hours later.** With types, children and work alone (#86), the weights still took households without income and tenants for others in the same
+tenth (0.86 and about 0.95). A test showed it: when 5 % of people lose their job, the cost of the RSA hardly rose. It now rises by 12 %. Poverty hardly changes, the RSA and housing benefit come closer to
+the published amounts.
+
 | 2025 | Published | §4.23 | Now |
 |---|---|---|---|
-| Poverty rate | 15.4 % (Insee, 2024) | 14.0 % | 14.5 % |
-| People under 18 | 22.4 % | 18.2 % | 21.7 % |
-| Living alone, under 65 | 20.2 % | 22.5 % | 17.1 % |
-| - with work or unemployment benefit / with neither | 13 / 41 to 42 % (2021) | 15.4 / 47.7 % | 11.7 / 41.6 % |
-| - share with neither | 20.4 % (2021) | 17.6 % | **15.7 %** |
-| Single-parent families | 34.0 % | 29.7 % | 29.7 % |
-| Couples without children, under 65 | 6.9 % | 10.6 % | **11.1 %** |
-| Living alone / couples, 65 and over | 17.0 / 6.7 % | 17.0 / 4.9 % | **12.7 / 4.5 %** |
+| Poverty rate | 15.4 % (Insee, 2024) | 14.0 % | 14.6 % |
+| People under 18 | 22.4 % | 18.2 % | 21.8 % |
+| Living alone, under 65 | 20.2 % | 22.5 % | **17.3 %** |
+| - with work or unemployment benefit / with neither | 13 / 41 to 42 % (2021) | 15.4 / 47.7 % | 11.4 / 42.7 % |
+| - share with neither | 20.4 % (2021) | 17.6 % | **16.1 %** |
+| Single-parent families | 34.0 % | 29.7 % | 30.1 % |
+| Couples without children, under 65 | 6.9 % | 10.6 % | **11.2 %** |
+| Living alone / couples, 65 and over | 17.0 / 6.7 % | 17.0 / 4.9 % | **12.8 / 4.6 %** |
 | Gini / D9/D1 | 0.302 / 3.48 | 0.299 / 3.34 | 0.305 / 3.47 |
-| RSA / prime d'activité, Md€ | 12.3 / 10.6 | 9.7 / 9.8 | **9.6** / 9.9 |
-| Housing benefit, Md€ | 16.4 | 14.9 | **14.3** |
+| RSA / prime d'activité, Md€ | 12.3 / 10.6 | 9.7 / 9.8 | 9.8 / 9.8 |
+| Housing benefit, Md€ | 16.4 | 14.9 | **14.8** |
 | School-start allowance / complément familial, Md€ | 2.2 / 2.6 | 1.7 / 1.9 | 1.9 / 2.0 |
 | ASPA, Md€ | 4.9 | 0.9 | **0.8** |
 
@@ -1174,11 +1178,11 @@ In bold: further from the published figure. Poverty of people of 65 and over liv
 
 | Thousands a month, 2025 | Aim | Entitled | Share paid | Paid |
 |---|---|---|---|---|
-| RSA: alone / single parent / couple / couple with children | 880 / 495 / 35 / 132 | 1,032 / 332 / 101 / 233 | 0.847 / 1 / 0.363 / 0.619 | 884 / **328** / 31 / 130 |
-| Prime d'activité: same | 2,475 / 945 / 243 / 755 | 2,560 / 732 / 432 / 1,099 | 0.978 / 1 / 0.526 / 0.708 | 2,484 / **726** / 241 / 759 |
+| RSA: alone / single parent / couple / couple with children | 880 / 495 / 35 / 132 | 1,052 / 350 / 102 / 233 | 0.838 / 1 / 0.385 / 0.624 | 885 / **349** / 37 / 132 |
+| Prime d'activité: same | 2,475 / 945 / 243 / 755 | 2,552 / 720 / 430 / 1,097 | 0.979 / 1 / 0.523 / 0.705 | 2,474 / **712** / 240 / 753 |
 
-**Still open.** The cause, too much income tax on the file's weights, is only contained: extra half-shares are one known part (§4.13). Poor couples without children are too many.
-The ASPA is far too low: about 240,000 households for 754,000 recipients (DREES, end of 2024). Likely cause: too few people of 65 and over with a very small pension or none.
+**Still open.** The cause, too much income tax on the file's weights, is only contained (most of it is at the top: in 2024, the 1 % with the highest reference income per share pay 25.7 Md€ on the file's weights, 22.1 after): extra half-shares are one known part (§4.13). Poor couples without children are too many.
+The ASPA is far too low: about 250,000 households for 754,000 recipients (DREES, end of 2024). Likely cause: too few people of 65 and over with a very small pension or none.
 
 ## 5. Interactive Studio UI Architecture & Design Assumptions (`feat/ui-studio`, PR #33)
 

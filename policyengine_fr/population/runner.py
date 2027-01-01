@@ -149,7 +149,8 @@ def income_group(p_mid: np.ndarray) -> np.ndarray:
     return np.searchsorted(INCOME_GROUP_EDGES, p_mid, side="right") - 1
 
 
-# In each of these tenths the weights also hold each type of household, children and people at work.
+# In each of these tenths the weights also hold each type of household, children, people at work, owners
+# and households without any income of their own.
 # Left free, they corrected a surplus of income tax by taking poor families for poor people alone:
 # child poverty 18 % instead of 22 in the file (docs/ASSUMPTIONS.md §4.24). The top tenth stays free:
 # its records are many and it must still absorb the corrections of taxes on high incomes.
@@ -530,10 +531,20 @@ class SyntheticFrancePopulation:
         # One type is left out: it follows from the others and the number of households.
         types = [pop.household_type == t for t in range(1, len(HOUSEHOLD_TYPES))]
         children, workers = people(pop.age < 18), people(pop.salaire_brut > 0.0)
+        owners = pop.is_owner.astype(np.float64)
+        # Nobody works or has a pension, unemployment benefit or disability benefit; students left out
+        income = (
+            (pop.salaire_brut > 0.0)
+            | pop.is_retired
+            | (pop.allocation_chomage_brute > 0.0)
+            | (pop.pension_invalidite > 0.0)
+            | pop.handicap_aah
+        )
+        no_income = ((people(income) == 0) & ~pop.is_student).astype(np.float64)
         by_tenth = [
             (group == t) * x
             for t in range(TENTHS_HELD)
-            for x in (*types, children, workers)
+            for x in (*types, children, workers, owners, no_income)
         ]
         return [
             *(mask.astype(np.float64) for mask in types),
