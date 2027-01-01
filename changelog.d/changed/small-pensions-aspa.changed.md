@@ -1,0 +1,1 @@
+Household file with the shape of DREES's distribution of pensions, and ASPA claimed according to the amount expected: it costs 1.7 Md€ instead of 0.8 (4.9 paid). Poverty is 15.4 % (Insee 15.4), and closer to Insee among people of 65 and over. Further from Insee: couples without children, people alone without work, the Gini; the RSA is lower.
